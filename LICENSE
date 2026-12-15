@@ -1,16 +1,3 @@
-Puzzle — 从零实现的 Minecraft 1.21.1 模组加载器
-Copyright (C) 2026 OMS Work!
-
-Puzzle 采用双许可（dual licensing）：
-  * 开源许可：GNU Affero General Public License v3.0（AGPL-3.0-or-later），全文如下；
-  * 商业许可：闭源/专有/商业用途或无法遵守 AGPL-3.0 的场景，需另行向 OMS Work! 取得商业授权，
-    说明与联系方式见 COMMERCIAL.md。
-
-第三方依赖（libs/ 下的库等）遵循各自许可，见 NOTICE.md。
-Minecraft 本体、Mojang 映射、游戏资源与任何模组文件均不随本项目分发；Puzzle 与 Mojang / Microsoft 无关联。
-
-================================================================================
-
                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007
 
