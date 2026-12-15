@@ -1,10 +1,10 @@
 # Puzzle+
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
-Puzzle+ is the cross-version component of Puzzle. It translates mods built for an older Minecraft
-release to the release Puzzle runs, **without touching the mod file** — the translation happens in
-memory / in Puzzle's cache, and the original jar stays byte-identical.
+Puzzle+ is the cross-version component of Minecraft Puzzle. It translates mods built for an older Minecraft
+release to the release Minecraft Puzzle runs, **without touching the mod file** — the translation happens in
+memory / in Minecraft Puzzle's cache, and the original jar stays byte-identical.
 
 ```
 dist/Puzzle-0.1.0.zip

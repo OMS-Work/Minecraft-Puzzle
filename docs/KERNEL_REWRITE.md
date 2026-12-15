@@ -1,8 +1,8 @@
 # 内核重写设计（"完全互通，完全兼容"）
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
-> 目标：把 Puzzle 加载器**内核**（两阶段启动、类加载、适配器 SPI、重映射、生命周期、Mixin/AW）
+> 目标：把 Minecraft Puzzle 加载器**内核**（两阶段启动、类加载、适配器 SPI、重映射、生命周期、Mixin/AW）
 > 从"打补丁"式实现重写为一套架构干净、可扩展、可归因的实现。
 > **范围**：只动 `dev.puzzle.launch` / `dev.puzzle.boot` / `dev.puzzle.adapter` /
 > `dev.puzzle.mixin` / `dev.puzzle.aw` / `dev.puzzle.api` / `dev.puzzle.compat` /
@@ -236,7 +236,7 @@ Minecraft 上（同 Fabric Loader 的 Knot、Sinytra Connector 的模式）。
 | ModernUI | ✅ 解禁 | `@Mod.dist`/`@OnlyIn` 入口区分（ASM `visitArray`/`visitEnum`）、`ModConfigSpec.defineList(Supplier,Predicate)` |
 | Create 三附属 | ✅ 解禁 | `ConditionalOpsCompat`（运行时改父类为 `RegistryOps`）、`ModContainer implements IModInfo`、`RecipeType.simple`、`NeoForgeExtraCodecs.withAlternative`、`DataMapType.synced`、`DeferredItem.createItem` |
 | aether | ✅ 解禁 | NeoForge 枚举扩展（`IExtensibleEnum`/`EnumProxy` shim + `EnumExtensionLoader` 读 `META-INF/enumextensions.json`，MethodHandles 造枚举常量 + `Unsafe` 追加 `$VALUES`）、26 个缺失类、命名空间木种（`SheetsCompat`/`SheetsBridge` 处理 `aether:skyroot`） |
-| connector / forgified-fabric-api / ConnectorExtras | ❌ 不可行 | 自带完整 Fabric Loader 运行时，与 Puzzle 的 Launch/类加载/注册表接管根本冲突；需重写为"在 Puzzle 内嵌一个 Fabric Loader"，等价于合并两个加载器，不在本路线内 |
+| connector / forgified-fabric-api / ConnectorExtras | ❌ 不可行 | 自带完整 Fabric Loader 运行时，与 Minecraft Puzzle 的 Launch/类加载/注册表接管根本冲突；需重写为"在 Minecraft Puzzle 内嵌一个 Fabric Loader"，等价于合并两个加载器，不在本路线内 |
 
 ### 7.2 新引入的通用机制（可复用）
 
@@ -267,7 +267,7 @@ Minecraft 上（同 Fabric Loader 的 Knot、Sinytra Connector 的模式）。
 
 ### 8.1 真实的事件分发
 
-调查用户实例（1.21.1-puzzle，124 模组，Create 生态）按 E 打开创意栏崩溃时发现：Puzzle 只 fire
+调查用户实例（1.21.1-puzzle，124 模组，Create 生态）按 E 打开创意栏崩溃时发现：Minecraft Puzzle 只 fire
 过 `GameStartingEvent` / `RegisterCapabilitiesEvent` / `RegisterPayloadHandlersEvent` /
 `ServerStartedEvent`，而 **`RegisterEvent` 与全部 FML 生命周期事件从未 fire**。
 

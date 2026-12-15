@@ -1,9 +1,9 @@
-# 客户端 UI：创意栏分页与 Puzzle 模组菜单
+# 客户端 UI：创意栏分页与 Minecraft Puzzle 模组菜单
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
-Puzzle 不用 NeoForge 打过补丁的原版类，所以 NeoForge 那套创意栏分页和自带的模组列表在 Puzzle 下
-并不存在。这里记录 Puzzle 自己的实现方式。
+Minecraft Puzzle 不用 NeoForge 打过补丁的原版类，所以 NeoForge 那套创意栏分页和自带的模组列表在 Minecraft Puzzle 下
+并不存在。这里记录 Minecraft Puzzle 自己的实现方式。
 
 ## 1. 创意物品栏分页
 
@@ -26,12 +26,12 @@ Puzzle 不用 NeoForge 打过补丁的原版类，所以 NeoForge 那套创意�
   点击只改当前页号，不重建屏幕。
 - `imageWidth`/`imageHeight` 是 `protected` 字段，用反射读一次后缓存（缺省 195/136）。
 
-## 2. Puzzle 模组菜单
+## 2. Minecraft Puzzle 模组菜单
 
 **实现**：`neoforge-shim/.../client/gui/PuzzleModsScreen.java`，一个普通 `Screen` 子类：
 
 - 数据源是 `ModList.get().getMods()`（即加载器真正启动的模组），每行显示名称 / id / **加载器** / 版本；
-  加载器标签按生态着色（Fabric / NeoForge / Forge / Puzzle）。
+  加载器标签按生态着色（Fabric / NeoForge / Forge / Minecraft Puzzle）。
 - 加载器名字由内核发布：`ModLoaderImpl` 在构造每个 `ModInfo` 前通过反射调
   `net.neoforged.fml.ModList.setLoader(modId, loader)`（内核不直接依赖 shim，反射失败时列表显示 `?`）。
   启动日志会打印 `[Puzzle] mod list knows the loader of N mod(s)` 便于确认。
@@ -52,7 +52,7 @@ Puzzle 不用 NeoForge 打过补丁的原版类，所以 NeoForge 那套创意�
 
 `neoforge-21.1.264-client.jar` 里确实有打过补丁的 `CreativeModeInventoryScreen`，可以直接
 overlay 字节码。但那份类依赖 NeoForge 的整套 `CreativeTabsScreenPage` / 搜索树 / tooltip 链路，
-等于把 NeoForge 客户端也搬进来；而 Puzzle 的原则是「Puzzle 原生实现」，所以这里只重写了
+等于把 NeoForge 客户端也搬进来；而 Minecraft Puzzle 的原则是「Minecraft Puzzle 原生实现」，所以这里只重写了
 坐标计算这一处，其余交给原版。
 
 ## 5. 验证
@@ -91,7 +91,7 @@ python3 tools/reference_check.py            # 11/11，其中 client / world 覆�
 - 默认 **关闭**：`-Dpuzzle.packs=true` 才把模组 jar 作为客户端资源包加载。
 - 原因：puzzleslib 系模组（visualworkbench / easymagic 等）通过 Fabric API 注册
   dynamic pack，其数据生成器调用 `net.minecraft.data.models.model.ModelTemplate`
-  的私有方法（NeoForge 对这些 data 类是二进制补丁，不是 AT），在 Puzzle 下抛
+  的私有方法（NeoForge 对这些 data 类是二进制补丁，不是 AT），在 Minecraft Puzzle 下抛
   `IllegalAccessError`。该异常发生在 `MultiPackResourceManager` 构造期，会让
   原版反复 rollback 资源包重载，表现为卡在加载界面。
 - 已知影响：关闭后模组贴图/语言不加载（创意栏紫黑格）。修复方向：
@@ -271,7 +271,7 @@ registrate 条目在生成器执行时尚未落进注册表。后续按 `-Dpuzzl
 ## §19 Mixin 访问器接口的实例注入（Round 32）
 
 mixin 的实例访问器（`@Mixin(X) interface A { @Accessor("field") T get(); @Invoker("m") T call(); }`）
-在真实 Mixin 下由运行期把接口注入 `X` 并生成转发方法；Puzzle 的 mixin 引擎不注入，于是模组
+在真实 Mixin 下由运行期把接口注入 `X` 并生成转发方法；Minecraft Puzzle 的 mixin 引擎不注入，于是模组
 `(A) x` 强转失败（`ClassCastException`）或调用时 `AbstractMethodError`（copycats、railways、caffeine 等）。
 
 实现：`dev.puzzle.compat.MixinAccessorRegistry` + `MixinAccessorInjection`

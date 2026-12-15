@@ -1,6 +1,6 @@
 # 200 模组矩阵（Modrinth）
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
 `tools/mod_matrix.py` 从 Modrinth 拉取 1.21.1 的三生态模组，做离线扫描，再把它们放进**同一个实例**
 做混装启动测试。
@@ -15,7 +15,7 @@ forge: 97 个 jar（50 模组 + 依赖）
 
 自动解析 required 依赖；单个文件上限 12 MB 以保证矩阵可跑完；下载后用 zip 完整性校验。
 
-## 离线扫描（类引用 vs Puzzle 提供）
+## 离线扫描（类引用 vs Minecraft Puzzle 提供）
 
 | 生态 | jar 数 | 链接覆盖率 | 无缺失 API 的 jar |
 |---|---:|---:|---:|
@@ -452,7 +452,7 @@ loaded = 255 / 282 jar   failed = 36   booted = False
 
 ## 目标轮次 28（2026-11-14）
 
-- 同 id 变体选择改为平台优先级（Puzzle > Fabric > NeoForge > Forge），但暴露出更深问题：
+- 同 id 变体选择改为平台优先级（Minecraft Puzzle > Fabric > NeoForge > Forge），但暴露出更深问题：
   `netherportalfix` 的 NeoForge 变体依赖 NeoForge 版 Balm，跨变体组合仍会缺类。
 - 组合映射中对描述符再做一次命名空间转换，`InvalidMixinException` 降到 2。
 - **新的根因线索（重要）**：`client.txt` 对**服务端专属类**是恒等映射
@@ -1761,7 +1761,7 @@ RIR：matrix-server / matrix-client / mod-integrity / world → 4/4 PASS
 ```
 
 
-## 新目标启动（2026-11-22）：完成 Puzzle 的制作
+## 新目标启动（2026-11-22）：完成 Minecraft Puzzle 的制作
 
 目标：`goal-b280cc9d-8da0-4795-8068-4c53f57a37d7`（active，40 轮）。
 
@@ -2139,7 +2139,7 @@ RIR：4/4 PASS
 ## 原生全 mod 适配第 5 轮：Create 核心与构建修正
 
 - **发现并修复构建脚本问题**：`build.sh` 查找 shim 编译用的游戏 jar 时会命中其它项目的
-  `.polycore` 目录（版本/映射不同），导致 shim 编译隐性错误；现在只从 Puzzle 自己的
+  `.polycore` 目录（版本/映射不同），导致 shim 编译隐性错误；现在只从 Minecraft Puzzle 自己的
   `matrix/packs/*/game/.puzzle` 与 `run-test/.puzzle` 里选。
 - 批补：`FakePlayer`、`ICondition`、`ConditionalOps.createConditionalCodec`、
   `Tags`（按 Create 引用生成的 Items/Blocks/Fluids/EntityTypes 常量）、
@@ -2396,7 +2396,7 @@ PDT audit：0 问题
 RIR：4/4 PASS
 ```
 
-### 剩余 3 个失败（均为外部原因，非 Puzzle 缺陷）
+### 剩余 3 个失败（均为外部原因，非 Minecraft Puzzle 缺陷）
 
 | 模组 | 原因 |
 |---|---|
@@ -2413,7 +2413,7 @@ RIR：4/4 PASS
   **Mechanicals 1.1.6**。
 - **加载器缺陷修复**：无 `@Mod` 的“捆绑 jar”（aeronautics）此前被整体跳过，其 `META-INF/jarjar`
   内嵌模组（simulated）不会加载；现在保留容器并继续发现内嵌 jar。
-- 隔离 **Sinytra Connector / Forgified Fabric API**（自带 Fabric Loader API，与 Puzzle shim 冲突）。
+- 隔离 **Sinytra Connector / Forgified Fabric API**（自带 Fabric Loader API，与 Minecraft Puzzle shim 冲突）。
 - 批补：`ModConfigSpec.defineEnum(…, T...)`、`defineList(Supplier…)`、`defineListAllowEmpty`、
   `BaseFlowingFluid$Properties(Supplier×3)`、`ModLoadingException`、`IBlockExtension`、
   `EntityAttributeModificationEvent`、`LevelTickEvent.Pre/Post`、`FMLLoader.getLoadingModList`、
@@ -2694,7 +2694,7 @@ RIR：4/4 PASS（mod-integrity 基线随新增模组更新）
     `TicketHelper`/`RegisterTicketControllersEvent`、`IBlockEntityExtension`；
   - `LootContextParamSets.register` 可见性开放（Lodestone）。
 - **Aether 隔离并记录外部原因**：依赖 NeoForge 的 **enum extension**（`Rarity` 扩展常量
-  `AETHER_LOOT`），Puzzle 暂未实现该特性；已加入 `matrix/quarantine.txt`。
+  `AETHER_LOOT`），Minecraft Puzzle 暂未实现该特性；已加入 `matrix/quarantine.txt`。
 
 ```
 服务端：booted=True, loaded=322, failed=0
@@ -2899,7 +2899,7 @@ RIR：4/4 PASS（mod-integrity 随新增模组更新）
 | `Quark` / `Zeta` | 需要逐个实现约 80 个 NeoForge API/事件语义 |
 | `Cobblemon` | KotlinForForge 容器需要完整 `ModFileScanData`/容器元数据 |
 | `ModernUI` | 强客户端渲染框架，服务端构建仍访问 `Minecraft` 实例 |
-| `connector` / `forgified-fabric-api` | 自带 Fabric Loader API，与 Puzzle shim 冲突 |
+| `connector` / `forgified-fabric-api` | 自带 Fabric Loader API，与 Minecraft Puzzle shim 冲突 |
 
 以上均记录在 `matrix/quarantine.txt` 与本文档；矩阵内**可修复失败为 0**。
 
@@ -3142,7 +3142,7 @@ mechanicals 1、ftblibrary 1）。未解析 holder 仅 aether 的 entity_type �
 **门禁**：matrix server/client **366/0**、issues **0**、RIR **11/11**、`dist/Puzzle-0.1.0.zip` **11238 KiB**。
 
 **已知限制**：`AbstractMinecart$Type.RAILWAY_WORKBENCH` 由 railways 的 mixin 在 `<clinit>` 追加枚举常量，
-Puzzle 不跑 mixin，因此该常量缺失（该监听器失败，其余 railways 功能正常）；BOP/注册表行内 `Error` 中断导致
+Minecraft Puzzle 不跑 mixin，因此该常量缺失（该监听器失败，其余 railways 功能正常）；BOP/注册表行内 `Error` 中断导致
 个别模组页为空（占位填充兜底）。
 
 ## 第 54 轮：注册语句归一化与注册顺序回正
@@ -3187,7 +3187,7 @@ dynamictrees 的 `NeoForgeModFileContainer` 使用 `Optional.of(modFile.findReso
 
 GlichCore 这类多加载器库把公共 helper 写成**桩**：
 `BlockHelper.registerTillable` 的整个方法体就是 `new UnsupportedOperationException(); athrow`，
-真实实现由 mixin 覆盖（`glitchcore/neoforge/mixin/impl/MixinBlockHelper`）。Puzzle 不跑 mixin，
+真实实现由 mixin 覆盖（`glitchcore/neoforge/mixin/impl/MixinBlockHelper`）。Minecraft Puzzle 不跑 mixin，
 BOP 的 `ModVanillaCompat.setup` 调用时抛 UOE，打断 GlichCore 的注册器链。
 
 新增 `src/main/java/dev/puzzle/compat/MixinStubCompat.java`：
@@ -3215,14 +3215,14 @@ Create 的 `Lazy<Block>` BE 构建时序。
 2. **启动末尾统一重试**：把失败的 listener 留到全部注册表触发后重投 —— 会重复执行 registrate
    的 `Registration.register`，第二次报 `BlockSetType` 类重复注册错误（副作用），不可用。
 
-结论：注册回调的跨模组时序属于 NeoForge「依赖顺序由装载顺序决定」的固有约束，Puzzle 不做通用重投。
+结论：注册回调的跨模组时序属于 NeoForge「依赖顺序由装载顺序决定」的固有约束，Minecraft Puzzle 不做通用重投。
 剩余 5 条 listener 失败（Polymorph/railways/Accessories/minecart 枚举/Create BE）记录为已知边界。
 
 **门禁**：matrix server/client **366/0**、RIR **11/11**、`dist/Puzzle-0.1.0.zip` 可发布。
 
 ## 第 58 轮：mixin 接口注入（实体渲染强转链）
 
-Changed 的 `LatexDeer` 等实体渲染时由 `AnimationContainer.getForEntity` 强转为 `ClientLivingEntityExtender`。该接口由模组 mixin（`@Mixin(LivingEntity.class) class ClientLivingEntityMixin implements ClientLivingEntityExtender`）注入，Puzzle 没有 mixin 运行时，所以强转必然失败。
+Changed 的 `LatexDeer` 等实体渲染时由 `AnimationContainer.getForEntity` 强转为 `ClientLivingEntityExtender`。该接口由模组 mixin（`@Mixin(LivingEntity.class) class ClientLivingEntityMixin implements ClientLivingEntityExtender`）注入，Minecraft Puzzle 没有 mixin 运行时，所以强转必然失败。
 
 机制级修法（`dev.puzzle.compat`）：
 
@@ -3250,7 +3250,7 @@ Changed 的 `LatexDeer` 等实体渲染时由 `AnimationContainer.getForEntity` 
 
 ## 第 61 轮：mixin 字段初始化的重放边界
 
-- Changed 实体渲染崩溃 `NullPointerException`（`LivingEntity.getAccessorySlots` → `Optional.of(null)`）根因：mixin 字段 `LivingEntityMixin.accessorySlots` 的初始化写在 mixin 自己的构造器里（`new AccessorySlots((LivingEntity) this)`），真实 mixin 引擎会把这段代码合并进目标构造器，Puzzle 只复制字段/方法时这段初始化丢失。
+- Changed 实体渲染崩溃 `NullPointerException`（`LivingEntity.getAccessorySlots` → `Optional.of(null)`）根因：mixin 字段 `LivingEntityMixin.accessorySlots` 的初始化写在 mixin 自己的构造器里（`new AccessorySlots((LivingEntity) this)`），真实 mixin 引擎会把这段代码合并进目标构造器，Minecraft Puzzle 只复制字段/方法时这段初始化丢失。
 - 修法：`MixinInterfaceInjection.copyFieldInitializers` 从 mixin `<init>` 中提取「`ALOAD 0` 起始、单个 `PUTFIELD` 结尾」的直线表达式，重映射 owner 后插入目标每个构造器的 super 调用之后。
 - 安全性收敛（连续三次实测回归后收紧）：只允许不含外部局部变量（`var != 0`）、不读 `this` 字段（`GETFIELD`）、不含 `invokedynamic`（lambda 实现方法在 mixin 里，重映射后会 `NoSuchMethodError`，实测炸在 `ModelManager.lambda$new$0`）的表达式；不满足就跳过该字段初始化。
 - 验证：server 366/0 (53.9s)、client 366/0 (89.2s)。
@@ -3299,7 +3299,7 @@ Changed 的 `LatexDeer` 等实体渲染时由 `AnimationContainer.getForEntity` 
 
 ## 第 55 轮：CCA 组件容器按需创建（幻形者诅咒形态可读写）
 
-- 现象：SSC 的 `FormUtils.getPlayerForm` 在 `ComponentKey.get(...)` 抛 NPE——CCA 的 `ComponentProvider.getComponentContainer()` 返回 null（容器由 mixin 注入构造器，Puzzle 不跑 mixin）。
+- 现象：SSC 的 `FormUtils.getPlayerForm` 在 `ComponentKey.get(...)` 抛 NPE——CCA 的 `ComponentProvider.getComponentContainer()` 返回 null（容器由 mixin 注入构造器，Minecraft Puzzle 不跑 mixin）。
 - 修复：`src/main/java/dev/puzzle/compat/CcaContainerCompat.java` 注入 `ComponentKey.get/getNullable` 头部，容器为 null 时经 `CardinalEntityInternals.createEntityComponentContainer(Entity)` 创建并反射写回目标类的 `ComponentContainer` 字段（机制级，适用于所有 CCA 模组）。
 - 验证：探针 `-Dpuzzle.debug.formprobe=true` 读到 `shape-shifter-curse:original_before_enable`；配合 `-Dpuzzle.debug.formmode=api` 可经 `FormUtils.setForm` 写入 `shape-shifter-curse:axolotl_0`。
 - 命令语法：`/shape_shifter_curse set_form <target> <form>`（`EntityArgument` + `FormArgumentType`，由 javap 确认）。
@@ -3464,7 +3464,7 @@ Changed 的 `LatexDeer` 等实体渲染时由 `AnimationContainer.getForEntity` 
 - 下一轮：用 `only=` 分组二分（changed/shape-shifter、aether/create、iris/sodium/modernfix、fabric-api 系列…）找出"毒配置"，逐类修复（refmap 映射、modlauncher 类 shim、@Pseudo/目标缺失），让全量配置不再互相污染。
 
 ## 第 113 轮：mixin 全量应用的根因与突破（0 → 346 个 MC 类被改写）
-- 真根因：多个 NeoForge mixin 插件（Embeddium、chat_heads、create_connected…）在配置选择/准备期调用 `cpw.mods.modlauncher.*`、`net.neoforged.fml.loading.FMLLoader.getLoadingModList()`、`LoadingModList.get()/hasErrors()/getModFileById()` 等；这些类在 Puzzle 里缺失 → 插件抛 `NoClassDefFoundError/NoSuchMethodError` → Mixin 环境进入 errorState，**全量 402 配置下所有类静默跳过**（`only=` 分组时避开这些插件才生效）。
+- 真根因：多个 NeoForge mixin 插件（Embeddium、chat_heads、create_connected…）在配置选择/准备期调用 `cpw.mods.modlauncher.*`、`net.neoforged.fml.loading.FMLLoader.getLoadingModList()`、`LoadingModList.get()/hasErrors()/getModFileById()` 等；这些类在 Minecraft Puzzle 里缺失 → 插件抛 `NoClassDefFoundError/NoSuchMethodError` → Mixin 环境进入 errorState，**全量 402 配置下所有类静默跳过**（`only=` 分组时避开这些插件才生效）。
 - 机制修复（shim 补齐，全部是 NeoForge 公共 API 面）：
   - `cpw.mods.modlauncher.Launcher`（`INSTANCE`、`findLayerManager()` 返回 empty）+ `cpw.mods.modlauncher.api.IModuleLayerManager`（`Layer.GAME/PLUGIN/SERVICE`）；
   - `net.neoforged.fml.loading.FMLLoader`（`getDist()` 读 `FMLEnvironment.dist`、`isProduction()`、`setModIds()`/`modIds()`、`getLoadingModList()`）；

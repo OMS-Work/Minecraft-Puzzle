@@ -1,9 +1,9 @@
 # SCL（Sky Craft Launcher）接入
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
-Puzzle 作为 SCL 的加载器选项（Beta）接入。SCL 负责账户、版本/资源/库管理；
-Puzzle 负责游戏 JVM 构建、去混淆与模组加载。
+Minecraft Puzzle 作为 SCL 的加载器选项（Beta）接入。SCL 负责账户、版本/资源/库管理；
+Minecraft Puzzle 负责游戏 JVM 构建、去混淆与模组加载。
 
 ## 契约
 
@@ -23,9 +23,9 @@ python3 <Puzzle>/tools/scl_launch.py \
 - 实例目录会被用作游戏目录（`--game-dir`），`<instance>/mods` 为模组目录。
 - 脚本选择 JDK（`--java` > `PUZZLE_JAVA_HOME`/`JAVA_HOME` > 已安装的最高 JDK ≥ 21），
   透传游戏日志到 stdout，退出码即游戏退出码。
-- 首次启动时 Puzzle 会在 `<instance>/.puzzle` 生成去混淆缓存与映射。
+- 首次启动时 Minecraft Puzzle 会在 `<instance>/.puzzle` 生成去混淆缓存与映射。
 
-## Puzzle 侧改动
+## Minecraft Puzzle 侧改动
 
 - `dev.puzzle.launch.Launch` 新增外部启动器布局参数：
   `--version-json`、`--client-jar`、`--libraries-dir`、`--assets-dir`
@@ -45,14 +45,14 @@ SCL 侧接入点：`src/renderer/src/App.tsx`（加载器选择弹窗）、`src/
 
 ## SCL 侧实际接入（MVP）
 
-- 加载器选项：`1.21.1` 的“安装此版本 → 加载器”弹窗中新增 **Puzzle（Beta）**，
+- 加载器选项：`1.21.1` 的“安装此版本 → 加载器”弹窗中新增 **Minecraft Puzzle（Beta）**，
   仅当目标版本为 `1.21.1` 时可用。
 - 版本 id：`1.21.1-puzzle`；版本目录写入 `scl-loader.json`：
   `{ "loader": "puzzle", "gameVersion": "1.21.1", "versionId": "1.21.1-puzzle" }`。
 - IPC：`puzzle:install`（preload `window.scl.installPuzzle(mc)`）；启动复用 `launch:start`。
 - 启动参数：SCL 传 `--root/--instance/--version-id/--username/--uuid/--token/--user-type/--java/
   --puzzle-home`，并把 `config.maxMemory/minMemory`、`config.jvmArgs` 转成 `--jvm-arg`。
-- 账号：通过 `--username/--uuid/--access-token/--user-type` 传给 Puzzle，由 `Launch` 统一
+- 账号：通过 `--username/--uuid/--access-token/--user-type` 传给 Minecraft Puzzle，由 `Launch` 统一
   替换版本 JSON 中的账号占位符（包装器不再直接拼这些游戏参数，避免 joptsimple 重复参数）。
 - 停止游戏：SCL 对 wrapper 发 SIGTERM；`scl_launch.py` 转发给游戏 JVM，
   `Launch` 的 shutdown hook 再终止 stage-2 JVM。退出码 130/143 在 SCL 中视为用户停止，
@@ -62,7 +62,7 @@ SCL 侧接入点：`src/renderer/src/App.tsx`（加载器选择弹窗）、`src/
 
 ## 实例目录
 
-Puzzle 版本使用 SCL 的隔离实例布局：
+Minecraft Puzzle 版本使用 SCL 的隔离实例布局：
 
 ```
 versions/1.21.1-puzzle/

@@ -1,4 +1,4 @@
-# Puzzle
+# Minecraft Puzzle
 
 **一个从零实现的 Minecraft 1.21.1 模组加载器**，目标是在内核里原生承载三种生态（Fabric / Forge / NeoForge）
 以及自己的模组格式，而不是"在别人的加载器上打补丁"。
@@ -7,7 +7,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/logo/puzzle-logo-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/logo/puzzle-logo-light.png">
-    <img src="docs/logo/puzzle-logo-light.png" alt="Puzzle logo — Minecraft 1.21.1 mod loader" width="860">
+    <img src="docs/logo/puzzle-logo-light.png" alt="Minecraft Puzzle logo — Minecraft 1.21.1 mod loader" width="860">
   </picture>
 </p>
 
@@ -16,8 +16,8 @@
 ![license](https://img.shields.io/badge/license-AGPL--3.0--or--later%20%2B%20Commercial-blue) ![status](https://img.shields.io/badge/status-WIP%20%2F%20incomplete-red)
 
 > ⚠️ **未完成（Work in Progress）/ 实验性项目 —— 请勿用于日常游玩。**
-> Puzzle 目前只是早期原型：能加载一部分模组、能进入游戏并完成少量真实操作，但仍有大量已知失败与未实现功能。
-> 这份 README 里的任何"通过"都只是当前开发快照，不代表 Puzzle 已经做好。
+> Minecraft Puzzle 目前只是早期原型：能加载一部分模组、能进入游戏并完成少量真实操作，但仍有大量已知失败与未实现功能。
+> 这份 README 里的任何"通过"都只是当前开发快照，不代表 Minecraft Puzzle 已经做好。
 
 > 版本 0.1.0（开发中）。服务端与客户端都在真实 1.21.1 上做过冒烟验证：Fabric / NeoForge 模组可加载、注册、
 > 收发 payload，部分模组内容可渲染与交互。Forge 仍是"识别 + 解释"。
@@ -34,22 +34,22 @@ RIR 参考镜像：11/11 PASS；`./pdt issues`：0
 ```
 
 - **未完成**：矩阵只覆盖抽样模组，不能代表所有整合包；真实整合包仍有可见失败项，也没有做过长时间游玩验证。
-- 模组文件全程未修改（`mod-integrity` 用 SHA-256 校验）；Puzzle 不打包、不分发任何模组或游戏文件。
+- 模组文件全程未修改（`mod-integrity` 用 SHA-256 校验）；Minecraft Puzzle 不打包、不分发任何模组或游戏文件。
 - JDK 21 为默认运行时；遇到高版本类会在日志打印 `JDK VERSION MISMATCH` 与修复方式。
 - 安装、构建、验证与已知限制见 [发布说明](docs/RELEASE.md)；开发过程记录见 [docs/PROGRESS.md](docs/PROGRESS.md)、[docs/MATRIX.md](docs/MATRIX.md)。
 - **开发者/接手者请先读 [docs/HANDOVER.md](docs/HANDOVER.md)**：当前进度、未决问题、调试开关、验证命令与踩坑清单。
 
 ## 支持开发（爱发电）
 
-Puzzle 是个人独立项目，调试、回归与打包的算力开销不小。如果它帮到了你，欢迎通过爱发电支持：
+Minecraft Puzzle 是个人独立项目，调试、回归与打包的算力开销不小。如果它帮到了你，欢迎通过爱发电支持：
 
 **https://ifdian.net/a/PuzzleMC**
 
 - 档位：￥6/月「关注支持」、￥30/月「同行者」、￥100/月「共筑者」，以及自选金额（单次）。
-- 赞助是**自愿支持，不是购买服务**：不包含 Minecraft 本体、资源或任何模组文件，Puzzle 不打包、不分发模组。
+- 赞助是**自愿支持，不是购买服务**：不包含 Minecraft 本体、资源或任何模组文件，Minecraft Puzzle 不打包、不分发模组。
 - 赞助不改变开源许可（见下方「许可」），也不代表转让所有权。
 - 赞助者名单与说明见 [docs/SPONSORS.md](docs/SPONSORS.md)；爱发电页面文案与素材见 [docs/afdian/PAGE.md](docs/afdian/PAGE.md)。
-- Puzzle 与 Mojang / Microsoft 无任何关联，需要自备正版 Minecraft 1.21.1。
+- Minecraft Puzzle 与 Mojang / Microsoft 无任何关联，需要自备正版 Minecraft 1.21.1。
 
 ## 开发工具（PDT）
 
@@ -78,15 +78,15 @@ RIR 是独立组件，用法见 [docs/REFERENCE.md](docs/REFERENCE.md)，不从 
 
 | 生态 | 识别 | 元数据 | 字节码重映射 | 入口点分发 | API 层 | 结论 |
 |---|---|---|---|---|---|---|
-| **Puzzle 原生** | ✅ | ✅ | — | ✅ | ✅ | 完整可用 |
+| **Minecraft Puzzle 原生** | ✅ | ✅ | — | ✅ | ✅ | 完整可用 |
 | **Fabric** | ✅ | ✅ | ✅ intermediary → Mojmap | ✅ | ✅ loader + lifecycle + registry + 网络收发 | AppleSkin 可完整初始化，payload 可收发 |
 | **NeoForge** | ✅ | ✅ | 不需要（同为 Mojmap） | ✅（`@Mod` + 事件） | ✅ 事件总线 + DeferredRegister（物品真实注册） | 只做注册与事件的模组已可运行 |
 | **Forge** | ✅ | 部分 | SRG / 补丁差异 | ❌ | ❌ | 识别并给出原因，不加载 |
 
 为什么 NeoForge / Forge 停在"识别"：它们不是"格式问题"，而是**API 表面问题**。
-NeoForge 模组的每一行 `net.neoforged.*` 调用都需要 Puzzle 提供一个同语义的实现（事件总线、注册表、
+NeoForge 模组的每一行 `net.neoforged.*` 调用都需要 Minecraft Puzzle 提供一个同语义的实现（事件总线、注册表、
 数据组件、网络 payload），Forge 还额外叠加自己的补丁与 SRG 历史包袱。这是按模块推进的工程，
-不是一次适配能解决的。**Puzzle 的适配器层就是为这件事留的接口**：每个生态一个 `ModAdapter`，
+不是一次适配能解决的。**Minecraft Puzzle 的适配器层就是为这件事留的接口**：每个生态一个 `ModAdapter`，
 互不污染，先做的先上。
 
 ## 架构
@@ -133,7 +133,7 @@ NeoForge 模组的每一行 `net.neoforged.*` 调用都需要 Puzzle 提供一�
 
 需要 JDK 21，以及一个装好 1.21.1 的启动器目录（默认读 Modrinth App 的 `meta`）。
 
-> 首次构建需要一份去混淆的 1.21.1 游戏 jar：Puzzle 会优先读取
+> 首次构建需要一份去混淆的 1.21.1 游戏 jar：Minecraft Puzzle 会优先读取
 > `$PUZZLE_META/.puzzle/game/minecraft-1.21.1-mojmap.jar`；没有时请先启动一次服务端/客户端生成（见 `build.sh` 提示与 [docs/RELEASE.md](docs/RELEASE.md)）。
 > 仓库**不包含**模组矩阵的测试数据（`matrix/`）、游戏本体或任何模组文件。
 
@@ -148,7 +148,7 @@ NeoForge 模组的每一行 `net.neoforged.*` 调用都需要 Puzzle 提供一�
 PUZZLE_META=/path/to/meta ./puzzle ...                           # 指定启动器元数据（变量名沿用旧名）
 ```
 
-## 写一个 Puzzle 原生模组
+## 写一个 Minecraft Puzzle 原生模组
 
 `META-INF/puzzle.mod.json`：
 
@@ -203,7 +203,7 @@ tools/        矩阵抓取、兼容性扫描、RIR 检查、打包、devkit 冒�
 
 ## 已知问题 / 未完成（明确清单）
 
-> 这一节不"美化"：Puzzle 目前**没做好**，下面都是已知的坑。
+> 这一节不"美化"：Minecraft Puzzle 目前**没做好**，下面都是已知的坑。
 
 - **Forge 生态未实现**：只做识别与解释，不加载。
 - **NeoForge API 覆盖不完整**：真实整合包实测仍有 4 个模组初始化失败（balm、moonlight、mousetweaks、modernfix）、
@@ -220,7 +220,7 @@ tools/        矩阵抓取、兼容性扫描、RIR 检查、打包、devkit 冒�
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/logo/puzzle-logo-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/logo/puzzle-logo-light.png">
-    <img src="docs/logo/puzzle-logo-light.png" alt="Puzzle logo" width="860">
+    <img src="docs/logo/puzzle-logo-light.png" alt="Minecraft Puzzle logo" width="860">
   </picture>
 </p>
 
@@ -236,7 +236,7 @@ tools/        矩阵抓取、兼容性扫描、RIR 检查、打包、devkit 冒�
 
 **Copyright (C) 2026 OMS Work!**
 
-Puzzle 采用 **AGPL-3.0-or-later + 商业双许可**（dual licensing）：
+Minecraft Puzzle 采用 **AGPL-3.0-or-later + 商业双许可**（dual licensing）：
 
 - **开源许可**：[GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0-or-later）。可自由使用、修改、分发；
   分发或通过网络提供服务时，须按 AGPL-3.0 公开对应源码并保留版权/许可声明。
@@ -244,7 +244,7 @@ Puzzle 采用 **AGPL-3.0-or-later + 商业双许可**（dual licensing）：
   条款与联系方式见 [COMMERCIAL.md](COMMERCIAL.md)。未取得书面商业授权前，不授予 AGPL 例外。
 - `libs/` 下第三方库遵循各自许可（见 [NOTICE.md](NOTICE.md)）；商业许可不包含第三方组件的再许可。
 - Mojang 映射、Minecraft 本体/资源与任何模组文件均不随本项目分发，运行时下载/缓存或由用户自备。
-- Puzzle 与 Mojang / Microsoft 无任何关联。
+- Minecraft Puzzle 与 Mojang / Microsoft 无任何关联。
 - 赞助（爱发电）是自愿支持，不是商业许可，也不改变开源许可。
 - 项目名称、Logo 与宣传素材（`docs/logo/`）版权归 OMS Work! 所有，随项目按 AGPL-3.0-or-later 提供。
 
@@ -268,7 +268,7 @@ python3 tools/reference_check.py --update   # 改动后重建基线
 
 ## 兼容性现状（离线体检）
 
-`tools/compat_scan.py` 直接扫描 mods 目录，统计每个 jar 引用了多少 Puzzle 尚未提供的 API：
+`tools/compat_scan.py` 直接扫描 mods 目录，统计每个 jar 引用了多少 Minecraft Puzzle 尚未提供的 API：
 
 ```bash
 python3 tools/compat_scan.py "/path/to/mods"

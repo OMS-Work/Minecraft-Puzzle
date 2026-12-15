@@ -1,6 +1,6 @@
 # 路线图
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
 ## M0 — 内核（已完成）
 
@@ -25,7 +25,7 @@
 
 - [ ] `net.fabricmc.loader.api` 补全（`ModContainer` / `ModMetadata` / `MappingResolver`）
 - [ ] 模块优先级：lifecycle-events → registry-sync → networking → rendering → key-binding
-- [ ] 事件桥接到 Puzzle 自己的 `EventBus`（而不是直接暴露 MC 内部）
+- [ ] 事件桥接到 Minecraft Puzzle 自己的 `EventBus`（而不是直接暴露 MC 内部）
 - [ ] 验收：AppleSkin 这类依赖少量 API 的模组能完整初始化
 
 ## M3 — NeoForge API 层

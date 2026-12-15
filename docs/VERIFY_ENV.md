@@ -1,8 +1,8 @@
-# 验证环境要求（Puzzle）
+# 验证环境要求（Minecraft Puzzle）
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
-Puzzle 的矩阵/参考套件会同时启动 388 模组的服务端与客户端，对磁盘 IO 极其敏感。
+Minecraft Puzzle 的矩阵/参考套件会同时启动 388 模组的服务端与客户端，对磁盘 IO 极其敏感。
 项目当前位于 iCloud 同步目录（`~/Documents/Puzzle`），在 macOS 上会与
 `fileproviderd` / `bird` / Spotlight 抢 IO，导致启动时间从 ~35s 恶化到 900s+，
 RIR 的固定阈值（image 128s、matrix 300s 等）会被判超时失败。

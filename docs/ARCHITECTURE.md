@@ -1,6 +1,6 @@
 # 架构
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
 ## 两阶段启动
 
@@ -129,7 +129,7 @@ record ModDescriptor(String id, String version, String name, Platform platform, 
 
 | 生态 | 注册入口 | 事件 | 网络 |
 |---|---|---|---|
-| Puzzle | 自己的 `Loader` | 自己的 `EventBus` | 未实现 |
+| Minecraft Puzzle | 自己的 `Loader` | 自己的 `EventBus` | 未实现 |
 | Fabric | `Registry` + Fabric API | `ServerTickEvents` 等 | `PayloadTypeRegistry` |
 | NeoForge | `DeferredRegister` | `IEventBus` | `RegisterPayloadHandlersEvent` |
 | Forge | `DeferredRegister` + `EventBus` | `@SubscribeEvent` | `SimpleChannel` |

@@ -1,6 +1,6 @@
 # 进度记录
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
 ## 2026-10-31 · M1 Mixin 引擎（可用）
 
@@ -19,7 +19,7 @@
 ### 接入方式
 
 - `PuzzleMixinService`：实现 `IMixinService` + `IClassProvider` + `IClassBytecodeProvider` +
-  `IClassTracker` + `ITransformerProvider`，类字节来自 Puzzle 的 `GameClassLoader`。
+  `IClassTracker` + `ITransformerProvider`，类字节来自 Minecraft Puzzle 的 `GameClassLoader`。
 - `PuzzleGlobalPropertyService`：Mixin 需要的全局属性服务（`META-INF/services` 注册）。
 - `PuzzleMixinBootstrap`：`mixin.bootstrapService` 指向它。
 - `MixinEngine.start()`：设置系统属性 → `MixinBootstrap.init()` → `Mixins.addConfiguration(...)` →
@@ -36,7 +36,7 @@
 
 ### 遗留
 
-- 日志有 `Initialising mixin subsystem after game pre-init phase!`：Puzzle 直接以 `DEFAULT` 阶段初始化，
+- 日志有 `Initialising mixin subsystem after game pre-init phase!`：Minecraft Puzzle 直接以 `DEFAULT` 阶段初始化，
   没有 launch plugin 推进 PREINIT → INIT → DEFAULT。当前可用，但不是标准姿势。
 - 配置里 `compatibilityLevel: JAVA_21` 会触发 "maximum supported (JAVA_13)" 警告（不影响应用）。
 - Fabric 模组的 mixin 还不能用：注解里是 Yarn 名，需要 refmap → intermediary → Mojmap 的改写。
@@ -83,9 +83,9 @@ AppleSkin 的 3 个 mixin 配置全部加载并应用，0 注入错误，`refmap
    重映射后增加一遍 ASM 清理：把残留的 `method_*`/`field_*` 用全局唯一名索引映射。
 2. **Fabric API 网络 shim**：`PayloadTypeRegistry`（`playS2C/playC2S/register`）与
    `ServerPlayNetworking.send`（no-op）。注册被接受，数据不真正发送——文档里如实标注。
-3. **shim 的类加载位置**：shim 在 Puzzle 自己的 jar 里，但引用了 Minecraft 类型，必须由
+3. **shim 的类加载位置**：shim 在 Minecraft Puzzle 自己的 jar 里，但引用了 Minecraft 类型，必须由
    **游戏类加载器**定义（否则 `ClassNotFoundException: CustomPacketPayload$TypeAndCodec`）。
-   于是 `net.fabricmc.fabric.*` 走子优先并加载自 Puzzle jar；`net.fabricmc.api.*` 仍父优先，
+   于是 `net.fabricmc.fabric.*` 走子优先并加载自 Minecraft Puzzle jar；`net.fabricmc.api.*` 仍父优先，
    保证 `instanceof ModInitializer` 的类身份一致。
 
 ### 现状
@@ -119,7 +119,7 @@ Done (1.028s)
   `NeoForge.EVENT_BUS`、`ServerStartedEvent`、`DeferredRegister`/`DeferredItem`。
 - 适配器解析 `neoforge.mods.toml` 并用 ASM 找 `@Mod` 类；NeoForge 模组不需要重映射（同为 Mojmap）。
 - 事件通路打通：内部生命周期桥 → `NeoForge.EVENT_BUS` → `ServerStartedEvent`。
-- **注册未落地**：原版在 `Bootstrap.bootStrap()` 里冻结注册表，而 Puzzle 没有注册表事件注入点；
+- **注册未落地**：原版在 `Bootstrap.bootStrap()` 里冻结注册表，而 Minecraft Puzzle 没有注册表事件注入点；
   目前条目"排队并记录"，不假装成功。真正的注册需要 mixin 到 `Bootstrap` 的冻结前时机（下一步）。
 - 踩坑：在冻结前碰 `BuiltInRegistries` 会让类初始化失败并被 JVM 永久标记为错误，
   连带把服务端启动搞崩——所以现在完全不触碰注册表，只排队。
@@ -172,7 +172,7 @@ JIJ CHECK PASSED
 - 给 `Registry.register` 加了 HEAD 注入，在未 bootstrap 时排队、冻结前回放。
 - 但 Fabric 模组在 `onInitialize` 里创建 `new Item(...)` 时**就会触碰 `game_event` 注册表**，
   早于我们注入的 `Registry.register`，直接抛 "Not bootstrapped"。
-- 根因：Puzzle 在 `Bootstrap.bootStrap()` 之前跑模组初始化；Fabric 是在 bootstrap 之后跑，
+- 根因：Minecraft Puzzle 在 `Bootstrap.bootStrap()` 之前跑模组初始化；Fabric 是在 bootstrap 之后跑，
   并且给注册表打了"允许晚注册"的补丁。
 - 结论/下一步：要么把模组初始化挪进 bootstrap 窗口，要么给 `MappedRegistry` 打允许晚注册的补丁。
   这两条都需要动初始化顺序，放到下一轮，先保证现有链路不回归（本轮已验证：NeoForge 注册、FabDemo 事件、
@@ -264,7 +264,7 @@ Done (1.006s)
 `ClassCastException: ... cannot be cast to DiscardedPayload`。**这也是为什么必须给 codec 打补丁。**
 
 本轮实现：
-- `WrappedPayloadCodec`：先查 Puzzle 注册表，命中则写 id + 用模组的 codec 编码；否则委托原版。
+- `WrappedPayloadCodec`：先查 Minecraft Puzzle 注册表，命中则写 id + 用模组的 codec 编码；否则委托原版。
 - `PayloadCodecMixin`：在 `ClientboundCustomPayloadPacket.<clinit>` 的 TAIL 替换 `GAMEPLAY_STREAM_CODEC`。
 - `PayloadChannel` 现在按 `ResourceLocation` 暴露 codec。
 

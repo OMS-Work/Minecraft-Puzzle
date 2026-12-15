@@ -1,8 +1,8 @@
 # AUTO Puzzle
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
-AUTO Puzzle is Puzzle's built-in, fully local automation agent. It lives next to the other developer
+AUTO Puzzle is Minecraft Puzzle's built-in, fully local automation agent. It lives next to the other developer
 tools and drives the real client the same way a player does: vanilla input keys, the normal game mode
 calls, no packet tricks and no server plugin.
 

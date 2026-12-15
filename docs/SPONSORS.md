@@ -1,8 +1,8 @@
-# 支持 Puzzle
+# 支持 Minecraft Puzzle
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
-Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核直接承载 Fabric / NeoForge 模组生态，
+Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核直接承载 Fabric / NeoForge 模组生态，
 不修改模组文件，目标是让不同来源的模组住在同一个实例里。
 
 ## 赞助入口
@@ -10,7 +10,7 @@ Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核直接�
 **爱发电：<https://ifdian.net/a/PuzzleMC>**
 
 赞助用于覆盖开发与验证的算力、测试机时间与打包下载开销。它是**自愿支持**，不是购买服务，
-不包含 Minecraft 本体/资源或任何模组文件（Puzzle 不打包、不分发模组），也不改变项目的开源许可。
+不包含 Minecraft 本体/资源或任何模组文件（Minecraft Puzzle 不打包、不分发模组），也不改变项目的开源许可。
 
 ## 档位
 
@@ -34,14 +34,14 @@ Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核直接�
 
 ## 常见问题
 
-**Q：这是购买 Puzzle 吗？**
+**Q：这是购买 Minecraft Puzzle 吗？**
 A：不是。这是自愿赞助，不构成购买或服务合同，也不承诺具体交付时间。
 
 **Q：赞助会得到模组整合包或游戏本体吗？**
-A：不会。Puzzle 不打包、不分发任何模组文件与 Minecraft 本体/资源；你需要自备正版游戏和自己的模组目录。
+A：不会。Minecraft Puzzle 不打包、不分发任何模组文件与 Minecraft 本体/资源；你需要自备正版游戏和自己的模组目录。
 
-**Q：Puzzle 是什么许可？**
-A：Puzzle 采用 **AGPL-3.0-or-later + 商业双许可**（Copyright (C) 2026 OMS Work!），详见 README「许可」、`LICENSE` 与 `COMMERCIAL.md`。赞助只是自愿支持，与许可无关，不会改变开源许可，也不是商业许可。
+**Q：Minecraft Puzzle 是什么许可？**
+A：Minecraft Puzzle 采用 **AGPL-3.0-or-later + 商业双许可**（Copyright (C) 2026 OMS Work!），详见 README「许可」、`LICENSE` 与 `COMMERCIAL.md`。赞助只是自愿支持，与许可无关，不会改变开源许可，也不是商业许可。
 
 **Q：可以退款 / 开发票吗？**
 A：按爱发电平台规则处理；如需发票请以平台支持为准。

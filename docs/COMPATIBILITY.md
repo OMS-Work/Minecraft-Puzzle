@@ -1,12 +1,12 @@
 # 兼容性体检（离线）
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
 `tools/compat_scan.py` 不启动游戏，直接扫描任意 mods 目录：
 
 - 按元数据识别生态（`fabric.mod.json` / `neoforge.mods.toml` / `mods.toml`）；
 - 抽取每个 class 对 `net/neoforged/`、`net/minecraftforge/`、`net/fabricmc/` 的引用；
-- 与 Puzzle 实际提供的类集合（`build/puzzle.jar` + 反混淆后的游戏 jar）比对，统计缺失。
+- 与 Minecraft Puzzle 实际提供的类集合（`build/puzzle.jar` + 反混淆后的游戏 jar）比对，统计缺失。
 
 ```bash
 python3 tools/compat_scan.py "/path/to/mods"
@@ -53,12 +53,12 @@ python3 tools/compat_scan.py "/path/to/mods" --max-missing=35000
 ## 结论（必须直说）
 
 **"任何 mod 都能跑"不成立**，这份扫描就是证据：92 个 jar 里只有 6 个没有缺失 API 引用。
-当前 Puzzle 的 NeoForge 层只覆盖 `@Mod`、事件总线、`DeferredRegister`；真实整合包里常见的
+当前 Minecraft Puzzle 的 NeoForge 层只覆盖 `@Mod`、事件总线、`DeferredRegister`；真实整合包里常见的
 `DeferredHolder`、`FluidStack`、`ModConfigSpec`、`IItemHandler`、Capability 都还没有实现。
 
 因此现阶段的可运行范围是：
 
-- **Puzzle 原生模组**：完整；
+- **Minecraft Puzzle 原生模组**：完整；
 - **Fabric 模组**：loader / lifecycle / 网络 / 注册表可用；Fabric API 的渲染、按键、Transfer 等模块缺失；
 - **NeoForge 模组**：只覆盖"注册 + 事件"的最小面；大型模组会在链接期失败；
 - **Forge 模组**：仅识别，不加载。

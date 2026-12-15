@@ -7,7 +7,7 @@
 
 | 字段 | 填写内容 |
 |---|---|
-| 项目名 | `Puzzle` |
+| 项目名 | `Minecraft Puzzle` |
 | 头像 | `assets/avatar.png` |
 | 封面 | `assets/cover.png` |
 | 一句话简介（短） | `从零实现的 Minecraft 1.21.1 模组加载器` |
@@ -16,13 +16,13 @@
 
 ## 2. 项目详细介绍（贴到「项目介绍」）
 
-Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。
+Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。
 
 它不在 Fabric / NeoForge / Forge 之上打补丁，而是在内核里直接承载 Fabric、NeoForge 两种模组生态，并支持自己的模组格式——因此可以在同一个实例里同时运行 Fabric 与 NeoForge 模组，且不修改任何模组文件。
 
 > 开源仓库（GitHub）：<https://github.com/SodiumMC/Puzzle>（**未完成 WIP / 实验性**；AGPL-3.0-or-later + 商业双许可，Copyright (C) 2026 OMS Work!）。
 
-> ⚠️ **注意：Puzzle 目前尚未完成（WIP），仅供学习、研究与测试，请勿用于日常游玩。** 真实整合包仍存在多项已知失败（详见仓库 README 的「已知问题 / 未完成」）。
+> ⚠️ **注意：Minecraft Puzzle 目前尚未完成（WIP），仅供学习、研究与测试，请勿用于日常游玩。** 真实整合包仍存在多项已知失败（详见仓库 README 的「已知问题 / 未完成」）。
 
 ### 现在能做什么
 
@@ -34,7 +34,7 @@ Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。
 
 ### 为什么做这个
 
-Minecraft 模组生态被几家加载器割裂：Fabric 模组、NeoForge 模组、Forge 模组往往不能共存，整合包和服务器只能在彼此之间做取舍。Puzzle 的出发点是：如果加载器把各家的兼容语义直接做进内核，模组作者不用改模组，玩家也不用为了一个模组换加载器。
+Minecraft 模组生态被几家加载器割裂：Fabric 模组、NeoForge 模组、Forge 模组往往不能共存，整合包和服务器只能在彼此之间做取舍。Minecraft Puzzle 的出发点是：如果加载器把各家的兼容语义直接做进内核，模组作者不用改模组，玩家也不用为了一个模组换加载器。
 
 ### 现在在做什么
 
@@ -48,8 +48,8 @@ Minecraft 模组生态被几家加载器割裂：Fabric 模组、NeoForge 模组
 
 ### 说明
 
-- Puzzle 是个人独立项目，与 Mojang / Microsoft 没有任何关联，也不是官方产品。需要自备正版 Minecraft 1.21.1。
-- 赞助是自愿支持，**不是购买服务**，不包含游戏本体、Minecraft 资源或任何模组文件；Puzzle 不打包、不分发模组。
+- Minecraft Puzzle 是个人独立项目，与 Mojang / Microsoft 没有任何关联，也不是官方产品。需要自备正版 Minecraft 1.21.1。
+- 赞助是自愿支持，**不是购买服务**，不包含游戏本体、Minecraft 资源或任何模组文件；Minecraft Puzzle 不打包、不分发模组。
 - 当前仍处于早期开发阶段，功能与兼容性持续变化中；不承诺具体交付时间。
 - 项目进展与更新日志：见项目文档与动态。
 
@@ -59,7 +59,7 @@ Minecraft 模组生态被几家加载器割裂：Fabric 模组、NeoForge 模组
 
 ### 方案一：关注支持 — ￥6 / 月
 
-感谢你支持 Puzzle 继续开发！
+感谢你支持 Minecraft Puzzle 继续开发！
 
 - 你的名字会出现在项目感谢名单与更新动态中（可匿名）
 - 第一时间看到开发进展与更新日志
@@ -85,13 +85,13 @@ Minecraft 模组生态被几家加载器割裂：Fabric 模组、NeoForge 模组
 
 ## 4. 常见问题（贴到「常见问题」或动态说明）
 
-**Q：这是购买 Puzzle 吗？**
+**Q：这是购买 Minecraft Puzzle 吗？**
 A：不是。这是自愿赞助，用于支持开发与算力开销；不构成购买或服务合同，也不承诺具体交付时间。
 
 **Q：赞助会得到模组整合包或游戏本体吗？**
-A：不会。Puzzle 不打包、不分发任何模组文件与 Minecraft 本体/资源；你需要自备正版游戏和自己的模组目录。
+A：不会。Minecraft Puzzle 不打包、不分发任何模组文件与 Minecraft 本体/资源；你需要自备正版游戏和自己的模组目录。
 
-**Q：Puzzle 是什么许可？**
+**Q：Minecraft Puzzle 是什么许可？**
 A：GNU AGPL-3.0 + 商业双许可（Copyright (C) 2026 OMS Work!）：开源/社区使用按 AGPL-3.0，闭源/专有/商业场景需另行取得商业授权（见仓库 `COMMERCIAL.md`）；赞助与许可无关，不会改变开源许可，也不代表购买所有权。
 
 **Q：现在能用吗？**
@@ -105,11 +105,11 @@ A：按爱发电平台规则处理；如需发票请以平台支持为准。
 
 ## 5. 第一条动态（发布 › 动态）
 
-标题：**Puzzle 开发日志 #1：从 0 到 361 个模组双端 0 失败，再到真机把 Create 齿轮放进世界**
+标题：**Minecraft Puzzle 开发日志 #1：从 0 到 361 个模组双端 0 失败，再到真机把 Create 齿轮放进世界**
 
 正文：
 
-Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核直接承载 Fabric / NeoForge 模组，不改模组文件，目标是让不同生态的模组同住一个实例。
+Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核直接承载 Fabric / NeoForge 模组，不改模组文件，目标是让不同生态的模组同住一个实例。
 
 这段时间的进展：
 - 混装矩阵：361 个模组同一实例，服务端 / 客户端均 0 失败；
@@ -128,14 +128,14 @@ Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核直接�
 - [x] 赞助方案已保存：关注支持 ￥6/月、同行者 ￥30/月、共筑者 ￥100/月（平台自动提供「自选金额」）
 - [x] 创作者认证已提交（平台=B站；提交网址 `https://space.bilibili.com/3546602662791726`；状态：待审核，预计 2 个工作日内处理）
 - [x] B站动态已发布：<https://www.bilibili.com/opus/1281936386561146903>（标题「Puzzle 模组加载器上线爱发电」，含爱发电链接）——作为认证步骤一的公开宣传
-- [ ] 认证通过后：发布第 5 节的第一条「Puzzle 开发日志 #1」动态（当前页面仍显示「未认证」）
+- [ ] 认证通过后：发布第 5 节的第一条「Minecraft Puzzle 开发日志 #1」动态（当前页面仍显示「未认证」）
 - [x] 把链接写入 README 与 docs/SPONSORS.md
 - [x] README 已显示赞助入口与免责声明
 
 ## 7. 上线记录（2026-12-15）
 
 - 申请页：<https://ifdian.net/apply>，提交后跳转到 <https://ifdian.net/a/PuzzleMC>。
-- 用户自行填写：昵称 `SODIUM 雷雳`、头像、正在创作 `全新的MC模组加载器“Puzzle”和MC启动器SCL——Sky Craft Launcher`、主页网址 `PuzzleMC`。
+- 用户自行填写：昵称 `SODIUM 雷雳`、头像、正在创作 `全新的MC模组加载器“Minecraft Puzzle”和MC启动器SCL——Sky Craft Launcher`、主页网址 `PuzzleMC`。
 - 我代填：创作介绍、分类（游戏）、规模（个人）、封面图（`assets/cover.png` 上传）、三个订阅方案及介绍文案。
 - 页面当前状态：`[未认证]SODIUM 雷雳`；显示「TA发电了 / 去管理」；作品集为空；动态需认证后发布。
 - 平台提供「自选金额 / 月（可反复发电）」入口，已覆盖单次随缘赞助。

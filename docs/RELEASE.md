@@ -1,8 +1,8 @@
-# Puzzle 0.1.0 — 发布说明与运行指南
+# Minecraft Puzzle 0.1.0 — 发布说明与运行指南
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
-Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核原生承载 Fabric / NeoForge
+Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核原生承载 Fabric / NeoForge
 模组与自有格式，不依赖官方加载器，也不修改模组文件。
 
 ## 运行要求
@@ -28,7 +28,7 @@ Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核原生�
 ./puzzle --target client --game-dir run-test
 ```
 
-模组放入游戏的 `mods/` 目录（Fabric `.jar`、NeoForge `.jar`、Puzzle 格式均可）。
+模组放入游戏的 `mods/` 目录（Fabric `.jar`、NeoForge `.jar`、Minecraft Puzzle 格式均可）。
 
 ## 生态矩阵验证
 
@@ -47,7 +47,7 @@ python3 tools/mod_matrix.py pack --loader mixed --client   # 客户端
 | 服务端 | 361 | 0 | ✅ |
 | 客户端 | 361 | 0 | ✅ |
 
-> ⚠️ 这些数字只说明"抽样矩阵能启动"，**不代表 Puzzle 已经做好**。真实整合包（197 模组）真机冒烟仍存在
+> ⚠️ 这些数字只说明"抽样矩阵能启动"，**不代表 Minecraft Puzzle 已经做好**。真实整合包（197 模组）真机冒烟仍存在
 > 4 个模组初始化失败、21 项事件监听失败、2 项订阅失败（详见 README「已知问题 / 未完成」）。
 
 ## 参考镜像回归（RIR）

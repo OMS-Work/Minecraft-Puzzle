@@ -1,6 +1,6 @@
-# 验收报告（Puzzle 0.1.0）
+# 验收报告（Minecraft Puzzle 0.1.0）
 
-> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
 环境：macOS (arm64)、JDK 21、Minecraft 1.21.1、无 NeoForge/Fabric 运行时。
 
@@ -89,12 +89,12 @@ export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home
 ```
 
 - 资源索引 `17`、natives（`lwjgl-...-natives-macos-arm64`）由启动器自动解析并解压。
-- macOS 必须 `-XstartOnFirstThread`：Puzzle 在客户端目标下自动追加。
+- macOS 必须 `-XstartOnFirstThread`：Minecraft Puzzle 在客户端目标下自动追加。
 - 客户端进程进入主菜单后保持运行，需手动结束。
 
 ## 4.7 内嵌 jar（JiJ）
 
-Fabric 模组常把依赖打进 `META-INF/jars/`。Puzzle 会递归发现、解包并再次走适配器链：
+Fabric 模组常把依赖打进 `META-INF/jars/`。Minecraft Puzzle 会递归发现、解包并再次走适配器链：
 
 ```
 mod: appleskin | fabric
