@@ -17,9 +17,9 @@
 
 ### 兼容性（模组矩阵，mixed 包）
 
-- 服务端：251 个模组加载，**0 失败**，`booted=True`。
-- 客户端：248 个模组加载，**1 失败**（Debugify：mixin 准备期读取 loader 元数据），`booted=True`。
-- 参考镜像回归（RIR）：`matrix-server` / `matrix-client` / `mod-integrity` / `world` 全部通过。
+- PulMod 原生模组格式：`.PulMod` 归档后缀（兼容旧 `.jar`），元数据 `META-INF/puzzle.mod.json`。
+- 服务端 / 客户端：361 个模组加载，**0 失败**，`booted=True`。
+- 参考镜像回归（RIR）：11/11 场景通过（含 `matrix-server` / `matrix-client` / `mod-integrity` / `world`）。
 - 单机进入世界验证通过；模组文件只读（SHA-256 校验）。
 
 ### 已知限制
