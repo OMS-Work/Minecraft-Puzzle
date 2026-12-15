@@ -10,6 +10,8 @@ package net.neoforged.neoforge.fluids;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.Optional;
+
 /** Fluid-container helpers. */
 public final class FluidUtil {
 
@@ -18,5 +20,9 @@ public final class FluidUtil {
 
     public static ItemStack getFilledBucket(FluidStack stack) {
         return new ItemStack(Items.BUCKET);
+    }
+
+    public static Optional<FluidStack> getFluidContained(ItemStack stack) {
+        return Optional.empty();
     }
 }

@@ -7,6 +7,7 @@
  */
 package dev.puzzle.compat;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -30,9 +31,15 @@ public final class StaticAccessorBridge {
 
     public static Object invoke(Class<?> owner, String name, String descriptor, Object[] args) {
         try {
-            Class<?>[] parameterTypes = org.objectweb.asm.Type.getArgumentTypes(descriptor).length == 0
+            org.objectweb.asm.Type[] argumentTypes = org.objectweb.asm.Type.getArgumentTypes(descriptor);
+            Class<?>[] parameterTypes = argumentTypes.length == 0
                     ? new Class<?>[0]
-                    : resolve(owner, org.objectweb.asm.Type.getArgumentTypes(descriptor));
+                    : resolve(owner, argumentTypes);
+            if (name.equals("<init>")) {
+                Constructor<?> constructor = owner.getDeclaredConstructor(parameterTypes);
+                constructor.setAccessible(true);
+                return constructor.newInstance(args);
+            }
             Method method = owner.getDeclaredMethod(name, parameterTypes);
             method.setAccessible(true);
             return method.invoke(null, args);

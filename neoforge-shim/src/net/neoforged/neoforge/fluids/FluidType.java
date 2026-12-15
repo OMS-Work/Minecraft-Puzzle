@@ -58,6 +58,10 @@ public class FluidType {
         return descriptionId;
     }
 
+    public String getDescriptionId(FluidStack stack) {
+        return getDescriptionId();
+    }
+
     public static final class Properties {
         private String descriptionId = "fluid.puzzle.unknown";
         private int lightLevel;

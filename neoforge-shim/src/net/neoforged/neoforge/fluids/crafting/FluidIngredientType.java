@@ -7,20 +7,17 @@
  */
 package net.neoforged.neoforge.fluids.crafting;
 
+import com.mojang.serialization.MapCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+
 /** Fluid ingredient type descriptor. */
-public class FluidIngredientType<T extends FluidIngredient> {
+public record FluidIngredientType<T extends FluidIngredient>(
+        MapCodec<T> codec,
+        StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
 
-    private final String name;
-
-    public FluidIngredientType(String name) {
-        this.name = name;
-    }
-
-    public FluidIngredientType() {
-        this("empty");
-    }
-
-    public String getName() {
-        return name;
+    public FluidIngredientType(MapCodec<T> codec) {
+        this(codec, ByteBufCodecs.fromCodecWithRegistries(codec.codec()));
     }
 }

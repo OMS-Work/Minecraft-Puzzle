@@ -37,6 +37,7 @@ public final class NeoForgeVanillaMembersCompat {
     private static final String FLOWER_POT = "net/minecraft/world/level/block/FlowerPotBlock";
     private static final String SWORD_ITEM = "net/minecraft/world/item/SwordItem";
     private static final String ITEM_STACK = "net/minecraft/world/item/ItemStack";
+    private static final String NON_NULL_LIST = "net/minecraft/core/NonNullList";
 
     private NeoForgeVanillaMembersCompat() {
     }
@@ -54,7 +55,8 @@ public final class NeoForgeVanillaMembersCompat {
                 || FENCE_GATE.replace('/', '.').equals(dotted)
                 || FLOWER_POT.replace('/', '.').equals(dotted)
                 || SWORD_ITEM.replace('/', '.').equals(dotted)
-                || ITEM_STACK.replace('/', '.').equals(dotted);
+                || ITEM_STACK.replace('/', '.').equals(dotted)
+                || NON_NULL_LIST.replace('/', '.').equals(dotted);
     }
 
     public static byte[] patch(String name, byte[] bytes) {
@@ -89,8 +91,40 @@ public final class NeoForgeVanillaMembersCompat {
                     swordToolConstructor();
                 } else if (ITEM_STACK.replace('/', '.').equals(dotted)) {
                     itemStackComponentSetter();
+                } else if (NON_NULL_LIST.replace('/', '.').equals(dotted)) {
+                    nonNullListHelpers();
                 }
                 super.visitEnd();
+            }
+
+            /** NeoForge adds NonNullList.copyOf(Collection) and codecOf(Codec). */
+            private void nonNullListHelpers() {
+                MethodVisitor copy = super.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "copyOf",
+                        "(Ljava/util/Collection;)L" + NON_NULL_LIST + ";",
+                        "<E:Ljava/lang/Object;>(Ljava/util/Collection<+TE;>;)"
+                                + "Lnet/minecraft/core/NonNullList<TE;>;", null);
+                if (copy != null) {
+                    copy.visitCode();
+                    copy.visitVarInsn(Opcodes.ALOAD, 0);
+                    copy.visitMethodInsn(Opcodes.INVOKESTATIC, "dev/puzzle/bridge/NonNullListBridge",
+                            "copyOf", "(Ljava/util/Collection;)L" + NON_NULL_LIST + ";", false);
+                    copy.visitInsn(Opcodes.ARETURN);
+                    copy.visitMaxs(0, 0);
+                    copy.visitEnd();
+                }
+                MethodVisitor codec = super.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "codecOf",
+                        "(Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec;",
+                        "<E:Ljava/lang/Object;>(Lcom/mojang/serialization/Codec<TE;>;)"
+                                + "Lcom/mojang/serialization/Codec<Lnet/minecraft/core/NonNullList<TE;>;>;", null);
+                if (codec != null) {
+                    codec.visitCode();
+                    codec.visitVarInsn(Opcodes.ALOAD, 0);
+                    codec.visitMethodInsn(Opcodes.INVOKESTATIC, "dev/puzzle/bridge/NonNullListBridge",
+                            "codecOf", "(Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec;", false);
+                    codec.visitInsn(Opcodes.ARETURN);
+                    codec.visitMaxs(0, 0);
+                    codec.visitEnd();
+                }
             }
 
             /** NeoForge adds a constructor taking both sound events. */

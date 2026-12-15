@@ -65,7 +65,8 @@ public final class GameClassLoader extends URLClassLoader {
      */
     private static boolean localFirst(String name) {
         return name.startsWith("net.fabricmc.fabric.") || name.startsWith("net.neoforged.")
-                || name.startsWith("dev.architectury.placeholder.");
+                || name.startsWith("dev.architectury.placeholder.")
+                || name.startsWith("dev.puzzle.bridge.");
     }
 
     private byte[] readArchitecturyJar(String className) {

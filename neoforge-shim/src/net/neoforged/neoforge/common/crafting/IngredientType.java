@@ -7,21 +7,14 @@
  */
 package net.neoforged.neoforge.common.crafting;
 
-/** Minimal NeoForge ingredient type marker. */
-public class IngredientType<T> {
+import com.mojang.serialization.MapCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
-    private final com.mojang.serialization.MapCodec<? extends T> codec;
-
-    public IngredientType(com.mojang.serialization.MapCodec<? extends T> codec) {
-        this.codec = codec;
-    }
-
-    public IngredientType(com.mojang.serialization.MapCodec<? extends T> codec,
-                          net.minecraft.network.codec.StreamCodec<?, ? extends T> streamCodec) {
-        this.codec = codec;
-    }
-
-    public com.mojang.serialization.MapCodec<? extends T> codec() {
-        return codec;
+public record IngredientType<T extends ICustomIngredient>(MapCodec<T> codec,
+        StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
+    public IngredientType(MapCodec<T> codec) {
+        this(codec, ByteBufCodecs.fromCodecWithRegistries(codec.codec()));
     }
 }

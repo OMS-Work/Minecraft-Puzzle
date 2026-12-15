@@ -21,9 +21,11 @@ public final class NeoForgeRegistries {
     public static final Registry<Object> PLACEMENT_MODIFIER_TYPES = empty("placement_modifier_types");
     public static final Registry<Object> GLOBAL_LOOT_MODIFIER_SERIALIZERS = empty("global_loot_modifier_serializers");
     public static final Registry<Object> CONDITION_SERIALIZERS = empty("condition_serializers");
-    public static final Registry<Object> FLUID_INGREDIENT_TYPES = empty("fluid_ingredient_types");
+    public static final Registry<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> FLUID_INGREDIENT_TYPES =
+            emptyTyped("fluid_ingredient_types");
     public static final Registry<Object> LOOT_MODIFIER_SERIALIZERS = empty("loot_modifier_serializers");
-    public static final Registry<Object> INGREDIENT_TYPES = empty("ingredient_types");
+    public static final Registry<net.neoforged.neoforge.common.crafting.IngredientType<?>> INGREDIENT_TYPES =
+            emptyTyped("ingredient_types");
     public static final Registry<Object> FLUID_TYPES = empty("fluid_types");
     public static final Registry<Object> HOLDER_SET_TYPES = empty("holder_set_types");
     public static final Registry<Object> ENTITY_DATA_SERIALIZERS = empty("entity_data_serializers");
@@ -53,6 +55,13 @@ public final class NeoForgeRegistries {
         return new net.minecraft.core.MappedRegistry<>(key, com.mojang.serialization.Lifecycle.stable(), false);
     }
 
+    @SuppressWarnings("unchecked")
+    private static <T> Registry<T> emptyTyped(String path) {
+        ResourceKey<Registry<T>> key = (ResourceKey<Registry<T>>) (ResourceKey<?>)
+                ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath("neoforge", path));
+        return new net.minecraft.core.MappedRegistry<>(key, com.mojang.serialization.Lifecycle.stable(), false);
+    }
+
     public static final class Keys {
 
         public static final ResourceKey<Registry<?>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
@@ -61,8 +70,10 @@ public final class NeoForgeRegistries {
                 key("loot_modifier_serializers");
         public static final ResourceKey<Registry<?>> CONDITION_SERIALIZERS =
                 key("condition_serializers");
-        public static final ResourceKey<Registry<?>> INGREDIENT_TYPES =
-                key("ingredient_types");
+        public static final ResourceKey<Registry<net.neoforged.neoforge.common.crafting.IngredientType<?>>> INGREDIENT_TYPES =
+                keyTyped("ingredient_types");
+        public static final ResourceKey<Registry<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>>> FLUID_INGREDIENT_TYPES =
+                keyTyped("fluid_ingredient_types");
         public static final ResourceKey<Registry<?>> ENTITY_DATA_SERIALIZERS =
                 key("entity_data_serializers");
         public static final ResourceKey<Registry<?>> CONDITION_CODECS =
@@ -81,6 +92,12 @@ public final class NeoForgeRegistries {
                 key("attachment_types");
         public static final ResourceKey<Registry<?>> HOLDER_SET_TYPES =
                 key("holder_set_types");
+
+        @SuppressWarnings("unchecked")
+        private static <T> ResourceKey<Registry<T>> keyTyped(String path) {
+            return (ResourceKey<Registry<T>>) (ResourceKey<?>) ResourceKey.createRegistryKey(
+                    ResourceLocation.fromNamespaceAndPath("neoforge", path));
+        }
 
         @SuppressWarnings("unchecked")
         private static ResourceKey<Registry<?>> key(String path) {

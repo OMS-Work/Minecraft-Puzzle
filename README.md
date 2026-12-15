@@ -37,6 +37,7 @@ RIR 参考镜像：11/11 PASS；`./pdt issues`：0
 - 模组文件全程未修改（`mod-integrity` 用 SHA-256 校验）；Puzzle 不打包、不分发任何模组或游戏文件。
 - JDK 21 为默认运行时；遇到高版本类会在日志打印 `JDK VERSION MISMATCH` 与修复方式。
 - 安装、构建、验证与已知限制见 [发布说明](docs/RELEASE.md)；开发过程记录见 [docs/PROGRESS.md](docs/PROGRESS.md)、[docs/MATRIX.md](docs/MATRIX.md)。
+- **开发者/接手者请先读 [docs/HANDOVER.md](docs/HANDOVER.md)**：当前进度、未决问题、调试开关、验证命令与踩坑清单。
 
 ## 支持开发（爱发电）
 
@@ -189,8 +190,8 @@ src/main/resources/assets/puzzle/intermediary-1.21.1-v2.tiny
 fabric-api-shim/  neoforge-shim/  plus-shim/   Fabric API / NeoForge API / 跨版本 compat shim
 demo-mod/     原生示例模组
 libs/         tiny-remapper、mapping-io、ASM、Gson 等第三方库
-docs/         架构、兼容性、矩阵、RIR、爱发电与发布说明
-docs/logo/    Logo 素材（主 Logo、拼图图标、favicon、横幅）与 make_logo.py 生成脚本
+docs/         架构、兼容性、矩阵、RIR、爱发电、发布说明与交接文档 HANDOVER.md
+docs/logo/    Logo 素材（浅/深色透明主 Logo、SVG、透明图标、favicon、预览）与生成脚本
 tools/        矩阵抓取、兼容性扫描、RIR 检查、打包、devkit 冒烟脚本
 ```
 
@@ -223,14 +224,13 @@ tools/        矩阵抓取、兼容性扫描、RIR 检查、打包、devkit 冒�
   </picture>
 </p>
 
-两套风格共用同一组合：**草方块主题的拼图块图标**（上/左凹槽 + 下/右凸钮，草顶锯齿 + 泥土 + 石粒 + 斜边高光/阴影 + 深色描边 + 软阴影）与 **Minecraft 经典立体像素字标**（Minecrafter，白→灰渐变字面 + 高光/阴影斜面 + 3D 立体投影 + 裂纹 + 软阴影），副标题用 Minecraftia（绿色，仿 "JAVA EDITION"）：
+极简像素风：**草绿色纯色拼图块图标（上/左凹槽、下/右凸钮）+ PUZZLE 像素字标 + 草绿色方形句点**。全部为透明底、纯平色块，图标为单色填充，没有描边、渐变、纹理或阴影。
 
-- **白底简洁版**（浅色主题 / 文档 / 打印首选）：白底、彩色草方块拼图块、石质 3D 字标、绿色副标题。
-  `puzzle-logo-light.png`（1600×600 白底）、`puzzle-logo-light-transparent.png`（透明底，适合浅色背景）、`puzzle-logo-light-mono.png`（单色深灰备选）、`puzzle-icon-light.png`（1024 浅色圆角应用图标）、`puzzle-banner-light.png`（1600×900 白底横幅）
-- **深色质感版**（深色主题 / 封面 / 视频）：深色径向背景 + 草绿辉光，同一组合去掉软阴影并加柔和亮光以适配深底。
-  `puzzle-logo-dark.png`、`puzzle-logo-dark-transparent.png`、`puzzle-logo-gold.png`（金色字备选）、`puzzle-logo.png`（透明主 Logo）、`puzzle-icon.png`（1024 深色圆角应用图标）、`puzzle-mark.png`（透明图标）、`puzzle-favicon.png`（256）、`puzzle-banner.png`（1600×900 深色横幅）
-
-- 可用 `python3 docs/logo/make_logo.py` 一次性重新生成全部素材（Pillow + numpy；字体运行时从 cdnfonts 下载，不随仓库分发；中文横幅行在无 Hiragino Sans GB 的系统上自动回退英文）
+- **浅色背景**：`puzzle-logo-light.png` / `puzzle-logo-light.svg`（深色字标 + 草绿句点 + 草绿拼图）
+- **深色背景**：`puzzle-logo-dark.png` / `puzzle-logo-dark.svg`（米白字标 + 浅绿句点 + 草绿拼图）
+- **透明图标**：`puzzle-mark.png`（512）、`puzzle-favicon.png`（256）
+- **效果预览**：`puzzle-logo-preview.png`（浅色 / 深色背景）
+- 可用 `python3 docs/logo/make_logo.py` 重新生成全部素材（Pillow + numpy；Minecrafter 字体运行时从 cdnfonts 下载，不随仓库分发）
 
 ## 许可
 

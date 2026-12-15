@@ -195,6 +195,10 @@ public class DeferredHolder<R, T extends R> implements Supplier<T>, net.minecraf
                     net.minecraft.core.registries.BuiltInRegistries.REGISTRY.get(
                             (ResourceKey) registryKey);
             if (registry == null) {
+                registry = net.neoforged.neoforge.registries.NeoForgeRegistries.byId(
+                        key.registryKey().location());
+            }
+            if (registry == null) {
                 return null;
             }
             if (!registry.containsKey(key.location())) {

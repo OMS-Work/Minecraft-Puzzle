@@ -7,6 +7,21 @@
  */
 package net.neoforged.neoforge.common.crafting;
 
-/** Marker interface for custom ingredients. */
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+
+import java.util.stream.Stream;
+
 public interface ICustomIngredient {
+    boolean test(ItemStack stack);
+
+    Stream<ItemStack> getItems();
+
+    boolean isSimple();
+
+    IngredientType<?> getType();
+
+    default Ingredient toVanilla() {
+        return IngredientBridge.wrap(this);
+    }
 }

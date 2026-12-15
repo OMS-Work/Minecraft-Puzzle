@@ -32,6 +32,61 @@ public final class NeoForgeMod {
                     () -> new RangedAttribute("neoforge.creative_flight", 0.0, 0.0, 1.0).setSyncable(true));
 
     @SuppressWarnings({"unchecked", "rawtypes"})
+    private static final DeferredRegister<net.neoforged.neoforge.common.crafting.IngredientType<?>> INGREDIENT_TYPES =
+            DeferredRegister.create((net.minecraft.resources.ResourceKey) net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.INGREDIENT_TYPES, MOD_ID);
+
+    public static final DeferredHolder<net.neoforged.neoforge.common.crafting.IngredientType<?>, net.neoforged.neoforge.common.crafting.IngredientType<?>> COMPOUND_INGREDIENT_TYPE =
+            INGREDIENT_TYPES.register("compound", () -> new net.neoforged.neoforge.common.crafting.IngredientType<>(
+                    net.neoforged.neoforge.common.crafting.CompoundIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.common.crafting.IngredientType<?>, net.neoforged.neoforge.common.crafting.IngredientType<?>> DATA_COMPONENT_INGREDIENT_TYPE =
+            INGREDIENT_TYPES.register("components", () -> new net.neoforged.neoforge.common.crafting.IngredientType<>(
+                    net.neoforged.neoforge.common.crafting.DataComponentIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.common.crafting.IngredientType<?>, net.neoforged.neoforge.common.crafting.IngredientType<?>> DIFFERENCE_INGREDIENT_TYPE =
+            INGREDIENT_TYPES.register("difference", () -> new net.neoforged.neoforge.common.crafting.IngredientType<>(
+                    net.neoforged.neoforge.common.crafting.DifferenceIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.common.crafting.IngredientType<?>, net.neoforged.neoforge.common.crafting.IngredientType<?>> INTERSECTION_INGREDIENT_TYPE =
+            INGREDIENT_TYPES.register("intersection", () -> new net.neoforged.neoforge.common.crafting.IngredientType<>(
+                    net.neoforged.neoforge.common.crafting.IntersectionIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.common.crafting.IngredientType<?>, net.neoforged.neoforge.common.crafting.IngredientType<?>> BLOCK_TAG_INGREDIENT =
+            INGREDIENT_TYPES.register("block_tag", () -> new net.neoforged.neoforge.common.crafting.IngredientType<>(
+                    net.neoforged.neoforge.common.crafting.BlockTagIngredient.CODEC));
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static final DeferredRegister<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> FLUID_INGREDIENT_TYPES =
+            DeferredRegister.create((net.minecraft.resources.ResourceKey) net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, MOD_ID);
+
+    public static final DeferredHolder<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>, net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> SINGLE_FLUID_INGREDIENT_TYPE =
+            FLUID_INGREDIENT_TYPES.register("single", () -> new net.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+                    net.neoforged.neoforge.fluids.crafting.SingleFluidIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>, net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> TAG_FLUID_INGREDIENT_TYPE =
+            FLUID_INGREDIENT_TYPES.register("tag", () -> new net.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+                    net.neoforged.neoforge.fluids.crafting.TagFluidIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>, net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> EMPTY_FLUID_INGREDIENT_TYPE =
+            FLUID_INGREDIENT_TYPES.register("empty", () -> new net.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+                    net.neoforged.neoforge.fluids.crafting.EmptyFluidIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>, net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> COMPOUND_FLUID_INGREDIENT_TYPE =
+            FLUID_INGREDIENT_TYPES.register("compound", () -> new net.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+                    net.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>, net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> DATA_COMPONENT_FLUID_INGREDIENT_TYPE =
+            FLUID_INGREDIENT_TYPES.register("components", () -> new net.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+                    net.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>, net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> DIFFERENCE_FLUID_INGREDIENT_TYPE =
+            FLUID_INGREDIENT_TYPES.register("difference", () -> new net.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+                    net.neoforged.neoforge.fluids.crafting.DifferenceFluidIngredient.CODEC));
+
+    public static final DeferredHolder<net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>, net.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> INTERSECTION_FLUID_INGREDIENT_TYPE =
+            FLUID_INGREDIENT_TYPES.register("intersection", () -> new net.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+                    net.neoforged.neoforge.fluids.crafting.IntersectionFluidIngredient.CODEC));
+
     private static final DeferredRegister<net.neoforged.neoforge.fluids.FluidType> FLUID_TYPES =
             DeferredRegister.create((net.minecraft.resources.ResourceKey) net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES, MOD_ID);
 
