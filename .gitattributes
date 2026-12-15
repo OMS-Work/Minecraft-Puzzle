@@ -1,0 +1,6 @@
+# 换行符策略：shell 脚本必须保持 LF，否则 Windows 的 Git（core.autocrlf=true）
+# 会在 checkout 时转成 CRLF，bash 会把 \r 当成命令的一部分而直接报错。
+*.sh    text eol=lf
+puzzle  text eol=lf
+pdt     text eol=lf
+.gitattributes text eol=lf

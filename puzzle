@@ -1,45 +1,50 @@
 #!/usr/bin/env bash
 # Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete.
 # Puzzle launcher. Usage: ./puzzle [--target server|client] [--game-dir DIR] [--accept-eula] [-- game args]
+#
+# 跨平台：macOS / Linux 直接执行；Windows 用 Git Bash / MSYS2 / Cygwin 执行
+# （PowerShell 里：& 'C:\Program Files\Git\bin\bash.exe' -lc 'cd /d/.../Puzzle && ./puzzle ...'）。
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=tools/shell/portable.sh
+. "$DIR/tools/shell/portable.sh"
 echo "[Puzzle] WIP 0.1.0: 未完成的开发中版本，请勿用于日常游戏 / incomplete build"
 JAR="$DIR/build/puzzle.jar"
 if [ ! -f "$JAR" ]; then
-  JAR="$DIR/puzzle.jar"
+    JAR="$DIR/puzzle.jar"
 fi
 # Runtime selection: PUZZLE_JAVA_HOME / JAVA_HOME pin a JDK; otherwise pick the highest installed
 # JDK >= 21 (mods such as scalablelux ship Java 25+ class files). A mismatch is still reported by
 # the loader at class load time when only an older JDK is available.
-if [ -n "${PUZZLE_JAVA_HOME:-}" ]; then
-  JAVA_HOME="$PUZZLE_JAVA_HOME"
+JDK_HOME="$(puzzle_find_jdk 21)"
+if [ -z "$JDK_HOME" ]; then
+    for pin in "${PUZZLE_JAVA_HOME:-}" "${JAVA_HOME:-}"; do
+        if [ -n "$pin" ] && { [ -x "$pin/bin/java" ] || [ -x "$pin/bin/java.exe" ]; }; then
+            JDK_HOME="$pin"
+            break
+        fi
+    done
+    echo "[Puzzle] warning: 没有找到 JDK 21+，回退到 ${JDK_HOME:-PATH 上的 java}；类版本不匹配会在加载时报告" >&2
 fi
-if [ -z "${JAVA_HOME:-}" ]; then
-  BEST_HOME=""
-  BEST_MAJOR=0
-  for candidate in /Library/Java/JavaVirtualMachines/*/Contents/Home \
-                   /usr/lib/jvm/* /usr/lib/jvm/*/ /opt/java/*; do
-    [ -x "$candidate/bin/java" ] || continue
-    major=$("$candidate/bin/java" -version 2>&1 | sed -n 's/.*"\([0-9][0-9]*\).*/\1/p' | head -1)
-    [ -n "$major" ] || continue
-    if [ "$major" -ge 21 ] && [ "$major" -gt "$BEST_MAJOR" ]; then
-      BEST_MAJOR="$major"
-      BEST_HOME="$candidate"
-    fi
-  done
-  if [ -n "$BEST_HOME" ]; then
-    JAVA_HOME="$BEST_HOME"
-    echo "[Puzzle] selected JDK $BEST_MAJOR (highest installed >= 21)"
-  fi
+JAVA_BIN=""
+if [ -n "$JDK_HOME" ]; then
+    JAVA_BIN="$(puzzle_jdk_tool "$JDK_HOME" java)"
 fi
-JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/java}"
-if [ -n "$JAVA_BIN" ] && [ -x "$JAVA_BIN" ]; then
-  echo "[Puzzle] runtime: $("$JAVA_BIN" -version 2>&1 | head -1) ($JAVA_HOME)"
+if [ -z "$JAVA_BIN" ]; then
+    JAVA_BIN="$(command -v java || true)"
 fi
+if [ -z "$JAVA_BIN" ]; then
+    echo "[Puzzle] 找不到 java：请安装 JDK 21+，或设置 JAVA_HOME / PUZZLE_JAVA_HOME" >&2
+    exit 1
+fi
+echo "[Puzzle] runtime: $("$JAVA_BIN" -version 2>&1 | head -1) ($JDK_HOME)"
 DEV_FLAGS=""
 if [ "${PUZZLE_DEV:-0}" = "1" ]; then
-  echo "[Puzzle] dev mode enabled (PUZZLE_DEV=1)"
-  DEV_FLAGS="-Dpuzzle.dev.silent=true"
+    echo "[Puzzle] dev mode enabled (PUZZLE_DEV=1)"
+    DEV_FLAGS="-Dpuzzle.dev.silent=true"
 fi
-exec "${JAVA_BIN:-java}" ${PUZZLE_JAVA_OPTS:-} $DEV_FLAGS -Dpuzzle.home="$DIR" \
-  -cp "$JAR:$DIR/libs/*" dev.puzzle.launch.Launch "$@"
+# classpath 里可能有 Windows 绝对路径，交给 java 前统一转原生格式（'*' 仍由 java 自己展开）。
+CP="$(puzzle_path_list "$JAR:$DIR/libs/*")"
+HOME_NATIVE="$(puzzle_native_path "$DIR")"
+exec "$JAVA_BIN" ${PUZZLE_JAVA_OPTS:-} $DEV_FLAGS -Dpuzzle.home="$HOME_NATIVE" \
+    -cp "$CP" dev.puzzle.launch.Launch "$@"

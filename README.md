@@ -142,6 +142,28 @@ NeoForge 模组的每一行 `net.neoforged.*` 调用都需要 Minecraft Puzzle �
 ./puzzle --game-dir run-test --mods run-test/mods --accept-eula -- --nogui
 ```
 
+### 跨平台（macOS / Linux / Windows）
+
+`build.sh`、`puzzle`、`check.sh`、`pdt` 共用 `tools/shell/portable.sh`，三个平台的差异由它统一处理：
+classpath 分隔符、POSIX ↔ 原生路径、`javac` 的 32KB 命令行上限（大 classpath 走 `@argfile`）、
+JDK 自动探测，以及启动器 `libraries/` 里多版本共存时的按版本 json 精确取库。
+
+Windows 上用 Git Bash（MSYS2 / Cygwin 亦可），不需要改脚本：
+
+```bash
+# PowerShell 里调用 Git 自带的 bash（路径按自己的仓库位置替换）
+& 'C:\Program Files\Git\bin\bash.exe' -lc 'cd /d/dev/Project/SodiumMC/Puzzle && JAVA_HOME=/d/dev/Runtime/Lang/Java/Temurin/21 ./build.sh'
+```
+
+| 环境变量 | 作用 |
+|---|---|
+| `JAVA_HOME` / `PUZZLE_JAVA_HOME` | 指定 JDK 21+（构建优先用恰好 21，与作者环境一致） |
+| `PUZZLE_JDK_ROOTS` | 额外的 JDK 扫描根目录，`:` 分隔（如 `/d/dev/Runtime/Lang/Java`） |
+| `PUZZLE_META` | 启动器 meta 目录（默认按平台猜 Modrinth App 的 `meta`） |
+| `PUZZLE_VERSION_JSON` | 明确指定版本 json；meta 下有多个版本时用它锁定 |
+| `PUZZLE_GAME_DIR` | 读取 `<game-dir>/.puzzle/libraries` 里 Puzzle 自己下载的库，默认 `run-test` |
+| `PUZZLE_PYTHON` | 指定 Python 3 解释器（`check.sh` / `pdt` 用） |
+
 ```bash
 ./puzzle --target client --game-dir run-client -- --username Dev   # 客户端（未验证）
 ./puzzle --jvm-args "-Xmx4G" ...                                   # 透传 JVM 参数

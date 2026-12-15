@@ -10,7 +10,6 @@ package net.neoforged.fml.config;
 /** Minimal NeoForge LoadedConfig surface. */
 public class LoadedConfig {
 
-    private final net.minecraftforge.common.ForgeConfigSpec spec; // unused placeholder
     private final Object data;
     private final java.nio.file.Path path;
 
@@ -18,13 +17,11 @@ public class LoadedConfig {
                         java.nio.file.Path path, ModConfig modConfig) {
         this.data = config;
         this.path = path;
-        this.spec = null;
     }
 
     public LoadedConfig(Object data) {
         this.data = data;
         this.path = null;
-        this.spec = null;
     }
 
     public java.nio.file.Path path() {
