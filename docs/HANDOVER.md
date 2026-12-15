@@ -49,6 +49,23 @@
   JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home ./build.sh
   ```
   也可回退到 `jdk-26.jdk`，但验证请尽量用 21。
+- **Windows（Git Bash / MSYS2 / Cygwin）**：`build.sh` / `puzzle` / `check.sh` / `pdt` 已跨平台，
+  平台差异集中在 `tools/shell/portable.sh`：classpath 分隔符（`;` vs `:`）、`cygpath` 路径转换、
+  大 classpath 走 `@argfile` 绕开 Windows 32KB 命令行上限、libraries 多版本按版本 json 精确取库。
+  PowerShell 里的等价调用：
+  ```
+  & 'C:\Program Files\Git\bin\bash.exe' -lc 'cd /d/dev/Project/SodiumMC/Puzzle && \
+      PUZZLE_JAVA_HOME=/d/dev/Runtime/Lang/Java/Temurin/21 \
+      PUZZLE_META="/d/MC/plain craft launcher 2/3_XG_PCL_long" \
+      PUZZLE_VERSION_JSON="/d/MC/plain craft launcher 2/3_XG_PCL_long/versions/1.21.1-Fabric 0.19.2/1.21.1-Fabric 0.19.2.json" \
+      ./build.sh'
+  ```
+  `PUZZLE_VERSION_JSON` 仅在 meta 下存在多个版本时需要（不指定时按 artifact 取最高版本，可能命中过新的库）。
+  缺少去混淆 jar 时用（参数与 `./puzzle` 一致，只会准备并缓存，不启动游戏）：
+  ```
+  ./puzzle --target server --game-dir run-test --version-json "<版本 json>" --client-jar "<client jar>" \
+      --libraries-dir "<meta>/libraries" --assets-dir "<meta>/assets" --prepare-only --accept-eula
+  ```
 - 构建：`./build.sh` → 产出 `build/puzzle.jar`、`puzzle.jar`（启动器）、`plus-shim.jar`；**`build.sh` 会先 `rm -rf build`**，RIR 的 `build/reference` 会被清（RIR 相关不要与 build 并发）。构建需要 Mojmap jar：`/Users/e4mc/Library/Application Support/ModrinthApp/meta/.puzzle/game/minecraft-1.21.1-mojmap.jar`（已缓存；缺失时构建脚本会跳过部分 shim 并有回退逻辑）。
 - 真机 devkit（关键验证手段，**必须串行**）：
   ```

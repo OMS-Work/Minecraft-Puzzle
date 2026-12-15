@@ -33,8 +33,4 @@ public class LootTableLoadEvent extends Event {
     public void setTable(LootTable table) {
         this.table = table;
     }
-
-    public net.minecraft.world.level.storage.loot.LootDataManager getLootTableManager() {
-        return null;
-    }
 }
