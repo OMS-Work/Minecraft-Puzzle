@@ -1,6 +1,6 @@
 <!-- Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete. -->
 
-# Puzzle 交接文档（给接手的开发者 / AI）
+# Puzzle 交接文档
 
 > ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍是早期开发版本，功能不完整、已知问题很多，**请勿用于日常游玩**。
 > 本文档更新于 2026-12-15 20:05（Round 22 进行中），记录现状、最近改动、未决问题、调试手段与踩坑，供后续开发者无缝接手。
