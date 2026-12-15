@@ -40,6 +40,10 @@ public final class RegistryBootstrapCompat {
             if (!"bootStrap".equals(method.name) || !"()V".equals(method.desc)) {
                 continue;
             }
+            // Head: materialise NeoForge enum extensions before vanilla's registrations initialise
+            // the structure/biome codecs that capture MobCategory.CODEC / Rarity.
+            method.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC,
+                    "dev/puzzle/compat/RegistryBootstrapBridge", "onBootStrapStart", "()V", false));
             for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {
                 if (insn.getOpcode() == Opcodes.RETURN) {
                     method.instructions.insertBefore(insn, new MethodInsnNode(Opcodes.INVOKESTATIC,

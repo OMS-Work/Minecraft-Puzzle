@@ -39,7 +39,7 @@ public final class DimensionDataStorageCompat {
         new ClassReader(bytes).accept(node, 0);
         boolean patched = false;
         for (MethodNode method : node.methods) {
-            if (!"readTagFromDisk".equals(method.name) || !UPDATE_DESC.equals(method.desc)) {
+            if (!"readTagFromDisk".equals(method.name)) {
                 continue;
             }
             for (AbstractInsnNode insn : method.instructions) {

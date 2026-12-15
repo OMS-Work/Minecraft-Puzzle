@@ -267,11 +267,13 @@ public final class Bootstrap {
         ModLoaderImpl loader = new ModLoaderImpl("0.1.0", gameDir, plan.mods(), classLoader, target);
         Puzzle.setLoader(loader);
         // Registry-safe window: run mod initialisers inside BuiltInRegistries.bootStrap (see mixin).
+        // Materialise NeoForge extensible-enum constants before BuiltInRegistries.bootStrap registers
+        // anything: vanilla's structure/biome registrations initialise MobSpawnSettings$SpawnerData and
+        // Biome, whose codecs capture MobCategory.CODEC at class-init time. Refreshing after that point
+        // leaves those codecs stale (Aether's extra MobCategory constants become "Unknown element name").
+        ModBootstrap.scheduleEnumExtensions(() -> EnumExtensionLoader.apply(plan.mods(), classLoader, target));
         ModBootstrap.schedule(() -> {
-            // Materialise NeoForge extensible-enum constants after BuiltInRegistries has bootstrapped
-            // (so the force-load of the enum does not poison the registry), but before mod init so
-            // valueOf()/values() resolve the new constants.
-            EnumExtensionLoader.apply(plan.mods(), classLoader, target);
+            ModBootstrap.runEnumExtensionsIfPending();
             preInitCompatibility(classLoader);
             loader.initialize();
             loader.events().post(new GameStartingEvent(mainClass, target));

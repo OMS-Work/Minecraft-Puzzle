@@ -27,6 +27,16 @@ public final class RegistryBootstrapBridge {
         gameLoader = loader;
     }
 
+    /** Called at the head of {@code BuiltInRegistries.bootStrap()}, before vanilla registers entries
+     *  (and initialises structure/biome codecs that capture enum codecs). */
+    public static void onBootStrapStart() {
+        try {
+            dev.puzzle.boot.ModBootstrap.runEnumExtensionsIfPending();
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] early enum extension failed: " + failure);
+        }
+    }
+
     public static void onBootStrapEnd() {
         ClassLoader game = gameLoader != null ? gameLoader : Thread.currentThread().getContextClassLoader();
         try {

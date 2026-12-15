@@ -14,6 +14,8 @@ package dev.puzzle.boot;
 public final class ModBootstrap {
 
     private static Runnable task;
+    private static Runnable enumTask;
+    private static boolean enumDone;
     private static boolean done;
     private static boolean ran;
 
@@ -22,6 +24,25 @@ public final class ModBootstrap {
 
     public static void schedule(Runnable runnable) {
         task = runnable;
+    }
+
+    /** NeoForge enum extensions must be materialised before vanilla's registry bootstrap touches
+     *  any codec that captured {@code MobCategory.CODEC} / {@code Rarity.*} during its own static init. */
+    public static void scheduleEnumExtensions(Runnable runnable) {
+        enumTask = runnable;
+    }
+
+    public static synchronized void runEnumExtensionsIfPending() {
+        if (enumDone || enumTask == null) {
+            return;
+        }
+        enumDone = true;
+        try {
+            enumTask.run();
+        } catch (Throwable t) {
+            System.out.println("[Puzzle] enum extension failed: " + t);
+            t.printStackTrace(System.out);
+        }
     }
 
     public static synchronized boolean hasRun() {

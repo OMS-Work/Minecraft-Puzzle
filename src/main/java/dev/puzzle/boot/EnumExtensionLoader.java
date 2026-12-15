@@ -143,7 +143,20 @@ public final class EnumExtensionLoader {
         MethodHandle ctor = lookup.findConstructor(enumCls, mt);
         Object instance = ctor.invokeWithArguments(fullArgs);
 
+        // Rarity's numeric id must stay contiguous with the ordinal: ByIdMap.continuous() (used by
+        // Rarity.BY_ID / STREAM_CODEC) rejects gaps, while NeoForge mods (e.g. Aether) pass -1 as a
+        // placeholder because NeoForge injects constants before <clinit> and the id ends up being
+        // the ordinal. Rewrite the instance's id to the ordinal it was just appended at.
+        if ("net.minecraft.world.item.Rarity".equals(enumName)) {
+            try {
+                Field idField = enumCls.getDeclaredField("id");
+                UNSAFE.putInt(instance, UNSAFE.objectFieldOffset(idField), ordinal);
+            } catch (Throwable ignored) {
+            }
+        }
+
         appendValues(enumCls, instance);
+        refreshCaches(enumCls, loader);
 
         // Bind the EnumProxy's value when parameters referenced a static EnumProxy field.
         if (params != null && params.isJsonObject() && params.getAsJsonObject().has("field")) {
@@ -161,6 +174,86 @@ public final class EnumExtensionLoader {
             }
         }
         System.out.println("[Puzzle] enum extension " + enumName + "." + constName + " (ordinal " + ordinal + ")");
+    }
+
+    /**
+     * Enums whose static lookups are built inside {@code <clinit>} (e.g. {@code MobCategory.CODEC},
+     * {@code Rarity.CODEC/BY_ID/STREAM_CODEC}) captured the vanilla constants before the runtime
+     * extension appended the new ones. Rebuild those caches so data packs can reference the
+     * extended constants (NeoForge does this by injecting constants before the static initializer).
+     */
+    private static void refreshCaches(Class<?> enumCls, ClassLoader loader) {
+        String name = enumCls.getName();
+        try {
+            Class<?> sr = Class.forName("net.minecraft.util.StringRepresentable", false, loader);
+            if (!sr.isAssignableFrom(enumCls)) {
+                return;
+            }
+            if ("net.minecraft.world.entity.MobCategory".equals(name)) {
+                Object codec = enumCodec(loader, "fromEnum", enumCls);
+                setStatic(enumCls, "CODEC", codec);
+                verifyCodec(loader, "MobCategory", codec, "aether:aether_surface_monster");
+            } else if ("net.minecraft.world.item.Rarity".equals(name)) {
+                setStatic(enumCls, "CODEC", enumCodec(loader, "fromValues", enumCls));
+                Field idField = enumCls.getDeclaredField("id");
+                long idOffset = UNSAFE.objectFieldOffset(idField);
+                java.util.function.ToIntFunction<Object> idFn = o -> UNSAFE.getInt(o, idOffset);
+                Object values = enumCls.getMethod("values").invoke(null);
+                Class<?> byIdMap = Class.forName("net.minecraft.util.ByIdMap", false, loader);
+                Class<?> oob = Class.forName("net.minecraft.util.ByIdMap$OutOfBoundsStrategy", false, loader);
+                Object zero = oob.getField("ZERO").get(null);
+                Method continuous = byIdMap.getMethod("continuous", java.util.function.ToIntFunction.class,
+                        Object[].class, oob);
+                Object byId = continuous.invoke(null, idFn, values, zero);
+                setStatic(enumCls, "BY_ID", byId);
+                Class<?> bbc = Class.forName("net.minecraft.network.codec.ByteBufCodecs", false, loader);
+                Method idMapper = bbc.getMethod("idMapper", java.util.function.IntFunction.class,
+                        java.util.function.ToIntFunction.class);
+                setStatic(enumCls, "STREAM_CODEC", idMapper.invoke(null, byId, idFn));
+            }
+        } catch (Throwable t) {
+            Throwable cause = t;
+            while (cause.getCause() != null && cause.getCause() != cause) {
+                cause = cause.getCause();
+            }
+            System.err.println("[Puzzle] enum cache refresh failed for " + name + ": " + t + " / cause: " + cause);
+            cause.printStackTrace(System.err);
+        }
+    }
+
+    private static void verifyCodec(ClassLoader loader, String label, Object codec, String testValue) {
+        try {
+            Class<?> codecCls = Class.forName("com.mojang.serialization.Codec", false, loader);
+            Object jsonOps = Class.forName("com.mojang.serialization.JsonOps", false, loader)
+                    .getField("INSTANCE").get(null);
+            Method parse = codecCls.getMethod("parse",
+                    Class.forName("com.mojang.serialization.DynamicOps", false, loader), Object.class);
+            Object decoded = parse.invoke(codec, jsonOps, new com.google.gson.JsonPrimitive(testValue));
+            Object present = decoded.getClass().getMethod("result").invoke(decoded);
+            System.out.println("[Puzzle] enum cache refreshed for " + label + " (decodes " + testValue + ": "
+                    + present + ")");
+        } catch (Throwable t) {
+            System.out.println("[Puzzle] enum cache verify failed for " + label + ": " + t);
+        }
+    }
+
+    private static Object enumCodec(ClassLoader loader, String factory, Class<?> enumCls) throws Exception {
+        Class<?> sr = Class.forName("net.minecraft.util.StringRepresentable", false, loader);
+        Method method = sr.getMethod(factory, java.util.function.Supplier.class);
+        java.util.function.Supplier<Object> supplier = () -> {
+            try {
+                return enumCls.getMethod("values").invoke(null);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        };
+        return method.invoke(null, supplier);
+    }
+
+    private static void setStatic(Class<?> cls, String fieldName, Object value) throws Exception {
+        Field f = cls.getDeclaredField(fieldName);
+        Object base = UNSAFE.staticFieldBase(f);
+        UNSAFE.putObject(base, UNSAFE.staticFieldOffset(f), value);
     }
 
     private static Object[] resolveParams(JsonElement params, Class<?>[] types, ClassLoader loader)
