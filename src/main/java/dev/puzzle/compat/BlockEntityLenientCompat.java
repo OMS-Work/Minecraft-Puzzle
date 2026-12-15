@@ -1,0 +1,55 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package dev.puzzle.compat;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+/**
+ * Vanilla rejects a BlockEntity whose BlockEntityType does not list the state's block. Addon
+ * registrate types sometimes capture an incomplete block list (blocks registered in a later
+ * RegisterEvent round), which turns placing their block into a hard crash. Keep the entity.
+ */
+public final class BlockEntityLenientCompat {
+
+    private static final String TARGET = "net/minecraft/world/level/block/entity/BlockEntity";
+
+    private BlockEntityLenientCompat() {
+    }
+
+    public static boolean appliesTo(String name) {
+        return TARGET.equals(name.replace('.', '/'));
+    }
+
+    public static byte[] patch(String name, byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            if ("validateBlockState".equals(method.name)
+                    && "(Lnet/minecraft/world/level/block/state/BlockState;)V".equals(method.desc)) {
+                method.instructions.clear();
+                method.instructions.add(new InsnNode(Opcodes.RETURN));
+                method.tryCatchBlocks.clear();
+                method.localVariables = null;
+                changed = true;
+            }
+        }
+        if (!changed) {
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        System.out.println("[Puzzle] compat: BlockEntity.validateBlockState disabled");
+        return writer.toByteArray();
+    }
+}

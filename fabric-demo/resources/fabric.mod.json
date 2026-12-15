@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "fabdemo",
+  "version": "1.0.0",
+  "name": "Puzzle Fabric Demo",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.puzzle.fabdemo.FabDemo"], "client": ["dev.puzzle.fabdemo.FabDemoClient"] }
+}

@@ -1,0 +1,67 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package dev.puzzle.compat;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
+
+/** Fabric's custom-ingredient registry rejects duplicate identifiers; tolerate by replacing. */
+public final class RecipeSerializerCompat {
+
+    private RecipeSerializerCompat() {
+    }
+
+    public static boolean appliesTo(String name) {
+        return "net.fabricmc.fabric.impl.recipe.ingredient.CustomIngredientImpl".equals(name.replace('/', '.'));
+    }
+
+    public static byte[] patch(String name, byte[] bytes) {
+        if (!"net.fabricmc.fabric.impl.recipe.ingredient.CustomIngredientImpl".equals(name.replace('/', '.'))) {
+            return bytes;
+        }
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            if (!"registerSerializer".equals(method.name)
+                    || !method.desc.equals("(Lnet/fabricmc/fabric/api/recipe/v1/ingredient/CustomIngredientSerializer;)V")) {
+                continue;
+            }
+            method.instructions.clear();
+            method.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC,
+                    "net/fabricmc/fabric/impl/recipe/ingredient/CustomIngredientImpl", "REGISTERED_SERIALIZERS",
+                    "Ljava/util/Map;"));
+            method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            method.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
+                    "net/fabricmc/fabric/api/recipe/v1/ingredient/CustomIngredientSerializer", "getIdentifier",
+                    "()Lnet/minecraft/resources/ResourceLocation;", true));
+            method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            method.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "put",
+                    "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", true));
+            method.instructions.add(new InsnNode(Opcodes.POP));
+            method.instructions.add(new InsnNode(Opcodes.RETURN));
+            method.tryCatchBlocks.clear();
+            method.localVariables = null;
+            changed = true;
+        }
+        if (!changed) {
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        System.out.println("[Puzzle] compat: duplicate recipe serializers tolerated");
+        return writer.toByteArray();
+    }
+}

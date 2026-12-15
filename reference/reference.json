@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "scenarios": {
+    "server": {
+      "expect": [
+        "Done \\(",
+        "\\[Puzzle\\] registered neodemo:puzzle_test_item",
+        "\\[FabDemo\\] registered fabric_item directly",
+        "\\[FabDemo\\] SERVER_STARTED fired",
+        "mixin hook: MinecraftServer\\.tickServer reached 100 ticks"
+      ],
+      "forbid": [
+        "Not bootstrapped",
+        "Exception in thread \\\"main\\\""
+      ],
+      "maxDurationMs": 149910
+    },
+    "client": {
+      "expect": [
+        "Sound engine started",
+        "initialised appleskin",
+        "\\[FabDemo\\] client receiver registered",
+        "client assets: .* index 17"
+      ],
+      "forbid": [
+        "Game crashed",
+        "MultipleArgumentsForOptionException"
+      ],
+      "maxDurationMs": 129546
+    },
+    "network": {
+      "expect": [
+        "auto-connecting to 127\\.0\\.0\\.1:",
+        "joined the game",
+        "sent payload to",
+        "received payload: hello from the server"
+      ],
+      "forbid": [
+        "Not bootstrapped"
+      ],
+      "maxDurationMs": 232635
+    },
+    "jij": {
+      "expect": [
+        "mod: appleskin \\| fabric",
+        "mod: cloth-config \\| fabric",
+        "JIJ CHECK PASSED"
+      ],
+      "forbid": [
+        "JIJ CHECK FAILED"
+      ],
+      "maxDurationMs": 32523
+    },
+    "integrity": {
+      "expect": [
+        "OK META-INF/services/org\\.spongepowered\\.asm\\.service\\.IMixinService",
+        "OK META-INF/services/org\\.spongepowered\\.asm\\.service\\.IGlobalPropertyService",
+        "OK puzzle\\.mixins\\.json",
+        "OK bundled intermediary mappings",
+        "OK no jar signatures",
+        "OK jar size \\d+ KB"
+      ],
+      "forbid": [
+        "MISSING",
+        "SIGNED"
+      ],
+      "maxDurationMs": 30012
+    },
+    "image": {
+      "expect": [
+        "IMAGE PASS"
+      ],
+      "forbid": [
+        "IMAGE FAIL",
+        "IMAGE MISSING"
+      ],
+      "maxDurationMs": 128751
+    },
+    "matrix-server": {
+      "expect": [
+        "matrix booted=True",
+        "matrix .* loaded=\\d+",
+        "Done \\("
+      ],
+      "forbid": [
+        "matrix booted=False",
+        "booted=False"
+      ],
+      "maxDurationMs": 131451,
+      "metrics": {
+        "booted": true,
+        "loaded_min": 200,
+        "failed_max": 25
+      }
+    },
+    "matrix-client": {
+      "expect": [
+        "matrix booted=True",
+        "matrix .* loaded=\\d+",
+        "Sound engine started"
+      ],
+      "forbid": [
+        "matrix booted=False",
+        "booted=False"
+      ],
+      "maxDurationMs": 190218,
+      "metrics": {
+        "booted": true,
+        "loaded_min": 180,
+        "failed_max": 50
+      }
+    },
+    "world": {
+      "expect": [
+        "joined the game",
+        "Loaded \\d+ advancements"
+      ],
+      "forbid": [
+        "Game crashed",
+        "WORLD SKIPPED"
+      ],
+      "maxDurationMs": 900000
+    },
+    "mod-integrity": {
+      "expect": [
+        "MODS UNCHANGED \\d+ jars"
+      ],
+      "forbid": [
+        "MODS CHANGED"
+      ],
+      "maxDurationMs": 33600
+    },
+    "mod-duplicates": {
+      "expect": [
+        "MOD-DUPLICATES \\d+"
+      ],
+      "forbid": [],
+      "maxDurationMs": 34803
+    }
+  },
+  "generatedAt": "2026-11-28T21:56:35"
+}

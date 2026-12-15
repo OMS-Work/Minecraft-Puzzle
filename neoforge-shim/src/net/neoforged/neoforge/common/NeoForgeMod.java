@@ -1,0 +1,57 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package net.neoforged.neoforge.common;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Minimal NeoForgeMod marker class used for linking. */
+public final class NeoForgeMod {
+
+    public static final String MOD_ID = "neoforge";
+
+    private static final DeferredRegister<Attribute> ATTRIBUTES =
+            DeferredRegister.create(Registries.ATTRIBUTE, MOD_ID);
+
+    /** NeoForge's additional player attribute (mods such as Artifacts read it directly). */
+    public static final net.minecraft.core.Holder<Attribute> SWIM_SPEED =
+            ATTRIBUTES.register("swim_speed",
+                    () -> new RangedAttribute("neoforge.swim_speed", 1.0, 0.0, 1024.0).setSyncable(true));
+
+    /** Creative flight toggle attribute (mods check its value to allow abilitiy flight). */
+    public static final net.minecraft.core.Holder<Attribute> CREATIVE_FLIGHT =
+            ATTRIBUTES.register("creative_flight",
+                    () -> new RangedAttribute("neoforge.creative_flight", 0.0, 0.0, 1.0).setSyncable(true));
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static final DeferredRegister<net.neoforged.neoforge.fluids.FluidType> FLUID_TYPES =
+            DeferredRegister.create((net.minecraft.resources.ResourceKey) net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_TYPES, MOD_ID);
+
+    public static final net.minecraft.core.Holder<net.neoforged.neoforge.fluids.FluidType> EMPTY_TYPE =
+            FLUID_TYPES.register("empty", () -> new net.neoforged.neoforge.fluids.FluidType(
+                    new net.neoforged.neoforge.fluids.FluidType.Properties()));
+
+    public static final net.minecraft.core.Holder<net.neoforged.neoforge.fluids.FluidType> LAVA_TYPE =
+            FLUID_TYPES.register("lava", () -> new net.neoforged.neoforge.fluids.FluidType(
+                    new net.neoforged.neoforge.fluids.FluidType.Properties()));
+
+    public static final net.minecraft.core.Holder<net.neoforged.neoforge.fluids.FluidType> WATER_TYPE = EMPTY_TYPE;
+
+    public static final DeferredHolder<net.neoforged.neoforge.fluids.FluidType, net.neoforged.neoforge.fluids.FluidType> MILK =
+            FLUID_TYPES.register("milk", () -> new net.neoforged.neoforge.fluids.FluidType(
+                    new net.neoforged.neoforge.fluids.FluidType.Properties()));
+
+    private NeoForgeMod() {
+    }
+
+    public static void enableMilkFluid() {
+    }
+}

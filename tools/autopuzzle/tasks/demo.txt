@@ -1,0 +1,15 @@
+# AUTO Puzzle demo: wake up, grab gear, place a block, mine it back, take a screenshot.
+log 上线，开始自动演示
+creative
+wait 20
+pick minecraft:diamond_sword
+wait 10
+pick minecraft:stone
+wait 10
+place minecraft:stone
+wait 30
+mine minecraft:stone
+wait 20
+screenshot auto-demo
+log 演示完成
+quit

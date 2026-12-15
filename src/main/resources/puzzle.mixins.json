@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "net.fabricmc.fabric.impl.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MinecraftServerTickMixin",
+    "MinecraftServerStartMixin",
+    "RegistryRegisterMixin",
+    "ClientPacketListenerMixin",
+    "PayloadCodecMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,11 @@
+# Create a world for real: title -> singleplayer -> create new world -> confirm.
+wait 120
+click 单人游戏
+wait 60
+click 创建新的世界
+wait 80
+screenshot devkit-newworld-form
+click 创建新的世界
+wait 240
+screenshot devkit-newworld-created
+quit

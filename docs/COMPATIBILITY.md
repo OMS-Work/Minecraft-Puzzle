@@ -1,0 +1,146 @@
+# 兼容性体检（离线）
+
+> ⚠️ **未完成（WIP）/ 实验性**：Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+
+`tools/compat_scan.py` 不启动游戏，直接扫描任意 mods 目录：
+
+- 按元数据识别生态（`fabric.mod.json` / `neoforge.mods.toml` / `mods.toml`）；
+- 抽取每个 class 对 `net/neoforged/`、`net/minecraftforge/`、`net/fabricmc/` 的引用；
+- 与 Puzzle 实际提供的类集合（`build/puzzle.jar` + 反混淆后的游戏 jar）比对，统计缺失。
+
+```bash
+python3 tools/compat_scan.py "/path/to/mods"
+```
+
+## 对当前 NeoForge 整合包的扫描结果（92 个 jar）
+
+```
+summary: {"neoforge": 86, "fabric": 5, "unknown": 1}
+no missing API refs: 6/92
+```
+
+缺失引用最多的 API：
+
+| 引用次数 | 缺失类 |
+|---:|---|
+| 3137 | `net/neoforged/neoforge/registries/DeferredHolder` |
+| 2620 | `net/neoforged/neoforge/fluids/FluidStack` |
+| 1311 | `net/neoforged/neoforge/network/handling/IPayloadContext` |
+| 1228 | `net/neoforged/api/distmarker/Dist` |
+| 991 | `net/neoforged/neoforge/items/IItemHandler` |
+| 817 | `net/neoforged/neoforge/common/ModConfigSpec$Builder` |
+
+## 本轮改进（可量化）
+
+补齐高频缺失类后重新扫描：
+
+| 指标 | 补齐前 | 补齐后 |
+|---|---:|---:|
+| 缺失 API 引用总数 | 41,077 | **19,563**（−52.4%） |
+| 链接覆盖率 | — | **57.1%**（26,046/45,609） |
+| 无缺失引用的 jar | 6/92 | 7/92 |
+| 已提供的类 | — | `Dist`、`OnlyIn`、Deferred 家族、`ModConfigSpec`/`ModContainer`、`EventFactory`、`FluidStack`/`IFluidHandler`/`IItemHandler`/`ItemStackHandler`/`FluidTank`/`FluidType`、`BlockCapability`/`RegisterCapabilitiesEvent`/`ICapabilityProvider`、`PayloadRegistrar`/`RegisterPayloadHandlersEvent`/`IPayloadHandler`、`ModList`、`EventBusSubscriber`、`AttachmentType`、`DataMapType` |
+
+"无缺失引用的 jar"没有变化，因为每个真实模组都同时引用几十个不同 API——这也说明兼容性是
+**逐个模块收敛**的过程，而不是一次开关。
+
+可以用预算模式把它变成防回退的门槛：
+
+```bash
+python3 tools/compat_scan.py "/path/to/mods" --max-missing=35000
+```
+
+## 结论（必须直说）
+
+**"任何 mod 都能跑"不成立**，这份扫描就是证据：92 个 jar 里只有 6 个没有缺失 API 引用。
+当前 Puzzle 的 NeoForge 层只覆盖 `@Mod`、事件总线、`DeferredRegister`；真实整合包里常见的
+`DeferredHolder`、`FluidStack`、`ModConfigSpec`、`IItemHandler`、Capability 都还没有实现。
+
+因此现阶段的可运行范围是：
+
+- **Puzzle 原生模组**：完整；
+- **Fabric 模组**：loader / lifecycle / 网络 / 注册表可用；Fabric API 的渲染、按键、Transfer 等模块缺失；
+- **NeoForge 模组**：只覆盖"注册 + 事件"的最小面；大型模组会在链接期失败；
+- **Forge 模组**：仅识别，不加载。
+
+## 提升路径（按扫描结果排序）
+
+1. `Dist` / `OnlyIn`（客户端侧注解，成本低、影响面大）
+2. `DeferredHolder`（补全 DeferredRegister 的返回类型与语义）
+3. `ModConfigSpec`（配置系统）
+4. `FluidStack` / `IFluidHandler`、`IItemHandler`（能力层）
+5. `IPayloadContext` / `PayloadRegistrar`（网络注册）
+6. Capability 体系
+
+每补一模块，重新跑 `tools/compat_scan.py` 就能看到"无缺失引用"的比例上升——这是可量化的兼容性指标。
+
+
+## 混合实例最终状态（2026-11-21）
+
+### 验证命令与结果
+
+```bash
+python3 tools/mod_matrix.py pack --loader mixed
+# booted=True  loaded=218  failed=16
+
+python3 tools/mod_matrix.py pack --loader mixed --client
+# booted=True  loaded=199  failed=38
+
+python3 tools/reference_check.py --only matrix-server,world
+# 2/2 passed（world: joined the game + Loaded advancements）
+```
+
+### 默认隔离（均为外部不兼容）
+
+| 模组 | 定性 |
+|---|---|
+| `owo-lib` | `@WrapOperation` 接收者类型与 1.21.1 不符（Reference2ObjectMap → DataComponentMap） |
+| `RoughlyEnoughItems` | NeoForge 变体依赖 ForgeConfigAPIPort 内嵌 NeoForge 配置 API 的新方法 |
+| `c2me` | `@Redirect` 接收者 Queue vs 1.21.1 的 LongSet |
+| `lithium` | `ServerLevelAccessor` 接口注入在首个 tick 缺失导致崩溃 |
+
+### 已知限制
+
+- 客户端 Mixin 配置约 12 份被剪除，accessor 注入失效（Jade `ThemeHelper` 等）；
+- 多人连接握手 `invalid packet`；单机 `quickPlay` 进世界正常；
+- 剩余客户端失败 38、服务端 16，多为上述两类外部原因。
+
+## 运行时兼容补丁清单（0.1.0）
+
+所有补丁都在类加载时应用，模组文件保持不变。
+
+| 类 | 作用 |
+|---|---|
+| `CompatPatches` | 统一补丁链（GameClassLoader 与 Mixin 服务共用） |
+| `RegistryLateCompat` | 冻结注册表的迟到注册、字符串注册命名空间 |
+| `LateRegistryBridge` | holder 复用/绑定、入侵式 holder、注册表索引维护 |
+| `BlockHolderCompat` | `Block.builtInRegistryHolder()` 注册表反查与绑定 |
+| `StaticAccessorCompat` | Fabric 静态 `@Accessor` / `@Invoker` 反射转发 |
+| `VisibilityCompat` | 指定 vanilla 类的成员可见性 |
+| `CreativeTabsCompat` | 创造栏字段可见性、重复位置容错 |
+| `CreativeTabsCompat` / `RendererAccessCompat` | 渲染器注册可替换 |
+| `FireBlockCompat` / `FireBlockBridge` | Fabric 火焰可燃接口 |
+| `VoiceChatCompat` / `VoiceChatBridge` | VoiceChat 资源包仓库接口 |
+| `DynamicRegistriesCompat` / `RecipeSerializerCompat` | 重复注册幂等 |
+| `MoonlightCompat` / `MoonlightRegistryCompat` | 客户端资源包延迟、MapRegistry 重复容错 |
+| `OwoMainCompat` / `OwoComponentCompat` | owo Quilt hook 与过期组件包装 |
+| `LithiumCompat` | 失效注入裁剪 |
+| `C2meCompat` / `JadeKeyCompat` / `JadeThemeCompat` | 定向适配 |
+| `ConfigCompat` / `ConfigSpecCompat` | 配置冻结与新 API |
+| `ClientPayloadCompat` | 客户端 payload 桥接 |
+
+
+## 命令参数类型注册修复（2026-11）
+
+症状：进入世界时 `Failed to decode packet 'clientbound/minecraft:commands'`，
+`NegativeArraySizeException: -1`。
+
+原因：NeoForge 模组通过 `ArgumentTypeInfos.registerByClass` 注册参数类型，但该类映射没有
+对应 `BuiltInRegistries.COMMAND_ARGUMENT_TYPE` 条目，服务端序列化时写出参数类型 id `-1`，
+客户端读到错位数据。
+
+修复：
+- `ArgumentTypeInfosCompat` 为原版类补上 `registerByClass` 入口；
+- `ArgumentTypeCompat.repair()` 在 `BuiltInRegistries.bootStrap` 末尾把缺失的映射补注册进
+  命令参数类型注册表；
+- 诊断开关：`-Dpuzzle.debug.commands=true`（打印节点/参数类型解码信息）。

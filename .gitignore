@@ -1,0 +1,15 @@
+# build outputs
+build/
+dist/
+*.log
+
+# generated launcher / shim jars (rebuilt by ./build.sh)
+/puzzle.jar
+/plus-shim.jar
+
+# local runtime / smoke-test scratch data (never shipped; regenerate with tools/)
+run-test/
+run-client/
+logs/
+matrix/
+.puzzle-cache/

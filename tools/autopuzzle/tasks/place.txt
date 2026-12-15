@@ -1,0 +1,9 @@
+wait_player
+creative
+pick minecraft:stone
+wait 5
+place minecraft:stone
+use minecraft:stone
+wait 30
+screenshot place-test
+quit

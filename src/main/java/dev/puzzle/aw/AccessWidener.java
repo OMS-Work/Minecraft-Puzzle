@@ -1,0 +1,393 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package dev.puzzle.aw;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * Fabric Access Widener support: mods declare which MC classes/members must be widened;
+ * the rules are applied while the game classes are defined.
+ */
+public final class AccessWidener {
+
+    private static final List<String> RAW = new CopyOnWriteArrayList<>();
+    private static final List<String> RAW_AT = new java.util.ArrayList<>();
+    private static final Map<String, Rules> RULES = new ConcurrentHashMap<>();
+    private static boolean parsed;
+
+    private AccessWidener() {
+    }
+
+    /**
+     * Reads access wideners / access transformers before any game class is loaded. Nested jars
+     * ({@code META-INF/jars/} for Fabric, {@code META-INF/jarjar/} for NeoForge) are scanned too:
+     * NeoForge jarjar libraries such as Veil ship their own access transformers, and their widened
+     * members (e.g. {@code RegistryDataLoader$Loader}) are required as soon as the nested mod loads.
+     */
+    public static void scan(java.nio.file.Path modsDir) {
+        if (modsDir == null || !java.nio.file.Files.isDirectory(modsDir)) {
+            return;
+        }
+        try (var stream = java.nio.file.Files.newDirectoryStream(modsDir, "*.jar")) {
+            for (java.nio.file.Path jar : stream) {
+                scanJar(jar, 0);
+            }
+        } catch (Throwable ignored) {
+            // best effort
+        }
+    }
+
+    private static void scanJar(java.nio.file.Path jar, int depth) {
+        try (var zip = new java.util.zip.ZipFile(jar.toFile())) {
+            try {
+                var metaEntry = zip.getEntry("fabric.mod.json");
+                if (metaEntry != null) {
+                    String json = new String(zip.getInputStream(metaEntry).readAllBytes(),
+                            java.nio.charset.StandardCharsets.UTF_8);
+                    var root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+                    if (root.has("accessWidener")) {
+                        String path = root.get("accessWidener").getAsString();
+                        var entry = zip.getEntry(path);
+                        if (entry != null) {
+                            register(new String(zip.getInputStream(entry).readAllBytes(),
+                                    java.nio.charset.StandardCharsets.UTF_8));
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+                // a single broken mod must not abort the scan
+            }
+            scanNeoForge(zip, jar.getFileName().toString());
+            if (depth >= 2) {
+                return;
+            }
+            var entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                var entry = entries.nextElement();
+                String name = entry.getName();
+                if (entry.isDirectory() || !name.endsWith(".jar")) {
+                    continue;
+                }
+                boolean fabricJarInJar = name.startsWith("META-INF/jars/");
+                boolean neoforgeJarJar = name.startsWith("META-INF/jarjar/");
+                if (!fabricJarInJar && !neoforgeJarJar) {
+                    continue;
+                }
+                java.nio.file.Path tmp = null;
+                try {
+                    tmp = java.nio.file.Files.createTempFile("puzzle-aw-", ".jar");
+                    try (var in = zip.getInputStream(entry)) {
+                        java.nio.file.Files.copy(in, tmp,
+                                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    }
+                    scanJar(tmp, depth + 1);
+                } catch (Throwable ignored) {
+                    // best effort
+                } finally {
+                    if (tmp != null) {
+                        try {
+                            java.nio.file.Files.deleteIfExists(tmp);
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // best effort
+        }
+    }
+
+    /**
+     * NeoForge mods keep their access wideners in {@code META-INF/*.accesswidener} or root
+     * {@code *.accesswidener} and access transformers in {@code META-INF/accesstransformer.cfg};
+     * read them so their widened members behave like Fabric mods.
+     */
+    private static void scanNeoForge(java.util.zip.ZipFile zip, String label) {
+        try {
+            var entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                var entry = entries.nextElement();
+                String name = entry.getName();
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                if (name.endsWith(".accesswidener")) {
+                    // Fabric-style metadata sometimes points at a root-level widener; widening it
+                    // is harmless and matches what Fabric Loader would apply.
+                    try (var stream = zip.getInputStream(entry)) {
+                        register(new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                    }
+                } else if (name.equals("META-INF/accesstransformer.cfg")) {
+                    try (var stream = zip.getInputStream(entry)) {
+                        String text = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                        synchronized (AccessWidener.class) {
+                            if (parsed) {
+                                parseAt(text);
+                            } else {
+                                RAW_AT.add(text);
+                            }
+                        }
+                        System.out.println("[Puzzle] mod access transformer registered (" + text.lines().count()
+                                + " lines, " + label + ")");
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // best effort
+        }
+    }
+
+    public static void register(String text) {
+        if (text == null || text.isBlank()) {
+            return;
+        }
+        RAW.add(text);
+        synchronized (AccessWidener.class) {
+            if (parsed) {
+                parse(text);
+            }
+        }
+        System.out.println("[Puzzle] access widener registered (" + text.lines().count() + " lines)");
+    }
+
+    private static synchronized void parseIfNeeded() {
+        if (parsed) {
+            return;
+        }
+        parsed = true;
+        try (var in = AccessWidener.class.getResourceAsStream("/dev/puzzle/aw/neoforge.accesstransformer.cfg")) {
+            if (in != null) {
+                parseAt(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (Throwable ignored) {
+            // bundled NeoForge access transformer is best-effort
+        }
+        for (String text : RAW_AT) {
+            parseAt(text);
+        }
+        for (String text : RAW) {
+            parse(text);
+        }
+        System.out.println("[Puzzle] access widener rules: " + RULES.size() + " classes, sample="
+                + RULES.keySet().stream().limit(5).toList());
+        System.out.println("[Puzzle] aw Mth rules: "
+                + RULES.entrySet().stream().filter(e -> e.getKey().contains("Mth"))
+                        .map(e -> e.getKey() + "=" + e.getValue().accessibleFields).toList());
+    }
+
+    private static void parse(String text) {
+        String namespace = "intermediary";
+        for (String rawLine : text.split("\\R")) {
+            String line = rawLine.trim();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            if (line.startsWith("accessWidener")) {
+                String[] header = line.split("\\s+");
+                if (header.length >= 3) {
+                    namespace = header[2];
+                }
+                continue;
+            }
+            String[] parts = line.split("\\s+");
+            String action = parts[0];
+            while (action.endsWith("-")) {
+                action = action.substring(0, action.length() - 1);
+            }
+            if (parts.length < 3) {
+                continue;
+            }
+            String kind = parts[1];
+            boolean intermediary = "intermediary".equals(namespace);
+            if ("class".equals(kind)) {
+                String name = parts[2].replace('.', '/');
+                if (intermediary) {
+                    name = FabricMappingIndex.mapClass(name);
+                }
+                Rules rules = RULES.computeIfAbsent(name, key -> new Rules());
+                if ("accessible".equals(action)) {
+                    rules.accessibleClass = true;
+                } else if ("extendable".equals(action)) {
+                    rules.extendable = true;
+                } else if ("mutable".equals(action)) {
+                    rules.mutableClass = true;
+                }
+            } else if ("method".equals(kind) && parts.length >= 5) {
+                String owner = parts[2].replace('.', '/');
+                String name = parts[3];
+                String descriptor = parts[4];
+                if (intermediary) {
+                    name = FabricMappingIndex.mapMethod(owner, name, descriptor);
+                    descriptor = FabricMappingIndex.mapDescriptor(descriptor);
+                    owner = FabricMappingIndex.mapClass(owner);
+                }
+                Rules rules = RULES.computeIfAbsent(owner, key -> new Rules());
+                if ("accessible".equals(action)) {
+                    rules.accessibleMethods.add(name + descriptor);
+                } else if ("extendable".equals(action)) {
+                    rules.extendableMethods.add(name + descriptor);
+                }
+            } else if ("field".equals(kind) && parts.length >= 5) {
+                String owner = parts[2].replace('.', '/');
+                String name = parts[3];
+                String descriptor = parts[4];
+                if (intermediary) {
+                    name = FabricMappingIndex.mapField(owner, name, descriptor);
+                    descriptor = FabricMappingIndex.mapDescriptor(descriptor);
+                    owner = FabricMappingIndex.mapClass(owner);
+                }
+                Rules rules = RULES.computeIfAbsent(owner, key -> new Rules());
+                if ("accessible".equals(action)) {
+                    rules.accessibleFields.add(name + descriptor);
+                } else if ("mutable".equals(action)) {
+                    rules.mutableFields.add(name + descriptor);
+                }
+            }
+        }
+    }
+
+    /**
+     * Parses the bundled NeoForge access transformer (mojmap names, already in Puzzle's
+     * namespace so no mapping is needed). AT modifiers are public/protected/private/default
+     * with an optional {@code -f} suffix that also removes final.
+     */
+    private static void parseAt(String text) {
+        for (String rawLine : text.split("\\R")) {
+            String line = rawLine.trim();
+            int hash = line.indexOf(" #");
+            if (hash >= 0) {
+                line = line.substring(0, hash).trim();
+            }
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            String[] parts = line.split("\\s+");
+            if (parts.length < 2) {
+                continue;
+            }
+            String modifier = parts[0];
+            boolean removeFinal = modifier.endsWith("-f");
+            String action = removeFinal ? modifier.substring(0, modifier.length() - 2) : modifier;
+            if (!"public".equals(action) && !"protected".equals(action)) {
+                continue; // private/default/private-f restrict; Puzzle only widens
+            }
+            String owner = parts[1].replace('.', '/');
+            Rules rules = RULES.computeIfAbsent(owner, key -> new Rules());
+            if (parts.length == 2) {
+                rules.accessibleClass = true;
+                if (removeFinal) {
+                    rules.extendable = true;
+                }
+            } else {
+                // AT packs "name(descriptor)" into a single token for methods, but plain "name" for fields.
+                String member = parts[2];
+                if (member.indexOf('(') >= 0) {
+                    rules.accessibleMethods.add(member);
+                    if (removeFinal) {
+                        rules.extendableMethods.add(member);
+                    }
+                } else {
+                    rules.accessibleFieldsByName.add(member);
+                    if (removeFinal) {
+                        rules.mutableFieldsByName.add(member);
+                    }
+                }
+            }
+        }
+    }
+
+    public static byte[] apply(String className, byte[] bytes) {
+        if (System.getenv("PUZZLE_AW_DISABLE") != null) {
+            return bytes;
+        }
+        parseIfNeeded();
+        if (RULES.isEmpty()) {
+            return bytes;
+        }
+        Rules rules = RULES.get(className.replace('.', '/'));
+        if (rules == null) {
+            return bytes;
+        }
+        try {
+            ClassReader reader = new ClassReader(bytes);
+            ClassWriter writer = new ClassWriter(0);
+            ClassVisitor visitor = new ClassVisitor(Opcodes.ASM9, writer) {
+                @Override
+                public void visit(int version, int access, String name, String signature, String superName,
+                                  String[] interfaces) {
+                    int updated = access;
+                    if (rules.accessibleClass) {
+                        updated = widen(updated);
+                    }
+                    if (rules.extendable) {
+                        updated &= ~Opcodes.ACC_FINAL;
+                    }
+                    super.visit(version, updated, name, signature, superName, interfaces);
+                }
+
+                @Override
+                public MethodVisitor visitMethod(int access, String name, String descriptor, String signature,
+                                                 String[] exceptions) {
+                    int updated = rules.accessibleMethods.contains(name + descriptor) ? widen(access) : access;
+                    if (rules.extendableMethods.contains(name + descriptor)) {
+                        updated &= ~Opcodes.ACC_FINAL;
+                    }
+                    return super.visitMethod(updated, name, descriptor, signature, exceptions);
+                }
+
+                @Override
+                public FieldVisitor visitField(int access, String name, String descriptor, String signature,
+                                               Object value) {
+                    boolean accessible = rules.accessibleFields.contains(name + descriptor)
+                            || rules.accessibleFieldsByName.contains(name);
+                    boolean mutable = rules.mutableFields.contains(name + descriptor)
+                            || rules.mutableFieldsByName.contains(name);
+                    int updated = accessible ? widen(access) : access;
+                    if (mutable) {
+                        updated &= ~Opcodes.ACC_FINAL;
+                    }
+                    return super.visitField(updated, name, descriptor, signature, value);
+                }
+            };
+            reader.accept(visitor, 0);
+            System.out.println("[Puzzle] access-widened " + className);
+            return writer.toByteArray();
+        } catch (Throwable ignored) {
+            return bytes;
+        }
+    }
+
+    private static int widen(int access) {
+        return (access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
+    }
+
+    private static final class Rules {
+        boolean accessibleClass;
+        boolean extendable;
+        boolean mutableClass;
+        final Set<String> accessibleMethods = new HashSet<>();
+        final Set<String> extendableMethods = new HashSet<>();
+        final Set<String> accessibleFields = new HashSet<>();
+        final Set<String> mutableFields = new HashSet<>();
+        final Set<String> accessibleFieldsByName = new HashSet<>();
+        final Set<String> mutableFieldsByName = new HashSet<>();
+    }
+}

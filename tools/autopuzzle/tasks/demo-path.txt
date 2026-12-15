@@ -1,0 +1,4 @@
+goto_rel 40 0 0
+wait 2
+screenshot walk1
+quit

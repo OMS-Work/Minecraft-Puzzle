@@ -1,0 +1,108 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package net.neoforged.neoforge.client.extensions.common;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.fluids.FluidType;
+
+/** Stores client extensions registered through {@link RegisterClientExtensionsEvent}. */
+public final class ClientExtensionsRegistry {
+    private static final Map<Item, IClientItemExtensions> ITEMS = new IdentityHashMap<>();
+    private static final Map<Block, IClientBlockExtensions> BLOCKS = new IdentityHashMap<>();
+    private static final Map<FluidType, IClientFluidTypeExtensions> FLUIDS = new IdentityHashMap<>();
+
+    private ClientExtensionsRegistry() {
+    }
+
+    public static void registerItems(IClientItemExtensions extensions, Item... items) {
+        if (extensions == null || items == null) {
+            return;
+        }
+        for (Item item : items) {
+            if (item != null) {
+                ITEMS.put(item, extensions);
+            }
+        }
+    }
+
+    public static void registerItemHolders(IClientItemExtensions extensions, Holder<Item>... items) {
+        if (extensions == null || items == null) {
+            return;
+        }
+        for (Holder<Item> holder : items) {
+            if (holder != null && holder.value() != null) {
+                ITEMS.put(holder.value(), extensions);
+            }
+        }
+    }
+
+    public static void registerBlocks(IClientBlockExtensions extensions, Block... blocks) {
+        if (extensions == null || blocks == null) {
+            return;
+        }
+        for (Block block : blocks) {
+            if (block != null) {
+                BLOCKS.put(block, extensions);
+            }
+        }
+    }
+
+    public static void registerFluidTypes(IClientFluidTypeExtensions extensions, FluidType... types) {
+        if (extensions == null || types == null) {
+            return;
+        }
+        for (FluidType type : types) {
+            if (type != null) {
+                FLUIDS.put(type, extensions);
+            }
+        }
+    }
+
+    public static void registerFluidTypeHolders(IClientFluidTypeExtensions extensions, Holder<FluidType>... types) {
+        if (extensions == null || types == null) {
+            return;
+        }
+        for (Holder<FluidType> holder : types) {
+            if (holder != null && holder.value() != null) {
+                FLUIDS.put(holder.value(), extensions);
+            }
+        }
+    }
+
+    public static IClientItemExtensions item(Item item) {
+        IClientItemExtensions extensions = item == null ? null : ITEMS.get(item);
+        return extensions == null ? IClientItemExtensions.DEFAULT : extensions;
+    }
+
+    public static IClientBlockExtensions block(BlockState state) {
+        IClientBlockExtensions extensions = state == null ? null : BLOCKS.get(state.getBlock());
+        return extensions == null ? IClientBlockExtensions.DEFAULT : extensions;
+    }
+
+    public static IClientFluidTypeExtensions fluid(FluidType type) {
+        IClientFluidTypeExtensions extensions = type == null ? null : FLUIDS.get(type);
+        return extensions == null ? IClientFluidTypeExtensions.of(type) : extensions;
+    }
+
+    public static int itemCount() {
+        return ITEMS.size();
+    }
+
+    public static int blockCount() {
+        return BLOCKS.size();
+    }
+
+    public static int fluidCount() {
+        return FLUIDS.size();
+    }
+}

@@ -1,0 +1,64 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package dev.puzzle.compat;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
+
+/** Allows a later renderer (Sodium) to replace Fabric's default renderer instead of throwing. */
+public final class RendererAccessCompat {
+
+    private RendererAccessCompat() {
+    }
+
+    public static boolean appliesTo(String name) {
+        return "net.fabricmc.fabric.impl.renderer.RendererAccessImpl".equals(name.replace('/', '.'));
+    }
+
+    public static byte[] patch(String name, byte[] bytes) {
+        if (!"net.fabricmc.fabric.impl.renderer.RendererAccessImpl".equals(name.replace('/', '.'))) {
+            return bytes;
+        }
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            if (!"registerRenderer".equals(method.name)
+                    || !method.desc.equals("(Lnet/fabricmc/fabric/api/renderer/v1/Renderer;)V")) {
+                continue;
+            }
+            method.instructions.clear();
+            method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            method.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD,
+                    "net/fabricmc/fabric/impl/renderer/RendererAccessImpl", "activeRenderer",
+                    "Lnet/fabricmc/fabric/api/renderer/v1/Renderer;"));
+            method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            method.instructions.add(new InsnNode(Opcodes.ICONST_1));
+            method.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD,
+                    "net/fabricmc/fabric/impl/renderer/RendererAccessImpl", "hasActiveRenderer", "Z"));
+            method.instructions.add(new InsnNode(Opcodes.RETURN));
+            method.tryCatchBlocks.clear();
+            method.localVariables = null;
+            changed = true;
+        }
+        if (!changed) {
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        System.out.println("[Puzzle] compat: renderer registration is replaceable");
+        return writer.toByteArray();
+    }
+}

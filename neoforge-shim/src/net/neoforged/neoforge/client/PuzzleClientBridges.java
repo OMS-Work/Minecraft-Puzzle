@@ -1,0 +1,62 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package net.neoforged.neoforge.client;
+
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
+import net.minecraft.client.renderer.item.ItemPropertyFunction;
+import net.minecraft.world.level.block.Block;
+
+import java.lang.reflect.Field;
+import java.util.Map;
+import java.util.function.Predicate;
+
+/** Small bridges used by the bytecode-injected NeoForge vanilla members. */
+public final class PuzzleClientBridges {
+
+    private PuzzleClientBridges() {
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void applyRenderLayer(Block block, Predicate<RenderType> predicate) {
+        try {
+            Field field = ItemBlockRenderTypes.class.getDeclaredField("TYPE_BY_BLOCK");
+            field.setAccessible(true);
+            Map<Block, RenderType> map = (Map<Block, RenderType>) field.get(null);
+            for (RenderType type : new RenderType[]{RenderType.solid(), RenderType.cutout(),
+                    RenderType.cutoutMipped(), RenderType.translucent()}) {
+                if (predicate.test(type)) {
+                    map.put(block, type);
+                    return;
+                }
+            }
+            map.remove(block);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static ClampedItemPropertyFunction clamp(ItemPropertyFunction function) {
+        return function::call;
+    }
+
+    /** NeoForge's {@code ItemProperties.registerGeneric}: applies the predicate to every item. */
+    public static ItemPropertyFunction registerGeneric(net.minecraft.resources.ResourceLocation id,
+                                                       ItemPropertyFunction function) {
+        try {
+            var method = net.minecraft.client.renderer.item.ItemProperties.class.getDeclaredMethod(
+                    "registerGeneric", net.minecraft.resources.ResourceLocation.class,
+                    ClampedItemPropertyFunction.class);
+            method.setAccessible(true);
+            method.invoke(null, id, clamp(function));
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] registerGeneric failed: " + failure);
+        }
+        return function;
+    }
+}

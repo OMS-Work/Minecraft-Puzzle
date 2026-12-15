@@ -1,0 +1,66 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package dev.puzzle.compat;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+/**
+ * Saved data created through NeoForge's two-argument {@code SavedData.Factory} carries a null
+ * {@code DataFixTypes}; vanilla's {@code DimensionDataStorage.readTagFromDisk} would call
+ * {@code DataFixTypes.update(null, ...)} and NPE. Route the call through a null-safe bridge.
+ */
+public final class DimensionDataStorageCompat {
+    private static final String TARGET = "net/minecraft/world/level/storage/DimensionDataStorage";
+    private static final String UPDATE_DESC = "(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/nbt/CompoundTag;II)Lnet/minecraft/nbt/CompoundTag;";
+
+    private DimensionDataStorageCompat() {
+    }
+
+    public static boolean appliesTo(String name) {
+        return TARGET.equals(name.replace('.', '/'));
+    }
+
+    public static byte[] patch(String name, byte[] bytes) {
+        if (!appliesTo(name)) {
+            return bytes;
+        }
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        boolean patched = false;
+        for (MethodNode method : node.methods) {
+            if (!"readTagFromDisk".equals(method.name) || !UPDATE_DESC.equals(method.desc)) {
+                continue;
+            }
+            for (AbstractInsnNode insn : method.instructions) {
+                if (insn instanceof MethodInsnNode call
+                        && "net/minecraft/util/datafix/DataFixTypes".equals(call.owner)
+                        && "update".equals(call.name)
+                        && UPDATE_DESC.equals(call.desc)) {
+                    MethodInsnNode replacement = new MethodInsnNode(Opcodes.INVOKESTATIC,
+                            "dev/puzzle/bridge/SavedDataFixBridge", "update",
+                            "(Lnet/minecraft/util/datafix/DataFixTypes;" + UPDATE_DESC.substring(1), false);
+                    method.instructions.set(insn, replacement);
+                    patched = true;
+                }
+            }
+        }
+        if (!patched) {
+            return bytes;
+        }
+        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(cw);
+        System.out.println("[Puzzle] compat: SavedData DataFixTypes null guard installed in DimensionDataStorage");
+        return cw.toByteArray();
+    }
+}

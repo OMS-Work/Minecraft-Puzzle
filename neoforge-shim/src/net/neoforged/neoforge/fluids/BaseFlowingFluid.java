@@ -1,0 +1,262 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package net.neoforged.neoforge.fluids;
+
+import net.minecraft.world.level.material.FlowingFluid;
+
+/** Base class for NeoForge fluids. */
+public abstract class BaseFlowingFluid extends FlowingFluid {
+
+    protected final Properties properties;
+
+    public BaseFlowingFluid(Properties properties) {
+        this.properties = properties;
+    }
+
+    @Override
+    protected void createFluidStateDefinition(
+            net.minecraft.world.level.block.state.StateDefinition.Builder<
+                    net.minecraft.world.level.material.Fluid,
+                    net.minecraft.world.level.material.FluidState> builder) {
+        super.createFluidStateDefinition(builder);
+        // Subclasses that add LEVEL themselves (e.g. Changed's own Flowing) must not get it twice.
+        for (java.lang.reflect.Method method : getClass().getDeclaredMethods()) {
+            if (method.getName().equals("createFluidStateDefinition")) {
+                return;
+            }
+        }
+        builder.add(LEVEL);
+    }
+
+    @Override
+    public net.minecraft.world.level.material.Fluid getSource() {
+        net.minecraft.world.level.material.Fluid fluid =
+                resolve(properties == null ? null : properties.source());
+        return fluid != null ? fluid : this;
+    }
+
+    @Override
+    public net.minecraft.world.level.material.Fluid getFlowing() {
+        net.minecraft.world.level.material.Fluid fluid =
+                resolve(properties == null ? null : properties.flowing());
+        return fluid != null ? fluid : this;
+    }
+
+    @Override
+    public net.minecraft.world.item.Item getBucket() {
+        Object bucket = properties == null ? null : properties.bucket();
+        return bucket instanceof net.minecraft.world.item.Item item ? item : net.minecraft.world.item.Items.AIR;
+    }
+
+    private static net.minecraft.world.level.material.Fluid resolve(Object value) {
+        return value instanceof net.minecraft.world.level.material.Fluid fluid ? fluid : null;
+    }
+
+    /** Fluid configuration holder (builder-style). */
+    public static class Properties {
+
+        private java.util.function.Supplier<?> source;
+        private java.util.function.Supplier<?> flowing;
+        private java.util.function.Supplier<?> bucket;
+
+        public Properties() {
+        }
+
+        public java.util.function.Supplier<?> source() {
+            return source;
+        }
+
+        public java.util.function.Supplier<?> flowing() {
+            return flowing;
+        }
+
+        public java.util.function.Supplier<?> bucket() {
+            return bucket;
+        }
+
+        public Properties(java.util.function.Supplier<?> type,
+                          java.util.function.Supplier<?> stillFluid,
+                          java.util.function.Supplier<?> flowingFluid) {
+            this.source = stillFluid;
+            this.flowing = flowingFluid;
+        }
+
+        public Properties fluidProperties(java.util.function.Consumer<Properties> consumer) {
+            consumer.accept(this);
+            return this;
+        }
+
+        public Properties block(java.util.function.Supplier<?> block) {
+            return this;
+        }
+
+        public Properties bucket(java.util.function.Supplier<?> bucket) {
+            this.bucket = bucket;
+            return this;
+        }
+
+        public Properties source(java.util.function.Supplier<?> source) {
+            this.source = source;
+            return this;
+        }
+
+        public Properties flowing(java.util.function.Supplier<?> flowing) {
+            this.flowing = flowing;
+            return this;
+        }
+
+        public Properties slopeFindDistance(int distance) {
+            return this;
+        }
+
+        public Properties levelDecreasePerBlock(int decrease) {
+            return this;
+        }
+
+        public Properties tickRate(int rate) {
+            return this;
+        }
+
+        public Properties blastResistance(float resistance) {
+            return this;
+        }
+
+        public Properties explosionResistance(float resistance) {
+            return this;
+        }
+    }
+
+    public static class Source extends BaseFlowingFluid {
+        public Source(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public boolean isSource(net.minecraft.world.level.material.FluidState state) {
+            return true;
+        }
+
+        @Override
+        public int getAmount(net.minecraft.world.level.material.FluidState state) {
+            return 8;
+        }
+
+        @Override
+        protected int getSlopeFindDistance(net.minecraft.world.level.LevelReader level) {
+            return 4;
+        }
+
+        @Override
+        protected int getDropOff(net.minecraft.world.level.LevelReader level) {
+            return 1;
+        }
+
+        @Override
+        public boolean isSame(net.minecraft.world.level.material.Fluid fluid) {
+            return fluid == this || fluid == getFlowing();
+        }
+
+        @Override
+        public float getExplosionResistance() {
+            return 100.0F;
+        }
+
+        @Override
+        public int getTickDelay(net.minecraft.world.level.LevelReader level) {
+            return 5;
+        }
+
+        @Override
+        public boolean canBeReplacedWith(net.minecraft.world.level.material.FluidState state,
+                net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+                net.minecraft.world.level.material.Fluid fluid, net.minecraft.core.Direction direction) {
+            return false;
+        }
+
+        @Override
+        public net.minecraft.world.level.block.state.BlockState createLegacyBlock(
+                net.minecraft.world.level.material.FluidState state) {
+            return net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+        }
+
+        @Override
+        protected void beforeDestroyingBlock(net.minecraft.world.level.LevelAccessor level,
+                net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        }
+
+        @Override
+        protected boolean canConvertToSource(net.minecraft.world.level.Level level) {
+            return false;
+        }
+    }
+
+    public static class Flowing extends BaseFlowingFluid {
+        public Flowing(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public boolean isSource(net.minecraft.world.level.material.FluidState state) {
+            return false;
+        }
+
+        @Override
+        public int getAmount(net.minecraft.world.level.material.FluidState state) {
+            Object level = state.getValue(net.minecraft.world.level.material.FlowingFluid.LEVEL);
+            return level instanceof Integer value ? value : 1;
+        }
+
+        @Override
+        protected int getSlopeFindDistance(net.minecraft.world.level.LevelReader level) {
+            return 4;
+        }
+
+        @Override
+        protected int getDropOff(net.minecraft.world.level.LevelReader level) {
+            return 1;
+        }
+
+        @Override
+        public boolean isSame(net.minecraft.world.level.material.Fluid fluid) {
+            return fluid == this || fluid == getSource();
+        }
+
+        @Override
+        public float getExplosionResistance() {
+            return 100.0F;
+        }
+
+        @Override
+        public int getTickDelay(net.minecraft.world.level.LevelReader level) {
+            return 5;
+        }
+
+        @Override
+        public boolean canBeReplacedWith(net.minecraft.world.level.material.FluidState state,
+                net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+                net.minecraft.world.level.material.Fluid fluid, net.minecraft.core.Direction direction) {
+            return false;
+        }
+
+        @Override
+        public net.minecraft.world.level.block.state.BlockState createLegacyBlock(
+                net.minecraft.world.level.material.FluidState state) {
+            return net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+        }
+
+        @Override
+        protected void beforeDestroyingBlock(net.minecraft.world.level.LevelAccessor level,
+                net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        }
+
+        @Override
+        protected boolean canConvertToSource(net.minecraft.world.level.Level level) {
+            return false;
+        }
+    }
+}

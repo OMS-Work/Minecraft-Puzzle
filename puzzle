@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete.
+# Puzzle launcher. Usage: ./puzzle [--target server|client] [--game-dir DIR] [--accept-eula] [-- game args]
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+echo "[Puzzle] WIP 0.1.0: 未完成的开发中版本，请勿用于日常游戏 / incomplete build"
+JAR="$DIR/build/puzzle.jar"
+if [ ! -f "$JAR" ]; then
+  JAR="$DIR/puzzle.jar"
+fi
+# Runtime selection: PUZZLE_JAVA_HOME / JAVA_HOME pin a JDK; otherwise pick the highest installed
+# JDK >= 21 (mods such as scalablelux ship Java 25+ class files). A mismatch is still reported by
+# the loader at class load time when only an older JDK is available.
+if [ -n "${PUZZLE_JAVA_HOME:-}" ]; then
+  JAVA_HOME="$PUZZLE_JAVA_HOME"
+fi
+if [ -z "${JAVA_HOME:-}" ]; then
+  BEST_HOME=""
+  BEST_MAJOR=0
+  for candidate in /Library/Java/JavaVirtualMachines/*/Contents/Home \
+                   /usr/lib/jvm/* /usr/lib/jvm/*/ /opt/java/*; do
+    [ -x "$candidate/bin/java" ] || continue
+    major=$("$candidate/bin/java" -version 2>&1 | sed -n 's/.*"\([0-9][0-9]*\).*/\1/p' | head -1)
+    [ -n "$major" ] || continue
+    if [ "$major" -ge 21 ] && [ "$major" -gt "$BEST_MAJOR" ]; then
+      BEST_MAJOR="$major"
+      BEST_HOME="$candidate"
+    fi
+  done
+  if [ -n "$BEST_HOME" ]; then
+    JAVA_HOME="$BEST_HOME"
+    echo "[Puzzle] selected JDK $BEST_MAJOR (highest installed >= 21)"
+  fi
+fi
+JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/java}"
+if [ -n "$JAVA_BIN" ] && [ -x "$JAVA_BIN" ]; then
+  echo "[Puzzle] runtime: $("$JAVA_BIN" -version 2>&1 | head -1) ($JAVA_HOME)"
+fi
+DEV_FLAGS=""
+if [ "${PUZZLE_DEV:-0}" = "1" ]; then
+  echo "[Puzzle] dev mode enabled (PUZZLE_DEV=1)"
+  DEV_FLAGS="-Dpuzzle.dev.silent=true"
+fi
+exec "${JAVA_BIN:-java}" ${PUZZLE_JAVA_OPTS:-} $DEV_FLAGS -Dpuzzle.home="$DIR" \
+  -cp "$JAR:$DIR/libs/*" dev.puzzle.launch.Launch "$@"

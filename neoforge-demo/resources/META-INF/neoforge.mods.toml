@@ -1,0 +1,8 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "neodemo"
+version = "1.0.0"
+displayName = "Puzzle NeoForge Demo"
