@@ -7,7 +7,7 @@
 
 ## 0. 一句话现状
 
-- **项目**：Minecraft Puzzle —— 从零实现的 Minecraft 1.21.1 独立模组加载器，原生承载 Fabric / Forge / NeoForge 与自有格式；**不修改模组文件**（mods 字节级只读，靠运行时 ASM/AT/AW/compat 适配）。
+- **项目**：Minecraft Puzzle —— 从零实现的 Minecraft 1.21.1 独立模组加载器，原生承载 Fabric / Forge / NeoForge 与自有格式 **PulMod（`.PulMod`）**；**不修改模组文件**（mods 字节级只读，靠运行时 ASM/AT/AW/compat 适配）。
 - **许可/版权**：AGPL-3.0-or-later + 商业双许可（`LICENSE` / `COMMERCIAL.md` / `NOTICE.md`），版权 **OMS Work!**；所有源码文件头带 AGPL + WIP 标注，请保持。
 - **仓库**：https://github.com/SodiumMC/Puzzle （本地 `/Users/e4mc/Documents/Puzzle`，分支 `main`，跟踪 `origin/main`）。
   - 远端地址：`origin https://github.com/SodiumMC/Puzzle.git`。本交接文档与当前全部改动已随本次提交推送；后续开发请按正常 `git pull --rebase` / `git push` 流程协作。

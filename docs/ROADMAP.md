@@ -8,7 +8,7 @@
 - [x] 双进程启动与可靠工作目录
 - [x] 精确集合的子优先类加载器
 - [x] 适配器 SPI + 并行发现 + 失败隔离
-- [x] 原生格式：`puzzle.mod.json`
+- [x] 原生格式 PulMod：`.PulMod` 归档 + `puzzle.mod.json` 元数据
 - [x] 服务端实测到 `Done`
 
 ## M1 — Mixin（最高优先级）
@@ -59,7 +59,7 @@
 
 | 里程碑 | 状态 |
 |---|---|
-| M0 内核（安装解析、去混淆、类加载、适配器、原生格式） | ✅ |
+| M0 内核（安装解析、去混淆、类加载、适配器、PulMod 原生格式） | ✅ |
 | M1 Mixin（原生 + Fabric，含 refmap 改写） | ✅ |
 | M2 Fabric：loader / 入口点 / lifecycle 事件 / 网络注册 | ✅（网络为空实现） |
 | M2 Fabric：内嵌 jar（JiJ） | ✅ |

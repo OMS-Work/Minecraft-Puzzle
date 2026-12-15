@@ -46,7 +46,7 @@ public final class AdapterRegistry {
         List<Path> jars = new ArrayList<>();
         if (Files.isDirectory(modsDir)) {
             try (var stream = Files.list(modsDir)) {
-                stream.filter(path -> path.toString().endsWith(".jar")).sorted().forEach(jars::add);
+                stream.filter(ModFiles::isModArchive).sorted().forEach(jars::add);
             }
         }
         if (jars.isEmpty()) {

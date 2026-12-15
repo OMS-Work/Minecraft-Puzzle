@@ -195,7 +195,7 @@ public final class Bootstrap {
                 }
                 try {
                     java.nio.file.Path path = java.nio.file.Path.of(url.toURI());
-                    if (path.toString().endsWith(".jar") && java.nio.file.Files.isRegularFile(path)) {
+                    if (dev.puzzle.adapter.ModFiles.isModArchive(path) && java.nio.file.Files.isRegularFile(path)) {
                         jars.add(path);
                     }
                 } catch (java.net.URISyntaxException ignored) {

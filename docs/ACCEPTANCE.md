@@ -18,9 +18,9 @@
 
 实测：`Done (1.03s)`（世界已存在时 0.9–1.0s）。
 
-## 2. 原生模组 + Mixin
+## 2. PulMod 原生模组 + Mixin
 
-`demo.jar`（原生格式）、`mixindemo.jar`（注入 `MinecraftServer.tickServer`）：
+`demo.PulMod`（PulMod 原生格式）、`mixindemo.PulMod`（注入 `MinecraftServer.tickServer`）：
 
 ```
 [Puzzle] mixin ready (N config(s), side server)

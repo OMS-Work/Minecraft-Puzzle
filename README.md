@@ -1,7 +1,7 @@
 # Minecraft Puzzle
 
 **一个从零实现的 Minecraft 1.21.1 模组加载器**，目标是在内核里原生承载三种生态（Fabric / Forge / NeoForge）
-以及自己的模组格式，而不是"在别人的加载器上打补丁"。
+以及自己的 PulMod 模组格式，而不是"在别人的加载器上打补丁"。
 
 <p align="center">
   <picture>
@@ -78,7 +78,7 @@ RIR 是独立组件，用法见 [docs/REFERENCE.md](docs/REFERENCE.md)，不从 
 
 | 生态 | 识别 | 元数据 | 字节码重映射 | 入口点分发 | API 层 | 结论 |
 |---|---|---|---|---|---|---|
-| **Minecraft Puzzle 原生** | ✅ | ✅ | — | ✅ | ✅ | 完整可用 |
+| **PulMod（原生）** | ✅ | ✅ | — | ✅ | ✅ | 完整可用 |
 | **Fabric** | ✅ | ✅ | ✅ intermediary → Mojmap | ✅ | ✅ loader + lifecycle + registry + 网络收发 | AppleSkin 可完整初始化，payload 可收发 |
 | **NeoForge** | ✅ | ✅ | 不需要（同为 Mojmap） | ✅（`@Mod` + 事件） | ✅ 事件总线 + DeferredRegister（物品真实注册） | 只做注册与事件的模组已可运行 |
 | **Forge** | ✅ | 部分 | SRG / 补丁差异 | ❌ | ❌ | 识别并给出原因，不加载 |
@@ -102,6 +102,8 @@ NeoForge 模组的每一行 `net.neoforged.*` 调用都需要 Minecraft Puzzle �
 
 每个 `ModAdapter` 只做三件事：**认领 jar**（`matches`）、**翻译元数据**（`read` 返回统一的
 `ModDescriptor`）、**准备 jar**（重映射/解包）。之后类加载、排序、生命周期全部由内核统一处理。
+Puzzle 自己的原生模组格式叫 **PulMod**：归档扩展名是 `.PulMod`（兼容旧 `.jar`），
+元数据文件是 `META-INF/puzzle.mod.json`；图中对应 `NativeAdapter`。
 
 - **Fabric 适配器**：把 Fabric 的 intermediary 映射与 Mojang 映射复合成一份 tiny v2
   （`intermediary → named`），交给 tiny-remapper 做带继承修复的重映射，产物按内容哈希缓存。
@@ -148,9 +150,9 @@ NeoForge 模组的每一行 `net.neoforged.*` 调用都需要 Minecraft Puzzle �
 PUZZLE_META=/path/to/meta ./puzzle ...                           # 指定启动器元数据（变量名沿用旧名）
 ```
 
-## 写一个 Minecraft Puzzle 原生模组
+## 写一个 PulMod 模组（Minecraft Puzzle 原生格式）
 
-`META-INF/puzzle.mod.json`：
+PulMod 归档使用 `.PulMod` 扩展名（也接受旧 `.jar`，按元数据识别），元数据文件是 `META-INF/puzzle.mod.json`：
 
 ```json
 {
@@ -231,6 +233,16 @@ tools/        矩阵抓取、兼容性扫描、RIR 检查、打包、devkit 冒�
 - **透明图标**：`puzzle-mark.png`（512）、`puzzle-favicon.png`（256）
 - **效果预览**：`puzzle-logo-preview.png`（浅色 / 深色背景）
 - 可用 `python3 docs/logo/make_logo.py` 重新生成全部素材（Pillow + numpy；Minecrafter 字体运行时从 cdnfonts 下载，不随仓库分发）
+
+## 宣传片
+
+<p align="center">
+  <a href="docs/media/promo-film-1080p.mp4"><img src="docs/media/promo-film-poster.png" alt="Minecraft Puzzle 宣传片封面" width="860"></a>
+</p>
+
+93 秒 · 1920×1080 · 30 fps · 中文画面字幕 + 原创配乐（无旁白）。用白底卡片风格介绍 Puzzle 的两阶段启动、
+精确类加载、适配器/重映射与 Mixin、故障隔离，以及 2026-12-15 开发快照的进展和边界。
+素材、章节时间表与生成方式见 [docs/media/README.md](docs/media/README.md)。
 
 ## 许可
 
