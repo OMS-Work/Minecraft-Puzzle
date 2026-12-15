@@ -3,6 +3,10 @@
 **一个从零实现的 Minecraft 1.21.1 模组加载器**，目标是在内核里原生承载三种生态（Fabric / Forge / NeoForge）
 以及自己的模组格式，而不是"在别人的加载器上打补丁"。
 
+仓库：<https://github.com/SodiumMC/Puzzle> · 许可：AGPL-3.0-or-later + 商业双许可（Copyright (C) 2026 OMS Work!）· 状态：**未完成（WIP）/ 实验性**
+
+![license](https://img.shields.io/badge/license-AGPL--3.0--or--later%20%2B%20Commercial-blue) ![status](https://img.shields.io/badge/status-WIP%20%2F%20incomplete-red)
+
 > ⚠️ **未完成（Work in Progress）/ 实验性项目 —— 请勿用于日常游玩。**
 > Puzzle 目前只是早期原型：能加载一部分模组、能进入游戏并完成少量真实操作，但仍有大量已知失败与未实现功能。
 > 这份 README 里的任何"通过"都只是当前开发快照，不代表 Puzzle 已经做好。

@@ -20,6 +20,8 @@ Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。
 
 它不在 Fabric / NeoForge / Forge 之上打补丁，而是在内核里直接承载 Fabric、NeoForge 两种模组生态，并支持自己的模组格式——因此可以在同一个实例里同时运行 Fabric 与 NeoForge 模组，且不修改任何模组文件。
 
+> 开源仓库（GitHub）：<https://github.com/SodiumMC/Puzzle>（**未完成 WIP / 实验性**；AGPL-3.0-or-later + 商业双许可，Copyright (C) 2026 OMS Work!）。
+
 > ⚠️ **注意：Puzzle 目前尚未完成（WIP），仅供学习、研究与测试，请勿用于日常游玩。** 真实整合包仍存在多项已知失败（详见仓库 README 的「已知问题 / 未完成」）。
 
 ### 现在能做什么
