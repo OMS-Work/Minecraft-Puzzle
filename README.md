@@ -4,7 +4,11 @@
 以及自己的模组格式，而不是"在别人的加载器上打补丁"。
 
 <p align="center">
-  <img src="docs/logo/puzzle-logo-dark.png" alt="Puzzle logo — Minecraft 1.21.1 mod loader" width="860">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/puzzle-logo-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/logo/puzzle-logo-light.png">
+    <img src="docs/logo/puzzle-logo-light.png" alt="Puzzle logo — Minecraft 1.21.1 mod loader" width="860">
+  </picture>
 </p>
 
 仓库：<https://github.com/SodiumMC/Puzzle> · 许可：AGPL-3.0-or-later + 商业双许可（Copyright (C) 2026 OMS Work!）· 状态：**未完成（WIP）/ 实验性**
@@ -211,11 +215,22 @@ tools/        矩阵抓取、兼容性扫描、RIR 检查、打包、devkit 冒�
 
 ## Logo 与素材
 
-![Puzzle logo](docs/logo/puzzle-logo-dark.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/puzzle-logo-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/logo/puzzle-logo-light.png">
+    <img src="docs/logo/puzzle-logo-light.png" alt="Puzzle logo" width="860">
+  </picture>
+</p>
 
-- 素材在 [`docs/logo/`](docs/logo/)：`puzzle-logo.png`（透明）、`puzzle-logo-dark.png`、`puzzle-logo-gold.png`（金色字备选）、`puzzle-icon.png`（1024 应用图标）、`puzzle-mark.png`（透明图标）、`puzzle-favicon.png`、`puzzle-banner.png`（1600×900 横幅）
-- 图标是**草方块纹理的拼图块**（草顶 + 泥土 + 石头颗粒 + 像素高光/阴影）；文字用 Minecraft 风格像素字（Minecrafter）做石质字面 + 高光/阴影斜面 + 3D 立体投影 + 裂纹，副标题用 Minecraftia（绿色，仿 "JAVA EDITION"）
-- 可用 `python3 docs/logo/make_logo.py` 重新生成（Pillow + numpy；字体运行时从 cdnfonts 下载，不随仓库分发；中文横幅行在无 Hiragino Sans GB 的系统上自动回退英文）
+两套风格，图标统一为**拼图块**（上/左凹槽 + 下/右凸钮）的草方块主题，文字统一用 Minecraft 风格像素字 Minecrafter + Minecraftia 副标题：
+
+- **白底简洁版**（浅色主题 / 文档 / 打印首选）：白底、扁平草绿色拼图块（双层绿 + 锯齿草缘）、深炭色像素字 + 浅灰像素投影、绿色副标题。
+  `puzzle-logo-light.png`（1600×600 白底）、`puzzle-logo-light-transparent.png`（透明底，适合浅色背景）、`puzzle-logo-light-mono.png`（纯深灰单色备选）、`puzzle-icon-light.png`（1024 浅色圆角应用图标）、`puzzle-banner-light.png`（1600×900 白底横幅）
+- **深色质感版**（深色主题 / 封面 / 视频）：深色径向背景、草方块纹理拼图块（草顶 + 泥土 + 石粒 + 高光/阴影）、MC 石质字面 + 斜面 + 3D 立体投影 + 裂纹。
+  `puzzle-logo.png`（透明）、`puzzle-logo-dark.png`、`puzzle-logo-gold.png`（金色字备选）、`puzzle-icon.png`（1024 深色圆角应用图标）、`puzzle-mark.png`（透明图标）、`puzzle-favicon.png`、`puzzle-banner.png`（1600×900 深色横幅）
+
+- 可用 `python3 docs/logo/make_logo.py` 一次性重新生成全部素材（Pillow + numpy；字体运行时从 cdnfonts 下载，不随仓库分发；中文横幅行在无 Hiragino Sans GB 的系统上自动回退英文）
 
 ## 许可
 

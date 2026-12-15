@@ -344,6 +344,206 @@ ensure_fonts()
 FONT_MC = os.path.join(FONT_DIR, "Minecrafter.woff")
 FONT_UI = os.path.join(FONT_DIR, "Minecraftia.woff")
 
+def shape_mask():
+    G = 24
+    ar = np.arange(G)
+    body = (ar[None, :] >= 2) & (ar[None, :] <= 18) & (ar[:, None] >= 2) & (ar[:, None] <= 18)
+    yy, xx = np.mgrid[0:G, 0:G].astype(float)
+    def disc(cx, cy, r, cnt=12):
+        R = int(np.ceil(r)); m = np.zeros((G, G), bool)
+        for dy in range(-R, R + 1):
+            for dx in range(-R, R + 1):
+                cov = 0
+                for sy in range(cnt):
+                    for sx in range(cnt):
+                        px = cx - 0.5 + (sx + 0.5) / cnt + dx
+                        py = cy - 0.5 + (sy + 0.5) / cnt + dy
+                        if (px - cx) ** 2 + (py - cy) ** 2 <= r * r:
+                            cov += 1
+                if cov >= cnt * cnt / 2:
+                    m[dy + R, dx + R] = True
+        return m
+    top = disc(10, 2, 3.3); left = disc(2, 10, 3.3)
+    bot = disc(10, 19, 3.2) | ((yy >= 16) & (yy <= 20) & (xx >= 9) & (xx <= 11))
+    right = disc(19, 10, 3.2) | ((xx >= 16) & (xx <= 20) & (yy >= 9) & (yy <= 11))
+    return (body & ~top & ~left) | bot | right
+
+def icon_flat(u=16, variant="green"):
+    M = shape_mask()
+    ys = np.where(M.any(1))[0]; xs = np.where(M.any(0))[0]
+    y0, y1, x0, x1 = ys[0], ys[-1], xs[0], xs[-1]
+    h, w = y1 - y0 + 1, x1 - x0 + 1
+    pad = 2
+    H, W = h + 2 * pad, w + 2 * pad
+    inM = np.zeros((H, W), bool); inM[pad:pad + h, pad:pad + w] = M[y0:y1 + 1, x0:x1 + 1]
+    rgb = np.zeros((H, W, 3), np.uint8)
+    yy, xx = np.mgrid[0:H, 0:W]
+    ry = yy - pad; rx = xx - pad
+    if variant == "green":
+        base = hexrgb("#5aa84a"); dark = hexrgb("#479540"); lt = hexrgb("#7cc466")
+        rgb[inM] = base
+        # grass edge zigzag separating top light band from darker body
+        darkm = inM & ((ry >= 11) | ((ry == 10) & ((rx % 4) < 2)) | ((ry == 9) & ((rx % 4) == 0)))
+        rgb[darkm] = dark
+        rgb[inM & (ry <= 1)] = lt
+    elif variant == "mono":
+        rgb[inM] = hexrgb("#2f3330")
+        rgb[inM & (ry <= 1)] = hexrgb("#4a504c")
+    elif variant == "grass":
+        dirt = hexrgb("#a5703e"); dirt_d = hexrgb("#8a5a30"); grass = hexrgb("#6cbf4c"); grass_d = hexrgb("#57a63c"); grass_lt = hexrgb("#8ed86a")
+        rgb[inM] = dirt
+        rgb[inM & (ry >= 9) & (ry <= 10)] = dirt_d
+        g = (ry >= 0) & (ry <= 5)
+        zig = (ry == 6) & ((rx % 4) < 3)
+        zig2 = (ry == 7) & ((rx + 2) % 4 < 1)
+        ing = inM & (g | zig | zig2)
+        rgb[ing] = grass
+        rgb[ing & (ry >= 3)] = grass_d
+        rgb[ing & (ry == 0)] = grass_lt
+    alpha = np.zeros((H, W), np.uint8); alpha[inM] = 255
+    return upscale(np.dstack([rgb, alpha]), u)
+
+def word_clean(u=16, variant="dark"):
+    cel = ink("Puzzle", FONT_MC, 16)
+    H0, W0 = cel.shape
+    pad, P = 1, 2
+    H, W = H0 + 2 * pad + P, W0 + 2 * pad + P
+    M = np.zeros((H, W), bool); M[pad:pad + H0, pad:pad + W0] = cel
+    Sm = np.zeros((H, W), bool); Sm[P:P + H0, P:P + W0] = cel
+    rgb = np.zeros((H, W, 3), np.uint8); alpha = np.zeros((H, W), np.uint8)
+    face = hexrgb("#2f3330"); shc = hexrgb("#d7dbd7")
+    if variant == "stone":
+        face = hexrgb("#7f8582"); hi = hexrgb("#b9bfbb"); lo = hexrgb("#5e6461"); out = hexrgb("#262a28")
+    rgb[Sm & ~M] = shc; alpha[Sm & ~M] = 255
+    rgb[M] = face; alpha[M] = 255
+    if variant == "stone":
+        O = dilate8(M) & ~M
+        rgb[O] = out; alpha[O] = 255
+        top = M.copy(); top[1:, :] &= ~M[:-1, :]; top[0, :] = False
+        left = M.copy(); left[:, 1:] &= ~M[:, :-1]; left[:, 0] = False
+        bot = M.copy(); bot[:-1, :] &= ~M[1:, :]; bot[-1, :] = False
+        right = M.copy(); right[:, :-1] &= ~M[:, 1:]; right[:, -1] = False
+        rgb[M & (top | left)] = hi; rgb[M & (bot | right)] = lo
+    a = alpha > 0
+    ys = np.where(a.any(1))[0]; xs = np.where(a.any(0))[0]
+    rgba = np.dstack([rgb, alpha])[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
+    return upscale(rgba, u)
+
+def sub_clean(k=4, color="#4a9e3f", shadow="#cfe4c8", text="MINECRAFT 1.21.1 MOD LOADER"):
+    cel = ink(text, FONT_UI, 8)
+    H0, W0 = cel.shape
+    pad, P = 1, 1
+    H, W = H0 + 2 * pad + P, W0 + 2 * pad + P
+    M = np.zeros((H, W), bool); M[pad:pad + H0, pad:pad + W0] = cel
+    Sm = np.zeros((H, W), bool); Sm[P:P + H0, P:P + W0] = cel
+    rgb = np.zeros((H, W, 3), np.uint8); alpha = np.zeros((H, W), np.uint8)
+    if shadow:
+        rgb[Sm & ~M] = hexrgb(shadow); alpha[Sm & ~M] = 255
+    rgb[M] = hexrgb(color); alpha[M] = 255
+    a = alpha > 0
+    ys = np.where(a.any(1))[0]; xs = np.where(a.any(0))[0]
+    rgba = np.dstack([rgb, alpha])[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
+    return upscale(rgba, k)
+
+WHITE = hexrgb("#ffffff")
+ZH_FONT = "/System/Library/Fonts/Hiragino Sans GB.ttc"
+
+def compose(W, H, bg, icon, word, sub, gap=44):
+    canvas = np.zeros((H, W, 4), np.uint8)
+    if bg is not None:
+        canvas[..., :3] = bg; canvas[..., 3] = 255
+    block_w = icon.shape[1] + gap + word.shape[1]
+    x0 = (W - block_w) // 2
+    text_h = word.shape[0] + 26 + sub.shape[0]
+    ty = (H - text_h) // 2
+    blit(canvas, icon, x0, (H - icon.shape[0]) // 2)
+    tx = x0 + icon.shape[1] + gap
+    blit(canvas, word, tx, ty)
+    blit(canvas, sub, tx + (word.shape[1] - sub.shape[1]) // 2, ty + word.shape[0] + 26)
+    return canvas
+
+def main_light():
+    ic = icon_flat(16, "green")
+    wd = word_clean(16, "dark")
+    sb = sub_clean()
+    lock = compose(1600, 600, WHITE, ic, wd, sb)
+    Image.fromarray(lock).convert("RGB").save(f"{OUT_DIR}/puzzle-logo-light.png")
+    # transparent
+    lock_t = compose(1600, 600, None, ic, wd, sb)
+    Image.fromarray(lock_t).save(f"{OUT_DIR}/puzzle-logo-light-transparent.png")
+    # mono variant
+    icm = icon_flat(16, "mono")
+    sbm = sub_clean(color="#5b615b", shadow=None)
+    lockm = compose(1600, 600, WHITE, icm, wd, sbm)
+    Image.fromarray(lockm).convert("RGB").save(f"{OUT_DIR}/puzzle-logo-light-mono.png")
+
+    # ---------- light app icon 1024 ----------
+    S = 1024
+    card = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(card).rounded_rectangle((24, 24, S - 24, S - 24), radius=190, fill=(246, 248, 245, 255))
+    bg = np.array(card)
+    card2 = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(card2).rounded_rectangle((24, 24, S - 24, S - 24), radius=190, outline=(214, 224, 213, 255), width=10)
+    bg = over(bg, np.array(card2))
+    mark = ic
+    target_h = 690
+    sc = target_h / mark.shape[0]
+    mw, mh = int(mark.shape[1] * sc), target_h
+    mi = np.array(Image.fromarray(mark).resize((mw, mh), Image.LANCZOS))
+    # soft shadow (offset below/right of the piece)
+    xo = (S - mw) // 2
+    py = 34 + (S - 70 - mh) // 2 - 40
+    sh = np.zeros((S, S, 4), np.uint8)
+    sxo, syo = xo + 18, py + 28
+    sh[syo:syo + mh, sxo:sxo + mw, 3] = (mi[..., 3].astype(np.uint16) * 70 // 255).astype(np.uint8)
+    sh[..., :3] = hexrgb("#2a3a26")
+    sh = np.array(Image.fromarray(sh).filter(ImageFilter.GaussianBlur(22)))
+    bg = over(bg, sh)
+    blit(bg, mi, xo, py)
+    Image.fromarray(bg).save(f"{OUT_DIR}/puzzle-icon-light.png")
+
+    # ---------- light banner 1600x900 ----------
+    W, H = 1600, 900
+    base = np.zeros((H, W, 4), np.uint8); base[..., :3] = WHITE; base[..., 3] = 255
+    # very subtle top-left light green wash
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = np.sqrt(((xx - W * 0.2) / (W * 0.75)) ** 2 + ((yy - H * 0.3) / (H * 0.8)) ** 2)
+    g = np.clip(1 - d, 0, 1)[..., None] ** 2 * 0.35
+    wash = np.array([232, 243, 228], np.float32)
+    rgb = base[..., :3].astype(np.float32) * (1 - g) + wash * g
+    base[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
+
+    lock = compose(W, 432, None, ic, wd, sb)  # 1600x432
+    blit(base, lock, 0, 70)
+
+    tag = sub_clean(k=6, color="#2f3330", shadow="#d7dbd7", text="FABRIC  ·  NEOFORGE  ·  FORGE")
+    blit(base, tag, (W - tag.shape[1]) // 2, 606)
+
+    if os.path.exists(ZH_FONT):
+        PAD = 8
+        z1 = text_layer("不修改模组文件", ZH_FONT, 46, "#2f3330", pad=PAD, index=2)
+        z2 = text_layer("·  未完成（WIP）", ZH_FONT, 46, "#c98a1a", pad=PAD, index=2)
+        w1 = z1.shape[1] - 2 * PAD; w2 = z2.shape[1] - 2 * PAD
+        gapz = 20
+        x1 = (W - (w1 + gapz + w2)) // 2 - PAD
+        blit(base, z1, x1, 694)
+        blit(base, z2, x1 + w1 + gapz, 694)
+    else:
+        zf = sub_clean(k=5, color="#2f3330", shadow="#d7dbd7", text="DO NOT MODIFY MODS  ·  WORK IN PROGRESS")
+        blit(base, zf, (W - zf.shape[1]) // 2, 700)
+
+    url = sub_clean(k=5, color="#3d8a33", shadow="#d3e6cf", text="GITHUB.COM/SODIUMMC/PUZZLE")
+    blit(base, url, (W - url.shape[1]) // 2, 790)
+    if os.path.exists(ZH_FONT):
+        lic = text_layer("AGPL-3.0-or-later + 商业双许可  ·  Copyright (C) 2026 OMS Work!", ZH_FONT, 26, "#6b716b", pad=4, index=0)
+        blit(base, lic, (W - lic.shape[1]) // 2, 852)
+    else:
+        lic = sub_clean(k=3, color="#6b716b", shadow=None, text="AGPL-3.0-OR-LATER + COMMERCIAL  ·  COPYRIGHT (C) 2026 OMS WORK!")
+        blit(base, lic, (W - lic.shape[1]) // 2, 860)
+    Image.fromarray(base).convert("RGB").save(f"{OUT_DIR}/puzzle-banner-light.png")
+    print("light assets done")
+
+
 def main():
     # ---------- main lockups (1600x600) ----------
     for style, name in (("stone", "puzzle-logo-dark"), ("gold", "puzzle-logo-gold")):
@@ -469,6 +669,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    main_light()
 
 if __name__ == "__main__":
     main()
+    main_light()
