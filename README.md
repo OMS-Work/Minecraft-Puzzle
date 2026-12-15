@@ -3,6 +3,10 @@
 **一个从零实现的 Minecraft 1.21.1 模组加载器**，目标是在内核里原生承载三种生态（Fabric / Forge / NeoForge）
 以及自己的模组格式，而不是"在别人的加载器上打补丁"。
 
+<p align="center">
+  <img src="docs/logo/puzzle-logo-dark.png" alt="Puzzle logo — Minecraft 1.21.1 mod loader" width="860">
+</p>
+
 仓库：<https://github.com/SodiumMC/Puzzle> · 许可：AGPL-3.0-or-later + 商业双许可（Copyright (C) 2026 OMS Work!）· 状态：**未完成（WIP）/ 实验性**
 
 ![license](https://img.shields.io/badge/license-AGPL--3.0--or--later%20%2B%20Commercial-blue) ![status](https://img.shields.io/badge/status-WIP%20%2F%20incomplete-red)
@@ -182,6 +186,7 @@ fabric-api-shim/  neoforge-shim/  plus-shim/   Fabric API / NeoForge API / 跨�
 demo-mod/     原生示例模组
 libs/         tiny-remapper、mapping-io、ASM、Gson 等第三方库
 docs/         架构、兼容性、矩阵、RIR、爱发电与发布说明
+docs/logo/    Logo 素材（主 Logo、拼图图标、favicon、横幅）与 make_logo.py 生成脚本
 tools/        矩阵抓取、兼容性扫描、RIR 检查、打包、devkit 冒烟脚本
 ```
 
@@ -204,6 +209,14 @@ tools/        矩阵抓取、兼容性扫描、RIR 检查、打包、devkit 冒�
 - **未做**：版本区间与依赖冲突解决、配置系统、崩溃归因、长时间稳定性/性能测试。
 - 测试数据来自 Modrinth 抽样矩阵与一个真实整合包，**不保证**其它整合包/模组可用。
 
+## Logo 与素材
+
+![Puzzle logo](docs/logo/puzzle-logo-dark.png)
+
+- 素材在 [`docs/logo/`](docs/logo/)：`puzzle-logo.png`（透明）、`puzzle-logo-dark.png`、`puzzle-logo-gold.png`（金色字备选）、`puzzle-icon.png`（1024 应用图标）、`puzzle-mark.png`（透明图标）、`puzzle-favicon.png`、`puzzle-banner.png`（1600×900 横幅）
+- 图标是**草方块纹理的拼图块**（草顶 + 泥土 + 石头颗粒 + 像素高光/阴影）；文字用 Minecraft 风格像素字（Minecrafter）做石质字面 + 高光/阴影斜面 + 3D 立体投影 + 裂纹，副标题用 Minecraftia（绿色，仿 "JAVA EDITION"）
+- 可用 `python3 docs/logo/make_logo.py` 重新生成（Pillow + numpy；字体运行时从 cdnfonts 下载，不随仓库分发；中文横幅行在无 Hiragino Sans GB 的系统上自动回退英文）
+
 ## 许可
 
 **Copyright (C) 2026 OMS Work!**
@@ -218,6 +231,7 @@ Puzzle 采用 **AGPL-3.0-or-later + 商业双许可**（dual licensing）：
 - Mojang 映射、Minecraft 本体/资源与任何模组文件均不随本项目分发，运行时下载/缓存或由用户自备。
 - Puzzle 与 Mojang / Microsoft 无任何关联。
 - 赞助（爱发电）是自愿支持，不是商业许可，也不改变开源许可。
+- 项目名称、Logo 与宣传素材（`docs/logo/`）版权归 OMS Work! 所有，随项目按 AGPL-3.0-or-later 提供。
 
 ## 自动化验证：Reference Image
 
