@@ -23,15 +23,85 @@ import org.objectweb.asm.tree.MethodNode;
  */
 public final class MinecraftCtorCompat {
     private static final String TARGET = "net/minecraft/client/renderer/entity/EntityRenderers";
+    private static final String MINECRAFT = "net/minecraft/client/Minecraft";
 
     private MinecraftCtorCompat() {
     }
 
     public static boolean appliesTo(String name) {
-        return TARGET.equals(name.replace('.', '/'));
+        String normalized = name.replace('.', '/');
+        return TARGET.equals(normalized) || MINECRAFT.equals(normalized);
     }
 
     public static byte[] patch(String name, byte[] bytes) {
+        String normalized = name.replace('.', '/');
+        if (MINECRAFT.equals(normalized)) {
+            return patchMinecraft(bytes);
+        }
+        return patchEntityRenderers(bytes);
+    }
+
+    private static byte[] patchMinecraft(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        int patched = 0;
+        for (MethodNode method : node.methods) {
+            if (!"<init>".equals(method.name)
+                    || !"(Lnet/minecraft/client/main/GameConfig;)V".equals(method.desc)) {
+                continue;
+            }
+            for (int i = 0; i < method.instructions.size(); i++) {
+                AbstractInsnNode insn = method.instructions.get(i);
+                if (insn instanceof org.objectweb.asm.tree.FieldInsnNode field
+                        && field.getOpcode() == Opcodes.GETSTATIC
+                        && "net/minecraft/client/ResourceLoadStateTracker$ReloadReason".equals(field.owner)
+                        && "INITIAL".equals(field.name)) {
+                    // Walk back to the start of "this.reloadStateTracker.startReload(...)" and run
+                    // client entrypoints/setup before the initial pack reload; mods register atlas
+                    // sprite sources, resource reload listeners and renderers during setup.
+                    AbstractInsnNode start = insn;
+                    for (int j = i - 1; j >= 0; j--) {
+                        AbstractInsnNode prev = method.instructions.get(j);
+                        if (prev.getOpcode() < 0) {
+                            continue;
+                        }
+                        if (prev.getOpcode() == Opcodes.GETFIELD
+                                && "reloadStateTracker".equals(((org.objectweb.asm.tree.FieldInsnNode) prev).name)) {
+                            start = prev;
+                            for (int k = j - 1; k >= 0; k--) {
+                                AbstractInsnNode before = method.instructions.get(k);
+                                if (before.getOpcode() < 0) {
+                                    continue;
+                                }
+                                start = before;
+                                break;
+                            }
+                            break;
+                        }
+                        if (prev.getOpcode() != Opcodes.ALOAD) {
+                            break;
+                        }
+                    }
+                    InsnList hook = new InsnList();
+                    hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/puzzle/compat/ClientInit",
+                            "run", "()V", false));
+                    method.instructions.insertBefore(start, hook);
+                    patched++;
+                    break;
+                }
+            }
+        }
+        if (patched == 0) {
+            System.out.println("[Puzzle] client init hook: Minecraft.<init> reload point not found");
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        System.out.println("[Puzzle] client init hook installed in Minecraft.<init>");
+        return writer.toByteArray();
+    }
+
+    private static byte[] patchEntityRenderers(byte[] bytes) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         int patched = 0;
@@ -55,12 +125,7 @@ public final class MinecraftCtorCompat {
             System.out.println("[Puzzle] client init hook: EntityRenderers.<clinit> not found");
             return bytes;
         }
-        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES) {
-            @Override
-            protected String getCommonSuperClass(String type1, String type2) {
-                return "java/lang/Object";
-            }
-        };
+        ClassWriter writer = new ClassWriter(0);
         node.accept(writer);
         System.out.println("[Puzzle] client init hook installed in EntityRenderers.<clinit>");
         return writer.toByteArray();

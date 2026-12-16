@@ -3990,3 +3990,12 @@ Changed 的 `LatexDeer` 等实体渲染时由 `AnimationContainer.getForEntity` 
 - `python3 tools/reference_check.py`：**11/11 PASS**（image/server/client/network/jij/integrity/world/mod-integrity/mod-duplicates/matrix-server/matrix-client，`puzzle pieces: 11 placed`）。
 - matrix：server `booted=True loaded=361 failed=0`、client `booted=True loaded=361 failed=0`；两份日志 `event listener failed`/`static invoker failed`/`static accessor failed`/`NoSuchMethodError`/`NoClassDefFoundError`/`NoSuchFieldError`/`IllegalAccessError` 计数均为 **0**，`ERROR` 行数为 **0**；`./pdt issues` = 0。
 - 说明：240–247 轮改动均为运行时兼容层/桥接（模组 jar 字节未改）。
+
+## 第 248 轮：客户端离屏初始化链与模型/重载上下文兼容
+
+- 时序：`ClientInit.run()` 改挂在 `Minecraft.<init>` 初始资源重载前（`ResourceLoadStateTracker$ReloadReason.INITIAL`），保留原始栈帧（`ClassWriter(0)`）；`postClientSetup` / `EntityRenderersDriver` / `SpriteSourcesDriver` 正常触发。
+- 离屏：新增 `OffscreenWindowCompat`（`-Dpuzzle.offscreen=true` 调用 `glfwWindowHint(GLFW_VISIBLE, 0)`）；`Launch` 客户端主类回退 `net.minecraft.client.main.Main`。
+- 模型：新增 `ModelRotationCompat`，归一化新版 `x/y/z` rotation 并放宽任意单轴角度，修复 tracks `wheels.json`。
+- 重载上下文：新增 `ContextAwareReloadListener` shim + `ReloadListenerContextCompat` 将 `SimplePreparableReloadListener` 重挂到该基类；补齐 `ModelProperty` / `ModelData` / `SimpleModelState` / `ConcatenatedListView`。
+- 验证：客户端离屏 `puzzle-client9.log` 进入标题界面，截图 228 KB；服务端 mixed11 `Done (34.544s)`、`P0=0 P1=0 P2=169`、`./pdt audit` problems 0。
+- 仍待处理：Veil 自定义注册表/着色器 buffer（`veil:post_pipeline_stage`、`veil:render_type_layer`、`veil:camera`）及部分客户端事件/API 缺失日志。

@@ -278,6 +278,12 @@ public final class CompatPatches {
                 PoiTypeCompat::appliesTo, PoiTypeCompat::patch));
         stages.add(new PatchTransformer("FabricWorldChangeCompat",
                 FabricWorldChangeCompat::appliesTo, (n, b) -> FabricWorldChangeCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("OffscreenWindowCompat",
+                OffscreenWindowCompat::appliesTo, (n, b) -> OffscreenWindowCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ModelRotationCompat",
+                ModelRotationCompat::appliesTo, (n, b) -> ModelRotationCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ReloadListenerContextCompat",
+                ReloadListenerContextCompat::appliesTo, ReloadListenerContextCompat::patch));
         return stages;
     }
 

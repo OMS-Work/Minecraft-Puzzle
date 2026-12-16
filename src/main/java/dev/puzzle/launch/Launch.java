@@ -72,6 +72,14 @@ public final class Launch {
         }
 
         String mainClass = options.target == Target.SERVER ? "net.minecraft.server.Main" : install.clientMainClass();
+        if (options.target == Target.CLIENT && mainClass != null
+                && (mainClass.startsWith("net.fabricmc.") || mainClass.startsWith("net.neoforged."))) {
+            // Version JSONs from Fabric/NeoForge launchers point at their own bootstrap class
+            // (e.g. Fabric's KnotClient), which Puzzle replaces with its built-in loaders.
+            System.out.println("[Puzzle] client main class " + mainClass
+                    + " replaced by net.minecraft.client.main.Main");
+            mainClass = "net.minecraft.client.main.Main";
+        }
         List<String> gameArgs = new ArrayList<>();
         if (options.target == Target.SERVER) {
             gameArgs.add("--nogui");

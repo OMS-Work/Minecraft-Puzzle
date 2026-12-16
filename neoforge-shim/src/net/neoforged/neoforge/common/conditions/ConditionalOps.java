@@ -13,9 +13,20 @@ import com.mojang.serialization.Codec;
 public class ConditionalOps {
 
     private final Object registryOps;
+    private ICondition.IContext conditionContext;
 
     public ConditionalOps(Object registryOps) {
         this.registryOps = registryOps;
+        this.conditionContext = ICondition.IContext.EMPTY;
+    }
+
+    public ConditionalOps(Object registryOps, ICondition.IContext conditionContext) {
+        this(registryOps);
+        this.conditionContext = conditionContext == null ? ICondition.IContext.EMPTY : conditionContext;
+    }
+
+    public ICondition.IContext getConditionContext() {
+        return conditionContext;
     }
 
     public <T> Codec<T> withCondition(Codec<T> codec) {

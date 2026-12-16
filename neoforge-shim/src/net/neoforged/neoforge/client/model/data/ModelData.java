@@ -7,31 +7,76 @@
  */
 package net.neoforged.neoforge.client.model.data;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 
-/** Immutable model data map. */
+/** Immutable container for data passed from block entities to baked models. */
 public final class ModelData {
+    public static final ModelData EMPTY = builder().build();
 
-    public static final ModelData EMPTY = new ModelData();
+    private final Map<ModelProperty<?>, Object> properties;
+    private Set<ModelProperty<?>> propertySetView;
 
-    private ModelData() {
+    private ModelData(Map<ModelProperty<?>, Object> properties) {
+        this.properties = properties;
     }
 
-    public static Builder builder() {
-        return new Builder();
+    public Set<ModelProperty<?>> getProperties() {
+        if (propertySetView == null) {
+            propertySetView = Collections.unmodifiableSet(properties.keySet());
+        }
+        return propertySetView;
     }
 
     public Map<?, ?> getAll() {
-        return Map.of();
+        return properties;
+    }
+
+    public boolean has(ModelProperty<?> property) {
+        return properties.containsKey(property);
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T> T get(ModelProperty<T> property) {
+        return (T) properties.get(property);
+    }
+
+    public Builder derive() {
+        return new Builder(this);
+    }
+
+    public static Builder builder() {
+        return new Builder(null);
+    }
+
+    public static <T> ModelData of(ModelProperty<T> property, T value) {
+        if (!property.test(value)) {
+            throw new IllegalStateException("The provided value is invalid for this property.");
+        }
+        Map<ModelProperty<?>, Object> map = new IdentityHashMap<>(1);
+        map.put(property, value);
+        return new ModelData(map);
     }
 
     public static final class Builder {
-        public Builder with(Object key, Object value) {
+        private final Map<ModelProperty<?>, Object> properties;
+
+        private Builder(ModelData parent) {
+            this.properties = parent == null ? new IdentityHashMap<>() : new IdentityHashMap<>(parent.properties);
+        }
+
+        public <T> Builder with(ModelProperty<T> property, T value) {
+            if (!property.test(value)) {
+                throw new IllegalStateException("The provided value is invalid for this property.");
+            }
+            properties.put(property, value);
             return this;
         }
 
         public ModelData build() {
-            return EMPTY;
+            return new ModelData(properties);
         }
     }
 }
