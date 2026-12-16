@@ -80,7 +80,7 @@
   `wait_player`、`wait N`、`log <msg>`、`open_creative`、`close`、`page prev|next`、`tab <filter>`（**已知失效**：缺 `net.neoforged.neoforge.client.gui.CreativeTabsScreenPage`，`NoClassDefFoundError`）、`pick <itemId>`、`creative`、`place <itemId>`、`use`、`setblock <blockId>`、`click <button label>`（需当前有界面）、`chat <msg>`、`screenshot <name>`、`quit`。
   - 不要用 AutoPuzzle 的 `%` 命令做 devkit 脚本（结束会 `System.exit`）。
   - `quit` 偶发 spark 关闭触发 SIGSEGV，退出码 134；功能已 PASS 时属已知无害。
-- 其它工具：`tools/autopuzzle`（游戏内 `%` 自然语言测试代理，`tools/AUTO_PUZZLE.md`）、`tools/reference_check.py`（RIR，需 `reference/reference.json` + 语料）、`tools/mod_matrix.py`（Modrinth 矩阵/语料）、`tools/pdt.py`（`pdt` wrapper）、`tools/compat_scan.py`、`tools/missing_apis.py`、`tools/fetch_mods.py`、`tools/pick_mods.py`。
+- 其它工具：`tools/autopuzzle`（游戏内 `%` 自然语言测试代理，`tools/AUTO_PUZZLE.md`）、`tools/reference_check.py`（RIR，需 `reference/reference.json` + 语料）、`tools/mod_matrix.py`（Modrinth 矩阵/语料）、`tools/pdt-go/`（Go 版 PDT，`pdt` wrapper 自动增量构建，见 `docs/PDT.md`）、`tools/compat_scan.py`、`tools/missing_apis.py`、`tools/fetch_mods.py`、`tools/pick_mods.py`。
 - **matrix 语料已删除**（用户要求清理冒烟垃圾）：`matrix/`、`run-test/`、`logs/`、`dist/`、`build/` 不在 git 中；`./pdt issues` 因缺 `matrix/issues.json` 会报 FileNotFoundError；RIR/矩阵回归需先重建语料（需要联网，用 `tools/mod_matrix.py` 等）。
 
 ## 3. 调试开关（系统属性，用 `JAVA_TOOL_OPTIONS` 传入）
@@ -154,7 +154,7 @@
   - `neoforge-shim/src/net/neoforged/neoforge/common/NeoForgeMod.java`（内置类型注册）
   - `neoforge-shim/src/net/neoforged/neoforge/registries/NeoForgeRegistries.java`、`DeferredHolder.java`
   - `neoforge-shim/src/dev/puzzle/bridge/NonNullListBridge.java` + `src/main/java/dev/puzzle/compat/NeoForgeVanillaMembersCompat.java`
-- 构建/启动：`build.sh`、`puzzle`、`pdt`+`tools/pdt.py`、`check.sh`。
+- 构建/启动：`build.sh`、`puzzle`、`pdt`+`tools/pdt-go/`、`check.sh`。
 - 测试/工具：`tools/devkit/{run.py,scripts/*}`、`tools/autopuzzle/*`、`tools/reference_check.py`、`tools/mod_matrix.py`、`tools/compat_scan.py`、`tools/missing_apis.py`。
 
 ## 8. 上手建议（前三步）

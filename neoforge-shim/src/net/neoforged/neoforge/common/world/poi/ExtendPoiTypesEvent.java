@@ -7,42 +7,41 @@
  */
 package net.neoforged.neoforge.common.world.poi;
 
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.Event;
+import net.neoforged.fml.event.IModBusEvent;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
+import java.util.function.BiConsumer;
 
-/**
- * NeoForge event allowing mods to attach extra blocks to a point-of-interest type.
- * Puzzle records the requests; the entries are not yet merged into the vanilla POI table.
- */
-public class ExtendPoiTypesEvent extends Event {
+/** NeoForge event allowing mods to attach extra block states to a point-of-interest type. */
+public final class ExtendPoiTypesEvent extends Event implements IModBusEvent {
 
-    public record Addition(ResourceKey<PoiType> poiType, Block block, int maxTickets) {
+    private final BiConsumer<ResourceKey<PoiType>, Set<BlockState>> registrar;
+
+    public ExtendPoiTypesEvent(BiConsumer<ResourceKey<PoiType>, Set<BlockState>> registrar) {
+        this.registrar = registrar;
     }
 
-    private final List<Addition> additions = new ArrayList<>();
-
-    public ExtendPoiTypesEvent() {
-    }
-
-    public void addBlockToPoi(ResourceKey<PoiType> poiType, Block block) {
-        addBlockToPoi(poiType, block, 1);
-    }
-
-    public void addBlockToPoi(ResourceKey<PoiType> poiType, Block block, int maxTickets) {
-        if (poiType == null || block == null) {
+    public void addBlockToPoi(ResourceKey<PoiType> typeKey, Block block) {
+        if (block == null) {
             return;
         }
-        ResourceKey<PoiType> normalized = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, poiType.location());
-        additions.add(new Addition(normalized, block, maxTickets));
+        addStatesToPoi(typeKey, Set.copyOf(block.getStateDefinition().getPossibleStates()));
     }
 
-    public List<Addition> getAdditions() {
-        return List.copyOf(additions);
+    /** Legacy overload kept for mods built against older shims; maxTickets is not restrictable here. */
+    public void addBlockToPoi(ResourceKey<PoiType> typeKey, Block block, int maxTickets) {
+        addBlockToPoi(typeKey, block);
+    }
+
+    public void addStatesToPoi(ResourceKey<PoiType> typeKey, Set<BlockState> states) {
+        if (typeKey == null || states == null || states.isEmpty()) {
+            return;
+        }
+        registrar.accept(typeKey, states);
     }
 }

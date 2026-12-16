@@ -1,0 +1,76 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package dev.puzzle.compat;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/**
+ * Vanilla's {@code PoiType} record wraps its state set in {@code Set.copyOf}, which is immutable.
+ * NeoForge replaces that set with a mutable one so {@code ExtendPoiTypesEvent} can append extra
+ * block states. We swap {@code Set.copyOf} for a mutable copy; the POI extender then mutates the
+ * existing set in place without touching final record fields.
+ */
+public final class PoiTypeCompat {
+
+    private static final String TARGET = "net.minecraft.world.entity.ai.village.poi.PoiType";
+    private static final String SET_COPY_OF = "java/util/Set";
+    private static final String BRIDGE = "dev/puzzle/compat/PoiTypeCompat";
+
+    private PoiTypeCompat() {
+    }
+
+    public static Set<Object> mutableCopy(Collection<?> source) {
+        return new LinkedHashSet<>(source == null ? Set.of() : source);
+    }
+
+    public static boolean appliesTo(String name) {
+        return TARGET.equals(name.replace('/', '.'));
+    }
+
+    public static byte[] patch(String name, byte[] bytes) {
+        if (!appliesTo(name)) {
+            return bytes;
+        }
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        boolean changed = false;
+        for (MethodNode method : node.methods) {
+            if (!"<init>".equals(method.name)) {
+                continue;
+            }
+            for (int i = 0; i < method.instructions.size(); i++) {
+                AbstractInsnNode insn = method.instructions.get(i);
+                if (insn instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESTATIC
+                        && SET_COPY_OF.equals(call.owner) && "copyOf".equals(call.name)
+                        && "(Ljava/util/Collection;)Ljava/util/Set;".equals(call.desc)) {
+                    call.owner = BRIDGE;
+                    call.name = "mutableCopy";
+                    call.itf = false;
+                    changed = true;
+                }
+            }
+        }
+        if (!changed) {
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        System.out.println("[Puzzle] compat: PoiType.matchingStates mutable");
+        return writer.toByteArray();
+    }
+}

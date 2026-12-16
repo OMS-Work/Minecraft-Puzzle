@@ -2,7 +2,9 @@
 
 > ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
-`./pdt` 是开发流程的统一入口。**RIR（Reference Image Runtime）是独立组件**，
+`./pdt` 是开发流程的统一入口，**已用 Go 重写**（源码在 `tools/pdt-go/`）。
+`pdt` 包装脚本会自动检测平台并增量编译到 `build/pdt/pdt-<os>-<arch>[.exe]`；
+发布包内置 `tools/bin/` 预编译二进制。**RIR（Reference Image Runtime）是独立组件**，
 不通过 PDT 调用；RIR 的用法见 [REFERENCE.md](REFERENCE.md)。
 
 ## 子命令
@@ -11,10 +13,35 @@
 |---|---|
 | `./pdt pick --limit 15 --copy` | 从本机 Modrinth 等外部池按 1.21.1 元数据抽选模组，去掉矩阵已有 id，可复制进 `matrix/mods/<platform>/` |
 | `./pdt matrix [--client] [--timeout 300]` | 跑 mixed 加载矩阵（服务端/客户端），结果写 `matrix/pack-*.json` |
-| `./pdt issues` | 把最近一次矩阵失败收集成 `matrix/issues.json` 与 `matrix/issues.md`（含根因，先登记不修复） |
-| `./pdt package` | 生成 `dist/Puzzle-<version>/` 与 zip（带内容校验） |
-| `./pdt audit` | 轻量代码体检：Python 语法、compat 补丁重复注册、未引用 compat 类、未使用 import |
+| `./pdt issues [--log FILE] [--dir DIR] [--min P0\|P1\|P2]` | 扫描完整服务端/客户端日志，聚合归类 P0/P1/P2 问题并写 `matrix/issues.json` 与 `matrix/issues.md` |
+| `./pdt missing [--mods DIR] [--game-jar JAR] [--limit N]` | 扫描模组常量池，列出 Puzzle/游戏 jar 缺失的 API 类 |
+| `./pdt package` | 生成 `dist/Puzzle-<version>/` 与 zip（带 Go 二进制与内容校验） |
+| `./pdt audit` | 代码体检：Go gofmt、compat 补丁重复注册、未引用 compat 类、注册类缺源、未使用 import |
 | `./pdt status` | 汇总双端矩阵结果、问题数量、发布包状态 |
+
+## `issues` 检查范围
+
+不再只匹配 `mod <id> failed in ...`，而是按规则识别并去重聚合：
+
+- **P0**：模组初始化失败、事件监听/订阅失败（带 `Caused by`）、枚举扩展失败、类链接错误
+  （`NoClassDefFoundError` / `NoSuchMethodError` / `NoSuchFieldError` / `LinkageError`）、
+  注册失败。
+- **P1**：DataFixer 缺失（按 `<entity>` 聚合）、标签缺失警告、数据包/配方/注册表解析失败、
+  其它 ERROR。
+- **P2**：`Can't keep up!` 卡顿（保留实际落后 ms/ticks）、启动耗时（`Done (...)`、
+  `Dedicated server took ...`）、Mixin / Loader 警告（AW 未应用按模板聚合）、外部网络失败、
+  其它 WARN。
+
+示例：
+
+```bash
+./pdt issues --log "C:\Users\Administrator\AppData\Local\Temp\puzzle-mixed6.log" --min P2
+./pdt issues --dir run-mixed
+./pdt issues --min P0 --quiet
+```
+
+未指定 `--log` / `--dir` 时自动扫描 `matrix/packs/*/{server,client}.log`、
+`run-*/logs/latest.log`、`logs/latest.log`。
 
 ## 建议的轮次流程
 

@@ -66,6 +66,7 @@ public final class LifecycleEventDriver {
             // (e.g. Accessories registering clientbound payload handlers) must run before that.
             post(new FMLLoadCompleteEvent());
         }
+        net.neoforged.neoforge.common.world.poi.PoiTypeExtender.extendPoiTypes();
         System.out.println("[Puzzle] fired lifecycle events (" + (client ? "client" : "server") + ")");
     }
 
