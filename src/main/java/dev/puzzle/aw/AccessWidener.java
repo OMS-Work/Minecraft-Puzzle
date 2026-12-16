@@ -31,6 +31,7 @@ public final class AccessWidener {
 
     private static final List<String> RAW = new CopyOnWriteArrayList<>();
     private static final List<String> RAW_AT = new java.util.ArrayList<>();
+    private static final Set<String> REGISTERED = ConcurrentHashMap.newKeySet();
     private static final Map<String, Rules> RULES = new ConcurrentHashMap<>();
     private static boolean parsed;
 
@@ -160,6 +161,11 @@ public final class AccessWidener {
         if (text == null || text.isBlank()) {
             return;
         }
+        // A Fabric mod's AW is discovered twice: once from fabric.mod.json and once by the
+        // generic *.accesswidener scan. Keep the rules but avoid duplicate parsing / log lines.
+        if (!REGISTERED.add(text)) {
+            return;
+        }
         RAW.add(text);
         synchronized (AccessWidener.class) {
             if (parsed) {
@@ -227,8 +233,11 @@ public final class AccessWidener {
                 if ("accessible".equals(action)) {
                     rules.accessibleClass = true;
                 } else if ("extendable".equals(action)) {
+                    // Fabric AW semantics: extendable also widens access to public.
+                    rules.accessibleClass = true;
                     rules.extendable = true;
                 } else if ("mutable".equals(action)) {
+                    rules.accessibleClass = true;
                     rules.mutableClass = true;
                 }
             } else if ("method".equals(kind) && parts.length >= 5) {
@@ -244,6 +253,9 @@ public final class AccessWidener {
                 if ("accessible".equals(action)) {
                     rules.accessibleMethods.add(name + descriptor);
                 } else if ("extendable".equals(action)) {
+                    // extendable implies accessible; otherwise a subclass in a mod still hits
+                    // IllegalAccessError when overriding a protected/private method.
+                    rules.accessibleMethods.add(name + descriptor);
                     rules.extendableMethods.add(name + descriptor);
                 }
             } else if ("field".equals(kind) && parts.length >= 5) {
@@ -259,6 +271,8 @@ public final class AccessWidener {
                 if ("accessible".equals(action)) {
                     rules.accessibleFields.add(name + descriptor);
                 } else if ("mutable".equals(action)) {
+                    // mutable implies accessible + non-final.
+                    rules.accessibleFields.add(name + descriptor);
                     rules.mutableFields.add(name + descriptor);
                 }
             }

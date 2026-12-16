@@ -35,5 +35,7 @@ public interface ICondition {
     }
 
     interface IContext {
+        IContext EMPTY = new IContext() {
+        };
     }
 }

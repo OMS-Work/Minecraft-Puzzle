@@ -100,29 +100,31 @@ public final class FabricAdapter implements ModAdapter {
             prepared = FabricRemapper.ensure(jar, context);
         }
 
+        List<String> warnings = new ArrayList<>();
         if (meta.accessWidener() != null) {
+            boolean found = false;
             try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
                 var entry = zip.getEntry(meta.accessWidener());
                 if (entry != null) {
+                    found = true;
                     dev.puzzle.aw.AccessWidener.register(
                             new String(zip.getInputStream(entry).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
                 }
             } catch (Throwable ignored) {
             }
+            if (!found) {
+                warnings.add("access widener file missing: " + meta.accessWidener());
+            }
         }
         String side = System.getProperty("puzzle.side", "server");
         var entrypoints = meta.entrypoints();
         var mixins = meta.mixins();
-        List<String> warnings = new ArrayList<>();
         boolean clientOnly = "client".equals(meta.environment());
         boolean serverOnly = "server".equals(meta.environment());
         if ((clientOnly && !"client".equals(side)) || (serverOnly && "client".equals(side))) {
             entrypoints = java.util.Map.of();
             mixins = java.util.List.of();
             warnings.add("environment " + meta.environment() + " -> skipped on " + side);
-        }
-        if (meta.accessWidener() != null) {
-            warnings.add("access widener not applied yet: " + meta.accessWidener());
         }
         if (!meta.mixins().isEmpty()) {
             if (prepared != jar) {

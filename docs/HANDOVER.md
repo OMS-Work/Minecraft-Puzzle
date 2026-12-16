@@ -170,3 +170,10 @@
 - [ ] devkit 串行复跑：无数据包基线 + `-Dpuzzle.packs.data=true`，记录 listener/subscriber 失败数量与 place/世界加载结果。
 - [ ] `git status` 干净；`docs/HANDOVER.md`、shim、compat、Logo/README 均已随提交推送。
 - [ ] 接手者知晓：网络/推送状态以 `git status -sb` 和远端为准；matrix 语料已删、`pdt issues` 不可用；devkit 并发禁忌；`-Dpuzzle.packs.data=true` 的作用；禁止修改 mod jar。
+
+## 10. 2026-12-16 客户端离屏冒烟更新
+
+- 客户端 `ClientInit.run()` 已从 `EntityRenderers.<clinit>` 改为注入 `Minecraft.<init>` 初始资源重载前；离屏模式由 `-Dpuzzle.offscreen=true`（`OffscreenWindowCompat`）隐藏窗口。
+- 本轮新增兼容：`AccessWidener` 去重与 `extendable/mutable` 语义补全；`ModelRotationCompat`（新版 rotation 格式 + 任意单轴角度）；`ReloadListenerContextCompat` + `ContextAwareReloadListener`；`ModelProperty` / `ModelData` / `SimpleModelState` / `ConcatenatedListView`。
+- 基线：服务端 mixed11 `Done (34.544s)`、`P0=0 P1=0 P2=169`、`./pdt audit` problems 0；客户端 `puzzle-client9.log` 离屏启动到标题界面并截图。
+- 下一步：先查 Veil 自定义注册表与 `veil:camera` buffer 缺失，再处理 `ItemBlockRenderTypes.setRenderLayer`、`KeyMapping` 构造器、HBM `RenderStateShard` 访问、Aero `FluidType` 强转等客户端事件异常。
