@@ -90,7 +90,7 @@ public final class ClasspathBuilder {
         }
         // Plain library jars dropped into mods/ (no mod metadata) are put on the class path as-is.
         try (var paths = java.nio.file.Files.walk(modsDir)) {
-            for (Path jar : paths.filter(path -> path.toString().endsWith(".jar")).toList()) {
+            for (Path jar : paths.filter(dev.puzzle.adapter.ModFiles::isModArchive).toList()) {
                 if (isModJar(jar) || nestedSeen.contains(hashOf(jar))) {
                     continue;
                 }
@@ -106,7 +106,7 @@ public final class ClasspathBuilder {
         // Bundles without root metadata (e.g. KotlinForForge "*-all.jar") still carry jarjar deps.
         final List<Path> nestedList = nested;
         try (var paths = java.nio.file.Files.walk(modsDir)) {
-            paths.filter(path -> path.toString().endsWith(".jar"))
+            paths.filter(dev.puzzle.adapter.ModFiles::isModArchive)
                     .forEach(jar -> NestedJarExtractor.extract(jar, jijCache, nestedList, nestedSeen, 0,
                             context));
         } catch (Throwable ignored) {
@@ -166,7 +166,8 @@ public final class ClasspathBuilder {
     /** True when a jar declares Fabric/Forge/NeoForge mod metadata. */
     private static boolean isModJar(Path jar) {
         try (ZipFile zip = new ZipFile(jar.toFile())) {
-            return zip.getEntry("fabric.mod.json") != null
+            return zip.getEntry("META-INF/puzzle.mod.json") != null
+                    || zip.getEntry("fabric.mod.json") != null
                     || zip.getEntry("META-INF/neoforge.mods.toml") != null
                     || zip.getEntry("META-INF/mods.toml") != null;
         } catch (Throwable failure) {

@@ -136,7 +136,7 @@ public final class GameClassLoader extends URLClassLoader {
         for (java.net.URL url : getURLs()) {
             try {
                 String filePart = archivePath(url);
-                if (filePart == null || !filePart.endsWith(".jar")) {
+                if (filePart == null || !dev.puzzle.adapter.ModFiles.isModArchiveName(filePart)) {
                     continue;
                 }
                 if (filePart.startsWith("file:")) {

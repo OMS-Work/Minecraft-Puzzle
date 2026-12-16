@@ -41,9 +41,12 @@
 
 ## 模组模型
 
+Puzzle 的原生模组格式叫 **PulMod**，归档扩展名 `.PulMod`（兼容旧 `.jar`），
+元数据文件为 `META-INF/puzzle.mod.json`。
+
 ```
 mods/*.jar
-  META-INF/puzzle.mod.json   ← 元数据
+  META-INF/puzzle.mod.json   ← PulMod 元数据
   dev/example/MyMod.class      ← 入口点
 ```
 

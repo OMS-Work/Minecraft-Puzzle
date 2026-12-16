@@ -197,20 +197,22 @@ cat > build/demo-classes/META-INF/puzzle.mod.json <<'JSON'
   "depends": { "puzzle": ">=0.1.0" }
 }
 JSON
-"$JAR_TOOL" --create --file run-test/mods/demo.jar -C build/demo-classes .
-echo "built run-test/mods/demo.jar"
+rm -f run-test/mods/demo.jar
+"$JAR_TOOL" --create --file run-test/mods/demo.PulMod -C build/demo-classes .
+echo "built run-test/mods/demo.PulMod"
 
 # Mixin demo needs the deobfuscated game jar to compile against.
 GAME_JAR="$GAME_JAR_FOR_SHIMS"
 if [ -f "$GAME_JAR" ]; then
-    MIXIN_CP="build/puzzle.jar:$CP:$GAME_JAR"
+MIXIN_CP="build/puzzle.jar:$CP:$GAME_JAR"
     mkdir -p build/mixin-classes
     find demo-mixin/src -name '*.java' > build/mixin-sources.txt
     javac_build "$MIXIN_CP" --release 21 -proc:none -encoding UTF-8 \
         -d build/mixin-classes @build/mixin-sources.txt
     cp -R demo-mixin/resources/. build/mixin-classes/
-    "$JAR_TOOL" --create --file run-test/mods/mixindemo.jar -C build/mixin-classes .
-    echo "built run-test/mods/mixindemo.jar"
+    rm -f run-test/mods/mixindemo.jar
+    "$JAR_TOOL" --create --file run-test/mods/mixindemo.PulMod -C build/mixin-classes .
+    echo "built run-test/mods/mixindemo.PulMod"
 else
     echo "skipping mixin demo (run the server once to create $GAME_JAR)"
 fi

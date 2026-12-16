@@ -27,7 +27,7 @@ def dev_env():
 REF_DIR = ROOT / "reference"
 LOG_DIR = ROOT / "build" / "reference" / "logs"
 MOD_SOURCE = ROOT / "run-test" / "mods"
-MODS = ["demo.jar", "mixindemo.jar", "fabdemo.jar", "neodemo.jar", "appleskin.jar"]
+MODS = ["demo.PulMod", "mixindemo.PulMod", "fabdemo.jar", "neodemo.jar", "appleskin.jar"]
 JAVA_HOME = os.environ.get("JAVA_HOME", "/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home")
 RUNTIME = "dev"
 SUSPEND_ON_FAILURE = False

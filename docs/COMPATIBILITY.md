@@ -58,7 +58,7 @@ python3 tools/compat_scan.py "/path/to/mods" --max-missing=35000
 
 因此现阶段的可运行范围是：
 
-- **Minecraft Puzzle 原生模组**：完整；
+- **PulMod（Minecraft Puzzle 原生）模组**：完整；
 - **Fabric 模组**：loader / lifecycle / 网络 / 注册表可用；Fabric API 的渲染、按键、Transfer 等模块缺失；
 - **NeoForge 模组**：只覆盖"注册 + 事件"的最小面；大型模组会在链接期失败；
 - **Forge 模组**：仅识别，不加载。
