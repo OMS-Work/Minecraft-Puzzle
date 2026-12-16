@@ -3,7 +3,7 @@
 > ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
 Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核原生承载 Fabric / NeoForge
-模组与自有格式，不依赖官方加载器，也不修改模组文件。
+模组与自有 PulMod 格式（`.PulMod`，兼容旧 `.jar`），不依赖官方加载器，也不修改模组文件。
 
 ## 运行要求
 
@@ -28,7 +28,7 @@ Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内
 ./puzzle --target client --game-dir run-test
 ```
 
-模组放入游戏的 `mods/` 目录（Fabric `.jar`、NeoForge `.jar`、Minecraft Puzzle 格式均可）。
+模组放入游戏的 `mods/` 目录（Fabric `.jar`、NeoForge `.jar`、PulMod `.PulMod` 均可）。
 
 ## 生态矩阵验证
 
@@ -80,10 +80,3 @@ RIR 目前 11/11 场景通过（含服务端/客户端矩阵、单机进世界�
 - `demo-mod/`：示例模组（demo / mixin / Fabric / NeoForge）。
 - `LICENSE` / `COMMERCIAL.md` / `NOTICE.md`：AGPL-3.0-or-later + 商业双许可与第三方声明（Copyright (C) 2026 OMS Work!）。
 
-
-## Delivery status
-
-- Matrix: 338 mods, 0 failed, both client and server (`booted=True`).
-- RIR: 4/4 PASS (matrix-server, matrix-client, mod-integrity, world).
-- Mods: byte-identical (`MODS UNCHANGED`).
-- Known limitations: see `matrix/quarantine.txt` and `docs/MATRIX.md` round 40.

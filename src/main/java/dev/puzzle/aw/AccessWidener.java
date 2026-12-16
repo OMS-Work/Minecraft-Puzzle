@@ -13,6 +13,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import dev.puzzle.adapter.ModFiles;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -46,8 +47,8 @@ public final class AccessWidener {
         if (modsDir == null || !java.nio.file.Files.isDirectory(modsDir)) {
             return;
         }
-        try (var stream = java.nio.file.Files.newDirectoryStream(modsDir, "*.jar")) {
-            for (java.nio.file.Path jar : stream) {
+        try (var stream = java.nio.file.Files.list(modsDir)) {
+            for (java.nio.file.Path jar : stream.filter(ModFiles::isModArchive).toList()) {
                 scanJar(jar, 0);
             }
         } catch (Throwable ignored) {

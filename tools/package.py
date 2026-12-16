@@ -25,8 +25,10 @@ def main() -> int:
     shutil.copy2(ROOT / "puzzle", target / "puzzle")
     (target / "puzzle").chmod(0o755)
     shutil.copy2(ROOT / "README.md", target / "README.md")
+    for legal in ("LICENSE", "COMMERCIAL.md", "NOTICE.md"):
+        shutil.copy2(ROOT / legal, target / legal)
     shutil.copytree(ROOT / "libs", target / "libs")
-    shutil.copytree(ROOT / "docs", target / "docs")
+    shutil.copytree(ROOT / "docs", target / "docs", ignore=shutil.ignore_patterns("media"))
     (target / "tools").mkdir()
     for script in sorted((ROOT / "tools").glob("*.py")):
         shutil.copy2(script, target / "tools" / script.name)
@@ -35,8 +37,9 @@ def main() -> int:
 
     demos = target / "demo-mod"
     demos.mkdir()
-    for source in (ROOT / "run-test" / "mods").glob("*.jar"):
-        shutil.copy2(source, demos / source.name)
+    for source in sorted((ROOT / "run-test" / "mods").iterdir()):
+        if source.suffix.lower() in (".jar", ".pulmod"):
+            shutil.copy2(source, demos / source.name)
 
     for required in ("README.md", "docs/RELEASE.md", "docs/CHANGELOG.md", "docs/PDT.md",
                      "puzzle.jar", "puzzle", "pdt", "tools/pdt.py"):
