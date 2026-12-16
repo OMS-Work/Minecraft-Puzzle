@@ -18,6 +18,10 @@ public final class GeneratedClasses {
     }
 
     public static byte[] generate(String internalName) {
+        if ("net/minecraft/world/level/biome/BiomeSpecialEffects$GrassColorModifier$ColorModifier"
+                .equals(internalName)) {
+            return buildGrassColorModifier(internalName);
+        }
         if ("net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent".equals(internalName)) {
             return buildCreativeTabEvent(internalName);
         }
@@ -52,6 +56,16 @@ public final class GeneratedClasses {
         getter.visitInsn(Opcodes.ARETURN);
         getter.visitMaxs(0, 0);
         getter.visitEnd();
+        writer.visitEnd();
+        return writer.toByteArray();
+    }
+
+    private static byte[] buildGrassColorModifier(String name) {
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        writer.visit(Opcodes.V21, Opcodes.ACC_PUBLIC | Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT,
+                name, null, "java/lang/Object", null);
+        writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, "modifyGrassColor",
+                "(DDI)I", null, null).visitEnd();
         writer.visitEnd();
         return writer.toByteArray();
     }

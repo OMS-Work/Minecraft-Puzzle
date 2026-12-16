@@ -30,9 +30,17 @@ final class EntityCcaPacketCompat {
         return ENTITY.equals(name.replace('/', '.'));
     }
 
-    static byte[] patch(String className, byte[] input) {
+    static byte[] patch(String className, byte[] input, ClassLoader loader) {
         if (dev.puzzle.mixin.MixinSettings.enabled()) {
             return input; // CCA's own mixin provides the bridge when mixins are active
+        }
+        // Never add a method whose signature points at a class that is not on the classpath:
+        // reflection over Entity and any subclass (event-bus subscriber scanning, etc.) resolves
+        // declared method descriptors and would throw NoClassDefFoundError for ComponentKey.
+        try {
+            Class.forName("org.ladysnake.cca.api.v3.component.ComponentKey", false, loader);
+        } catch (Throwable absent) {
+            return input;
         }
         ClassNode node = new ClassNode();
         new ClassReader(input).accept(node, 0);

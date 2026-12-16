@@ -89,6 +89,21 @@ public final class DefaultAttributesCompat {
             break;
         }
 
+        // NeoForge removes the vanilla Bootstrap call to DefaultAttributes.validate(); it flags
+        // mod entity types registered under non-MISC categories without an attribute supplier even
+        // though the entity is not a LivingEntity (e.g. HBMSNTM's tnt_primed_base).
+        for (MethodNode method : node.methods) {
+            if ("validate".equals(method.name) && "()V".equals(method.desc)) {
+                method.instructions.clear();
+                method.instructions.add(new InsnNode(Opcodes.RETURN));
+                method.tryCatchBlocks.clear();
+                method.maxStack = 0;
+                method.maxLocals = 0;
+                changed = true;
+                break;
+            }
+        }
+
         if (!changed) {
             return bytes;
         }
