@@ -193,6 +193,9 @@ public final class EnumExtensionLoader {
                 Object codec = enumCodec(loader, "fromEnum", enumCls);
                 setStatic(enumCls, "CODEC", codec);
                 verifyCodec(loader, "MobCategory", codec, "aether:aether_surface_monster");
+            } else if ("net.minecraft.world.level.biome.BiomeSpecialEffects$GrassColorModifier".equals(name)) {
+                Object codec = enumCodec(loader, "fromEnum", enumCls);
+                setStatic(enumCls, "CODEC", codec);
             } else if ("net.minecraft.world.item.Rarity".equals(name)) {
                 setStatic(enumCls, "CODEC", enumCodec(loader, "fromValues", enumCls));
                 Field idField = enumCls.getDeclaredField("id");

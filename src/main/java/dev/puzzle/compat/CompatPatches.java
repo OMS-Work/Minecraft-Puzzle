@@ -123,10 +123,12 @@ public final class CompatPatches {
                 FabricGameRulesAccessorCompat::appliesTo, FabricGameRulesAccessorCompat::patch));
         stages.add(new PatchTransformer("FabricGameRulesExtraCompat",
                 FabricGameRulesExtraCompat::appliesTo, FabricGameRulesExtraCompat::patch));
+        stages.add(new PatchTransformer("GrassColorModifierCompat",
+                GrassColorModifierCompat::appliesTo, GrassColorModifierCompat::patch));
         stages.add(new PatchTransformer("CcaContainerCompat",
                 CcaContainerCompat::appliesTo, CcaContainerCompat::patch));
         stages.add(new PatchTransformer("EntityCcaPacketCompat",
-                EntityCcaPacketCompat::appliesTo, EntityCcaPacketCompat::patch));
+                EntityCcaPacketCompat::appliesTo, (n, b) -> EntityCcaPacketCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ArgumentTypeLookupCompat",
                 ArgumentTypeLookupCompat::appliesTo, ArgumentTypeLookupCompat::patch));
         stages.add(new PatchTransformer("ItemStackNullGuardCompat",
