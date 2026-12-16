@@ -2,7 +2,7 @@
 
 **一个从零实现的 Minecraft 1.21.1 模组加载器**，在内核里原生承载 Fabric / NeoForge / Forge / PulMod 四种模组格式，不修改模组文件。
 
-仓库：<https://github.com/SodiumMC/Puzzle> · 许可：AGPL-3.0-or-later + 商业双许可（Copyright (C) 2026 OMS Work!）· 状态：**未完成（WIP）/ 实验性**
+仓库：<https://github.com/SodiumMC/Minecraft-Puzzle> · 许可：AGPL-3.0-or-later + 商业双许可（Copyright (C) 2026 OMS Work!）· 状态：**未完成（WIP）/ 实验性**
 
 > ⚠️ **未完成（Work in Progress）/ 实验性项目 —— 请勿用于日常游玩。**
 > 当前版本为 0.1.0 开发快照，功能不完整，真实整合包仍有已知失败项；详见 [发布说明](docs/RELEASE.md) 与 [兼容性报告](docs/COMPATIBILITY.md)。
@@ -11,12 +11,23 @@
 
 ```
 Modrinth 抽样矩阵（361 模组混装）：服务端 361 loaded / 0 failed / booted；客户端 361 loaded / 0 failed / booted
-真实整合包（197 模组，单机）：可进入世界并运行 Create 内容，但仍有 4 个模组初始化失败、21 项事件监听失败
-RIR 参考镜像：11/11 PASS；`./pdt issues`：0
+44 mod 真实混合包（NeoForge + Fabric）：服务端 P0=0 / P1=0；客户端离屏启动可进入标题界面
+197 模组单机：可进入世界并运行 Create 内容（部分模组客户端事件与渲染兼容仍在完善）
+RIR 参考镜像：11/11 PASS；`./pdt audit`：problems 0
 ```
 
 - 模组文件全程只读（SHA-256 校验），不打包、不分发任何模组或游戏文件。
 - JDK 21+；安装、构建、验证与已知限制见 [docs/RELEASE.md](docs/RELEASE.md)。
+
+## 近期已完成
+
+- **PDT Go 重写**：`tools/pdt-go/` 单二进制替代 Python 脚本，`./pdt issues` 支持服务端/客户端日志的 P0/P1/P2 分类、聚合与 `--log` / `--dir` / `--min` / `--out` 输出，并保留 `./pdt audit` 检查。
+- **混合包服务端兼容**：DataFixer 缺失 choice 日志静默、缺失标签警告降级、`ExtendPoiTypesEvent` 合并 POI 状态、Fabric `ServerEntityWorldChangeEvents` 派发、`SimplePreparableReloadListener` 挂载 `ContextAwareReloadListener`。
+- **Access Widener**：修复无条件“未应用”误报与重复注册，补全 `extendable` / `mutable` 隐含 accessible 语义。
+- **客户端离屏与初始化链**：新增 `-Dpuzzle.offscreen=true` 隐藏窗口模式；`ClientInit` 改在 `Minecraft.<init>` 初始资源重载前执行，修复客户端入口点/渲染器事件/SpriteSources 不触发；客户端主类兼容 Fabric/NeoForge 版本 JSON。
+- **客户端资源与模型兼容**：新增 `ModelRotationCompat` 处理新版模型旋转格式与任意单轴角度；补齐 `ModelProperty` / `ModelData` / `SimpleModelState` / `ConcatenatedListView`；修复 FramedBlocks 自定义图集源、tracks 车轮模型、CreateBigCannons 重载监听器强转与 Create `TableClothModel` 兼容问题。
+
+> 客户端目前仍有已知残留项：Veil 自定义注册表与 `veil:camera` 着色器 buffer 缺失、部分客户端事件/API（如 `ItemBlockRenderTypes.setRenderLayer`、`KeyMapping` 扩展构造器、HBM 渲染状态字段）尚未完全对齐。
 
 ## 快速开始
 
@@ -45,10 +56,11 @@ Windows 上用 Git Bash（MSYS2 / Cygwin 亦可），不需要改脚本：
 | `PUZZLE_META` | 启动器 meta 目录（默认按平台猜 Modrinth App 的 `meta`） |
 | `PUZZLE_VERSION_JSON` | 明确指定版本 json；meta 下有多个版本时用它锁定 |
 | `PUZZLE_GAME_DIR` | 读取 `<game-dir>/.puzzle/libraries` 里 Puzzle 自己下载的库，默认 `run-test` |
-| `PUZZLE_PYTHON` | 指定 Python 3 解释器（`check.sh` / `pdt` 用） |
+| `PUZZLE_PYTHON` | 指定 Python 3 解释器（`check.sh` 等辅助脚本用；PDT 已改为 Go，不再依赖 Python） |
 
 ```bash
-./puzzle --target client --game-dir run-client -- --username Dev   # 客户端（未验证）
+./puzzle --target client --game-dir run-client -- --username Dev   # 客户端
+JAVA_TOOL_OPTIONS="-Dpuzzle.offscreen=true" ./puzzle --target client ... # 离屏隐藏窗口验证
 ./puzzle --jvm-args "-Xmx4G" ...                                   # 透传 JVM 参数
 PUZZLE_META=/path/to/meta ./puzzle ...                            # 指定启动器元数据
 ```
