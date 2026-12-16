@@ -110,6 +110,8 @@
 
 ## 5. 当前未决问题（按优先级）
 
+> **2026-12-16 进展（Windows 服务端，26 mod「航空学」整合包）**：连续复验推进后，全部 26 个模组初始化失败已清零、无 `event listener failed`、无方块注册失败，`Loaded 1290 recipes` / `Done`。主要修复：按平台伪装的 TCCL（`PlatformContextClassLoader`）；FramedBlocks 兼容（`BlockStateBase` 状态缓存接口 graft、`PoweredRailBlock(Properties, boolean)`、铁轨构造器默认状态抽成可覆写钩子、`StairBlock` 的 `WATERLOGGED` 用 `trySetValue`）；mixin 引擎默认关闭时在游戏类加载器内提前实例化 ModernFix 的 mixin 插件并补 `TracingPrintStream` shim。Create 序列装配空 ingredient 崩溃在服务端路径始终未复现（仅客户端 devkit 出现过），后续仍需客户端侧验证。
+
 1. **[最高优先] 带 `-Dpuzzle.packs.data=true` 时世界加载在数据包解析阶段中止**
    - 最新症状：`IndexOutOfBoundsException: Index 0 out of bounds for length 0`，栈顶 `com.simibubi.create.content.processing.sequenced.SequencedRecipe.initFromSequencedAssembly(SequencedRecipe.java:49)` ← `SequencedAssemblyRecipeSerializer.lambda$new$2`。
    - 原因指向：`SequencedRecipe` 包装的 Create 加工配方中 `getIngredients()` 为空，而该行执行 `wrapped.getIngredients().set(0, ...)`。

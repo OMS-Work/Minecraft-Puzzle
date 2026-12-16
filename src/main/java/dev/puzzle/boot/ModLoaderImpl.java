@@ -80,6 +80,9 @@ public final class ModLoaderImpl implements Loader {
             if (!"client".equals(side)) {
                 kinds.add(side);
             }
+            if ("modernfix".equals(mod.id())) {
+                primeModernFixPlugin(mod);
+            }
             for (String kind : kinds) {
                 for (String entrypoint : mod.entrypoints(kind)) {
                     dispatch(mod, entrypoint);
@@ -125,6 +128,34 @@ public final class ModLoaderImpl implements Loader {
                     .invoke(null, classLoader, mod.id(), names);
         } catch (Throwable failure) {
             System.out.println("[Puzzle] subscriber registration failed for " + mod.id() + ": " + failure);
+        }
+    }
+
+    /**
+     * ModernFix's main class reads its option table from a static mixin-plugin field. With the
+     * mod mixin engine switched off the plugin is never built, so build just that object (its
+     * constructor loads the early config) before the entrypoint runs.
+     */
+    private void primeModernFixPlugin(ModDescriptor mod) {
+        if (!"false".equals(System.getProperty("puzzle.mixins.apply"))) {
+            return;
+        }
+        ClassLoader previousContext = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(PlatformContextClassLoader.of(mod.platform(), classLoader));
+        try {
+            Class<?> pluginClass = Class.forName("org.embeddedt.modernfix.core.ModernFixMixinPlugin", true,
+                    classLoader);
+            pluginClass.getDeclaredConstructor().newInstance();
+            log("primed modernfix mixin plugin (engine off)");
+        } catch (Throwable failure) {
+            Throwable cause = failure;
+            while (cause instanceof java.lang.reflect.InvocationTargetException ite && ite.getCause() != null) {
+                cause = ite.getCause();
+            }
+            log("modernfix plugin priming failed: " + cause);
+            cause.printStackTrace(System.out);
+        } finally {
+            Thread.currentThread().setContextClassLoader(previousContext);
         }
     }
 
