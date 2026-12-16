@@ -68,11 +68,16 @@ def parse_class_refs(data: bytes) -> set[str]:
     return refs
 
 
-def provided() -> set[str]:
+def provided(game_jar: Path | None = None) -> set[str]:
     result = set()
-    for jar in (ROOT / "build" / "puzzle.jar",
-                ROOT / "matrix" / "packs" / "mixed" / "game" / ".puzzle" / "game"
-                / "minecraft-1.21.1-mojmap.jar"):
+    jars = [ROOT / "build" / "puzzle.jar",
+            ROOT / "matrix" / "packs" / "mixed" / "game" / ".puzzle" / "game"
+            / "minecraft-1.21.1-mojmap.jar",
+            ROOT / "run-mixed" / ".puzzle" / "game" / "minecraft-1.21.1-mojmap.jar",
+            ROOT / "run-test" / ".puzzle" / "game" / "minecraft-1.21.1-mojmap.jar"]
+    if game_jar is not None:
+        jars.append(game_jar)
+    for jar in jars:
         if jar.is_file():
             with zipfile.ZipFile(jar) as z:
                 result.update(n[:-6] for n in z.namelist() if n.endswith(".class"))
@@ -82,11 +87,15 @@ def provided() -> set[str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=60)
+    parser.add_argument("--mods", type=Path, default=MATRIX, help="directory of mod jars to scan")
+    parser.add_argument("--game-jar", type=Path, default=None, help="extra game jar to treat as provided")
     args = parser.parse_args()
 
-    have = provided()
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    have = provided(args.game_jar)
     missing: dict[str, set[str]] = collections.defaultdict(set)
-    for jar in MATRIX.rglob("*.jar"):
+    mods_dir = args.mods if args.mods.is_absolute() else ROOT / args.mods
+    for jar in mods_dir.rglob("*.jar"):
         try:
             with zipfile.ZipFile(jar) as z:
                 for name in z.namelist():

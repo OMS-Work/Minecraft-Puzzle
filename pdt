@@ -1,4 +1,64 @@
 #!/usr/bin/env bash
 # Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete.
 set -euo pipefail
-exec python3 "$(cd "$(dirname "$0")" && pwd)/tools/pdt.py" "$@"
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+export PDT_ROOT="$ROOT"
+
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*|Windows_NT) OS="windows"; EXT=".exe" ;;
+    Darwin) OS="darwin"; EXT="" ;;
+    Linux) OS="linux"; EXT="" ;;
+    *) OS="$(uname -s | tr '[:upper:]' '[:lower:]')"; EXT="" ;;
+esac
+
+case "$(uname -m)" in
+    x86_64|amd64) ARCH="amd64" ;;
+    aarch64|arm64) ARCH="arm64" ;;
+    *) ARCH="$(uname -m)" ;;
+esac
+
+NAME="pdt-${OS}-${ARCH}${EXT}"
+PREBUILT="$ROOT/tools/bin/$NAME"
+CACHE="$ROOT/build/pdt/$NAME"
+
+# Source tree present: compile/use the build cache. Package with only prebuilt binary:
+# use the shipped binary directly.
+if [ -d "$ROOT/tools/pdt-go" ]; then
+    NEED_BUILD=0
+    if [ ! -f "$CACHE" ]; then
+        NEED_BUILD=1
+    else
+        for f in "$ROOT"/tools/pdt-go/*.go "$ROOT"/tools/pdt-go/go.mod; do
+            if [ -f "$f" ] && [ "$f" -nt "$CACHE" ]; then
+                NEED_BUILD=1
+                break
+            fi
+        done
+    fi
+    if [ "$NEED_BUILD" -eq 1 ]; then
+        GO_BIN="$(command -v go || true)"
+        if [ -z "$GO_BIN" ]; then
+            if [ -f "$PREBUILT" ]; then
+                exec "$PREBUILT" "$@"
+            fi
+            echo "[pdt] 需要 Go 工具链（go 不在 PATH），或使用发布包内置的 tools/bin/$NAME" >&2
+            exit 1
+        fi
+        mkdir -p "$ROOT/build/pdt"
+        BUILD_OUT="$CACHE.tmp.$$"
+        (cd "$ROOT/tools/pdt-go" && CGO_ENABLED=0 "$GO_BIN" build -trimpath -o "$BUILD_OUT" .) || {
+            rm -f "$BUILD_OUT"
+            echo "[pdt] 编译 Go PDT 失败" >&2
+            exit 1
+        }
+        mv -f "$BUILD_OUT" "$CACHE"
+    fi
+    exec "$CACHE" "$@"
+fi
+
+if [ -f "$PREBUILT" ]; then
+    exec "$PREBUILT" "$@"
+fi
+echo "[pdt] 找不到 Go PDT 源或预编译二进制" >&2
+exit 1

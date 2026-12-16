@@ -49,6 +49,23 @@
   JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home ./build.sh
   ```
   也可回退到 `jdk-26.jdk`，但验证请尽量用 21。
+- **Windows（Git Bash / MSYS2 / Cygwin）**：`build.sh` / `puzzle` / `check.sh` / `pdt` 已跨平台，
+  平台差异集中在 `tools/shell/portable.sh`：classpath 分隔符（`;` vs `:`）、`cygpath` 路径转换、
+  大 classpath 走 `@argfile` 绕开 Windows 32KB 命令行上限、libraries 多版本按版本 json 精确取库。
+  PowerShell 里的等价调用：
+  ```
+  & 'C:\Program Files\Git\bin\bash.exe' -lc 'cd /d/dev/Project/SodiumMC/Puzzle && \
+      PUZZLE_JAVA_HOME=/d/dev/Runtime/Lang/Java/Temurin/21 \
+      PUZZLE_META="/d/MC/plain craft launcher 2/3_XG_PCL_long" \
+      PUZZLE_VERSION_JSON="/d/MC/plain craft launcher 2/3_XG_PCL_long/versions/1.21.1-Fabric 0.19.2/1.21.1-Fabric 0.19.2.json" \
+      ./build.sh'
+  ```
+  `PUZZLE_VERSION_JSON` 仅在 meta 下存在多个版本时需要（不指定时按 artifact 取最高版本，可能命中过新的库）。
+  缺少去混淆 jar 时用（参数与 `./puzzle` 一致，只会准备并缓存，不启动游戏）：
+  ```
+  ./puzzle --target server --game-dir run-test --version-json "<版本 json>" --client-jar "<client jar>" \
+      --libraries-dir "<meta>/libraries" --assets-dir "<meta>/assets" --prepare-only --accept-eula
+  ```
 - 构建：`./build.sh` → 产出 `build/puzzle.jar`、`puzzle.jar`（启动器）、`plus-shim.jar`；**`build.sh` 会先 `rm -rf build`**，RIR 的 `build/reference` 会被清（RIR 相关不要与 build 并发）。构建需要 Mojmap jar：`/Users/e4mc/Library/Application Support/ModrinthApp/meta/.puzzle/game/minecraft-1.21.1-mojmap.jar`（已缓存；缺失时构建脚本会跳过部分 shim 并有回退逻辑）。
 - 真机 devkit（关键验证手段，**必须串行**）：
   ```
@@ -63,7 +80,7 @@
   `wait_player`、`wait N`、`log <msg>`、`open_creative`、`close`、`page prev|next`、`tab <filter>`（**已知失效**：缺 `net.neoforged.neoforge.client.gui.CreativeTabsScreenPage`，`NoClassDefFoundError`）、`pick <itemId>`、`creative`、`place <itemId>`、`use`、`setblock <blockId>`、`click <button label>`（需当前有界面）、`chat <msg>`、`screenshot <name>`、`quit`。
   - 不要用 AutoPuzzle 的 `%` 命令做 devkit 脚本（结束会 `System.exit`）。
   - `quit` 偶发 spark 关闭触发 SIGSEGV，退出码 134；功能已 PASS 时属已知无害。
-- 其它工具：`tools/autopuzzle`（游戏内 `%` 自然语言测试代理，`tools/AUTO_PUZZLE.md`）、`tools/reference_check.py`（RIR，需 `reference/reference.json` + 语料）、`tools/mod_matrix.py`（Modrinth 矩阵/语料）、`tools/pdt.py`（`pdt` wrapper）、`tools/compat_scan.py`、`tools/missing_apis.py`、`tools/fetch_mods.py`、`tools/pick_mods.py`。
+- 其它工具：`tools/autopuzzle`（游戏内 `%` 自然语言测试代理，`tools/AUTO_PUZZLE.md`）、`tools/reference_check.py`（RIR，需 `reference/reference.json` + 语料）、`tools/mod_matrix.py`（Modrinth 矩阵/语料）、`tools/pdt-go/`（Go 版 PDT，`pdt` wrapper 自动增量构建，见 `docs/PDT.md`）、`tools/compat_scan.py`、`tools/missing_apis.py`、`tools/fetch_mods.py`、`tools/pick_mods.py`。
 - **matrix 语料已删除**（用户要求清理冒烟垃圾）：`matrix/`、`run-test/`、`logs/`、`dist/`、`build/` 不在 git 中；`./pdt issues` 因缺 `matrix/issues.json` 会报 FileNotFoundError；RIR/矩阵回归需先重建语料（需要联网，用 `tools/mod_matrix.py` 等）。
 
 ## 3. 调试开关（系统属性，用 `JAVA_TOOL_OPTIONS` 传入）
@@ -92,6 +109,8 @@
 - Ingredient 兼容层：`ItemCodecCompat`（运行时 patch vanilla `Ingredient`/`Value` 类）+ `IngredientBridge`（反射读取 vanilla 私有字段、构建自定义 ingredient、生成 codec/stream codec）；`FluidIngredient` 家族直接实现 NeoForge 侧抽象；注册通过 `NeoForgeMod` + `NeoForgeRegistries` + `DeferredHolder` 完成。
 
 ## 5. 当前未决问题（按优先级）
+
+> **2026-12-16 进展（Windows 服务端，26 mod「航空学」整合包）**：连续复验推进后，全部 26 个模组初始化失败已清零、无 `event listener failed`、无方块注册失败，`Loaded 1290 recipes` / `Done`。主要修复：按平台伪装的 TCCL（`PlatformContextClassLoader`）；FramedBlocks 兼容（`BlockStateBase` 状态缓存接口 graft、`PoweredRailBlock(Properties, boolean)`、铁轨构造器默认状态抽成可覆写钩子、`StairBlock` 的 `WATERLOGGED` 用 `trySetValue`）；mixin 引擎默认关闭时在游戏类加载器内提前实例化 ModernFix 的 mixin 插件并补 `TracingPrintStream` shim。Create 序列装配空 ingredient 崩溃在服务端路径始终未复现（仅客户端 devkit 出现过），后续仍需客户端侧验证。
 
 1. **[最高优先] 带 `-Dpuzzle.packs.data=true` 时世界加载在数据包解析阶段中止**
    - 最新症状：`IndexOutOfBoundsException: Index 0 out of bounds for length 0`，栈顶 `com.simibubi.create.content.processing.sequenced.SequencedRecipe.initFromSequencedAssembly(SequencedRecipe.java:49)` ← `SequencedAssemblyRecipeSerializer.lambda$new$2`。
@@ -135,7 +154,7 @@
   - `neoforge-shim/src/net/neoforged/neoforge/common/NeoForgeMod.java`（内置类型注册）
   - `neoforge-shim/src/net/neoforged/neoforge/registries/NeoForgeRegistries.java`、`DeferredHolder.java`
   - `neoforge-shim/src/dev/puzzle/bridge/NonNullListBridge.java` + `src/main/java/dev/puzzle/compat/NeoForgeVanillaMembersCompat.java`
-- 构建/启动：`build.sh`、`puzzle`、`pdt`+`tools/pdt.py`、`check.sh`。
+- 构建/启动：`build.sh`、`puzzle`、`pdt`+`tools/pdt-go/`、`check.sh`。
 - 测试/工具：`tools/devkit/{run.py,scripts/*}`、`tools/autopuzzle/*`、`tools/reference_check.py`、`tools/mod_matrix.py`、`tools/compat_scan.py`、`tools/missing_apis.py`。
 
 ## 8. 上手建议（前三步）

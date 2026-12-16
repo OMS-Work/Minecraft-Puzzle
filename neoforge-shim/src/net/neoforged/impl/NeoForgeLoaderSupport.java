@@ -176,7 +176,9 @@ public final class NeoForgeLoaderSupport {
             if (supported) {
                 Object instance = constructor.newInstance(arguments);
                 bus.post(new net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent());
-                bus.post(new net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent());
+                // RegisterPayloadHandlersEvent is fired later, after FMLCommonSetupEvent, mirroring
+                // NeoForge: mods such as XaeroLib freeze their packet registry during common setup
+                // and iterate it when payload handlers are registered.
                 return instance;
             }
         }

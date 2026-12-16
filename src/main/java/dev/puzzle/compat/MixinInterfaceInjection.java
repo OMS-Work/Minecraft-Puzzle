@@ -70,6 +70,12 @@ public final class MixinInterfaceInjection {
         if (internalName.startsWith("net/minecraft/world/level/block/entity/")) {
             return true;
         }
+        // BlockState carries mod extension interfaces (FramedBlocks' IStateCacheAccessor stores
+        // its per-state cache on BlockStateBase and casts states to that interface). Only grafted
+        // while the mixin engine is off; when it runs, the mixin applies on its own.
+        if (internalName.equals("net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase")) {
+            return true;
+        }
         // Server-side extension interfaces (Veil's MinecraftServerExtension, Xaero's
         // IMinecraftServer, ...) are grafted onto MinecraftServer; without them listeners cast
         // the server to the extension interface and fail with ClassCastException.

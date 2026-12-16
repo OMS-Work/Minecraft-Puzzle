@@ -163,6 +163,42 @@ public final class PuzzlePlus {
         return false;
     }
 
+    private static final java.util.Map<String, java.util.Set<String>> TARGET_ONLY_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * True when the jar references intermediary classes that only exist in the target version
+     * (added after the source version). Such a jar was compiled for the target (or newer) even if
+     * its metadata also carries an old API compatibility hint.
+     */
+    private static boolean referencesTargetOnlyClass(Path jar, AdapterContext context, String source) {
+        try {
+            String target = context.minecraftVersion();
+            java.util.Set<String> targetOnly = TARGET_ONLY_CACHE.computeIfAbsent(source + "->" + target, key -> {
+                java.util.Set<String> sourceClasses = intermediaryClasses(
+                        context.mappingsDir().resolve("plus").resolve("intermediary-" + source + "-v2.tiny"));
+                java.util.Set<String> targetClasses = intermediaryClasses(
+                        context.mappingsDir().resolve("intermediary-" + target + "-v2.tiny"));
+                if (sourceClasses.isEmpty() || targetClasses.isEmpty()) {
+                    return java.util.Set.of();
+                }
+                java.util.Set<String> diff = new java.util.HashSet<>(targetClasses);
+                diff.removeAll(sourceClasses);
+                return diff;
+            });
+            if (targetOnly.isEmpty()) {
+                return false;
+            }
+            for (String name : referencedIntermediaryClasses(jar)) {
+                if (targetOnly.contains(name)) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     private static boolean usesRemovedApi(Path jar) {
         try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
             var entries = zip.entries();
@@ -286,10 +322,19 @@ public final class PuzzlePlus {
         String target = context.minecraftVersion();
         String source = allowRange ? rangeSource201(declaredMinecraft)
                 : pickSource(declaredMinecraft, target);
+        boolean rangeFallback = false;
         if (source == null) {
             source = rangeSource201(declaredMinecraft);
+            rangeFallback = !allowRange && source != null;
         }
         if (source == null || isAtLeast(declaredMinecraft, target)) {
+            return modJar;
+        }
+        // Open ranges such as ">=1.20.1" are also used by mods already built against 1.21.1 (their
+        // metadata merely allows newer game versions). Only translate when the jar actually carries
+        // API that was removed after 1.20.1; otherwise it is a native target-version build.
+        if (rangeFallback && (!usesRemovedApi(modJar) && !referencesRemovedClass(modJar, context)
+                || referencesTargetOnlyClass(modJar, context, source))) {
             return modJar;
         }
         try {
