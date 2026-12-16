@@ -270,6 +270,14 @@ public final class CompatPatches {
                 AbstractContainerScreenCompat::appliesTo, AbstractContainerScreenCompat::patch));
         stages.add(new PatchTransformer("RecipeBookCategoriesCompat",
                 RecipeBookCategoriesCompat::appliesTo, RecipeBookCategoriesCompat::patch));
+        stages.add(new PatchTransformer("DataFixerLogCompat",
+                DataFixerLogCompat::appliesTo, (n, b) -> DataFixerLogCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("MissingTagWarningCompat",
+                MissingTagWarningCompat::appliesTo, MissingTagWarningCompat::patch));
+        stages.add(new PatchTransformer("PoiTypeCompat",
+                PoiTypeCompat::appliesTo, PoiTypeCompat::patch));
+        stages.add(new PatchTransformer("FabricWorldChangeCompat",
+                FabricWorldChangeCompat::appliesTo, (n, b) -> FabricWorldChangeCompat.patch(n, b, loader)));
         return stages;
     }
 

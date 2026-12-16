@@ -1,0 +1,381 @@
+// Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete.
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"sort"
+	"strings"
+	"time"
+)
+
+type packResult struct {
+	Mods          int               `json:"mods"`
+	Booted        bool              `json:"booted"`
+	Seconds       float64           `json:"seconds"`
+	Loaded        int               `json:"loaded"`
+	Failed        int               `json:"failed"`
+	FirstFailures []packFailureItem `json:"first_failures"`
+}
+
+type packFailureItem struct {
+	Mod    string `json:"mod"`
+	Reason string `json:"reason"`
+}
+
+var (
+	rePuzzleFailure = regexp.MustCompile(`\[Puzzle\]\s+mod\s+(.+?)\s+failed(?:\s+in\s+[^:]+)?:\s+(.+)`)
+	reLoadedCount   = regexp.MustCompile(`\|\s*(\d+)\s+mod\(s\)`)
+)
+
+func cmdMatrix(argv []string) int {
+	fs := newFlagSet("matrix")
+	client := fs.Bool("client", false, "boot client instead of server")
+	timeout := fs.Int("timeout", 600, "timeout seconds")
+	noQuarantine := fs.Bool("no-quarantine", false, "ignore matrix/quarantine*.txt")
+	loader := fs.String("loader", "mixed", "mixed, all, fabric, neoforge or forge")
+	limit := fs.Int("limit", 0, "limit jars per loader (mixed: per source)")
+	exclude := fs.String("exclude", "", "comma-separated jar name substrings to exclude")
+	if err := fs.Parse(argv); err != nil {
+		return 2
+	}
+	mode := *loader
+	var loaders []string
+	switch mode {
+	case "mixed":
+		loaders = []string{"mixed"}
+	case "all":
+		loaders = []string{"fabric", "neoforge", "forge"}
+	default:
+		loaders = []string{mode}
+	}
+
+	matrixDir := filepath.Join(root, "matrix")
+	results := map[string]packResult{}
+	for _, ld := range loaders {
+		var jars []struct {
+			source string
+			path   string
+		}
+		if ld == "mixed" {
+			for _, src := range []string{"fabric", "neoforge", "forge"} {
+				dir := filepath.Join(matrixDir, "mods", src)
+				entries, _ := os.ReadDir(dir)
+				var names []string
+				for _, e := range entries {
+					if !e.IsDir() && strings.HasSuffix(strings.ToLower(e.Name()), ".jar") {
+						names = append(names, e.Name())
+					}
+				}
+				sort.Strings(names)
+				if *limit > 0 && len(names) > *limit {
+					names = names[:*limit]
+				}
+				for _, n := range names {
+					jars = append(jars, struct {
+						source string
+						path   string
+					}{src, filepath.Join(dir, n)})
+				}
+			}
+		} else {
+			dir := filepath.Join(matrixDir, "mods", ld)
+			entries, _ := os.ReadDir(dir)
+			var names []string
+			for _, e := range entries {
+				if !e.IsDir() && strings.HasSuffix(strings.ToLower(e.Name()), ".jar") {
+					names = append(names, e.Name())
+				}
+			}
+			sort.Strings(names)
+			if *limit > 0 && len(names) > *limit {
+				names = names[:*limit]
+			}
+			for _, n := range names {
+				jars = append(jars, struct {
+					source string
+					path   string
+				}{ld, filepath.Join(dir, n)})
+			}
+		}
+		if len(jars) == 0 {
+			continue
+		}
+		// Quarantine / exclude filters.
+		excludes := splitLowerCSV(*exclude)
+		if !*noQuarantine {
+			for _, qf := range []string{
+				filepath.Join(matrixDir, "quarantine.txt"),
+				filepath.Join(matrixDir, map[bool]string{true: "quarantine-client.txt", false: "quarantine-server.txt"}[*client]),
+				filepath.Join(matrixDir, "disabled.txt"),
+			} {
+				if data, err := os.ReadFile(qf); err == nil {
+					for _, line := range strings.Split(string(data), "\n") {
+						s := strings.TrimSpace(line)
+						if s == "" || strings.HasPrefix(s, "#") {
+							continue
+						}
+						excludes = append(excludes, strings.ToLower(s))
+					}
+				}
+			}
+		}
+		if len(excludes) > 0 {
+			filtered := jars[:0]
+			for _, j := range jars {
+				base := strings.ToLower(filepath.Base(j.path))
+				skip := false
+				for _, ex := range excludes {
+					if strings.Contains(base, ex) {
+						skip = true
+						break
+					}
+				}
+				if !skip {
+					filtered = append(filtered, j)
+				}
+			}
+			jars = filtered
+		}
+		if len(jars) == 0 {
+			continue
+		}
+		packName := ld
+		if ld == "mixed" {
+			packName = "mixed"
+		}
+		res := runPackTrial(packName, jars, *client, *timeout)
+		results[packName] = res
+		fmt.Printf("[pack:%s] booted=%v loaded=%d failed=%d (%.1fs)\n",
+			packName, res.Booted, res.Loaded, res.Failed, res.Seconds)
+		for _, f := range res.FirstFailures {
+			if len(res.FirstFailures) > 5 {
+				break
+			}
+			fmt.Printf("   - %s: %s\n", f.Mod, f.Reason)
+		}
+	}
+
+	outName := "pack-server.json"
+	if *client {
+		outName = "pack-client.json"
+	}
+	_ = os.MkdirAll(matrixDir, 0o755)
+	jb, _ := json.MarshalIndent(results, "", "  ")
+	if err := os.WriteFile(filepath.Join(matrixDir, outName), append(jb, '\n'), 0o644); err != nil {
+		fmt.Fprintf(os.Stderr, "pdt matrix: write %s: %v\n", outName, err)
+		return 1
+	}
+	allBooted := true
+	for _, r := range results {
+		if !r.Booted {
+			allBooted = false
+		}
+	}
+	if allBooted {
+		fmt.Println("hint: run `./pdt issues --dir matrix/packs/mixed` to refresh the issue ledger")
+		return 0
+	}
+	return 1
+}
+
+func splitLowerCSV(s string) []string {
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if t := strings.ToLower(strings.TrimSpace(p)); t != "" {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+func runPackTrial(packName string, jars []struct {
+	source string
+	path   string
+}, client bool, timeoutSec int) packResult {
+	matrixDir := filepath.Join(root, "matrix")
+	packDir := filepath.Join(matrixDir, "packs", packName)
+	gameDir := filepath.Join(packDir, "game")
+	packMods := filepath.Join(packDir, "mods")
+	_ = os.MkdirAll(gameDir, 0o755)
+	_ = os.RemoveAll(packMods)
+	_ = os.MkdirAll(packMods, 0o755)
+	for _, j := range jars {
+		name := filepath.Base(j.path)
+		if packName == "mixed" {
+			name = j.source + "-" + name
+		}
+		dst := filepath.Join(packMods, name)
+		abs, _ := filepath.Abs(j.path)
+		if err := os.Symlink(abs, dst); err != nil {
+			// Windows without symlink privilege: fall back to copying.
+			_ = copyFile(abs, dst, false)
+		}
+	}
+	ensureServerProperties(gameDir)
+	_ = os.RemoveAll(filepath.Join(gameDir, "world"))
+	logName := "server.log"
+	if client {
+		logName = "client.log"
+	}
+	logPath := filepath.Join(packDir, logName)
+	port := map[string]int{"fabric": 25801, "neoforge": 25802, "forge": 25803, "mixed": 25804}[packName]
+	if port == 0 {
+		port = 25804
+	}
+	// Best effort: clear stale listeners on the fixed port.
+	killPortListener(port)
+
+	args := []string{
+		"--game-dir", gameDir, "--mods", packMods,
+		"--accept-eula", "--jvm-args", "-Xmx3G",
+	}
+	if client {
+		args = append(args, "--target", "client")
+	} else {
+		args = append(args, "--", "--nogui", "--port", fmt.Sprint(port))
+	}
+	puzzleScript := filepath.Join(root, "puzzle")
+	if runtime.GOOS == "windows" {
+		if bash, err := exec.LookPath("bash"); err == nil {
+			args = append([]string{puzzleScript}, args...)
+			puzzleScript = bash
+		}
+	}
+	outFile, err := os.Create(logPath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "pdt matrix: create log: %v\n", err)
+		return packResult{Mods: len(jars)}
+	}
+	defer outFile.Close()
+	cmd := exec.Command(puzzleScript, args...)
+	cmd.Dir = root
+	cmd.Stdout = outFile
+	cmd.Stderr = outFile
+	cmd.Env = append(os.Environ(), "PUZZLE_DEV=1")
+	setDetached(cmd)
+	fmt.Printf("[pack:%s] starting %d mods ...\n", packName, len(jars))
+	start := time.Now()
+	if err := cmd.Start(); err != nil {
+		fmt.Fprintf(os.Stderr, "pdt matrix: start: %v\n", err)
+		return packResult{Mods: len(jars), Seconds: round1(time.Since(start).Seconds())}
+	}
+	waitCh := make(chan error, 1)
+	go func() { waitCh <- cmd.Wait() }()
+	marker := "Done ("
+	if client {
+		marker = "Sound engine started"
+	}
+	ok := false
+	exited := false
+	deadline := time.Now().Add(time.Duration(timeoutSec) * time.Second)
+	for time.Now().Before(deadline) {
+		if data, err := os.ReadFile(logPath); err == nil {
+			text := string(data)
+			if strings.Contains(text, marker) {
+				if !client || (strings.Contains(text, "Sound engine started") && strings.Contains(text, "Puzzle 0.1.0 |")) {
+					ok = true
+					break
+				}
+			}
+		}
+		select {
+		case <-waitCh:
+			exited = true
+		case <-time.After(time.Second):
+		}
+		if exited {
+			break
+		}
+	}
+	killTree(cmd, false)
+	select {
+	case <-waitCh:
+	case <-time.After(20 * time.Second):
+		killTree(cmd, true)
+		select {
+		case <-waitCh:
+		case <-time.After(5 * time.Second):
+		}
+	}
+	seconds := round1(time.Since(start).Seconds())
+	text := ""
+	if data, err := os.ReadFile(logPath); err == nil {
+		text = string(data)
+	}
+	loaded := 0
+	if m := reLoadedCount.FindStringSubmatch(text); m != nil {
+		fmt.Sscanf(m[1], "%d", &loaded)
+	}
+	var failures []packFailureItem
+	for _, m := range rePuzzleFailure.FindAllStringSubmatch(text, -1) {
+		reason := m[2]
+		if len(reason) > 160 {
+			reason = reason[:160]
+		}
+		failures = append(failures, packFailureItem{Mod: m[1], Reason: reason})
+	}
+	if strings.Contains(text, "without triggering mod initialisation") {
+		failures = append(failures, packFailureItem{Mod: "(bootstrap)", Reason: "mod initialisation hook never fired"})
+	}
+	first := failures
+	if len(first) > 8 {
+		first = first[:8]
+	}
+	if first == nil {
+		first = []packFailureItem{}
+	}
+	return packResult{
+		Mods: len(jars), Booted: ok, Seconds: seconds,
+		Loaded: loaded, Failed: len(failures), FirstFailures: first,
+	}
+}
+
+func ensureServerProperties(dir string) {
+	propsPath := filepath.Join(dir, "server.properties")
+	data, _ := os.ReadFile(propsPath)
+	existing := string(data)
+	lines := strings.Split(strings.ReplaceAll(existing, "\r\n", "\n"), "\n")
+	desired := []string{
+		"online-mode=false", "level-type=minecraft:flat", "generate-structures=false",
+		"spawn-protection=0", "difficulty=peaceful", "enforce-secure-profile=false",
+	}
+	for _, kv := range desired {
+		key := kv
+		if idx := strings.Index(kv, "="); idx >= 0 {
+			key = kv[:idx]
+		}
+		found := false
+		for i, l := range lines {
+			if strings.HasPrefix(l, key+"=") {
+				lines[i] = kv
+				found = true
+			}
+		}
+		if !found {
+			lines = append(lines, kv)
+		}
+	}
+	_ = os.WriteFile(propsPath, []byte(strings.Join(lines, "\n")+"\n"), 0o644)
+}
+
+func waitWithTimeout(cmd *exec.Cmd, d time.Duration) {
+	done := make(chan struct{})
+	go func() {
+		_ = cmd.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(d):
+	}
+}
+
+func round1(v float64) float64 {
+	return float64(int64(v*10+0.5)) / 10
+}

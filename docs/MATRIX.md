@@ -2038,7 +2038,7 @@ RIR：matrix-server / matrix-client / mod-integrity / world → 4/4 PASS
 - 新增 **PDT**（`./pdt`）：`pick` / `matrix` / `issues` / `package` / `audit` / `status`；
   RIR 保持独立组件，不并入 PDT（见 [PDT.md](PDT.md)）。
 - 新增抽选工具 `tools/pick_mods.py`（按 1.21.1 元数据区间筛选、去重 matrix 已有 id）、
-  问题账本工具 `tools/report_issues.py`（记录 side/mod/类型/根因，先登记后批量修）。
+  问题账本由扩展后的 `./pdt issues`（`tools/pdt-go/`）生成，支持 `--log`/`--dir`、P0/P1/P2 分级与聚合输出。
 - 抽样 15 个新模组（matrix 292 jars），矩阵结果：
 
 ```
