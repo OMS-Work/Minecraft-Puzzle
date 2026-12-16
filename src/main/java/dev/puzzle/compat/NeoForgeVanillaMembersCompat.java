@@ -12,6 +12,14 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.Set;
 
@@ -36,6 +44,10 @@ public final class NeoForgeVanillaMembersCompat {
     private static final String FENCE_GATE = "net/minecraft/world/level/block/FenceGateBlock";
     private static final String FLOWER_POT = "net/minecraft/world/level/block/FlowerPotBlock";
     private static final String SWORD_ITEM = "net/minecraft/world/item/SwordItem";
+    private static final String POWERED_RAIL = "net/minecraft/world/level/block/PoweredRailBlock";
+    private static final String DETECTOR_RAIL = "net/minecraft/world/level/block/DetectorRailBlock";
+    private static final String STAIR_BLOCK = "net/minecraft/world/level/block/StairBlock";
+    private static final String ITEM = "net/minecraft/world/item/Item";
     private static final String ITEM_STACK = "net/minecraft/world/item/ItemStack";
     private static final String NON_NULL_LIST = "net/minecraft/core/NonNullList";
 
@@ -55,6 +67,10 @@ public final class NeoForgeVanillaMembersCompat {
                 || FENCE_GATE.replace('/', '.').equals(dotted)
                 || FLOWER_POT.replace('/', '.').equals(dotted)
                 || SWORD_ITEM.replace('/', '.').equals(dotted)
+                || POWERED_RAIL.replace('/', '.').equals(dotted)
+                || DETECTOR_RAIL.replace('/', '.').equals(dotted)
+                || STAIR_BLOCK.replace('/', '.').equals(dotted)
+                || ITEM.replace('/', '.').equals(dotted)
                 || ITEM_STACK.replace('/', '.').equals(dotted)
                 || NON_NULL_LIST.replace('/', '.').equals(dotted);
     }
@@ -89,6 +105,10 @@ public final class NeoForgeVanillaMembersCompat {
                     flowerPotAddPlant();
                 } else if (SWORD_ITEM.replace('/', '.').equals(dotted)) {
                     swordToolConstructor();
+                } else if (POWERED_RAIL.replace('/', '.').equals(dotted)) {
+                    poweredRailActivator();
+                } else if (ITEM.replace('/', '.').equals(dotted)) {
+                    itemMaxStackSizeOverride();
                 } else if (ITEM_STACK.replace('/', '.').equals(dotted)) {
                     itemStackComponentSetter();
                 } else if (NON_NULL_LIST.replace('/', '.').equals(dotted)) {
@@ -145,6 +165,55 @@ public final class NeoForgeVanillaMembersCompat {
                     ctor.visitInsn(Opcodes.RETURN);
                     ctor.visitMaxs(0, 0);
                     ctor.visitEnd();
+                }
+            }
+
+            /**
+             * NeoForge patches PoweredRailBlock with an {@code isActivator} flag: a public
+             * {@code (Properties, boolean)} constructor and an {@code isActivator()} getter.
+             * Mods such as FramedBlocks subclass it to build activator-rail variants.
+             */
+            private void poweredRailActivator() {
+                super.visitField(Opcodes.ACC_PRIVATE, "isActivator", "Z", null, null).visitEnd();
+                MethodVisitor ctor = super.visitMethod(Opcodes.ACC_PUBLIC, "<init>",
+                        "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Z)V",
+                        null, null);
+                if (ctor != null) {
+                    ctor.visitCode();
+                    ctor.visitVarInsn(Opcodes.ALOAD, 0);
+                    ctor.visitVarInsn(Opcodes.ALOAD, 1);
+                    ctor.visitMethodInsn(Opcodes.INVOKESPECIAL, POWERED_RAIL, "<init>",
+                            "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V", false);
+                    ctor.visitVarInsn(Opcodes.ALOAD, 0);
+                    ctor.visitVarInsn(Opcodes.ILOAD, 2);
+                    ctor.visitFieldInsn(Opcodes.PUTFIELD, POWERED_RAIL, "isActivator", "Z");
+                    ctor.visitInsn(Opcodes.RETURN);
+                    ctor.visitMaxs(0, 0);
+                    ctor.visitEnd();
+                }
+                MethodVisitor isActivator = super.visitMethod(Opcodes.ACC_PUBLIC, "isActivator", "()Z",
+                        null, null);
+                if (isActivator != null) {
+                    isActivator.visitCode();
+                    isActivator.visitVarInsn(Opcodes.ALOAD, 0);
+                    isActivator.visitFieldInsn(Opcodes.GETFIELD, POWERED_RAIL, "isActivator", "Z");
+                    isActivator.visitInsn(Opcodes.IRETURN);
+                    isActivator.visitMaxs(0, 0);
+                    isActivator.visitEnd();
+                }
+            }
+
+            /** NeoForge adds Item.getMaxStackSize(ItemStack) alongside the vanilla no-arg overload. */
+            private void itemMaxStackSizeOverride() {
+                MethodVisitor method = super.visitMethod(Opcodes.ACC_PUBLIC, "getMaxStackSize",
+                        "(Lnet/minecraft/world/item/ItemStack;)I", null, null);
+                if (method != null) {
+                    method.visitCode();
+                    method.visitVarInsn(Opcodes.ALOAD, 0);
+                    method.visitMethodInsn(Opcodes.INVOKEVIRTUAL, ITEM, "getDefaultMaxStackSize", "()I", false);
+                    method.visitInsn(Opcodes.IRETURN);
+                    method.visitMaxs(0, 0);
+                    method.visitEnd();
                 }
             }
 
@@ -432,6 +501,117 @@ public final class NeoForgeVanillaMembersCompat {
             return out;
         }
         System.out.println("[Puzzle] compat: added NeoForge members to " + dotted);
+        byte[] out = writer.toByteArray();
+        if (POWERED_RAIL.replace('/', '.').equals(dotted)) {
+            return railDefaultStateHook(out, POWERED_RAIL);
+        }
+        if (DETECTOR_RAIL.replace('/', '.').equals(dotted)) {
+            return railDefaultStateHook(out, DETECTOR_RAIL);
+        }
+        if (STAIR_BLOCK.replace('/', '.').equals(dotted)) {
+            return stairWaterloggedTolerance(out);
+        }
+        return out;
+    }
+
+    private static final String PROPERTIES_DESC =
+            "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V";
+
+    /**
+     * NeoForge splits the default-state assignment out of the rail constructors into an
+     * overridable {@code protected void registerDefaultState()} hook. FramedBlocks overrides it
+     * with a no-op so its slope variants can declare a different property set; without the hook
+     * the vanilla constructor tries to set properties the subclass removed.
+     */
+    private static byte[] railDefaultStateHook(byte[] bytes, String owner) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        for (MethodNode ctor : node.methods) {
+            if (!"<init>".equals(ctor.name) || !PROPERTIES_DESC.equals(ctor.desc)) {
+                continue;
+            }
+            int superIndex = -1;
+            int endIndex = -1;
+            for (int i = 0; i < ctor.instructions.size(); i++) {
+                AbstractInsnNode insn = ctor.instructions.get(i);
+                if (superIndex < 0 && insn instanceof MethodInsnNode call
+                        && call.getOpcode() == Opcodes.INVOKESPECIAL && "<init>".equals(call.name)
+                        && "net/minecraft/world/level/block/BaseRailBlock".equals(call.owner)) {
+                    superIndex = i;
+                } else if (superIndex >= 0 && insn instanceof MethodInsnNode call
+                        && "registerDefaultState".equals(call.name)
+                        && "(Lnet/minecraft/world/level/block/state/BlockState;)V".equals(call.desc)) {
+                    endIndex = i;
+                    break;
+                }
+            }
+            if (superIndex < 0 || endIndex <= superIndex) {
+                continue;
+            }
+            MethodNode register = new MethodNode(Opcodes.ACC_PROTECTED, "registerDefaultState", "()V",
+                    null, null);
+            for (int i = superIndex + 1; i <= endIndex; i++) {
+                AbstractInsnNode insn = ctor.instructions.get(i);
+                if (insn.getOpcode() >= 0) {
+                    // Clone: an instruction node stays linked in the constructor list until the
+                    // range is removed below, and InsnList.add would re-link it.
+                    register.instructions.add(insn.clone(new java.util.HashMap<>()));
+                }
+            }
+            register.instructions.add(new InsnNode(Opcodes.RETURN));
+            AbstractInsnNode superInsn = ctor.instructions.get(superIndex);
+            for (int i = endIndex; i > superIndex; i--) {
+                ctor.instructions.remove(ctor.instructions.get(i));
+            }
+            ctor.instructions.insert(superInsn, registerHookCall(owner));
+            node.methods.add(register);
+            break;
+        }
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
+    private static InsnList registerHookCall(String owner) {
+        InsnList call = new InsnList();
+        call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        call.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, owner, "registerDefaultState", "()V", false));
+        return call;
+    }
+
+    /**
+     * FramedBlocks' double stairs drop WATERLOGGED from their state definition; the vanilla
+     * StairBlock constructor then trips over the missing property while building its default
+     * state. Its mixin normally swallows that call — use {@code trySetValue} (which ignores
+     * unknown properties) so removed properties are skipped instead of aborting construction.
+     */
+    private static byte[] stairWaterloggedTolerance(byte[] bytes) {
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        for (MethodNode ctor : node.methods) {
+            if (!"<init>".equals(ctor.name)) {
+                continue;
+            }
+            for (AbstractInsnNode insn = ctor.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (!(insn instanceof MethodInsnNode call) || !"setValue".equals(call.name)
+                        || !"net/minecraft/world/level/block/state/BlockState".equals(call.owner)) {
+                    continue;
+                }
+                boolean waterlogged = false;
+                int seen = 0;
+                for (AbstractInsnNode prev = insn.getPrevious();
+                        prev != null && seen < 8 && !waterlogged; prev = prev.getPrevious(), seen++) {
+                    if (prev instanceof FieldInsnNode field && "WATERLOGGED".equals(field.name)) {
+                        waterlogged = true;
+                    }
+                }
+                if (waterlogged) {
+                    call.name = "trySetValue";
+                }
+            }
+        }
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
         return writer.toByteArray();
     }
 }

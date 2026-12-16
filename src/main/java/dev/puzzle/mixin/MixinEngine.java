@@ -558,7 +558,7 @@ public final class MixinEngine {
                     System.out.println("[Puzzle] mixin config skipped (fabric api): " + cfgName);
                     continue;
                 }
-                if (cfgName.contains("playerabilitylib") || cfgName.contains("modernfix")) {
+                if (cfgName.contains("playerabilitylib")) {
                     // The bundled PlayerAbilityLib predates 1.21.1's ServerPlayer constructor; its
                     // mixins inject a handler that casts ServerPlayer to PlayerAbilityView even
                     // though the interface injection failed. Our PlayerAbilityViewCompat provides
@@ -591,6 +591,22 @@ public final class MixinEngine {
                         java.lang.reflect.Field pluginField = configClass.getDeclaredField("plugin");
                         pluginField.setAccessible(true);
                         Object plugin = pluginField.get(config);
+                        if (plugin == null) {
+                            // Mixin only instantiates the plugin while preparing configs it selected
+                            // itself; when the config was driven through our quarantined path the
+                            // field can still be null, and mods whose static state lives in the
+                            // plugin (ModernFix) then NPE on first access.
+                            java.lang.reflect.Field nameField = configClass.getDeclaredField("pluginClassName");
+                            nameField.setAccessible(true);
+                            Object pluginClass = nameField.get(config);
+                            if (pluginClass instanceof String name && !name.isEmpty()) {
+                                Class<?> type = loadWithFallback(name);
+                                java.lang.reflect.Constructor<?> ctor = type.getDeclaredConstructor();
+                                ctor.setAccessible(true);
+                                plugin = ctor.newInstance();
+                                pluginField.set(config, plugin);
+                            }
+                        }
                         if (plugin != null) {
                             java.lang.reflect.Method onLoad = plugin.getClass()
                                     .getDeclaredMethod("onLoad", String.class);
@@ -712,5 +728,27 @@ public final class MixinEngine {
         } catch (Throwable ignored) {
             return String.valueOf(config);
         }
+    }
+
+    /** Mod-owned mixin plugins live in the game loader; framework classes do not. Try both. */
+    private static Class<?> loadWithFallback(String name) throws ClassNotFoundException {
+        ClassLoader context = Thread.currentThread().getContextClassLoader();
+        ClassLoader own = MixinEngine.class.getClassLoader();
+        ClassNotFoundException last = null;
+        if (context != null) {
+            try {
+                return Class.forName(name, true, context);
+            } catch (ClassNotFoundException notFound) {
+                last = notFound;
+            }
+        }
+        if (own != null && own != context) {
+            try {
+                return Class.forName(name, true, own);
+            } catch (ClassNotFoundException notFound) {
+                last = notFound;
+            }
+        }
+        throw last != null ? last : new ClassNotFoundException(name);
     }
 }

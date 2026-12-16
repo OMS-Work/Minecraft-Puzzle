@@ -58,6 +58,9 @@ public final class LifecycleEventDriver {
         post(new InterModProcessEvent());
         if (!client) {
             post(new FMLDedicatedServerSetupEvent());
+            // Payload handlers are registered after the side setup events: mods such as XaeroLib
+            // only freeze their packet registries in a task deferred from dedicated server setup.
+            post(new net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent());
             // On the client, FMLLoadCompleteEvent is deferred until after FMLClientSetupEvent:
             // libraries such as owo freeze their registries on load-complete, and client setup
             // (e.g. Accessories registering clientbound payload handlers) must run before that.
@@ -89,6 +92,7 @@ public final class LifecycleEventDriver {
             System.out.println("[Puzzle] client setup listener total: " + total);
         }
         post(new FMLClientSetupEvent());
+        post(new net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent());
         post(new net.neoforged.neoforge.client.event.RegisterMenuScreensEvent());
         net.neoforged.neoforge.client.event.ClientRegistrationDriver.fire();
         if (Boolean.getBoolean("puzzle.debug.menu")) {

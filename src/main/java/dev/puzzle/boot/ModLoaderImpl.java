@@ -129,6 +129,9 @@ public final class ModLoaderImpl implements Loader {
     }
 
     private void dispatch(ModDescriptor mod, String entrypoint) {
+        // 模组会按 TCCL 的包名判断加载器类型，入口点执行期间换成对应平台的身份包装
+        ClassLoader previousContext = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(PlatformContextClassLoader.of(mod.platform(), classLoader));
         try {
             if (mod.platform() == dev.puzzle.adapter.Platform.NEOFORGE) {
                 Class<?> support = Class.forName("net.neoforged.impl.NeoForgeLoaderSupport", true, classLoader);
@@ -163,6 +166,8 @@ public final class ModLoaderImpl implements Loader {
             Throwable cause = t.getCause() != null ? t.getCause() : t;
             log("mod " + mod.id() + " failed in " + entrypoint + ": " + cause);
             cause.printStackTrace(System.out);
+        } finally {
+            Thread.currentThread().setContextClassLoader(previousContext);
         }
     }
 

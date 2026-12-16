@@ -380,8 +380,24 @@ public class DeferredRegister<T> {
                     DeferredItem::new);
         }
 
+        public DeferredItem<net.minecraft.world.item.BlockItem> registerSimpleBlockItem(String name,
+                Supplier<? extends net.minecraft.world.level.block.Block> block) {
+            return register(name,
+                    () -> new net.minecraft.world.item.BlockItem(block.get(),
+                            new net.minecraft.world.item.Item.Properties()),
+                    DeferredItem::new);
+        }
+
         public <I extends Item> DeferredItem<I> registerItem(String name, Supplier<? extends I> supplier) {
             return register(name, supplier, DeferredItem::new);
+        }
+
+        /** NeoForge overload taking a factory for the item properties. */
+        public <I extends Item> DeferredItem<I> registerItem(String name,
+                java.util.function.Function<net.minecraft.world.item.Item.Properties, ? extends I> factory) {
+            return register(name,
+                    () -> factory.apply(new net.minecraft.world.item.Item.Properties()),
+                    DeferredItem::new);
         }
     }
 
@@ -413,8 +429,8 @@ public class DeferredRegister<T> {
         return new DataComponents(modid);
     }
 
-    /** NeoForge's strongly typed DeferredRegister for data component types. */
-    public static final class DataComponents extends DeferredRegister<net.minecraft.core.component.DataComponentType<?>> {
+    /** NeoForge's strongly typed DeferredRegister for data component types. Mods subclass this. */
+    public static class DataComponents extends DeferredRegister<net.minecraft.core.component.DataComponentType<?>> {
 
         @SuppressWarnings("unchecked")
         public <T> DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<T>>
@@ -425,9 +441,13 @@ public class DeferredRegister<T> {
                             () -> op.apply(net.minecraft.core.component.DataComponentType.builder()).build());
         }
 
-        private DataComponents(String modid) {
+        protected DataComponents(net.minecraft.resources.ResourceKey<? extends Registry<net.minecraft.core.component.DataComponentType<?>>> registryKey, String modid) {
             super(() -> net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE,
                     net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE, modid);
+        }
+
+        protected DataComponents(String modid) {
+            this(net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE, modid);
         }
     }
 }
