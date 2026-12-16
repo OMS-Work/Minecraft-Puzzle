@@ -59,7 +59,12 @@ def cmd_issues(_: argparse.Namespace) -> int:
 
 
 def cmd_missing(args: argparse.Namespace) -> int:
-    return run([sys.executable, str(TOOLS / "missing_apis.py"), "--limit", str(args.limit)])
+    cmd = [sys.executable, str(TOOLS / "missing_apis.py"), "--limit", str(args.limit)]
+    if args.mods:
+        cmd += ["--mods", args.mods]
+    if args.game_jar:
+        cmd += ["--game-jar", args.game_jar]
+    return run(cmd)
 
 
 def cmd_package(_: argparse.Namespace) -> int:
@@ -170,6 +175,8 @@ def main() -> int:
 
     missing = sub.add_parser("missing", help="scan mods for missing API classes")
     missing.add_argument("--limit", type=int, default=60)
+    missing.add_argument("--mods", default=None, help="mod jar directory (default: matrix/mods)")
+    missing.add_argument("--game-jar", default=None, help="extra game jar to treat as provided")
     missing.set_defaults(func=cmd_missing)
 
     package = sub.add_parser("package", help="build the distributable zip")
