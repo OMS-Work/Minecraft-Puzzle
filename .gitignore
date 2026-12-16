@@ -13,3 +13,7 @@ run-client/
 logs/
 matrix/
 .puzzle-cache/
+
+# local mixed-loader test instance
+run-mixed/
+

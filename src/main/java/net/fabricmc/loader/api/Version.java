@@ -19,6 +19,10 @@ public interface Version extends Comparable<Version> {
 
     static Version parse(String version) {
         String value = version == null || version.isBlank() ? "0.0.0" : version;
-        return () -> value;
+        try {
+            return SemanticVersion.parse(value);
+        } catch (VersionParsingException ignored) {
+            return () -> value;
+        }
     }
 }

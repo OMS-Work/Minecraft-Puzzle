@@ -10,9 +10,25 @@ package net.fabricmc.loader.api;
 /** Minimal semantic-version view over a friendly version string. */
 public interface SemanticVersion extends Version {
 
+    int COMPONENT_WILDCARD = Integer.MIN_VALUE;
+
     int getVersionComponentCount();
 
     int getVersionComponent(int position);
+
+    java.util.Optional<String> getPrereleaseKey();
+
+    java.util.Optional<String> getBuildKey();
+
+    boolean hasWildcard();
+
+    @Override
+    default int compareTo(Version other) {
+        if (other instanceof SemanticVersion semantic) {
+            return compareTo(semantic);
+        }
+        return Version.super.compareTo(other);
+    }
 
     default int compareTo(SemanticVersion other) {
         String[] left = getFriendlyString().split("[.-]");
@@ -61,6 +77,28 @@ public interface SemanticVersion extends Version {
                 } catch (NumberFormatException ignored) {
                     return 0;
                 }
+            }
+
+            @Override
+            public java.util.Optional<String> getPrereleaseKey() {
+                int dash = value.indexOf('-');
+                if (dash < 0) {
+                    return java.util.Optional.empty();
+                }
+                String rest = value.substring(dash + 1);
+                int plus = rest.indexOf('+');
+                return java.util.Optional.of(plus >= 0 ? rest.substring(0, plus) : rest);
+            }
+
+            @Override
+            public java.util.Optional<String> getBuildKey() {
+                int plus = value.indexOf('+');
+                return plus < 0 ? java.util.Optional.empty() : java.util.Optional.of(value.substring(plus + 1));
+            }
+
+            @Override
+            public boolean hasWildcard() {
+                return value.contains("x") || value.contains("X") || value.contains("*");
             }
         };
     }
