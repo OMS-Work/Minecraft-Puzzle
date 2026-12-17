@@ -439,6 +439,21 @@ public final class NeoForgeVanillaMembersCompat {
                 fluid.visitInsn(Opcodes.RETURN);
                 fluid.visitMaxs(0, 0);
                 fluid.visitEnd();
+
+                MethodVisitor getLayers = super.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC,
+                        "getRenderLayers",
+                        "(Lnet/minecraft/world/level/block/state/BlockState;)"
+                                + "Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;",
+                        null, null);
+                getLayers.visitCode();
+                getLayers.visitVarInsn(Opcodes.ALOAD, 0);
+                getLayers.visitMethodInsn(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/client/PuzzleClientBridges",
+                        "getRenderLayers",
+                        "(Lnet/minecraft/world/level/block/state/BlockState;)"
+                                + "Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;", false);
+                getLayers.visitInsn(Opcodes.ARETURN);
+                getLayers.visitMaxs(0, 0);
+                getLayers.visitEnd();
             }
 
             private void registryAlias() {

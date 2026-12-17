@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.lang.reflect.Field;
 import java.util.Map;
@@ -71,6 +72,12 @@ public final class PuzzleClientBridges {
 
     public static ClampedItemPropertyFunction clamp(ItemPropertyFunction function) {
         return function::call;
+    }
+
+    /** NeoForge's {@code getRenderLayers(BlockState)}: the single vanilla render layer as a set. */
+    public static ChunkRenderTypeSet getRenderLayers(BlockState state) {
+        RenderType type = ItemBlockRenderTypes.getChunkRenderType(state);
+        return type == null ? ChunkRenderTypeSet.NONE : ChunkRenderTypeSet.of(type);
     }
 
     /** NeoForge's {@code ItemProperties.registerGeneric}: applies the predicate to every item. */
