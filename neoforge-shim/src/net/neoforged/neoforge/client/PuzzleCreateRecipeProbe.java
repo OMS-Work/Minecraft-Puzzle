@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/** Opt-in runtime probe for Create's sequenced-assembly codec chain. */
 public final class PuzzleCreateRecipeProbe {
 
     private static boolean ran;

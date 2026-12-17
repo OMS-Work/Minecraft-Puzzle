@@ -57,9 +57,6 @@ public final class PuzzleScreenHooks {
         }
         clientEntrypointsDispatched = true;
         try {
-            // Mod initialisers normally run from BuiltInRegistries.bootStrap; if a mixin fails
-            // there the trigger can be skipped, and client code would run against uninitialised
-            // mod state. Force the pending initialisation before dispatching client entrypoints.
             Class.forName("dev.puzzle.boot.ModBootstrap").getMethod("runIfPending").invoke(null);
         } catch (Throwable failure) {
             System.out.println("[Puzzle] mod init fallback failed: " + failure);
@@ -213,9 +210,6 @@ public final class PuzzleScreenHooks {
         if (false) {
             clientEntrypointsDispatched = true;
             try {
-                // Mod initialisers normally run from BuiltInRegistries.bootStrap; if a mixin fails
-                // there the trigger can be skipped, and client code would run against uninitialised
-                // mod state. Force the pending initialisation before dispatching client entrypoints.
                 Class.forName("dev.puzzle.boot.ModBootstrap").getMethod("runIfPending").invoke(null);
             } catch (Throwable failure) {
                 System.out.println("[Puzzle] mod init fallback failed: " + failure);

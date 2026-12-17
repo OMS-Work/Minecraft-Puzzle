@@ -15,7 +15,6 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/** Allows a Create sequenced fluid-only step to acquire its transitional item ingredient. */
 public final class CreateSequencedRecipeCompat {
 
     private static final String TARGET =
