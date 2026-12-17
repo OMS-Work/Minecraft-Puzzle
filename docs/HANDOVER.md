@@ -173,7 +173,7 @@
 - [ ] devkit 串行复跑：无数据包基线 + `-Dpuzzle.packs.data=true`，记录 listener/subscriber 失败数量与 place/世界加载结果。
 - [ ] `git status` 干净；`docs/HANDOVER.md`、shim、compat、Logo/README 均已随提交推送。
 - [ ] 接手者知晓：网络/推送状态以 `git status -sb` 和远端为准；matrix 语料不在库中、PDT 可直接扫描现有日志（多类型日志/详细 detail）且 `check.sh` 已接入 `pdt audit` 与最新日志 `pdt issues --fail-on P0` 门禁；devkit 并发禁忌；`-Dpuzzle.packs.data=true` 的作用；禁止修改 mod jar。
-- [ ] 当前 Windows 已知环境问题：`tools/reference_check.py` 使用 `os.setsid`/`killpg`，在 Windows 上会在 RIR 启动阶段 `AttributeError`，`./check.sh` 会通过 build/audit/PDT 门禁后在 RIR 处退出 1；需要修 `reference_check.py` 的跨平台进程组处理（`creationflags=CREATE_NEW_PROCESS_GROUP` / `taskkill` 等）或先在 Linux/macOS 跑 RIR。
+- [ ] 当前 Windows 已知环境问题：`tools/reference_check.py` 已做跨平台改造（bash/JDK 发现、Windows 进程组/`taskkill`/进程树挂起恢复、自测通过，jar 体积阈值调至 3072 KB），`./check.sh --only integrity` 在 Windows 已能跑通 build/audit/PDT/RIR；`tools/devkit/run.py` 及 `reference_check.py` 中仍有少量旧测试夹具路径假设，全量 `check.sh` 场景尚未在 Windows 全跑。
 
 ## 10. 2026-12-16 客户端离屏冒烟更新
 
@@ -206,3 +206,12 @@
 - **最新客户端基线**：`puzzle-client19.log` 离屏启动进入标题界面（`run-mixed/screenshots/2026-12-17_12.08.27.png`），`event listener failed` 0 条、`must have an associated BlockItem` 0 条、9 个 shader 注册。
 - **验证记录（2026-12-17）**：`go build`/`go vet` 通过；`./pdt audit` 0 problems；`./pdt doctor`（带 Temurin 21）全 PASS；`./pdt issues` 对 Minecraft 日志与合成的编译错误/Python traceback/crash report/Java 异常日志均正确分类并带定位；`./pdt missing --json`、`./pdt status --json`、`./pdt pick --pool run-mixed`、坏 jar 的 `./pdt matrix` 校验均通过。
 - **未决环境问题**：`tools/reference_check.py` 在 Windows 上仍因 `os.setsid` 失败，导致完整 `./check.sh` 在 RIR 阶段退出 1（build/audit/PDT 门禁在此之前均通过）；这是 Windows 跨平台兼容待修项，不属于 PDT。
+
+## 12. 2026-12-17 下午客户端 P1 清零与 Windows 验证链路
+
+- **Windows 验证链路**：`tools/reference_check.py` 增加 Windows/POSIX 兼容（Git Bash 路径规范化、`PUZZLE_JAVA_HOME`/`JAVA_HOME` 与 bash 发现、`CREATE_NEW_PROCESS_GROUP`/`taskkill /T /F`、通过 `NtSuspendProcess` 挂起/恢复整棵进程树、`jstack.exe`/`tasklist`、跨平台挂起自测），`HEAVY` jar 体积阈值 2048→3072 KB（客户端兼容类增长）。`python tools/reference_check.py --self-test-suspend` 全 PASS，`./check.sh --only integrity` 在 Windows 跑通（build、PDT audit、PDT issues 门禁、RIR `integrity: PASS`）。
+- **客户端兼容修复**：
+  - `GlShaderSourceCompat` + `GlShaderSourceFix`：对 `GlStateManager.glShaderSource` 做 ASM 钩子，仅当 GLSL 声明 `uniform uint` 且与 `gl_InstanceID` 相乘时把实例 ID 转成 `uint(...)`（老驱动严格 GLSL 规则），消除 Veil `necromancer/skinned_mesh` 着色器编译失败。
+  - `FileUtilCompat`：空路径 `FileUtil.decomposePath("")` 直接返回成功空段列表，修复 `PathPackResources`、`VanillaPackResources` 及 Moonlight 同类路径枚举在 `listResources("", ...)` 时刷 `Invalid path ''` 并漏列资源的问题。
+- **最新客户端基线（2026-12-17 16:06）**：`run-mixed/screenshots/2026-12-17_16.06.18.png`，离屏启动进入标题界面并正常退出（exit 0）；`./pdt issues --log run-mixed/logs/latest.log --min P1` 输出 `P0=0 P1=0 P2=0 (issues=0)`；日志无 `Failed to create shader`、无 `Invalid path ''`。
+- 仍待处理项：外网版本检查超时（偶发，非启动阻断）；Xaero 在线版本检查在部分运行中出现 `BadPaddingException`（外部网络响应/解密问题，未计入 P1）；`ItemBlockRenderTypes.setRenderLayer`、`KeyMapping` 扩展构造器、HBM `RenderStateShard` 访问、Aero `FluidType` 强转等剩余客户端兼容项。

@@ -86,6 +86,7 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("JadeThemeCompat", JadeThemeCompat::appliesTo, JadeThemeCompat::patch));
         stages.add(new PatchTransformer("VisibilityCompat", VisibilityCompat::appliesTo, VisibilityCompat::patch));
         stages.add(new PatchTransformer("ShaderInstanceCompat", ShaderInstanceCompat::appliesTo, ShaderInstanceCompat::patch));
+        stages.add(new PatchTransformer("GlShaderSourceCompat", GlShaderSourceCompat::appliesTo, GlShaderSourceCompat::patch));
         stages.add(new PatchTransformer("OwoMainCompat", OwoMainCompat::appliesTo, OwoMainCompat::patch));
         stages.add(new PatchTransformer("OwoComponentCompat", OwoComponentCompat::appliesTo, OwoComponentCompat::patch));
         stages.add(new PatchTransformer("LithiumCompat", LithiumCompat::appliesTo, LithiumCompat::patch));
@@ -152,6 +153,7 @@ public final class CompatPatches {
                 PlayerInteractEventCompat::appliesTo, PlayerInteractEventCompat::patch));
         stages.add(new PatchTransformer("ReloadManagerCompat", ReloadManagerCompat::appliesTo, ReloadManagerCompat::patch));
         stages.add(new PatchTransformer("ResourceFallbackCompat", ResourceFallbackCompat::appliesTo, ResourceFallbackCompat::patch));
+        stages.add(new PatchTransformer("FileUtilCompat", FileUtilCompat::appliesTo, FileUtilCompat::patch));
         stages.add(new PatchTransformer("EntityPersistentDataCompat", EntityPersistentDataCompat::appliesTo, EntityPersistentDataCompat::patch));
         stages.add(new PatchTransformer("EntityFluidHeightCompat", EntityFluidHeightCompat::appliesTo, EntityFluidHeightCompat::patch));
         stages.add(new PatchTransformer("RegistryIdCompat", RegistryIdCompat::appliesTo, RegistryIdCompat::patch));
