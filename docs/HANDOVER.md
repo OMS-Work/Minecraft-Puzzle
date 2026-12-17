@@ -213,5 +213,11 @@
 - **客户端兼容修复**：
   - `GlShaderSourceCompat` + `GlShaderSourceFix`：对 `GlStateManager.glShaderSource` 做 ASM 钩子，仅当 GLSL 声明 `uniform uint` 且与 `gl_InstanceID` 相乘时把实例 ID 转成 `uint(...)`（老驱动严格 GLSL 规则），消除 Veil `necromancer/skinned_mesh` 着色器编译失败。
   - `FileUtilCompat`：空路径 `FileUtil.decomposePath("")` 直接返回成功空段列表，修复 `PathPackResources`、`VanillaPackResources` 及 Moonlight 同类路径枚举在 `listResources("", ...)` 时刷 `Invalid path ''` 并漏列资源的问题。
+- **后续客户端/工具小修（2026-12-17）**：
+  - `c3f4814`：`ChunkRenderTypeSet` 实现 `Iterable<RenderType>` 并补 `iterator()`，支持直接 foreach。
+  - `2dc6b1c`：`NeoForgeVanillaMembersCompat.renderLayer()` 注入 `ItemBlockRenderTypes.getRenderLayers(BlockState)`，桥接返回 `ChunkRenderTypeSet`。
+  - `31e6f3b`：`tools/devkit/run.py` 跨平台化（`PUZZLE_META`/`PUZZLE_INSTANCE`/`PUZZLE_DEVKIT_HOME`、平台默认路径、Windows Git Bash 启动、透传 version/client/libraries/assets 参数）。
+  - `a65e5a4`：Veil 着色器兼容、`FileUtil.decomposePath("")` 空路径修复、`reference_check.py` Windows 跨平台与 jar 阈值 3072 KB。
+  - Aero `FluidType cannot be cast to AeroFluidType`：当前 95-mod 包复验 `client registration` 摘要正常、无 `RegisterClientExtensionsEvent failed`，`registerClientExtensions` 强转已通过，记录在 §5。
 - **最新客户端基线（2026-12-17 16:06）**：`run-mixed/screenshots/2026-12-17_16.06.18.png`，离屏启动进入标题界面并正常退出（exit 0）；`./pdt issues --log run-mixed/logs/latest.log --min P1` 输出 `P0=0 P1=0 P2=0 (issues=0)`；日志无 `Failed to create shader`、无 `Invalid path ''`。
 - 仍待处理项：外网版本检查超时（偶发，非启动阻断）；Xaero 在线版本检查在部分运行中出现 `BadPaddingException`（外部网络响应/解密问题，未计入 P1）；§5 的 railways `getValidBlocks` NPE、Ponder `registerTags` ISE、CCA `ComponentKey`、空 `IllegalStateException`、Aether `TitleScreen.logoRenderer`、OPAC/chunkProtection NPE 等数据包/专项实例复验项。
