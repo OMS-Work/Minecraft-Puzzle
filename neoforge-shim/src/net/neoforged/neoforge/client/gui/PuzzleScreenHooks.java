@@ -90,6 +90,7 @@ public final class PuzzleScreenHooks {
     private static boolean auditDone;
 
     public static void tick() {
+        net.neoforged.neoforge.client.PuzzleCreateRecipeProbe.runOnce();
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
         if (!contentsRefreshed && client != null && client.level != null) {
             contentsRefreshed = true;

@@ -26,4 +26,16 @@ public final class NonNullListBridge {
     public static <E> Codec<NonNullList<E>> codecOf(Codec<E> codec) {
         return codec.listOf().xmap(NonNullListBridge::copyOf, Function.identity());
     }
+
+    /**
+     * Replaces an existing element, or appends at the logical end when a mod targets the first
+     * not-yet-present slot. Used only by narrowly scoped mod compatibility patches.
+     */
+    public static <E> E setOrAdd(NonNullList<E> list, int index, E value) {
+        if (index == list.size()) {
+            list.add(value);
+            return value;
+        }
+        return list.set(index, value);
+    }
 }

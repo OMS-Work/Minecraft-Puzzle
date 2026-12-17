@@ -174,6 +174,8 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("MoonlightQueueCompat", MoonlightQueueCompat::appliesTo, MoonlightQueueCompat::patch));
         stages.add(new PatchTransformer("DynamicRegistriesCompat", DynamicRegistriesCompat::appliesTo, DynamicRegistriesCompat::patch));
         stages.add(new PatchTransformer("RecipeSerializerCompat", RecipeSerializerCompat::appliesTo, RecipeSerializerCompat::patch));
+        stages.add(new PatchTransformer("CreateSequencedRecipeCompat",
+                CreateSequencedRecipeCompat::appliesTo, CreateSequencedRecipeCompat::patch));
 
         stages.add(new PatchTransformer("BlockHolderCompat", BlockHolderCompat::appliesTo, BlockHolderCompat::patch));
         stages.add(new PatchTransformer("RendererAccessCompat", RendererAccessCompat::appliesTo, RendererAccessCompat::patch));
