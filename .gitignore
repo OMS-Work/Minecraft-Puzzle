@@ -17,3 +17,5 @@ matrix/
 # local mixed-loader test instance
 run-mixed/
 
+# brand/trademark assets are kept outside the repository
+/docs/logo/
