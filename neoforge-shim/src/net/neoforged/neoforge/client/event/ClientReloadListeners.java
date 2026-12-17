@@ -13,6 +13,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 
@@ -36,14 +37,64 @@ public final class ClientReloadListeners {
         }
     }
 
+    private static boolean shaderListenerInstalled;
+
     public static void attach(ReloadableResourceManager value) {
-        if (value != null) {
-            manager = value;
+        if (value == null) {
+            return;
         }
+        PackType type = managerType(value);
+        if (type != null && type != PackType.CLIENT_RESOURCES) {
+            installServerFabricListeners(value);
+            return;
+        }
+        manager = value;
         if (Boolean.getBoolean("puzzle.debug.events")) {
             System.out.println("[Puzzle] reload manager attached: " + value);
         }
         flush();
+    }
+
+    private static PackType managerType(ReloadableResourceManager value) {
+        try {
+            var field = value.getClass().getDeclaredField("type");
+            field.setAccessible(true);
+            Object type = field.get(value);
+            if (type instanceof PackType packType) {
+                return packType;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    private static boolean serverListenersInstalled;
+
+    @SuppressWarnings("unchecked")
+    private static List<PreparableReloadListener> fabricPending(PackType type) {
+        try {
+            Class<?> helper = Class.forName("net.fabricmc.fabric.api.resource.ResourceManagerHelper");
+            Object result = helper.getMethod("pendingFor", PackType.class).invoke(null, type);
+            if (result instanceof List<?> list) {
+                return (List<PreparableReloadListener>) list;
+            }
+        } catch (Throwable ignored) {
+        }
+        return List.of();
+    }
+
+    private static void installServerFabricListeners(ReloadableResourceManager server) {
+        if (serverListenersInstalled) {
+            return;
+        }
+        serverListenersInstalled = true;
+        for (PreparableReloadListener listener : fabricPending(PackType.SERVER_DATA)) {
+            try {
+                register(server, listener);
+            } catch (Throwable failure) {
+                System.out.println("[Puzzle] server reload listener failed: " + failure);
+            }
+        }
     }
 
     /** Installs listeners registered after the manager was created (client setup runs later). */
@@ -77,6 +128,15 @@ public final class ClientReloadListeners {
         }
         installFabricShimListeners();
         installFabricListeners();
+        if (manager != null && !shaderListenerInstalled) {
+            shaderListenerInstalled = true;
+            try {
+                register(manager, (net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm ->
+                        ClientRegistrationDriver.fireShaders());
+            } catch (Throwable failure) {
+                System.out.println("[Puzzle] shader reload listener failed: " + failure);
+            }
+        }
         if (installed != before) {
             System.out.println("[Puzzle] client reload listeners installed: " + installed
                     + " gecko=" + geckoListeners());
@@ -131,25 +191,16 @@ public final class ClientReloadListeners {
     }
 
     private static void installFabricShimListeners() {
-        try {
-            Class<?> helper = Class.forName("net.fabricmc.fabric.api.resource.ResourceManagerHelper");
-            var field = helper.getDeclaredField("PENDING");
-            field.setAccessible(true);
-            for (Object listener : (Iterable<?>) field.get(null)) {
-                if (listener instanceof PreparableReloadListener reload && INSTALLED.add(reload)) {
-                    try {
-                        register(manager, reload);
-                        INSTALLED_NAMES.add(reload.getClass().getName());
-                        installed++;
-                    } catch (Throwable failure) {
-                        System.out.println("[Puzzle] fabric shim listener failed: " + failure);
-                    }
+        for (PreparableReloadListener reload : fabricPending(PackType.CLIENT_RESOURCES)) {
+            if (INSTALLED.add(reload)) {
+                try {
+                    register(manager, reload);
+                    INSTALLED_NAMES.add(reload.getClass().getName());
+                    installed++;
+                } catch (Throwable failure) {
+                    System.out.println("[Puzzle] fabric shim listener failed: " + failure);
                 }
             }
-        } catch (ClassNotFoundException ignored) {
-            // Fabric API is optional.
-        } catch (Throwable failure) {
-            System.out.println("[Puzzle] could not install fabric shim listeners: " + failure);
         }
     }
 
@@ -160,17 +211,8 @@ public final class ClientReloadListeners {
                     "net.fabricmc.fabric.impl.resource.loader.ResourceManagerHelperImpl");
             var field = impl.getDeclaredField("addedListeners");
             field.setAccessible(true);
-            java.util.List<Object> helpers = new java.util.ArrayList<>();
-            for (net.minecraft.server.packs.PackType type : net.minecraft.server.packs.PackType.values()) {
-                helpers.add(impl.getMethod("get", net.minecraft.server.packs.PackType.class).invoke(null, type));
-            }
-            Object helper = helpers.isEmpty() ? null : helpers.get(0);
-            for (Object candidate : helpers) {
-                if (candidate != null && !((java.util.Collection<?>) field.get(candidate)).isEmpty()) {
-                    helper = candidate;
-                    break;
-                }
-            }
+            Object helper = impl.getMethod("get", net.minecraft.server.packs.PackType.class)
+                    .invoke(null, net.minecraft.server.packs.PackType.CLIENT_RESOURCES);
             if (helper == null) {
                 return;
             }

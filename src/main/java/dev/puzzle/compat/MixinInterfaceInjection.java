@@ -76,6 +76,10 @@ public final class MixinInterfaceInjection {
         if (internalName.equals("net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase")) {
             return true;
         }
+        if (internalName.equals("net/minecraft/world/item/Item")
+                || internalName.equals("net/minecraft/world/item/BlockItem")) {
+            return true;
+        }
         // Server-side extension interfaces (Veil's MinecraftServerExtension, Xaero's
         // IMinecraftServer, ...) are grafted onto MinecraftServer; without them listeners cast
         // the server to the extension interface and fail with ClassCastException.
@@ -145,6 +149,12 @@ public final class MixinInterfaceInjection {
         for (MixinInterfaceRegistry.Contribution contribution : contributions) {
             List<String> usable = new ArrayList<>();
             for (String iface : contribution.interfaces()) {
+                // Interface mixins (e.g. AppleSkin's TooltipComponentMixin) extend their target
+                // interface, so their declared interface list contains the target itself. Grafting
+                // it onto itself creates a self-interface and recurses while loading it.
+                if (iface.equals(internalName)) {
+                    continue;
+                }
                 if (available(iface)) {
                     usable.add(iface);
                 } else if (Boolean.getBoolean("puzzle.debug.mixin")) {

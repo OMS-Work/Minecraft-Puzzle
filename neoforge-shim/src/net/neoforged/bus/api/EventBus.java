@@ -64,14 +64,25 @@ public final class EventBus implements IEventBus {
                     try {
                         method.invoke(receiver, event);
                     } catch (Throwable t) {
-                        System.out.println("[Puzzle] event listener failed: " + (t.getCause() != null ? t.getCause() : t));
-                        if (System.getProperty("puzzle.debug.events") != null
-                                || System.getProperty("puzzle.debug.registry") != null) {
-                            (t.getCause() != null ? t.getCause() : t).printStackTrace(System.out);
-                        }
+                        reportListenerFailure(t);
                     }
                 });
             }
+        }
+    }
+
+    private static void reportListenerFailure(Throwable t) {
+        Throwable cause = t.getCause() != null ? t.getCause() : t;
+        Throwable root = cause;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        System.out.println("[Puzzle] event listener failed: " + cause
+                + (root != cause ? " | root: " + root : ""));
+        if (System.getProperty("puzzle.debug.events") != null
+                || System.getProperty("puzzle.debug.registry") != null
+                || root != cause) {
+            root.printStackTrace(System.out);
         }
     }
 
@@ -148,11 +159,7 @@ public final class EventBus implements IEventBus {
                 try {
                     ((Consumer<Event>) listener).accept(event);
                 } catch (Throwable t) {
-                    System.out.println("[Puzzle] event listener failed: " + (t.getCause() != null ? t.getCause() : t));
-                    if (System.getProperty("puzzle.debug.events") != null
-                            || System.getProperty("puzzle.debug.registry") != null) {
-                        (t.getCause() != null ? t.getCause() : t).printStackTrace(System.out);
-                    }
+                    reportListenerFailure(t);
                 }
             }
         }

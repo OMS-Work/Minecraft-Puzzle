@@ -39,6 +39,7 @@ import net.neoforged.neoforge.common.NeoForge;
  */
 public final class ClientRegistrationDriver {
     private static boolean fired;
+    private static boolean shadersFired;
     private static boolean summaryLogged;
 
     private static Options options;
@@ -84,7 +85,8 @@ public final class ClientRegistrationDriver {
         post(new RegisterParticleProvidersEvent(particleEngine));
         post(new net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent());
         post(new RegisterClientTooltipComponentFactoriesEvent());
-        post(new RegisterShadersEvent(resourceProvider));
+        // RegisterShadersEvent must run after the initial resource reload, once mod packs are
+        // visible to the ResourceManager; ClientReloadListeners fires it from a reload listener.
         post(new RegisterClientReloadListenersEvent());
         post(new RegisterGuiLayersEvent());
         post(new ModelEvent.RegisterAdditional());
@@ -94,6 +96,20 @@ public final class ClientRegistrationDriver {
         post(new RegisterRecipeBookCategoriesEvent());
         attachGuiLayers();
         logSummary();
+    }
+
+    /** Fires shader registration once the resource manager has loaded all mod resource packs. */
+    public static synchronized void fireShaders() {
+        if (shadersFired) {
+            return;
+        }
+        shadersFired = true;
+        try {
+            post(new RegisterShadersEvent(resourceProvider()));
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] shader registration failed: " + failure);
+        }
+        System.out.println("[Puzzle] shader registration: " + shaders + " shader(s)");
     }
 
     /** Called when the client tick notices setup has not run yet. */

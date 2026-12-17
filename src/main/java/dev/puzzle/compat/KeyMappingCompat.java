@@ -34,6 +34,11 @@ public final class KeyMappingCompat {
             + "Lcom/mojang/blaze3d/platform/InputConstants$Key;"
             + "Ljava/lang/String;)V";
 
+    private static final String KEY_NO_MODIFIER_DESC = "(Ljava/lang/String;"
+            + "Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;"
+            + "Lcom/mojang/blaze3d/platform/InputConstants$Key;"
+            + "Ljava/lang/String;)V";
+
     private KeyMappingCompat() {
     }
 
@@ -77,6 +82,28 @@ public final class KeyMappingCompat {
         node.methods.add(method);
     }
 
+    private static void addKeyNoModifierConstructor(ClassNode node) {
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", KEY_NO_MODIFIER_DESC, null, null);
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                "com/mojang/blaze3d/platform/InputConstants$Key", "getType",
+                "()Lcom/mojang/blaze3d/platform/InputConstants$Type;", false));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                "com/mojang/blaze3d/platform/InputConstants$Key", "getValue", "()I", false));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
+                "net/minecraft/client/KeyMapping", "<init>",
+                "(Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V",
+                false));
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        method.maxStack = 6;
+        method.maxLocals = 5;
+        node.methods.add(method);
+    }
+
     public static boolean appliesTo(String name) {
         return "net.minecraft.client.KeyMapping".equals(name.replace('/', '.'));
     }
@@ -95,6 +122,7 @@ public final class KeyMappingCompat {
         addConstructor(node, DESC, 3, 4, 5);
         addConstructor(node, MODIFIER_DESC, 4, 5, 6);
         addKeyConstructor(node);
+        addKeyNoModifierConstructor(node);
         ClassWriter writer = new ClassWriter(0);
         node.accept(writer);
         System.out.println("[Puzzle] compat: KeyMapping context constructor provided");

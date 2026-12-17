@@ -51,6 +51,17 @@ public final class BlockItemByBlockCompat {
             if (last == null) {
                 continue;
             }
+            boolean already = false;
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof FieldInsnNode field && ITEM.equals(field.owner)
+                        && "BY_BLOCK".equals(field.name)) {
+                    already = true;
+                    break;
+                }
+            }
+            if (already) {
+                continue;
+            }
             method.instructions.insertBefore(last, new FieldInsnNode(Opcodes.GETSTATIC, ITEM, "BY_BLOCK", "Ljava/util/Map;"));
             method.instructions.insertBefore(last, new VarInsnNode(Opcodes.ALOAD, 1));
             method.instructions.insertBefore(last, new VarInsnNode(Opcodes.ALOAD, 0));

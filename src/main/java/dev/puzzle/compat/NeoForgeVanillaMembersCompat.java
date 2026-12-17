@@ -377,6 +377,23 @@ public final class NeoForgeVanillaMembersCompat {
             }
 
             private void renderLayer() {
+                MethodVisitor set = super.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC,
+                        "setRenderLayer",
+                        "(Lnet/minecraft/world/level/block/Block;"
+                                + "Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;)V",
+                        null, null);
+                set.visitCode();
+                set.visitVarInsn(Opcodes.ALOAD, 0);
+                set.visitVarInsn(Opcodes.ALOAD, 1);
+                set.visitMethodInsn(Opcodes.INVOKESTATIC,
+                        "net/neoforged/neoforge/client/PuzzleClientBridges",
+                        "applyRenderLayerTypes",
+                        "(Lnet/minecraft/world/level/block/Block;"
+                                + "Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;)V", false);
+                set.visitInsn(Opcodes.RETURN);
+                set.visitMaxs(0, 0);
+                set.visitEnd();
+
                 MethodVisitor direct = super.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC,
                         "setRenderLayer",
                         "(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/client/renderer/RenderType;)V",

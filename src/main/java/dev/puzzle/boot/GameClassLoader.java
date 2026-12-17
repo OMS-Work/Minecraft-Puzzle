@@ -49,6 +49,8 @@ public final class GameClassLoader extends URLClassLoader {
         this.postGenerate = TransformPipeline.of(
                 new AccessWidenerTransformer(),
                 new MixinTransformer(this::getTransformer),
+                new dev.puzzle.compat.BlockPostStage(),
+                new dev.puzzle.compat.BlockEntityTypePostStage(),
                 // Run the interface graft once more after Mixin: some mixins copy their members into
                 // the target but never add the interface they declare (observed with FerriteCore's
                 // FastMapStateHolderMixin on StateHolder), and Mixin rebuilds the class from the raw

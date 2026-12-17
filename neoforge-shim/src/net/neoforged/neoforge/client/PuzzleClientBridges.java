@@ -24,6 +24,34 @@ public final class PuzzleClientBridges {
     }
 
     @SuppressWarnings("unchecked")
+    public static void applyRenderLayerTypes(Block block, ChunkRenderTypeSet types) {
+        try {
+            Field field = ItemBlockRenderTypes.class.getDeclaredField("TYPE_BY_BLOCK");
+            field.setAccessible(true);
+            Map<Block, RenderType> map = (Map<Block, RenderType>) field.get(null);
+            if (types == null || types.asSet().isEmpty()) {
+                map.remove(block);
+                return;
+            }
+            RenderType chosen = null;
+            for (RenderType candidate : new RenderType[]{RenderType.solid(), RenderType.cutout(),
+                    RenderType.cutoutMipped(), RenderType.translucent()}) {
+                if (types.contains(candidate)) {
+                    chosen = candidate;
+                    break;
+                }
+            }
+            if (chosen == null) {
+                chosen = types.asSet().iterator().next();
+            }
+            if (chosen != null) {
+                map.put(block, chosen);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @SuppressWarnings("unchecked")
     public static void applyRenderLayer(Block block, Predicate<RenderType> predicate) {
         try {
             Field field = ItemBlockRenderTypes.class.getDeclaredField("TYPE_BY_BLOCK");

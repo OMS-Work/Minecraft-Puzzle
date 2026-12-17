@@ -93,6 +93,7 @@ public final class LifecycleEventDriver {
             System.out.println("[Puzzle] client setup listener total: " + total);
         }
         post(new FMLClientSetupEvent());
+        net.neoforged.neoforge.registries.DeferredRegister.flushAll();
         post(new net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent());
         post(new net.neoforged.neoforge.client.event.RegisterMenuScreensEvent());
         net.neoforged.neoforge.client.event.ClientRegistrationDriver.fire();
@@ -110,6 +111,7 @@ public final class LifecycleEventDriver {
         net.neoforged.neoforge.client.event.EntityRenderersDriver.fire();
         net.neoforged.neoforge.client.event.ClientReloadListeners.flush();
         post(new FMLLoadCompleteEvent());
+        net.neoforged.neoforge.registries.DeferredRegister.flushAll();
     }
 
     /** Mirrors NeoForge, which exposes swim speed on every living entity. */

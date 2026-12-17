@@ -22,12 +22,15 @@ public final class VisibilityCompat {
         /** Only the class itself becomes public. */
         CLASS,
         /** Every declared method becomes public as well. */
-        METHODS
+        METHODS,
+        /** Every declared field becomes public as well. */
+        FIELDS
     }
 
     private static final Map<String, Policy> TARGETS = Map.ofEntries(
             Map.entry("net.minecraft.world.level.block.entity.BlockEntityType$BlockEntitySupplier", Policy.CLASS),
             Map.entry("net.minecraft.client.renderer.blockentity.BlockEntityRenderers", Policy.METHODS),
+            Map.entry("net.minecraft.client.renderer.RenderStateShard", Policy.FIELDS),
             Map.entry("net.minecraft.client.renderer.item.ItemProperties", Policy.METHODS),
             Map.entry("net.minecraft.world.item.CreativeModeTab$TabVisibility", Policy.CLASS),
             Map.entry("net.minecraft.world.item.crafting.Ingredient$TagValue", Policy.METHODS),
@@ -76,11 +79,16 @@ public final class VisibilityCompat {
                 method.access = (method.access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED))
                         | Opcodes.ACC_PUBLIC;
             }
+        } else if (policy == Policy.FIELDS) {
+            for (org.objectweb.asm.tree.FieldNode field : node.fields) {
+                field.access = (field.access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED))
+                        | Opcodes.ACC_PUBLIC;
+            }
         }
         ClassWriter writer = new ClassWriter(0);
         node.accept(writer);
         System.out.println("[Puzzle] compat: widened " + dotted
-                + (policy == Policy.METHODS ? " (methods)" : ""));
+                + (policy == Policy.METHODS ? " (methods)" : policy == Policy.FIELDS ? " (fields)" : ""));
         return writer.toByteArray();
     }
 }

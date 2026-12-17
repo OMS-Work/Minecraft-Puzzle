@@ -25,7 +25,7 @@ public final class BlockItemBlockCompat {
     }
 
     public static boolean appliesTo(String name) {
-        return name.equals(TARGET);
+        return name.replace('.', '/').equals(TARGET);
     }
 
     public static byte[] patch(String name, byte[] bytes) {
@@ -39,7 +39,7 @@ public final class BlockItemBlockCompat {
                 method.localVariables = null;
                 method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
                 method.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                        "dev/puzzle/compat/BlockItemBlockBridge", "block",
+                        "dev/puzzle/bridge/BlockBridge", "block",
                         "(Lnet/minecraft/world/item/BlockItem;)Lnet/minecraft/world/level/block/Block;", false));
                 method.instructions.add(new InsnNode(Opcodes.ARETURN));
                 method.maxStack = 1;

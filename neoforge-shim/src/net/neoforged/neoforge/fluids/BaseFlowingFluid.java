@@ -18,6 +18,11 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
         this.properties = properties;
     }
 
+    public FluidType getFluidType() {
+        Object type = properties == null || properties.type == null ? null : properties.type.get();
+        return type instanceof FluidType fluidType ? fluidType : FluidType.defaultType();
+    }
+
     @Override
     protected void createFluidStateDefinition(
             net.minecraft.world.level.block.state.StateDefinition.Builder<
@@ -60,6 +65,7 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
     /** Fluid configuration holder (builder-style). */
     public static class Properties {
 
+        private java.util.function.Supplier<?> type;
         private java.util.function.Supplier<?> source;
         private java.util.function.Supplier<?> flowing;
         private java.util.function.Supplier<?> bucket;
@@ -82,6 +88,7 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
         public Properties(java.util.function.Supplier<?> type,
                           java.util.function.Supplier<?> stillFluid,
                           java.util.function.Supplier<?> flowingFluid) {
+            this.type = type;
             this.source = stillFluid;
             this.flowing = flowingFluid;
         }

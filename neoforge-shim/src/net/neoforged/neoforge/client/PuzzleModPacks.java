@@ -8,14 +8,19 @@
 package net.neoforged.neoforge.client;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
@@ -51,6 +56,125 @@ public final class PuzzleModPacks {
         } catch (Throwable failure) {
             System.out.println("[Puzzle] mod resource packs failed: " + failure);
         }
+    }
+
+    private static volatile List<PackResources> earlyPacks;
+
+    private static List<PackResources> earlyPacks() {
+        List<PackResources> packs = earlyPacks;
+        if (packs != null) {
+            return packs;
+        }
+        synchronized (PuzzleModPacks.class) {
+            if (earlyPacks == null) {
+                List<PackResources> created = new ArrayList<>();
+                for (Path jar : JARS) {
+                    try {
+                        String id = jar.getFileName().toString();
+                        PackLocationInfo location = new PackLocationInfo("puzzle/" + id,
+                                Component.literal(id), PackSource.BUILT_IN, Optional.empty());
+                        created.add(new JarPackResources(location, jar));
+                    } catch (Throwable ignored) {
+                    }
+                }
+                earlyPacks = created;
+            }
+            return earlyPacks;
+        }
+    }
+
+    private static volatile java.lang.reflect.Field resourcesField;
+    private static volatile java.lang.reflect.Field typeField;
+
+    private static Object managerField(Object manager, java.lang.reflect.Field[] holder, String name) {
+        try {
+            java.lang.reflect.Field field = holder[0];
+            if (field == null) {
+                field = manager.getClass().getDeclaredField(name);
+                field.setAccessible(true);
+                holder[0] = field;
+            }
+            return field.get(manager);
+        } catch (Throwable failure) {
+            return null;
+        }
+    }
+
+    private static boolean isClientManager(Object manager) {
+        try {
+            java.lang.reflect.Field field = typeField;
+            if (field == null) {
+                field = manager.getClass().getDeclaredField("type");
+                field.setAccessible(true);
+                typeField = field;
+            }
+            return field.get(manager) == PackType.CLIENT_RESOURCES;
+        } catch (Throwable failure) {
+            return false;
+        }
+    }
+
+    private static final java.lang.reflect.Field[] RESOURCES_HOLDER = new java.lang.reflect.Field[1];
+
+    public static Optional<Resource> getResourceOrFallback(Object manager, ResourceLocation location) {
+        try {
+            Object delegate = managerField(manager, RESOURCES_HOLDER, "resources");
+            if (delegate instanceof ResourceManager resources) {
+                Optional<Resource> found = resources.getResource(location);
+                if (found.isPresent()) {
+                    return found;
+                }
+                if (isClientManager(manager)) {
+                    return findResource(location);
+                }
+                return found;
+            }
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] early resource fallback failed: " + failure);
+        }
+        return Optional.empty();
+    }
+
+    public static List<Resource> getResourceStackOrFallback(Object manager, ResourceLocation location) {
+        try {
+            Object delegate = managerField(manager, RESOURCES_HOLDER, "resources");
+            if (delegate instanceof ResourceManager resources) {
+                List<Resource> found = resources.getResourceStack(location);
+                if (!found.isEmpty()) {
+                    return found;
+                }
+                if (isClientManager(manager)) {
+                    return findResourceStack(location);
+                }
+                return found;
+            }
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] early resource stack fallback failed: " + failure);
+        }
+        return List.of();
+    }
+
+    /** Serves a resource from the mod jars before the first resource reload has populated the manager. */
+    public static Optional<Resource> findResource(ResourceLocation location) {
+        for (PackResources pack : earlyPacks()) {
+            IoSupplier<java.io.InputStream> stream = pack.getResource(PackType.CLIENT_RESOURCES, location);
+            if (stream != null) {
+                System.out.println("[Puzzle] early mod resource fallback: " + location);
+                return Optional.of(new Resource(pack, stream));
+            }
+        }
+        return Optional.empty();
+    }
+
+    public static List<Resource> findResourceStack(ResourceLocation location) {
+        List<Resource> found = new ArrayList<>();
+        for (PackResources pack : earlyPacks()) {
+            IoSupplier<java.io.InputStream> stream = pack.getResource(PackType.CLIENT_RESOURCES, location);
+            if (stream != null) {
+                found.add(new Resource(pack, stream));
+            }
+        }
+        return found;
     }
 
     private static void loadPacks(java.util.function.Consumer<Pack> consumer) {

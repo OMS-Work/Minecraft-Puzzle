@@ -10,6 +10,8 @@ package dev.puzzle.compat;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 import java.lang.reflect.Field;
@@ -18,8 +20,47 @@ import java.lang.reflect.Field;
 public final class BlockItemBlockBridge {
 
     private static Field blockField;
+    private static Field itemField;
 
     private BlockItemBlockBridge() {
+    }
+
+    /** Resolves Block.asItem() without keeping a stale AIR cache from early registration queries. */
+    public static Item asItem(Block block) {
+        Item cached = null;
+        try {
+            if (itemField == null) {
+                try {
+                    itemField = Block.class.getDeclaredField("item");
+                } catch (NoSuchFieldException missing) {
+                    for (Field field : Block.class.getDeclaredFields()) {
+                        if (field.getType() == Item.class) {
+                            itemField = field;
+                            break;
+                        }
+                    }
+                }
+                if (itemField != null) {
+                    itemField.setAccessible(true);
+                }
+            }
+            if (itemField != null) {
+                cached = (Item) itemField.get(block);
+                if (cached != null && cached != Items.AIR) {
+                    return cached;
+                }
+            }
+            Item found = Item.byBlock(block);
+            if (found != null && found != Items.AIR) {
+                if (itemField != null) {
+                    itemField.set(block, found);
+                }
+                return found;
+            }
+            return cached != null ? cached : Items.AIR;
+        } catch (Throwable ignored) {
+            return cached != null ? cached : Items.AIR;
+        }
     }
 
     public static Block block(BlockItem item) {

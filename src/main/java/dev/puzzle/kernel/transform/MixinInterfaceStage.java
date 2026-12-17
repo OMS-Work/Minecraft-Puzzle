@@ -62,7 +62,12 @@ public final class MixinInterfaceStage implements ClassTransformer {
             Set<String> merged = new LinkedHashSet<>(node.interfaces == null ? List.of() : node.interfaces);
             for (MixinInterfaceRegistry.Contribution contribution : contributions) {
                 if (contribution.interfaces() != null) {
-                    merged.addAll(contribution.interfaces());
+                    for (String iface : contribution.interfaces()) {
+                        if (iface.equals(internalName)) {
+                            continue;
+                        }
+                        merged.add(iface);
+                    }
                 }
             }
             boolean interfaceTarget = (node.access & Opcodes.ACC_INTERFACE) != 0;

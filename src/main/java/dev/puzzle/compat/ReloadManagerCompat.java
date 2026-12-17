@@ -36,20 +36,19 @@ public final class ReloadManagerCompat {
             if (!"<init>".equals(method.name)) {
                 continue;
             }
-            // After the super() call: "this" is not usable before it.
+            // At the end of the constructor: field initialisers (including the listener list) have run by
+            // then, so listeners registered through attach() are not lost when the constructor replaces
+            // the list after super().
             var insns = method.instructions;
             var cursor = insns.getFirst();
             while (cursor != null) {
-                if (cursor instanceof MethodInsnNode call
-                        && call.getOpcode() == Opcodes.INVOKESPECIAL
-                        && "java/lang/Object".equals(call.owner)
-                        && "<init>".equals(call.name)) {
+                if (cursor.getOpcode() == Opcodes.RETURN) {
                     InsnList hook = new InsnList();
                     hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
                     hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
                             "net/neoforged/neoforge/client/event/ClientReloadListeners", "attach",
                             "(Lnet/minecraft/server/packs/resources/ReloadableResourceManager;)V", false));
-                    insns.insert(cursor, hook);
+                    insns.insertBefore(cursor, hook);
                     patched++;
                     break;
                 }

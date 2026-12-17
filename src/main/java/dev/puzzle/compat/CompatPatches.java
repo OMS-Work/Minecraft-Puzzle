@@ -139,6 +139,11 @@ public final class CompatPatches {
                 CreativeTabDuplicateCompat::appliesTo, CreativeTabDuplicateCompat::patch));
         stages.add(new PatchTransformer("CreativeTabIconCompat",
                 CreativeTabIconCompat::appliesTo, CreativeTabIconCompat::patch));
+        stages.add(new PatchTransformer("BlockEntityTypeAddSupportedCompat",
+                BlockEntityTypeAddSupportedCompat::appliesTo,
+                BlockEntityTypeAddSupportedCompat::patch));
+        stages.add(new PatchTransformer("BlockAsItemCompat",
+                BlockAsItemCompat::appliesTo, BlockAsItemCompat::patch));
         stages.add(new PatchTransformer("BlockItemByBlockCompat",
                 BlockItemByBlockCompat::appliesTo, BlockItemByBlockCompat::patch));
         stages.add(new PatchTransformer("BlockItemBlockCompat",
@@ -146,6 +151,7 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("PlayerInteractEventCompat",
                 PlayerInteractEventCompat::appliesTo, PlayerInteractEventCompat::patch));
         stages.add(new PatchTransformer("ReloadManagerCompat", ReloadManagerCompat::appliesTo, ReloadManagerCompat::patch));
+        stages.add(new PatchTransformer("ResourceFallbackCompat", ResourceFallbackCompat::appliesTo, ResourceFallbackCompat::patch));
         stages.add(new PatchTransformer("EntityPersistentDataCompat", EntityPersistentDataCompat::appliesTo, EntityPersistentDataCompat::patch));
         stages.add(new PatchTransformer("EntityFluidHeightCompat", EntityFluidHeightCompat::appliesTo, EntityFluidHeightCompat::patch));
         stages.add(new PatchTransformer("RegistryIdCompat", RegistryIdCompat::appliesTo, RegistryIdCompat::patch));
@@ -182,6 +188,8 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("CatnipCompat", CatnipCompat::appliesTo, CatnipCompat::patch));
         stages.add(new PatchTransformer("GlitchCoreCompat", GlitchCoreCompat::appliesTo, GlitchCoreCompat::patch));
         stages.add(new PatchTransformer("VeilCompat", VeilCompat::appliesTo, VeilCompat::patch));
+        stages.add(new PatchTransformer("VeilCodecReloadCompat",
+                VeilCodecReloadCompat::appliesTo, VeilCodecReloadCompat::patch));
         stages.add(new PatchTransformer("KeyMappingCompat", KeyMappingCompat::appliesTo, KeyMappingCompat::patch));
         stages.add(new PatchTransformer("KotlinContextCompat", KotlinContextCompat::appliesTo, KotlinContextCompat::patch));
         stages.add(new PatchTransformer("EmptyLoadContextCompat", EmptyLoadContextCompat::appliesTo, EmptyLoadContextCompat::patch));
