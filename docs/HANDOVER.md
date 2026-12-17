@@ -125,8 +125,8 @@
    - 下一步建议：在 `ProcessingRecipe` / `RecipeManager` 的配方解码处加临时日志（打印 `params.ingredients`、`params.fluidIngredients` 与 `SequencedRecipe` 内 `wrapped.getIngredients()` 在包装前后的内容），或先单测 `SequencedAssemblyRecipeSerializer` 的 JSON 路径；确认是 Create 的 `Codec.either(SIZED_FLUID_INGREDIENT, Ingredient.CODEC).listOf()` 在真实运行时把物品 ingredient 路由到了错误分支，还是 Create 的 `getIngredients()` / `initFromSequencedAssembly` 拿到的是空列表。
    - 相关背景：此前 r30 因 `NoClassDefFoundError: CompoundIngredient` 中止，本轮已补齐类与 codec；早先数据包解析还有成片 `Unknown registry key ... neoforge:fluid_ingredient_types` 配方日志错误，本轮补了内置 fluid ingredient 类型注册，需真机复验是否消除。
 2. **[待复验] 其它 Round 21 遗留项**（这些在数据包路线稳定后继续）：
-   - `ItemBlockRenderTypes` 缺 `setRenderLayer(Block, ChunkRenderTypeSet)` 与 `getRenderLayers(BlockState)`；`ChunkRenderTypeSet` 缺 `isEmpty()`/`iterator()`。
-   - `ClassCastException: FluidType cannot be cast to AeroFluidType`（aeronautics；2×）——查 fluid type 注册/查找路径。
+   - ~~`ItemBlockRenderTypes` 缺 `setRenderLayer(Block, ChunkRenderTypeSet)` 与 `getRenderLayers(BlockState)`；`ChunkRenderTypeSet` 缺 `isEmpty()`/`iterator()`~~ → 已解决：`NeoForgeVanillaMembersCompat.renderLayer()` 注入 `setRenderLayer` 重载与 `getRenderLayers(BlockState)`，`ChunkRenderTypeSet` 补 `isEmpty()`/`iterator()`（实现 `Iterable<RenderType>`）。
+   - ~~`ClassCastException: FluidType cannot be cast to AeroFluidType`（aeronautics；2×）~~ → 已复验通过：2026-12-17 的 95-mod 包中 `client registration` 摘要正常、无 `RegisterClientExtensionsEvent failed`，aeronautics `registerClientExtensions` 的 `(AeroFluidType) LEVITITE_BLEND.getType()` 已正确返回子类实例。
    - railways `AccessorBlockEntityType.getValidBlocks()` NPE（`type` null）。
    - `PonderPlugin.registerTags` ISE（依赖事件/注册顺序）。
    - CCA `org/ladysnake/cca/api/v3/component/ComponentKey` NoClassDefFoundError（Create `DeployerFakePlayer`、DS `DragonEntity` 两个订阅者失败）——CCA 不在实例中，疑似多加载器 jar 的 Fabric 分支被加载。
@@ -214,4 +214,4 @@
   - `GlShaderSourceCompat` + `GlShaderSourceFix`：对 `GlStateManager.glShaderSource` 做 ASM 钩子，仅当 GLSL 声明 `uniform uint` 且与 `gl_InstanceID` 相乘时把实例 ID 转成 `uint(...)`（老驱动严格 GLSL 规则），消除 Veil `necromancer/skinned_mesh` 着色器编译失败。
   - `FileUtilCompat`：空路径 `FileUtil.decomposePath("")` 直接返回成功空段列表，修复 `PathPackResources`、`VanillaPackResources` 及 Moonlight 同类路径枚举在 `listResources("", ...)` 时刷 `Invalid path ''` 并漏列资源的问题。
 - **最新客户端基线（2026-12-17 16:06）**：`run-mixed/screenshots/2026-12-17_16.06.18.png`，离屏启动进入标题界面并正常退出（exit 0）；`./pdt issues --log run-mixed/logs/latest.log --min P1` 输出 `P0=0 P1=0 P2=0 (issues=0)`；日志无 `Failed to create shader`、无 `Invalid path ''`。
-- 仍待处理项：外网版本检查超时（偶发，非启动阻断）；Xaero 在线版本检查在部分运行中出现 `BadPaddingException`（外部网络响应/解密问题，未计入 P1）；`ItemBlockRenderTypes.setRenderLayer`、`KeyMapping` 扩展构造器、HBM `RenderStateShard` 访问、Aero `FluidType` 强转等剩余客户端兼容项。
+- 仍待处理项：外网版本检查超时（偶发，非启动阻断）；Xaero 在线版本检查在部分运行中出现 `BadPaddingException`（外部网络响应/解密问题，未计入 P1）；§5 的 railways `getValidBlocks` NPE、Ponder `registerTags` ISE、CCA `ComponentKey`、空 `IllegalStateException`、Aether `TitleScreen.logoRenderer`、OPAC/chunkProtection NPE 等数据包/专项实例复验项。
