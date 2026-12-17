@@ -10,14 +10,15 @@ package net.neoforged.neoforge.client;
 import net.minecraft.client.renderer.RenderType;
 
 import java.util.BitSet;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.Collection;
 
 /** Set of chunk render types, mirroring NeoForge's bit-set implementation. */
-public final class ChunkRenderTypeSet {
+public final class ChunkRenderTypeSet implements Iterable<RenderType> {
 
     public static final ChunkRenderTypeSet NONE = new ChunkRenderTypeSet(new BitSet());
 
@@ -94,5 +95,10 @@ public final class ChunkRenderTypeSet {
             }
         }
         return Collections.unmodifiableSet(result);
+    }
+
+    @Override
+    public Iterator<RenderType> iterator() {
+        return asSet().iterator();
     }
 }
