@@ -19,6 +19,9 @@ var apiPrefixes = []string{
 	"net/minecraftforge/",
 	"dev/architectury/",
 	"dan200/",
+	"net/fabricmc/api/",
+	"net/fabricmc/fabric/api/",
+	"org/spongepowered/",
 }
 
 type cpEntry struct {
@@ -27,8 +30,11 @@ type cpEntry struct {
 	classIx uint16
 }
 
-func parseClassRefs(data []byte) map[string]struct{} {
+func parseClassRefs(data []byte, prefixes []string) map[string]struct{} {
 	refs := map[string]struct{}{}
+	if len(prefixes) == 0 {
+		prefixes = apiPrefixes
+	}
 	if len(data) < 10 || data[0] != 0xCA || data[1] != 0xFE || data[2] != 0xBA || data[3] != 0xBE {
 		return refs
 	}
@@ -87,7 +93,7 @@ func parseClassRefs(data []byte) map[string]struct{} {
 			continue
 		}
 		name := pool[ni].utf8
-		for _, p := range apiPrefixes {
+		for _, p := range prefixes {
 			if strings.HasPrefix(name, p) {
 				refs[name] = struct{}{}
 				break
@@ -112,7 +118,7 @@ func jarClassNames(path string) (map[string]struct{}, error) {
 	return out, nil
 }
 
-func providedClasses(extraGameJar string) map[string]struct{} {
+func providedClasses(extraGameJars []string, warnings *[]string) map[string]struct{} {
 	have := map[string]struct{}{}
 	jars := []string{
 		filepath.Join(root, "build", "puzzle.jar"),
@@ -121,20 +127,36 @@ func providedClasses(extraGameJar string) map[string]struct{} {
 		filepath.Join(root, "run-mixed", ".puzzle", "game", "minecraft-1.21.1-mojmap.jar"),
 		filepath.Join(root, "run-test", ".puzzle", "game", "minecraft-1.21.1-mojmap.jar"),
 	}
-	if extraGameJar != "" {
-		jars = append(jars, extraGameJar)
+	if mj := findMojmapJar(); mj != "" {
+		jars = append(jars, mj)
 	}
+	jars = append(jars, extraGameJars...)
+	if !fileExists(filepath.Join(root, "build", "puzzle.jar")) {
+		if warnings != nil {
+			*warnings = append(*warnings, "build/puzzle.jar missing; provided class set may be incomplete")
+		}
+	}
+	foundGameJar := false
 	for _, j := range jars {
 		if !fileExists(j) {
 			continue
 		}
+		if strings.Contains(strings.ToLower(filepath.Base(j)), "mojmap") {
+			foundGameJar = true
+		}
 		names, err := jarClassNames(j)
 		if err != nil {
+			if warnings != nil {
+				*warnings = append(*warnings, fmt.Sprintf("cannot read provided jar %s: %v", rel(j), err))
+			}
 			continue
 		}
 		for n := range names {
 			have[n] = struct{}{}
 		}
+	}
+	if !foundGameJar && warnings != nil {
+		*warnings = append(*warnings, "no minecraft mojmap jar found; game classes may be counted as missing (pass --game-jar)")
 	}
 	return have
 }
@@ -142,12 +164,26 @@ func providedClasses(extraGameJar string) map[string]struct{} {
 func cmdMissing(argv []string) int {
 	fs := newFlagSet("missing")
 	limit := fs.Int("limit", 60, "max entries printed to markdown/stdout")
-	modsArg := fs.String("mods", "matrix/mods", "directory of mod jars to scan")
-	gameJar := fs.String("game-jar", "", "extra game jar to treat as provided")
+	modsArg := fs.String("mods", "matrix/mods", "directory of mod jars to scan (defaults to run-mixed/mods when matrix/mods is absent)")
+	var gameJars multiFlag
+	fs.Var(&gameJars, "game-jar", "extra game/library jar to treat as provided (repeatable)")
+	var prefixFlags multiFlag
+	fs.Var(&prefixFlags, "prefix", "API class prefix to track, e.g. net/neoforged/ (repeatable; replaces defaults)")
 	outDir := fs.String("out", filepath.Join(root, "matrix"), "output directory")
+	asJSON := fs.Bool("json", false, "print JSON report to stdout")
 	if err := fs.Parse(argv); err != nil {
 		return 2
 	}
+	prefixes := []string(prefixFlags)
+	if len(prefixes) == 0 {
+		prefixes = apiPrefixes
+	}
+	for i, p := range prefixes {
+		if p != "" && !strings.HasSuffix(p, "/") {
+			prefixes[i] = p + "/"
+		}
+	}
+	var warnings []string
 	modsDir := *modsArg
 	if !filepath.IsAbs(modsDir) {
 		modsDir = filepath.Join(root, modsDir)
@@ -172,8 +208,10 @@ func cmdMissing(argv []string) int {
 			return 1
 		}
 	}
-	have := providedClasses(*gameJar)
+	have := providedClasses(gameJars, &warnings)
 	missing := map[string]map[string]struct{}{}
+	jarsScanned := 0
+	classesScanned := 0
 	err := filepath.Walk(modsDir, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
@@ -183,9 +221,11 @@ func cmdMissing(argv []string) int {
 		}
 		zr, err := zip.OpenReader(path)
 		if err != nil {
+			warnings = append(warnings, fmt.Sprintf("skip unreadable jar %s: %v", rel(path), err))
 			return nil
 		}
 		defer zr.Close()
+		jarsScanned++
 		jarName := filepath.Base(path)
 		for _, f := range zr.File {
 			if !strings.HasSuffix(f.Name, ".class") {
@@ -193,14 +233,17 @@ func cmdMissing(argv []string) int {
 			}
 			rc, err := f.Open()
 			if err != nil {
+				warnings = append(warnings, fmt.Sprintf("%s!%s: %v", jarName, f.Name, err))
 				continue
 			}
 			data, err := io.ReadAll(rc)
 			rc.Close()
 			if err != nil {
+				warnings = append(warnings, fmt.Sprintf("%s!%s: %v", jarName, f.Name, err))
 				continue
 			}
-			for ref := range parseClassRefs(data) {
+			classesScanned++
+			for ref := range parseClassRefs(data, prefixes) {
 				if _, ok := have[ref]; ok {
 					continue
 				}
@@ -215,6 +258,13 @@ func cmdMissing(argv []string) int {
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "pdt missing: walk %s: %v\n", modsDir, err)
 		return 1
+	}
+	if jarsScanned == 0 {
+		fmt.Fprintf(os.Stderr, "pdt missing: no .jar files found in %s\n", modsDir)
+		return 1
+	}
+	for _, w := range warnings {
+		fmt.Fprintf(os.Stderr, "pdt missing: warning: %s\n", w)
 	}
 
 	type row struct {
@@ -242,8 +292,19 @@ func cmdMissing(argv []string) int {
 		return 1
 	}
 	var md strings.Builder
-	md.WriteString("# Missing API classes (referenced by matrix mods)\n\n")
+	md.WriteString("# Missing API classes (referenced by mod jars)\n\n")
+	fmt.Fprintf(&md, "- mods_dir: `%s`\n", rel(modsDir))
+	fmt.Fprintf(&md, "- jars_scanned: %d\n", jarsScanned)
+	fmt.Fprintf(&md, "- classes_scanned: %d\n", classesScanned)
+	fmt.Fprintf(&md, "- provided_classes: %d\n", len(have))
+	fmt.Fprintf(&md, "- warnings: %d\n\n", len(warnings))
 	fmt.Fprintf(&md, "total: %d\n\n", len(rows))
+	for _, w := range warnings {
+		fmt.Fprintf(&md, "- warning: %s\n", w)
+	}
+	if len(warnings) > 0 {
+		md.WriteString("\n")
+	}
 	printed := *limit
 	if printed < 0 || printed > len(rows) {
 		printed = len(rows)
@@ -265,7 +326,25 @@ func cmdMissing(argv []string) int {
 		fmt.Fprintf(os.Stderr, "pdt missing: write json: %v\n", err)
 		return 1
 	}
-	fmt.Printf("%d missing classes -> %s\n", len(rows), rel(filepath.Join(*outDir, "missing-apis.md")))
+	if *asJSON {
+		type missingJSON struct {
+			ModsDir        string              `json:"mods_dir"`
+			JarsScanned    int                 `json:"jars_scanned"`
+			ClassesScanned int                 `json:"classes_scanned"`
+			Provided       int                 `json:"provided_classes"`
+			Prefixes       []string            `json:"prefixes"`
+			Warnings       []string            `json:"warnings,omitempty"`
+			Missing        map[string][]string `json:"missing"`
+		}
+		jb, _ := json.MarshalIndent(missingJSON{
+			ModsDir: rel(modsDir), JarsScanned: jarsScanned, ClassesScanned: classesScanned,
+			Provided: len(have), Prefixes: prefixes, Warnings: warnings, Missing: jsonOut,
+		}, "", "  ")
+		fmt.Println(string(jb))
+		return 0
+	}
+	fmt.Printf("%d missing classes in %d jars (%d classes scanned) -> %s\n",
+		len(rows), jarsScanned, classesScanned, rel(filepath.Join(*outDir, "missing-apis.md")))
 	for _, r := range rows[:printed] {
 		fmt.Printf("%3d  %s\n", len(r.Jars), r.Ref)
 	}

@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const pdtVersion = "1.0.0"
+const pdtVersion = "1.1.0"
 
 var root string
 
@@ -98,9 +98,10 @@ Commands:
   matrix   run the mixed-loader mod matrix (server/client)
   issues   analyze logs and build a P0/P1/P2 issue ledger
   missing  scan mods for missing API classes
-  audit    code-health audit
+  audit    code-health audit (Go/Java/Python/shell + stale tool refs)
+  doctor   check local Puzzle dev environment and artifacts
   package  build dist/Puzzle-<version>.zip
-  status   summarize matrix/issues/package state
+  status   summarize matrix/issues/audit/package state
 `, pdtVersion)
 }
 
@@ -123,6 +124,8 @@ func main() {
 		code = cmdMissing(args)
 	case "audit":
 		code = cmdAudit(args)
+	case "doctor":
+		code = cmdDoctor(args)
 	case "package":
 		code = cmdPackage(args)
 	case "status":

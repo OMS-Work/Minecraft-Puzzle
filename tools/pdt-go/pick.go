@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
 )
@@ -194,10 +193,63 @@ func is1211(meta *pickedMod, jar string) bool {
 	return covers1211(mc)
 }
 
+func defaultPoolDirs() []string {
+	home, _ := os.UserHomeDir()
+	appData := os.Getenv("APPDATA")
+	var candidates []string
+	if env := os.Getenv("PUZZLE_MOD_POOLS"); env != "" {
+		for _, p := range filepath.SplitList(env) {
+			if p = strings.TrimSpace(p); p != "" {
+				candidates = append(candidates, p)
+			}
+		}
+	}
+	switch runtimeOS() {
+	case "windows":
+		if appData != "" {
+			candidates = append(candidates,
+				filepath.Join(appData, "ModrinthApp", "profiles"),
+				filepath.Join(appData, "PrismLauncher", "instances"),
+				filepath.Join(appData, "MultiMC", "instances"),
+				filepath.Join(appData, ".minecraft", "mods"),
+				filepath.Join(appData, "curseforge", "minecraft", "Instances"),
+			)
+		}
+	case "darwin":
+		candidates = append(candidates,
+			filepath.Join(home, "Library", "Application Support", "ModrinthApp", "profiles"),
+			filepath.Join(home, "Library", "Application Support", "PrismLauncher", "instances"),
+			filepath.Join(home, "Library", "Application Support", "MultiMC", "instances"),
+			filepath.Join(home, "Library", "Application Support", "minecraft", "mods"),
+		)
+	default:
+		candidates = append(candidates,
+			filepath.Join(home, ".local", "share", "ModrinthApp", "profiles"),
+			filepath.Join(home, ".var", "app", "com.modrinth.theseus", "data", "ModrinthApp", "profiles"),
+			filepath.Join(home, ".local", "share", "PrismLauncher", "instances"),
+			filepath.Join(home, ".local", "share", "multimc", "instances"),
+			filepath.Join(home, ".minecraft", "mods"),
+		)
+	}
+	return candidates
+}
+
+func runtimeOS() string {
+	if filepath.Separator == '\\' {
+		return "windows"
+	}
+	if strings.Contains(os.Getenv("OSTYPE"), "darwin") || fileExists("/System/Library/CoreServices/SystemVersion.plist") {
+		return "darwin"
+	}
+	return "linux"
+}
+
 func cmdPick(argv []string) int {
 	fs := newFlagSet("pick")
 	var pools multiFlag
-	fs.Var(&pools, "pool", "mod pool directory (repeatable)")
+	var platforms multiFlag
+	fs.Var(&pools, "pool", "mod pool directory or profile root to scan (repeatable; env PUZZLE_MOD_POOLS also works)")
+	fs.Var(&platforms, "platform", "only pick from this loader platform: fabric, neoforge, forge (repeatable)")
 	limit := fs.Int("limit", 15, "max candidates")
 	copyJars := fs.Bool("copy", false, "copy candidates into matrix/mods/<platform>/")
 	asJSON := fs.Bool("json", false, "print JSON")
@@ -205,19 +257,43 @@ func cmdPick(argv []string) int {
 	if err := fs.Parse(argv); err != nil {
 		return 2
 	}
+	var poolErrors []string
 	poolPaths := []string(pools)
-	if len(poolPaths) == 0 {
-		home, _ := os.UserHomeDir()
-		candidates := []string{
-			filepath.Join(home, "Library", "Application Support", "ModrinthApp", "profiles"),
-			filepath.Join(home, "AppData", "Roaming", "ModrinthApp", "profiles"),
-		}
-		for _, c := range candidates {
+	explicitPool := len(poolPaths) > 0
+	if !explicitPool {
+		for _, c := range defaultPoolDirs() {
 			if dirExists(c) {
 				poolPaths = append(poolPaths, c)
-				break
 			}
 		}
+	} else {
+		valid := poolPaths[:0]
+		for _, p := range poolPaths {
+			if dirExists(p) {
+				valid = append(valid, p)
+			} else {
+				poolErrors = append(poolErrors, "pool directory not found: "+p)
+			}
+		}
+		poolPaths = valid
+	}
+	platformFilter := map[string]bool{}
+	for _, p := range platforms {
+		if v := strings.ToLower(strings.TrimSpace(p)); v != "" {
+			platformFilter[v] = true
+		}
+	}
+	if len(poolPaths) == 0 {
+		fmt.Fprintln(os.Stderr, "pdt pick: no mod pool directories found")
+		for _, e := range poolErrors {
+			fmt.Fprintln(os.Stderr, "  - "+e)
+		}
+		fmt.Fprintf(os.Stderr, "  searched: %s\n", strings.Join(defaultPoolDirs(), string(os.PathListSeparator)))
+		fmt.Fprintln(os.Stderr, "  hint: pass --pool <dir> or set PUZZLE_MOD_POOLS")
+		return 1
+	}
+	for _, e := range poolErrors {
+		fmt.Fprintln(os.Stderr, "pdt pick: warning: "+e)
 	}
 	have := existingModIDs()
 	if *skipFile != "" {
@@ -231,6 +307,11 @@ func cmdPick(argv []string) int {
 	}
 	seen := map[string]*pickedMod{}
 	var order []string
+	scanned := 0
+	skippedExisting := 0
+	skippedPlatform := 0
+	skippedMC := 0
+	skippedBadMeta := 0
 	for _, pool := range poolPaths {
 		if !dirExists(pool) {
 			continue
@@ -242,21 +323,34 @@ func cmdPick(argv []string) int {
 			if info.IsDir() || !strings.HasSuffix(strings.ToLower(path), ".jar") {
 				return nil
 			}
-			// Equivalent to profiles/*/mods/*.jar from the Python tool.
+			// Accept profiles/*/mods/*.jar, instances/*/minecraft/mods/*.jar, and flat mods/*.jar.
 			relp, _ := filepath.Rel(pool, path)
 			parts := strings.Split(filepath.ToSlash(relp), "/")
-			if len(parts) < 2 || parts[len(parts)-2] != "mods" {
+			okMods := (len(parts) >= 2 && parts[len(parts)-2] == "mods") ||
+				(len(parts) == 1 && strings.EqualFold(filepath.Base(pool), "mods"))
+			if !okMods {
 				return nil
 			}
 			if len(seen) >= *limit {
 				return filepath.SkipAll
 			}
+			scanned++
 			meta := jarMeta(path)
-			if meta == nil || meta.ID == "" || !is1211(meta, path) {
+			if meta == nil || meta.ID == "" {
+				skippedBadMeta++
+				return nil
+			}
+			if len(platformFilter) > 0 && !platformFilter[strings.ToLower(meta.Platform)] {
+				skippedPlatform++
+				return nil
+			}
+			if !is1211(meta, path) {
+				skippedMC++
 				return nil
 			}
 			key := strings.ToLower(meta.ID)
 			if have[key] || seen[key] != nil {
+				skippedExisting++
 				return nil
 			}
 			meta.Jar = path
@@ -286,22 +380,23 @@ func cmdPick(argv []string) int {
 			}
 			fmt.Printf("%-9s %-32s %-16s %-24s %s\n", m.Platform, m.ID, m.Version, mc, filepath.Base(m.Jar))
 		}
+		fmt.Fprintf(os.Stderr, "pdt pick: scanned=%d candidates=%d skipped(existing=%d platform=%d mc=%d bad_meta=%d)\n",
+			scanned, len(candidates), skippedExisting, skippedPlatform, skippedMC, skippedBadMeta)
 	}
 	if *copyJars && len(candidates) > 0 {
 		for _, m := range candidates {
 			targetDir := filepath.Join(root, "matrix", "mods", m.Platform)
 			if err := os.MkdirAll(targetDir, 0o755); err != nil {
-				fmt.Fprintf(os.Stderr, "pdt pick: mkdir: %v\n", err)
+				fmt.Fprintf(os.Stderr, "pdt pick: mkdir %s: %v\n", targetDir, err)
 				return 1
 			}
-			if err := copyFile(m.Jar, filepath.Join(targetDir, filepath.Base(m.Jar)), false); err != nil {
-				fmt.Fprintf(os.Stderr, "pdt pick: copy: %v\n", err)
+			dst := filepath.Join(targetDir, filepath.Base(m.Jar))
+			if err := copyFile(m.Jar, dst, false); err != nil {
+				fmt.Fprintf(os.Stderr, "pdt pick: copy %s -> %s: %v\n", m.Jar, dst, err)
 				return 1
 			}
 		}
 		fmt.Printf("copied %d jars into %s\n", len(candidates), rel(filepath.Join(root, "matrix", "mods")))
 	}
-	// keep sort import used (stable candidate ordering helper)
-	_ = sort.Strings
 	return 0
 }

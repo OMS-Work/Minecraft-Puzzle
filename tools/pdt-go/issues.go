@@ -4,6 +4,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -21,6 +22,7 @@ type Issue struct {
 	Message   string   `json:"message"`
 	Count     int      `json:"count"`
 	Samples   []string `json:"samples,omitempty"`
+	Detail    string   `json:"detail,omitempty"`
 	Files     []string `json:"files,omitempty"`
 	FirstSeen string   `json:"first_seen,omitempty"`
 }
@@ -32,6 +34,7 @@ type issueKey struct {
 type IssueReport struct {
 	GeneratedAt string         `json:"generated_at"`
 	Logs        []string       `json:"logs"`
+	ReadErrors  []string       `json:"read_errors,omitempty"`
 	TotalLines  int            `json:"total_lines"`
 	Counts      map[string]int `json:"counts"`
 	Issues      []Issue        `json:"issues"`
@@ -55,7 +58,49 @@ var (
 	reNamespace  = regexp.MustCompile(`\b([a-z0-9_.-]+):[a-z0-9_./-]+`)
 	reParticle   = regexp.MustCompile(`Missing particle sprites:\s*([a-z0-9_.-]+):`)
 	reModelLoad  = regexp.MustCompile(`Unable to load model:\s*'([^']+)'`)
+	reJavacLine  = regexp.MustCompile(`(?m)^(.+?\.java):(\d+):\s*(error|warning):\s*(.+)$`)
+	reGoLine     = regexp.MustCompile(`(?m)^(.+?\.go):(\d+)(?::(\d+))?:\s*(.+)$`)
+	reBashLine   = regexp.MustCompile(`(?m)^(.+?):\s*line\s+(\d+):\s*(.+)$`)
+	rePyFile     = regexp.MustCompile(`^File "([^"]+)", line (\d+), in (.+)$`)
+	reJavaExc    = regexp.MustCompile(`\b((?:[A-Za-z_$][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error|Throwable))\b(?::\s*(.*))?`)
 )
+
+type logKind int
+
+const (
+	kindGeneric logKind = iota
+	kindMinecraft
+	kindCrash
+	kindBuild
+	kindPython
+	kindJava
+)
+
+func detectLogKind(path, content string) logKind {
+	base := strings.ToLower(filepath.Base(path))
+	if strings.Contains(content, "---- Minecraft Crash Report ----") ||
+		(strings.Contains(content, "Description:") && strings.Contains(content, "Time:") && strings.Contains(content, "-- System Details --")) {
+		return kindCrash
+	}
+	if strings.HasSuffix(base, ".py") || strings.Contains(content, "Traceback (most recent call last):") {
+		return kindPython
+	}
+	if strings.Contains(content, "javac") && strings.Contains(content, ".java:") ||
+		reJavacLine.MatchString(content) || reGoLine.MatchString(content) {
+		return kindBuild
+	}
+	if strings.Contains(content, "[Puzzle]") || strings.Contains(content, "Render thread") ||
+		strings.Contains(content, "Dedicated server") || strings.Contains(content, "net.minecraft.") ||
+		strings.Contains(content, "target=CLIENT") || strings.Contains(content, "target=SERVER") {
+		return kindMinecraft
+	}
+	for _, line := range strings.Split(content, "\n") {
+		if strings.HasPrefix(strings.TrimSpace(line), "at ") && strings.Contains(line, "(") {
+			return kindJava
+		}
+	}
+	return kindGeneric
+}
 
 // knownNamespace reports whether a resource namespace is a loader/vanilla scope rather than a mod id.
 func modFromNamespace(ns string) string {
@@ -157,6 +202,10 @@ func newAnalyzer() *analyzer {
 }
 
 func (a *analyzer) add(key issueKey, sample, file string, lineNo int) {
+	a.addDetail(key, sample, "", file, lineNo)
+}
+
+func (a *analyzer) addDetail(key issueKey, sample, detail, file string, lineNo int) {
 	it, ok := a.entries[key]
 	if !ok {
 		it = &Issue{Level: key.level, Category: key.category, Side: key.side, Mod: key.mod,
@@ -165,6 +214,9 @@ func (a *analyzer) add(key issueKey, sample, file string, lineNo int) {
 		a.order = append(a.order, key)
 	}
 	it.Count++
+	if it.Detail == "" && detail != "" {
+		it.Detail = normalizeMsg(detail)
+	}
 	if sample != "" && len(it.Samples) < 4 {
 		dup := false
 		for _, x := range it.Samples {
@@ -254,20 +306,50 @@ func cmdIssues(argv []string) int {
 
 	rep := IssueReport{GeneratedAt: time.Now().Format(time.RFC3339), Counts: map[string]int{"P0": 0, "P1": 0, "P2": 0}}
 	a := newAnalyzer()
+	stdinRead := false
 	for _, file := range files {
-		abs, _ := filepath.Abs(file)
-		rep.Logs = append(rep.Logs, rel(abs))
-		data, err := os.ReadFile(file)
+		var data []byte
+		var err error
+		label := file
+		display := file
+		if file == "-" {
+			if stdinRead {
+				continue
+			}
+			data, err = io.ReadAll(os.Stdin)
+			stdinRead = true
+			label = "stdin.log"
+			display = "<stdin>"
+		} else {
+			abs, _ := filepath.Abs(file)
+			display = rel(abs)
+			letData, readErr := os.ReadFile(file)
+			data, err = letData, readErr
+		}
+		rep.Logs = append(rep.Logs, display)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "pdt issues: read %s: %v\n", file, err)
+			fmt.Fprintf(os.Stderr, "pdt issues: read %s: %v\n", display, err)
+			rep.ReadErrors = append(rep.ReadErrors, fmt.Sprintf("%s: %v", display, err))
 			continue
 		}
 		lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
 		rep.TotalLines += len(lines)
-		side := inferSide(file, string(data))
-		analyzeLines(a, lines, file, side)
+		side := inferSide(label, string(data))
+		kind := detectLogKind(label, string(data))
+		if kind == kindCrash {
+			analyzeCrash(a, lines, file, side)
+			continue
+		}
+		analyzeLines(a, lines, file, side, kind)
 	}
 
+	gateCounts := map[string]int{"P0": 0, "P1": 0, "P2": 0}
+	for _, k := range a.order {
+		it := a.entries[k]
+		if _, ok := gateCounts[it.Level]; ok {
+			gateCounts[it.Level] += it.Count
+		}
+	}
 	issues := make([]Issue, 0, len(a.order))
 	for _, k := range a.order {
 		it := a.entries[k]
@@ -321,10 +403,13 @@ func cmdIssues(argv []string) int {
 	}
 	if failRank >= 0 {
 		for _, lvl := range []string{"P0", "P1", "P2"} {
-			if levelRank(lvl) <= failRank && rep.Counts[lvl] > 0 {
+			if levelRank(lvl) <= failRank && gateCounts[lvl] > 0 {
 				return 1
 			}
 		}
+	}
+	if len(rep.ReadErrors) > 0 {
+		return 1
 	}
 	return 0
 }
@@ -346,6 +431,16 @@ func resolveLogFiles(logs, dirs []string) ([]string, error) {
 	seen := map[string]bool{}
 	var out []string
 	add := func(p string) {
+		if p == "-" {
+			if !seen["-"] {
+				seen["-"] = true
+				out = append(out, "-")
+			}
+			return
+		}
+		if !filepath.IsAbs(p) && !fileExists(p) && fileExists(filepath.Join(root, p)) {
+			p = filepath.Join(root, p)
+		}
 		abs, err := filepath.Abs(p)
 		if err != nil {
 			abs = p
@@ -359,8 +454,18 @@ func resolveLogFiles(logs, dirs []string) ([]string, error) {
 		}
 	}
 	for _, l := range logs {
+		if l == "-" {
+			add("-")
+			continue
+		}
 		matches, _ := filepath.Glob(l)
 		if len(matches) == 0 {
+			if !fileExists(l) && fileExists(filepath.Join(root, l)) {
+				l = filepath.Join(root, l)
+			}
+			if !fileExists(l) {
+				return nil, fmt.Errorf("log file not found: %s", l)
+			}
 			add(l)
 		} else {
 			for _, m := range matches {
@@ -373,26 +478,49 @@ func resolveLogFiles(logs, dirs []string) ([]string, error) {
 		if !filepath.IsAbs(p) {
 			p = filepath.Join(root, p)
 		}
-		// run dir layout: <dir>/logs/latest.log
-		if fileExists(filepath.Join(p, "logs", "latest.log")) {
-			add(filepath.Join(p, "logs", "latest.log"))
+		if !dirExists(p) {
+			return nil, fmt.Errorf("log directory not found: %s", p)
 		}
-		if fileExists(filepath.Join(p, "server.log")) {
-			add(filepath.Join(p, "server.log"))
+		before := len(out)
+		// run dir layout: <dir>/logs/latest.log; arbitrary log dirs: *.log + crash reports.
+		hasLatest := false
+		for _, name := range []string{
+			filepath.Join("logs", "latest.log"),
+			"server.log", "client.log", "latest.log",
+		} {
+			if fileExists(filepath.Join(p, name)) {
+				add(filepath.Join(p, name))
+				if strings.HasSuffix(name, "latest.log") {
+					hasLatest = true
+				}
+			}
 		}
-		if fileExists(filepath.Join(p, "client.log")) {
-			add(filepath.Join(p, "client.log"))
+		patterns := []string{
+			"*.log", filepath.Join("crash-reports", "*.txt"), "hs_err_pid*.log",
 		}
-		if fileExists(filepath.Join(p, "latest.log")) {
-			add(filepath.Join(p, "latest.log"))
+		if !hasLatest {
+			patterns = append(patterns, filepath.Join("logs", "*.log"))
+		}
+		for _, pat := range patterns {
+			ms, _ := filepath.Glob(filepath.Join(p, pat))
+			sort.Strings(ms)
+			for _, m := range ms {
+				add(m)
+			}
+		}
+		if len(out) == before {
+			return nil, fmt.Errorf("no log files found in directory: %s (looked for logs/latest.log, server.log, client.log, latest.log, *.log, logs/*.log, crash-reports/*.txt)", p)
 		}
 	}
-	if len(out) == 0 {
+	if len(logs) == 0 && len(dirs) == 0 {
 		patterns := []string{
 			filepath.Join(root, "matrix", "packs", "*", "server.log"),
 			filepath.Join(root, "matrix", "packs", "*", "client.log"),
+			filepath.Join(root, "matrix", "packs", "*", "crash-reports", "*.txt"),
 			filepath.Join(root, "run-*", "logs", "latest.log"),
+			filepath.Join(root, "run-*", "crash-reports", "*.txt"),
 			filepath.Join(root, "logs", "latest.log"),
+			filepath.Join(root, "build", "*.log"),
 		}
 		var found []string
 		for _, pat := range patterns {
@@ -414,8 +542,105 @@ func resolveLogFiles(logs, dirs []string) ([]string, error) {
 	return out, nil
 }
 
-func analyzeLines(a *analyzer, lines []string, file, side string) {
+func analyzeCrash(a *analyzer, lines []string, file, side string) {
+	desc := ""
+	exc := ""
+	frame := ""
 	for i, raw := range lines {
+		t := strings.TrimSpace(raw)
+		if strings.HasPrefix(t, "-- System Details --") && (desc != "" || exc != "") {
+			_ = i
+			break
+		}
+		if strings.HasPrefix(t, "Description:") && desc == "" {
+			desc = strings.TrimSpace(strings.TrimPrefix(t, "Description:"))
+			continue
+		}
+		if exc == "" && !strings.HasPrefix(t, "at ") && !strings.HasPrefix(t, "Caused by:") {
+			if m := reJavaExc.FindStringSubmatch(t); m != nil {
+				exc = m[1]
+				if strings.TrimSpace(m[2]) != "" {
+					exc += ": " + normalizeMsg(strings.TrimSpace(m[2]))
+				}
+			}
+		}
+		if frame == "" && strings.HasPrefix(t, "at ") {
+			frame = t
+		}
+	}
+	msg := "Minecraft crash"
+	if desc != "" {
+		msg += ": " + desc
+	}
+	if exc != "" {
+		msg += " -> " + exc
+	}
+	detail := frame
+	if detail == "" {
+		detail = "no stack frame parsed; inspect crash report"
+	}
+	sample := "crash report: " + desc
+	if exc != "" {
+		sample += " | " + exc
+	}
+	a.addDetail(issueKey{"P0", "CrashReport", side, "", normalizeMsg(msg)}, sample, detail, file, 1)
+	for i, raw := range lines {
+		t := strings.TrimSpace(raw)
+		if strings.Contains(t, "Mixin apply failed") || strings.Contains(t, "MixinApplyError") {
+			d := lookAheadFrame(lines, i, 8)
+			a.addDetail(issueKey{"P1", "MixinError", side, "", normalizeMsg(stripPrefix(t))},
+				normalizeMsg(t), d, file, i+1)
+		}
+	}
+}
+
+func compileDetail(lines []string, idx int) string {
+	var parts []string
+	for j := idx + 1; j < len(lines) && j <= idx+4; j++ {
+		t := strings.TrimSpace(lines[j])
+		if t == "" {
+			continue
+		}
+		if reJavacLine.MatchString(t) || reGoLine.MatchString(t) {
+			break
+		}
+		parts = append(parts, t)
+		if len(parts) >= 3 {
+			break
+		}
+	}
+	joined := strings.Join(parts, " / ")
+	if len(joined) > 300 {
+		joined = joined[:300]
+	}
+	return joined
+}
+
+func lookAheadFrame(lines []string, idx, max int) string {
+	end := idx + max
+	if end > len(lines) {
+		end = len(lines)
+	}
+	for i := idx + 1; i < end; i++ {
+		t := strings.TrimSpace(lines[i])
+		if strings.HasPrefix(t, "at ") {
+			return t
+		}
+		if strings.HasPrefix(t, "Caused by:") {
+			return t
+		}
+	}
+	return ""
+}
+
+func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) {
+	if kind == kindBuild {
+		side = "build"
+	} else if kind == kindPython {
+		side = "tool"
+	}
+	for i := 0; i < len(lines); i++ {
+		raw := lines[i]
 		line := strings.TrimSpace(raw)
 		if line == "" {
 			continue
@@ -423,6 +648,78 @@ func analyzeLines(a *analyzer, lines []string, file, side string) {
 		clean := stripPrefix(line)
 		lvl := levelOf(line)
 		lower := strings.ToLower(line)
+
+		// Python traceback: aggregate the whole block with its last frame and exception line.
+		if strings.Contains(line, "Traceback (most recent call last):") {
+			lastFrame := ""
+			final := ""
+			end := i + 1
+			for ; end < len(lines); end++ {
+				s := lines[end]
+				t := strings.TrimSpace(s)
+				if t == "" {
+					break
+				}
+				if fm := rePyFile.FindStringSubmatch(t); fm != nil {
+					lastFrame = fmt.Sprintf("at File %q, line %s, in %s", fm[1], fm[2], fm[3])
+					continue
+				}
+				if strings.HasPrefix(s, " ") || strings.HasPrefix(s, "\t") {
+					continue
+				}
+				final = t
+				break
+			}
+			if final == "" {
+				final = "Traceback (most recent call last)"
+			}
+			detail := lastFrame
+			if detail == "" && end > i+1 {
+				for j := end - 1; j > i; j-- {
+					if t := strings.TrimSpace(lines[j]); t != "" {
+						detail = t
+						break
+					}
+				}
+			}
+			a.addDetail(issueKey{"P1", "PythonTraceback", side, "", normalizeMsg(final)},
+				final, detail, file, i+1)
+			i = end
+			continue
+		}
+		// javac diagnostics: keep file:line in the key so every compile error stays located.
+		if m := reJavacLine.FindStringSubmatch(line); m != nil {
+			if m[3] == "error" {
+				loc := m[1] + ":" + m[2]
+				msg := normalizeMsg(m[4])
+				a.addDetail(issueKey{"P0", "CompileError", side, "", loc + ": " + msg},
+					clean, compileDetail(lines, i), file, i+1)
+			}
+			continue
+		}
+		// Go compiler / vet diagnostics.
+		if m := reGoLine.FindStringSubmatch(line); m != nil {
+			loc := m[1] + ":" + m[2]
+			if m[3] != "" {
+				loc += ":" + m[3]
+			}
+			msg := normalizeMsg(m[4])
+			a.addDetail(issueKey{"P0", "GoCompileError", side, "", loc + ": " + msg},
+				clean, compileDetail(lines, i), file, i+1)
+			continue
+		}
+		// Shell script failures with file:line context.
+		if m := reBashLine.FindStringSubmatch(line); m != nil {
+			ml := strings.ToLower(m[3])
+			if strings.Contains(ml, "command not found") || strings.Contains(ml, "no such file") ||
+				strings.Contains(ml, "syntax error") || strings.Contains(ml, "unbound variable") ||
+				strings.Contains(ml, "permission denied") || strings.Contains(ml, "cannot execute") {
+				loc := m[1] + ": line " + m[2]
+				a.addDetail(issueKey{"P1", "ShellError", side, "", loc + ": " + normalizeMsg(m[3])},
+					clean, loc, file, i+1)
+				continue
+			}
+		}
 
 		// P0: mod initialisation failures
 		if m := reModFail.FindStringSubmatch(line); m != nil {
@@ -458,7 +755,11 @@ func analyzeLines(a *analyzer, lines []string, file, side string) {
 		if strings.Contains(line, "NoClassDefFoundError") || strings.Contains(line, "NoSuchMethodError") ||
 			strings.Contains(line, "NoSuchFieldError") || strings.Contains(line, "LinkageError") ||
 			strings.Contains(line, "UnsupportedClassVersionError") {
-			a.add(issueKey{"P0", "LinkageError", side, "", normalizeMsg(clean)}, clean, file, i+1)
+			detail := lookAheadFrame(lines, i, 15)
+			if detail == "" {
+				detail = lookAheadCause(lines, i, 15)
+			}
+			a.addDetail(issueKey{"P0", "LinkageError", side, inferMod(line), normalizeMsg(clean)}, clean, detail, file, i+1)
 			continue
 		}
 		// P0: explicit registration failures
@@ -562,9 +863,27 @@ func analyzeLines(a *analyzer, lines []string, file, side string) {
 			a.add(issueKey{"P1", "DataPackParse", side, inferMod(line), normalizeMsg(clean)}, clean, file, i+1)
 			continue
 		}
+		// P1: Java exceptions in errors / stack traces (keep top frame for detail).
+		if !strings.HasPrefix(line, "at ") && !strings.HasPrefix(line, "Caused by:") &&
+			(lvl == "ERROR" || lvl == "FATAL" || kind == kindJava || strings.Contains(line, "Exception in thread")) {
+			if m := reJavaExc.FindStringSubmatch(line); m != nil {
+				msg := m[1]
+				if strings.TrimSpace(m[2]) != "" {
+					msg += ": " + normalizeMsg(strings.TrimSpace(m[2]))
+				}
+				detail := lookAheadFrame(lines, i, 15)
+				if detail == "" {
+					detail = lookAheadCause(lines, i, 15)
+				}
+				a.addDetail(issueKey{"P1", "JavaException", side, inferMod(line), normalizeMsg(msg)},
+					clean, detail, file, i+1)
+				continue
+			}
+		}
 		// P1: remaining ERROR lines
 		if lvl == "ERROR" || lvl == "FATAL" {
-			a.add(issueKey{"P1", "Error", side, inferMod(line), normalizeMsg(clean)}, clean, file, i+1)
+			a.addDetail(issueKey{"P1", "Error", side, inferMod(line), normalizeMsg(clean)},
+				clean, lookAheadFrame(lines, i, 10), file, i+1)
 			continue
 		}
 
@@ -647,19 +966,23 @@ func renderIssueMarkdown(rep IssueReport) string {
 			continue
 		}
 		fmt.Fprintf(&b, "## %s\n\n", lvl)
-		b.WriteString("| category | side | mod | count | message | sample |\n")
-		b.WriteString("|---|---|---|---:|---|---|\n")
+		b.WriteString("| category | side | mod | count | message | detail | first_seen | sample |\n")
+		b.WriteString("|---|---|---|---:|---|---|---|---|\n")
 		for _, it := range group {
 			msg := strings.ReplaceAll(it.Message, "|", "\\|")
+			detail := strings.ReplaceAll(it.Detail, "|", "\\|")
+			if len(detail) > 180 {
+				detail = detail[:180]
+			}
 			sample := ""
 			if len(it.Samples) > 0 {
 				sample = strings.ReplaceAll(it.Samples[0], "|", "\\|")
-				if len(sample) > 180 {
-					sample = sample[:180]
+				if len(sample) > 140 {
+					sample = sample[:140]
 				}
 			}
-			fmt.Fprintf(&b, "| %s | %s | %s | %d | %s | %s |\n",
-				it.Category, it.Side, it.Mod, it.Count, msg, sample)
+			fmt.Fprintf(&b, "| %s | %s | %s | %d | %s | %s | %s | %s |\n",
+				it.Category, it.Side, it.Mod, it.Count, msg, detail, strings.ReplaceAll(it.FirstSeen, "|", "\\|"), sample)
 		}
 		b.WriteString("\n")
 	}

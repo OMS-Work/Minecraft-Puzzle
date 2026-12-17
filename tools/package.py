@@ -32,6 +32,8 @@ def main() -> int:
     (target / "tools").mkdir()
     for script in sorted((ROOT / "tools").glob("*.py")):
         shutil.copy2(script, target / "tools" / script.name)
+    if (ROOT / "tools" / "pdt-go").is_dir():
+        shutil.copytree(ROOT / "tools" / "pdt-go", target / "tools" / "pdt-go")
     shutil.copy2(ROOT / "pdt", target / "pdt")
     (target / "pdt").chmod(0o755)
 
@@ -42,7 +44,7 @@ def main() -> int:
             shutil.copy2(source, demos / source.name)
 
     for required in ("README.md", "docs/RELEASE.md", "docs/CHANGELOG.md", "docs/PDT.md",
-                     "puzzle.jar", "puzzle", "pdt", "tools/pdt.py"):
+                     "puzzle.jar", "puzzle", "pdt", "tools/pdt-go/main.go"):
         if not (target / required).exists():
             print(f"error: missing {required} in package", file=sys.stderr)
             return 1

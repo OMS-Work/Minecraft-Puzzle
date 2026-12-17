@@ -9,45 +9,116 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
+	"time"
 )
 
 const packageVersion = "0.1.0"
 
+type statusReport struct {
+	Server        string         `json:"server"`
+	Client        string         `json:"client"`
+	IssuesUnique  int            `json:"issues_unique"`
+	IssueCounts   map[string]int `json:"issue_counts,omitempty"`
+	IssueLogs     int            `json:"issue_logs"`
+	Audit         string         `json:"audit"`
+	AuditProblems int            `json:"audit_problems"`
+	MissingAPIs   int            `json:"missing_apis"`
+	Package       string         `json:"package"`
+	LatestLog     string         `json:"latest_log,omitempty"`
+	LatestLogTime string         `json:"latest_log_time,omitempty"`
+}
+
 func cmdStatus(argv []string) int {
 	fs := newFlagSet("status")
-	_ = fs.Parse(argv)
+	asJSON := fs.Bool("json", false, "print JSON report")
+	if err := fs.Parse(argv); err != nil {
+		return 2
+	}
 	matrixDir := filepath.Join(root, "matrix")
+	rep := statusReport{Server: "no matrix result", Client: "no matrix result",
+		Package: "no", Audit: "no audit result", MissingAPIs: -1}
 	for _, side := range []string{"server", "client"} {
 		p := filepath.Join(matrixDir, "pack-"+side+".json")
 		data, err := os.ReadFile(p)
 		if err != nil {
-			fmt.Printf("%s: no matrix result\n", side)
 			continue
 		}
-		// Parse lightweight fields without depending on a fixed schema.
-		s := string(data)
-		fmt.Printf("%s: %s\n", side, summarizePackJSON(s))
-	}
-	issueCount := 0
-	if data, err := os.ReadFile(filepath.Join(matrixDir, "issues.json")); err == nil {
-		var rep IssueReport
-		if json.Unmarshal(data, &rep) == nil {
-			issueCount = len(rep.Issues)
-			fmt.Printf("issues: %d unique, events: P0=%d P1=%d P2=%d (logs=%d)\n", issueCount,
-				rep.Counts["P0"], rep.Counts["P1"], rep.Counts["P2"], len(rep.Logs))
+		s := summarizePackJSON(string(data))
+		if side == "server" {
+			rep.Server = s
 		} else {
-			fmt.Printf("issues: %d\n", issueCount)
+			rep.Client = s
 		}
-	} else {
-		fmt.Printf("issues: %d\n", issueCount)
+	}
+	if data, err := os.ReadFile(filepath.Join(matrixDir, "issues.json")); err == nil {
+		var ir IssueReport
+		if json.Unmarshal(data, &ir) == nil {
+			rep.IssuesUnique = len(ir.Issues)
+			rep.IssueCounts = ir.Counts
+			rep.IssueLogs = len(ir.Logs)
+		}
+	}
+	if data, err := os.ReadFile(filepath.Join(matrixDir, "audit.json")); err == nil {
+		var ar auditResult
+		if json.Unmarshal(data, &ar) == nil {
+			rep.AuditProblems = ar.Problems
+			rep.Audit = fmt.Sprintf("%d problems (%d tools checked)", ar.Problems, ar.Checks)
+		}
+	} else if data, err := os.ReadFile(filepath.Join(matrixDir, "audit.md")); err == nil {
+		if m := regexp.MustCompile(`problems:\s*(\d+)`).FindSubmatch(data); m != nil {
+			fmt.Sscanf(string(m[1]), "%d", &rep.AuditProblems)
+			rep.Audit = fmt.Sprintf("%d problems (from audit.md)", rep.AuditProblems)
+		}
+	}
+	if data, err := os.ReadFile(filepath.Join(matrixDir, "missing-apis.json")); err == nil {
+		var missing map[string][]string
+		if json.Unmarshal(data, &missing) == nil {
+			rep.MissingAPIs = len(missing)
+		}
 	}
 	archive := filepath.Join(root, "dist", fmt.Sprintf("Puzzle-%s.zip", packageVersion))
-	if fileExists(archive) {
-		fmt.Printf("package: yes (%s)\n", filepath.Base(archive))
+	if st, err := os.Stat(archive); err == nil {
+		rep.Package = fmt.Sprintf("yes (%s, %d KiB)", filepath.Base(archive), st.Size()/1024)
 	} else {
-		fmt.Printf("package: no (%s)\n", filepath.Base(archive))
+		rep.Package = fmt.Sprintf("no (%s)", filepath.Base(archive))
+	}
+	var latest string
+	var latestTime time.Time
+	if logs, _ := resolveLogFiles(nil, nil); len(logs) > 0 {
+		for _, l := range logs {
+			if st, err := os.Stat(l); err == nil && (latest == "" || st.ModTime().After(latestTime)) {
+				latest, latestTime = l, st.ModTime()
+			}
+		}
+		if latest != "" {
+			rep.LatestLog = rel(latest)
+			rep.LatestLogTime = latestTime.Format(time.RFC3339)
+		}
+	}
+	if *asJSON {
+		fmt.Print(mustJSON(rep))
+		return 0
+	}
+	fmt.Printf("server: %s\n", rep.Server)
+	fmt.Printf("client: %s\n", rep.Client)
+	if rep.IssueCounts != nil {
+		fmt.Printf("issues: %d unique, events: P0=%d P1=%d P2=%d (logs=%d)\n", rep.IssuesUnique,
+			rep.IssueCounts["P0"], rep.IssueCounts["P1"], rep.IssueCounts["P2"], rep.IssueLogs)
+	} else {
+		fmt.Printf("issues: 0\n")
+	}
+	fmt.Printf("audit: %s\n", rep.Audit)
+	if rep.MissingAPIs >= 0 {
+		fmt.Printf("missing APIs: %d classes\n", rep.MissingAPIs)
+	} else {
+		fmt.Printf("missing APIs: no scan result\n")
+	}
+	fmt.Printf("package: %s\n", rep.Package)
+	if rep.LatestLog != "" {
+		fmt.Printf("latest log: %s (%s)\n", rep.LatestLog, rep.LatestLogTime)
 	}
 	return 0
 }
@@ -137,7 +208,7 @@ func cmdPackage(argv []string) int {
 
 	// Prebuild the Go PDT binary for the current platform into tools/bin.
 	if err := buildPdtBinary(filepath.Join(target, "tools", "bin")); err != nil {
-		fmt.Fprintf(os.Stderr, "pdt package: warning: build Go pdt binary: %v\n", err)
+		return fail(fmt.Errorf("build Go pdt binary: %w", err))
 	}
 
 	demos := filepath.Join(target, "demo-mod")

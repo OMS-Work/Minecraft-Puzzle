@@ -80,7 +80,7 @@
   `wait_player`、`wait N`、`log <msg>`、`open_creative`、`close`、`page prev|next`、`tab <filter>`（**已知失效**：缺 `net.neoforged.neoforge.client.gui.CreativeTabsScreenPage`，`NoClassDefFoundError`）、`pick <itemId>`、`creative`、`place <itemId>`、`use`、`setblock <blockId>`、`click <button label>`（需当前有界面）、`chat <msg>`、`screenshot <name>`、`quit`。
   - 不要用 AutoPuzzle 的 `%` 命令做 devkit 脚本（结束会 `System.exit`）。
   - `quit` 偶发 spark 关闭触发 SIGSEGV，退出码 134；功能已 PASS 时属已知无害。
-- 其它工具：`tools/autopuzzle`（游戏内 `%` 自然语言测试代理，`tools/AUTO_PUZZLE.md`）、`tools/reference_check.py`（RIR，需 `reference/reference.json` + 语料）、`tools/mod_matrix.py`（Modrinth 矩阵/语料）、`tools/pdt-go/`（Go 版 PDT，`pdt` wrapper 自动增量构建，见 `docs/PDT.md`）、`tools/compat_scan.py`、`tools/missing_apis.py`、`tools/fetch_mods.py`、`tools/pick_mods.py`。
+- 其它工具：`tools/autopuzzle`（游戏内 `%` 自然语言测试代理，`tools/AUTO_PUZZLE.md`）、`tools/reference_check.py`（RIR，需 `reference/reference.json` + 语料）、`tools/mod_matrix.py`（Modrinth 矩阵/语料）、`tools/pdt-go/`（Go 版 PDT，`pdt` wrapper 自动增量构建，见 `docs/PDT.md`；支持 `doctor`、多类型日志 `issues`、项目级 `audit`、`missing --prefix/--json`、`matrix --mods/--game-dir`、`status --json`、跨平台 `pick`）、`tools/compat_scan.py`、`tools/missing_apis.py`、`tools/fetch_mods.py`、`tools/pick_mods.py`。
 - **matrix 语料已清理**：`matrix/`、`run-test/`、`logs/`、`dist/`、`build/` 不入库。`./pdt issues` 已可用：未指定日志时会扫描 `matrix/packs/*/{server,client}.log`、`run-*/logs/latest.log`、`logs/latest.log`，并写回 `matrix/issues.{json,md}`；无日志时输出 0 条不报错。`./pdt matrix --mods run-mixed/mods --game-dir run-mixed` 可直接复用现有整合包，无需重建 `matrix/mods`；`./pdt missing` 会自动回退 `run-mixed/mods`。RIR 矩阵回归仍需按需重建语料（联网用 `tools/mod_matrix.py` 等）。
 
 ## 3. 调试开关（系统属性，用 `JAVA_TOOL_OPTIONS` 传入）

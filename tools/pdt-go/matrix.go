@@ -2,6 +2,7 @@
 package main
 
 import (
+	"archive/zip"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -20,6 +21,8 @@ type packResult struct {
 	Seconds       float64           `json:"seconds"`
 	Loaded        int               `json:"loaded"`
 	Failed        int               `json:"failed"`
+	Invalid       []string          `json:"invalid_jars,omitempty"`
+	Log           string            `json:"log,omitempty"`
 	FirstFailures []packFailureItem `json:"first_failures"`
 }
 
@@ -46,6 +49,20 @@ func cmdMatrix(argv []string) int {
 	if err := fs.Parse(argv); err != nil {
 		return 2
 	}
+	if *modsOverride != "" && *loader == "all" {
+		fmt.Fprintln(os.Stderr, "pdt matrix: --mods needs a concrete --loader (mixed, fabric, neoforge or forge), not all")
+		return 2
+	}
+	if *modsOverride != "" && !dirExists(func() string {
+		p := *modsOverride
+		if !filepath.IsAbs(p) {
+			p = filepath.Join(root, p)
+		}
+		return p
+	}()) {
+		fmt.Fprintf(os.Stderr, "pdt matrix: --mods directory not found: %s\n", *modsOverride)
+		return 1
+	}
 	mode := *loader
 	var loaders []string
 	switch mode {
@@ -64,7 +81,7 @@ func cmdMatrix(argv []string) int {
 			source string
 			path   string
 		}
-		if ld == "mixed" && *modsOverride != "" {
+		if *modsOverride != "" {
 			dir := *modsOverride
 			if !filepath.IsAbs(dir) {
 				dir = filepath.Join(root, dir)
@@ -188,8 +205,14 @@ func cmdMatrix(argv []string) int {
 		results[packName] = res
 		fmt.Printf("[pack:%s] booted=%v loaded=%d failed=%d (%.1fs)\n",
 			packName, res.Booted, res.Loaded, res.Failed, res.Seconds)
-		for _, f := range res.FirstFailures {
-			if len(res.FirstFailures) > 5 {
+		if res.Log != "" {
+			fmt.Printf("   log: %s\n", rel(res.Log))
+		}
+		for _, inv := range res.Invalid {
+			fmt.Printf("   invalid jar: %s\n", inv)
+		}
+		for i, f := range res.FirstFailures {
+			if i >= 5 {
 				break
 			}
 			fmt.Printf("   - %s: %s\n", f.Mod, f.Reason)
@@ -241,6 +264,27 @@ func runPackTrial(packName string, jars []struct {
 	packDir := filepath.Join(matrixDir, "packs", packName)
 	gameDir := filepath.Join(packDir, "game")
 	packMods := filepath.Join(packDir, "mods")
+	logName := "server.log"
+	if client {
+		logName = "client.log"
+	}
+	logPath := filepath.Join(packDir, logName)
+	// Validate selected jars early so corrupt downloads show up before launching the game.
+	var invalid []string
+	valid := jars[:0]
+	for _, j := range jars {
+		zr, err := zip.OpenReader(j.path)
+		if err != nil {
+			invalid = append(invalid, fmt.Sprintf("%s: %v", filepath.Base(j.path), err))
+			continue
+		}
+		zr.Close()
+		valid = append(valid, j)
+	}
+	jars = valid
+	if len(jars) == 0 {
+		return packResult{Mods: 0, Invalid: invalid, Log: logPath}
+	}
 	if gameDirOverride != "" {
 		gameDir = gameDirOverride
 		if !filepath.IsAbs(gameDir) {
@@ -264,7 +308,7 @@ func runPackTrial(packName string, jars []struct {
 		_ = os.MkdirAll(packMods, 0o755)
 		for _, j := range jars {
 			name := filepath.Base(j.path)
-			if packName == "mixed" {
+			if packName == "mixed" && j.source != "" {
 				name = j.source + "-" + name
 			}
 			dst := filepath.Join(packMods, name)
@@ -275,11 +319,6 @@ func runPackTrial(packName string, jars []struct {
 			}
 		}
 	}
-	logName := "server.log"
-	if client {
-		logName = "client.log"
-	}
-	logPath := filepath.Join(packDir, logName)
 	port := map[string]int{"fabric": 25801, "neoforge": 25802, "forge": 25803, "mixed": 25804}[packName]
 	if port == 0 {
 		port = 25804
@@ -305,8 +344,8 @@ func runPackTrial(packName string, jars []struct {
 	}
 	outFile, err := os.Create(logPath)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "pdt matrix: create log: %v\n", err)
-		return packResult{Mods: len(jars)}
+		fmt.Fprintf(os.Stderr, "pdt matrix: create log %s: %v\n", logPath, err)
+		return packResult{Mods: len(jars), Invalid: invalid, Log: logPath}
 	}
 	defer outFile.Close()
 	cmd := exec.Command(puzzleScript, args...)
@@ -319,7 +358,7 @@ func runPackTrial(packName string, jars []struct {
 	start := time.Now()
 	if err := cmd.Start(); err != nil {
 		fmt.Fprintf(os.Stderr, "pdt matrix: start: %v\n", err)
-		return packResult{Mods: len(jars), Seconds: round1(time.Since(start).Seconds())}
+		return packResult{Mods: len(jars), Seconds: round1(time.Since(start).Seconds()), Invalid: invalid, Log: logPath}
 	}
 	waitCh := make(chan error, 1)
 	go func() { waitCh <- cmd.Wait() }()
@@ -388,7 +427,8 @@ func runPackTrial(packName string, jars []struct {
 	}
 	return packResult{
 		Mods: len(jars), Booted: ok, Seconds: seconds,
-		Loaded: loaded, Failed: len(failures), FirstFailures: first,
+		Loaded: loaded, Failed: len(failures), Invalid: invalid, Log: logPath,
+		FirstFailures: first,
 	}
 }
 
