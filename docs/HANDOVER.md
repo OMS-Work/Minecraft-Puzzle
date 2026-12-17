@@ -115,15 +115,10 @@
 
 > **2026-12-16 进展（Windows 服务端，26 mod「航空学」整合包）**：连续复验推进后，全部 26 个模组初始化失败已清零、无 `event listener failed`、无方块注册失败，`Loaded 1290 recipes` / `Done`。主要修复：按平台伪装的 TCCL（`PlatformContextClassLoader`）；FramedBlocks 兼容（`BlockStateBase` 状态缓存接口 graft、`PoweredRailBlock(Properties, boolean)`、铁轨构造器默认状态抽成可覆写钩子、`StairBlock` 的 `WATERLOGGED` 用 `trySetValue`）；mixin 引擎默认关闭时在游戏类加载器内提前实例化 ModernFix 的 mixin 插件并补 `TracingPrintStream` shim。Create 序列装配空 ingredient 崩溃在服务端路径始终未复现（仅客户端 devkit 出现过），后续仍需客户端侧验证。
 
-1. **[最高优先] 带 `-Dpuzzle.packs.data=true` 时世界加载在数据包解析阶段中止**
-   - 最新症状：`IndexOutOfBoundsException: Index 0 out of bounds for length 0`，栈顶 `com.simibubi.create.content.processing.sequenced.SequencedRecipe.initFromSequencedAssembly(SequencedRecipe.java:49)` ← `SequencedAssemblyRecipeSerializer.lambda$new$2`。
-   - 原因指向：`SequencedRecipe` 包装的 Create 加工配方中 `getIngredients()` 为空，而该行执行 `wrapped.getIngredients().set(0, ...)`。
-   - 已做的独立排查（`/tmp/patch-test` 下的临时 harness，非仓库代码）：
-     - vanilla `Ingredient.CODEC` 解码 `{"item":"minecraft:iron_ingot"}` 和物品列表均正常；
-     - Create `CreateCodecs.SIZED_FLUID_INGREDIENT` 对物品 JSON 正确失败（`xor: neither codec matched... No key type`），没有吞掉物品 ingredient；
-     - 尝试直接解码 `ProcessingRecipeParams.CODEC` 时因独立 classpath 缺 `net/createmod/catnip/data/Pair`（Catnip 未在 mods 目录找到）而受阻，尚未完成。
-   - 下一步建议：在 `ProcessingRecipe` / `RecipeManager` 的配方解码处加临时日志（打印 `params.ingredients`、`params.fluidIngredients` 与 `SequencedRecipe` 内 `wrapped.getIngredients()` 在包装前后的内容），或先单测 `SequencedAssemblyRecipeSerializer` 的 JSON 路径；确认是 Create 的 `Codec.either(SIZED_FLUID_INGREDIENT, Ingredient.CODEC).listOf()` 在真实运行时把物品 ingredient 路由到了错误分支，还是 Create 的 `getIngredients()` / `initFromSequencedAssembly` 拿到的是空列表。
-   - 相关背景：此前 r30 因 `NoClassDefFoundError: CompoundIngredient` 中止，本轮已补齐类与 codec；早先数据包解析还有成片 `Unknown registry key ... neoforge:fluid_ingredient_types` 配方日志错误，本轮补了内置 fluid ingredient 类型注册，需真机复验是否消除。
+1. **[已解决] 带 `-Dpuzzle.packs.data=true` 时世界加载在数据包解析阶段 `IndexOutOfBoundsException`**
+   - 根因：`SequencedRecipe.initFromSequencedAssembly` 对 Create 序列装配中的流体专用步骤执行 `NonNullList.set(0, ...)`，但该步骤 `getIngredients()` 为空。
+   - 修复：`444720c` 新增 `CreateSequencedRecipeCompat`，把该 `NonNullList.set` 调用替换为 `NonNullListBridge.setOrAdd`（索引等于当前大小时追加占位 item ingredient）；`PuzzleCreateRecipeProbe`（`-Dpuzzle.debug.createRecipe=true` + `-Dpuzzle.debug.createRecipeJar=...`）验证 `precision_mechanism.json` 3 步 sequence 全部通过。
+   - 复验：2026-12-17 晚 95-mod 服务端带 `-Dpuzzle.packs.data=true` 启动到 `Done (24.364s)`，无 `IndexOutOfBounds`、无 `event listener failed`/`subscriber failed`，`./pdt issues --min P1` 为 `P0=0 P1=0 P2=0`。
 2. **[待复验] 其它 Round 21 遗留项**（这些在数据包路线稳定后继续）：
    - ~~`ItemBlockRenderTypes` 缺 `setRenderLayer(Block, ChunkRenderTypeSet)` 与 `getRenderLayers(BlockState)`；`ChunkRenderTypeSet` 缺 `isEmpty()`/`iterator()`~~ → 已解决：`NeoForgeVanillaMembersCompat.renderLayer()` 注入 `setRenderLayer` 重载与 `getRenderLayers(BlockState)`，`ChunkRenderTypeSet` 补 `isEmpty()`/`iterator()`（实现 `Iterable<RenderType>`）。
    - ~~`ClassCastException: FluidType cannot be cast to AeroFluidType`（aeronautics；2×）~~ → 已复验通过：2026-12-17 的 95-mod 包中 `client registration` 摘要正常、无 `RegisterClientExtensionsEvent failed`，aeronautics `registerClientExtensions` 的 `(AeroFluidType) LEVITITE_BLEND.getType()` 已正确返回子类实例。
@@ -134,7 +129,7 @@
    - Aether `VanillaLeftTitleScreen` 写 `TitleScreen.logoRenderer` → `IllegalAccessError`。
    - OPAC 14 NPE + 1 chunkProtection NPE：根因链已修（`ModConfigSpec.correct`），需数据包可加载后复验。
    - `biomesoplenty:end_wilds` 等缺失 biome（需 `-Dpuzzle.packs.data=true` 下确认）。
-3. **[流程] 本轮改动的真机回归**：最新构建（`build/puzzle.jar` EXIT=0）尚未重新跑完整 devkit 冒烟；提交后接手者先串行跑一次无数据包基线 + 带数据包验证，记录 listener/subscriber 数量与崩溃点。
+3. **[流程] 本轮改动的真机回归**：2026-12-17 晚已完成 95-mod 数据包服务端回归（`Done (24.364s)`、listener/subscriber 0 失败）；后续改动仍需按“构建 → 串行验证 → PDT → 提交”流程执行。
 
 ## 6. 已知限制 / 硬约束（必须遵守）
 
@@ -219,5 +214,9 @@
   - `31e6f3b`：`tools/devkit/run.py` 跨平台化（`PUZZLE_META`/`PUZZLE_INSTANCE`/`PUZZLE_DEVKIT_HOME`、平台默认路径、Windows Git Bash 启动、透传 version/client/libraries/assets 参数）。
   - `a65e5a4`：Veil 着色器兼容、`FileUtil.decomposePath("")` 空路径修复、`reference_check.py` Windows 跨平台与 jar 阈值 3072 KB。
   - Aero `FluidType cannot be cast to AeroFluidType`：当前 95-mod 包复验 `client registration` 摘要正常、无 `RegisterClientExtensionsEvent failed`，`registerClientExtensions` 强转已通过，记录在 §5。
+- **Create 序列装配修复（2026-12-17 晚）**：
+  - `444720c`：`CreateSequencedRecipeCompat` 将 `SequencedRecipe.initFromSequencedAssembly` 的 `NonNullList.set` 替换为 `NonNullListBridge.setOrAdd`，支持流体专用步骤补占位物品 ingredient。
+  - `1f8c346`：清理 Create 兼容相关文件冗余注释。
+  - 配方探针：`precision_mechanism.json` 3 个 sequence 全部 `PASS`；服务端 95-mod 带 `-Dpuzzle.packs.data=true` 到 `Done (24.364s)`，`P0=0 P1=0 P2=0`。
 - **最新客户端基线（2026-12-17 16:06）**：`run-mixed/screenshots/2026-12-17_16.06.18.png`，离屏启动进入标题界面并正常退出（exit 0）；`./pdt issues --log run-mixed/logs/latest.log --min P1` 输出 `P0=0 P1=0 P2=0 (issues=0)`；日志无 `Failed to create shader`、无 `Invalid path ''`。
 - 仍待处理项：外网版本检查超时（偶发，非启动阻断）；Xaero 在线版本检查在部分运行中出现 `BadPaddingException`（外部网络响应/解密问题，未计入 P1）；§5 的 railways `getValidBlocks` NPE、Ponder `registerTags` ISE、CCA `ComponentKey`、空 `IllegalStateException`、Aether `TitleScreen.logoRenderer`、OPAC/chunkProtection NPE 等数据包/专项实例复验项。
