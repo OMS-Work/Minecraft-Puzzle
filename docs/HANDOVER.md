@@ -3,7 +3,7 @@
 # Minecraft Puzzle 交接文档
 
 > ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍是早期开发版本，功能不完整、已知问题很多，**请勿用于日常游玩**。
-> 本文档更新于 2026-12-15 20:05（Round 22 进行中），记录现状、最近改动、未决问题、调试手段与踩坑，供后续开发者无缝接手。
+> 本文档最初更新于 2026-12-15 20:05（Round 22 进行中），后续进展见 §10（客户端离屏）与 §11（2026-12-17 PDT 通用化）；记录现状、最近改动、未决问题、调试手段与踩坑，供后续开发者无缝接手。
 
 ## 0. 一句话现状
 
@@ -61,6 +61,9 @@
       ./build.sh'
   ```
   `PUZZLE_VERSION_JSON` 仅在 meta 下存在多个版本时需要（不指定时按 artifact 取最高版本，可能命中过新的库）。
+  当前 Windows 开发机（2026-12-17 实测）：`PUZZLE_JAVA_HOME=/d/dev/Runtime/Lang/Java/Temurin/21`、
+  `PUZZLE_META="/d/MC/plain craft launcher 2/3_XG_PCL_long"`、Go 在 `D:\dev\Runtime\Lang\Go\bin`；
+  不确定环境先跑 `./pdt doctor`（JSON 用 `--json`），会逐项检查 JDK 21/Go/Python/bash/git/游戏 jar/日志发现。
   缺少去混淆 jar 时用（参数与 `./puzzle` 一致，只会准备并缓存，不启动游戏）：
   ```
   ./puzzle --target server --game-dir run-test --version-json "<版本 json>" --client-jar "<client jar>" \
@@ -166,10 +169,11 @@
 ## 9. 交接检查清单
 
 - [ ] 阅读 §5，确认当前最高阻塞仍是 Create 序列装配空 ingredient（或已被后续提交解决）。
-- [ ] `JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home ./build.sh` EXIT=0。
+- [ ] `JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home ./build.sh` EXIT=0；Windows 用 §2 的 `PUZZLE_JAVA_HOME`，并先跑 `./pdt doctor` 确认环境。
 - [ ] devkit 串行复跑：无数据包基线 + `-Dpuzzle.packs.data=true`，记录 listener/subscriber 失败数量与 place/世界加载结果。
 - [ ] `git status` 干净；`docs/HANDOVER.md`、shim、compat、Logo/README 均已随提交推送。
-- [ ] 接手者知晓：网络/推送状态以 `git status -sb` 和远端为准；matrix 语料不在库中、PDT 可直接扫描现有日志且 `check.sh` 已接入 `pdt audit` 与 `pdt issues --fail-on P0` 门禁；devkit 并发禁忌；`-Dpuzzle.packs.data=true` 的作用；禁止修改 mod jar。
+- [ ] 接手者知晓：网络/推送状态以 `git status -sb` 和远端为准；matrix 语料不在库中、PDT 可直接扫描现有日志（多类型日志/详细 detail）且 `check.sh` 已接入 `pdt audit` 与最新日志 `pdt issues --fail-on P0` 门禁；devkit 并发禁忌；`-Dpuzzle.packs.data=true` 的作用；禁止修改 mod jar。
+- [ ] 当前 Windows 已知环境问题：`tools/reference_check.py` 使用 `os.setsid`/`killpg`，在 Windows 上会在 RIR 启动阶段 `AttributeError`，`./check.sh` 会通过 build/audit/PDT 门禁后在 RIR 处退出 1；需要修 `reference_check.py` 的跨平台进程组处理（`creationflags=CREATE_NEW_PROCESS_GROUP` / `taskkill` 等）或先在 Linux/macOS 跑 RIR。
 
 ## 10. 2026-12-16 客户端离屏冒烟更新
 
@@ -177,3 +181,28 @@
 - 本轮新增兼容：`AccessWidener` 去重与 `extendable/mutable` 语义补全；`ModelRotationCompat`（新版 rotation 格式 + 任意单轴角度）；`ReloadListenerContextCompat` + `ContextAwareReloadListener`；`ModelProperty` / `ModelData` / `SimpleModelState` / `ConcatenatedListView`。
 - 基线：服务端 mixed11 `Done (34.544s)`、`P0=0 P1=0 P2=169`、`./pdt audit` problems 0；客户端 `puzzle-client9.log` 离屏启动到标题界面并截图。
 - 下一步：先查 Veil 自定义注册表与 `veil:camera` buffer 缺失，再处理 `ItemBlockRenderTypes.setRenderLayer`、`KeyMapping` 构造器、HBM `RenderStateShard` 访问、Aero `FluidType` 强转等客户端事件异常。
+
+## 11. 2026-12-17 PDT 通用化与最新基线
+
+> 相关提交：`056c140`（客户端兼容收尾）、`d88e56a`（PDT 问题聚合与门禁）、`09f15a8`（PDT 项目级通用化），均已推送 `SodiumMC/Minecraft-Puzzle` `main`。
+
+- **PDT 升级到 1.1.0**（统一入口仍为 `./pdt`，Go 源码 `tools/pdt-go/`，详见 `docs/PDT.md`）：
+  - `pdt doctor [--json]`：Puzzle 开发环境预检——仓库入口、Go/gofmt、JDK 21/javac（兼容 Git Bash 的 `/d/...` 路径）、Python 3、bash/git、build/puzzle.jar+plus-shim.jar、mojmap jar、vendored libs、run 目录、日志发现；每项给出 PASS/WARN/FAIL、版本/路径和修复 hint。当前 Windows 用 `PUZZLE_JAVA_HOME=/d/dev/Runtime/Lang/Java/Temurin/21` 实测 12 项 PASS；不设置时能指出默认 Java 17 不满足要求。
+  - `pdt issues`：自动识别日志类型并输出详细定位——
+    - Minecraft 服务端/客户端日志（原有 P0/P1/P2 规则保留，新增 `detail` 与 `first_seen` 列、side/mod 归属）；
+    - Minecraft crash report：P0 `CrashReport`，带 Description + 异常 + 首个 `at` 栈帧，另抓 Mixin apply failed；
+    - Java 异常/堆栈：P1 `JavaException`，带顶层栈帧，`NoClassDefFoundError` 等仍归 P0 `LinkageError` 并带栈帧；
+    - javac 错误：P0 `CompileError`，消息含 `文件:行`，detail 带源码/symbol/location；Go 编译/vet：P0 `GoCompileError`，带 `文件:行:列`；
+    - Python traceback：P1 `PythonTraceback`，消息为异常行，detail 带最后 `File ..., line N, in fn`（已用于定位 `reference_check.py` 的 `os.setsid` 问题）；
+    - shell 报错：P1 `ShellError`，带 `file: line N`；
+    - `--log -` 读 stdin；`--fail-on` 按全部检测结果判断（不受 `--min` 影响）；显式 `--log/--dir` 不存在或目录无日志时直接报错，不再静默回退；自动发现新增 `matrix/packs/*/crash-reports/*.txt`、`run-*/crash-reports/*.txt`、`build/*.log`。
+    - 当前实跑 `run-mixed/logs/latest.log`：`P0=0 P1=3 P2=194 (66 unique)`；P1 为 2 条 `Invalid path''` 噪音和 1 条 Veil `necromancer/skinned_mesh` shader 编译错误。
+  - `pdt audit [--json]`：除原有 compat 检查（重复注册/无源/未引用，均带 `文件:行`）外，新增 Go `gofmt`/`go vet`、shell `bash -n`、Python `ast.parse`、脚本失效 `tools/...` 引用检查（已修 `tools/package.py` 中 `tools/pdt.py`）；输出 `matrix/audit.{md,json}`。当前实测 `problems: 0`（235 个文件）。
+  - `pdt missing [--prefix ...] [--game-jar ...] [--json]`：默认前缀扩为 NeoForge/Forge/Architectury/ComputerCraft/Fabric API/Sponge；输出 jar/class 扫描统计与不可读 jar 告警；矩阵目录缺失回退 `run-mixed/mods`。当前 44 jar / 16850 class，默认前缀下 681 个缺失 API 类。
+  - `pdt matrix --mods DIR --game-dir DIR`：`--mods` 对具体 loader 均生效；启动前用 zip 校验 jar，坏 jar 列出文件名+原因并计入结果 `invalid_jars`；结果带 `log` 路径；修复只打印一条失败项的 bug。
+  - `pdt pick`：跨平台自动发现 Modrinth/Prism/MultiMC/CurseForge/`.minecraft` 模组池，支持 `PUZZLE_MOD_POOLS`、`--pool`、`--platform`，输出 scanned/candidates/skipped 统计与明确报错。
+  - `pdt status [--json]`：汇总双端矩阵、问题唯一条数与 P0/P1/P2 事件、最近 audit、缺失 API 数、发布包大小、最新日志路径与时间。
+  - `pdt package`：Go PDT 二进制构建失败改为致命错误并带路径；`check.sh` 的 PDT 门禁只跑最新日志（`matrix/packs/*/{server,client}.log`、`run-*/logs/latest.log`、`logs/latest.log` 中 mtime 最新者），避免旧 `run-test` 基线误伤。
+- **最新客户端基线**：`puzzle-client19.log` 离屏启动进入标题界面（`run-mixed/screenshots/2026-12-17_12.08.27.png`），`event listener failed` 0 条、`must have an associated BlockItem` 0 条、9 个 shader 注册。
+- **验证记录（2026-12-17）**：`go build`/`go vet` 通过；`./pdt audit` 0 problems；`./pdt doctor`（带 Temurin 21）全 PASS；`./pdt issues` 对 Minecraft 日志与合成的编译错误/Python traceback/crash report/Java 异常日志均正确分类并带定位；`./pdt missing --json`、`./pdt status --json`、`./pdt pick --pool run-mixed`、坏 jar 的 `./pdt matrix` 校验均通过。
+- **未决环境问题**：`tools/reference_check.py` 在 Windows 上仍因 `os.setsid` 失败，导致完整 `./check.sh` 在 RIR 阶段退出 1（build/audit/PDT 门禁在此之前均通过）；这是 Windows 跨平台兼容待修项，不属于 PDT。
