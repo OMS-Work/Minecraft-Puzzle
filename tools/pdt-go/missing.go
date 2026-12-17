@@ -5,6 +5,7 @@ import (
 	"archive/zip"
 	"encoding/binary"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -151,10 +152,33 @@ func cmdMissing(argv []string) int {
 	if !filepath.IsAbs(modsDir) {
 		modsDir = filepath.Join(root, modsDir)
 	}
+	modsExplicit := false
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "mods" {
+			modsExplicit = true
+		}
+	})
+	if info, err := os.Stat(modsDir); err != nil || !info.IsDir() {
+		if !modsExplicit {
+			fallback := filepath.Join(root, "run-mixed", "mods")
+			if fi, ferr := os.Stat(fallback); ferr == nil && fi.IsDir() {
+				modsDir = fallback
+			} else {
+				fmt.Fprintf(os.Stderr, "pdt missing: mods directory not found: %s (pass --mods <dir>)\n", modsDir)
+				return 1
+			}
+		} else {
+			fmt.Fprintf(os.Stderr, "pdt missing: mods directory not found: %s\n", modsDir)
+			return 1
+		}
+	}
 	have := providedClasses(*gameJar)
 	missing := map[string]map[string]struct{}{}
 	err := filepath.Walk(modsDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info == nil || info.IsDir() || !strings.HasSuffix(strings.ToLower(path), ".jar") {
+		if err != nil {
+			return err
+		}
+		if info == nil || info.IsDir() || !strings.HasSuffix(strings.ToLower(path), ".jar") {
 			return nil
 		}
 		zr, err := zip.OpenReader(path)

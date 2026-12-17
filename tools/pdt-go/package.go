@@ -35,9 +35,14 @@ func cmdStatus(argv []string) int {
 		var rep IssueReport
 		if json.Unmarshal(data, &rep) == nil {
 			issueCount = len(rep.Issues)
+			fmt.Printf("issues: %d unique, events: P0=%d P1=%d P2=%d (logs=%d)\n", issueCount,
+				rep.Counts["P0"], rep.Counts["P1"], rep.Counts["P2"], len(rep.Logs))
+		} else {
+			fmt.Printf("issues: %d\n", issueCount)
 		}
+	} else {
+		fmt.Printf("issues: %d\n", issueCount)
 	}
-	fmt.Printf("issues: %d\n", issueCount)
 	archive := filepath.Join(root, "dist", fmt.Sprintf("Puzzle-%s.zip", packageVersion))
 	if fileExists(archive) {
 		fmt.Printf("package: yes (%s)\n", filepath.Base(archive))

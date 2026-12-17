@@ -49,7 +49,68 @@ var (
 	reCause      = regexp.MustCompile(`Caused by:\s*(.+)`)
 	reDigits     = regexp.MustCompile(`\d+`)
 	reSpaces     = regexp.MustCompile(`\s+`)
+	reBlockstate = regexp.MustCompile(`Exception loading blockstate definition: '([^']+)'(.*)`)
+	reMissingTex = regexp.MustCompile(`Missing textures in model ([^#\s:]+):([^#\s]+)#?([^\s:]*)`)
+	reShaderID   = regexp.MustCompile(`(?i)(?:shader|program)\s+['"]?([a-z0-9_.-]+:[a-z0-9_./-]+)`)
+	reNamespace  = regexp.MustCompile(`\b([a-z0-9_.-]+):[a-z0-9_./-]+`)
+	reParticle   = regexp.MustCompile(`Missing particle sprites:\s*([a-z0-9_.-]+):`)
+	reModelLoad  = regexp.MustCompile(`Unable to load model:\s*'([^']+)'`)
 )
+
+// knownNamespace reports whether a resource namespace is a loader/vanilla scope rather than a mod id.
+func modFromNamespace(ns string) string {
+	ns = strings.ToLower(strings.TrimSpace(ns))
+	switch ns {
+	case "", "minecraft", "neoforge", "forge", "fabric", "fabricloader", "puzzle", "java", "jdk", "gl",
+		"http", "https", "file", "jar", "class", "sun", "javax":
+		return ""
+	}
+	return ns
+}
+
+// inferMod extracts the most likely mod id from a log line or message.
+func inferMod(line string) string {
+	if m := reModFail.FindStringSubmatch(line); m != nil {
+		return m[1]
+	}
+	if m := reModFailAlt.FindStringSubmatch(line); m != nil {
+		return m[1]
+	}
+	if m := reShaderID.FindStringSubmatch(line); m != nil {
+		return modFromNamespace(strings.SplitN(m[1], ":", 2)[0])
+	}
+	if m := reBlockstate.FindStringSubmatch(line); m != nil {
+		if idx := strings.Index(m[1], ":"); idx > 0 {
+			return modFromNamespace(m[1][:idx])
+		}
+	}
+	if m := reMissingTex.FindStringSubmatch(line); m != nil {
+		return modFromNamespace(m[1])
+	}
+	if m := reParticle.FindStringSubmatch(line); m != nil {
+		return modFromNamespace(m[1])
+	}
+	if m := reModelLoad.FindStringSubmatch(line); m != nil {
+		if idx := strings.Index(m[1], ":"); idx > 0 {
+			return modFromNamespace(m[1][:idx])
+		}
+	}
+	// Prefer namespaced ids that appear in quotes or after common markers, so timestamps and URLs
+	// do not get mistaken for mod ids.
+	for _, marker := range []string{"'", "\"", "for ", "model ", "shader ", "blockstate ", "texture ", "resource "} {
+		idx := strings.Index(line, marker)
+		if idx < 0 {
+			continue
+		}
+		rest := line[idx+len(marker):]
+		if m := reNamespace.FindStringSubmatch(rest); m != nil {
+			if mod := modFromNamespace(m[1]); mod != "" {
+				return mod
+			}
+		}
+	}
+	return ""
+}
 
 func levelOf(line string) string {
 	if m := reLogLevel.FindStringSubmatch(line); m != nil {
@@ -141,8 +202,12 @@ func inferSide(path, content string) string {
 	if strings.Contains(base, "server") {
 		return "server"
 	}
-	if strings.Contains(content, "target=CLIENT") {
+	if strings.Contains(content, "target=CLIENT") || strings.Contains(content, "Render thread") ||
+		strings.Contains(content, "Sound engine started") || strings.Contains(content, "GLFW") {
 		return "client"
+	}
+	if strings.Contains(content, "target=SERVER") || strings.Contains(content, "Dedicated server") {
+		return "server"
 	}
 	return "server"
 }
@@ -154,8 +219,11 @@ func cmdIssues(argv []string) int {
 	fs.Var(&logs, "log", "log file to analyze (repeatable)")
 	fs.Var(&dirs, "dir", "run directory (reads logs/latest.log) or log directory (repeatable)")
 	minLevel := fs.String("min", "P2", "minimum level to report: P0, P1, P2")
+	failOn := fs.String("fail-on", "none", "return non-zero when this level or higher has issues: P0, P1, P2, none")
 	outDir := fs.String("out", filepath.Join(root, "matrix"), "output directory for issues.json/issues.md")
 	quiet := fs.Bool("quiet", false, "only print summary")
+	asJSON := fs.Bool("json", false, "print JSON report to stdout")
+	asMD := fs.Bool("md", false, "print Markdown report to stdout (default)")
 	noWrite := fs.Bool("no-write", false, "do not write issues.json/issues.md")
 	if err := fs.Parse(argv); err != nil {
 		return 2
@@ -174,6 +242,14 @@ func cmdIssues(argv []string) int {
 	if minRank < 0 {
 		fmt.Fprintf(os.Stderr, "pdt issues: invalid --min %q (use P0/P1/P2)\n", *minLevel)
 		return 2
+	}
+	failRank := -1
+	if strings.ToLower(strings.TrimSpace(*failOn)) != "none" {
+		failRank = levelRank(*failOn)
+		if failRank < 0 {
+			fmt.Fprintf(os.Stderr, "pdt issues: invalid --fail-on %q (use P0/P1/P2/none)\n", *failOn)
+			return 2
+		}
 	}
 
 	rep := IssueReport{GeneratedAt: time.Now().Format(time.RFC3339), Counts: map[string]int{"P0": 0, "P1": 0, "P2": 0}}
@@ -237,8 +313,18 @@ func cmdIssues(argv []string) int {
 	if *quiet {
 		fmt.Printf("P0=%d P1=%d P2=%d (issues=%d, logs=%d)\n",
 			rep.Counts["P0"], rep.Counts["P1"], rep.Counts["P2"], len(rep.Issues), len(rep.Logs))
-	} else {
+	} else if *asJSON {
+		jb, _ := json.MarshalIndent(rep, "", "  ")
+		fmt.Println(string(jb))
+	} else if *asMD || !*asJSON {
 		fmt.Print(renderIssueMarkdown(rep))
+	}
+	if failRank >= 0 {
+		for _, lvl := range []string{"P0", "P1", "P2"} {
+			if levelRank(lvl) <= failRank && rep.Counts[lvl] > 0 {
+				return 1
+			}
+		}
 	}
 	return 0
 }
@@ -388,6 +474,26 @@ func analyzeLines(a *analyzer, lines []string, file, side string) {
 				clean, file, i+1)
 			continue
 		}
+		// P1: shader creation / compilation errors
+		if strings.Contains(lower, "failed to create shader") ||
+			(strings.Contains(lower, "failed to compile") && strings.Contains(lower, "shader")) {
+			mod := inferMod(line)
+			shader := ""
+			if m := reShaderID.FindStringSubmatch(line); m != nil {
+				shader = m[1]
+			}
+			msg := normalizeMsg(clean)
+			if shader != "" {
+				msg = "Failed to create shader " + shader
+				if strings.Contains(lower, "vertex") {
+					msg += ": Failed to compile vertex shader"
+				} else if strings.Contains(lower, "fragment") {
+					msg += ": Failed to compile fragment shader"
+				}
+			}
+			a.add(issueKey{"P1", "ShaderError", side, mod, msg}, clean, file, i+1)
+			continue
+		}
 		// P1: tag validation warnings
 		if strings.Contains(line, "Not all defined tags for registry") {
 			msg := clean
@@ -397,17 +503,68 @@ func analyzeLines(a *analyzer, lines []string, file, side string) {
 			a.add(issueKey{"P1", "MissingTags", side, "", normalizeMsg(msg)}, clean, file, i+1)
 			continue
 		}
+		// P2: blockstate / model / texture warnings (aggregate by resource, not per variant)
+		if m := reBlockstate.FindStringSubmatch(line); m != nil {
+			res := m[1]
+			rest := m[2]
+			msg := normalizeMsg(clean)
+			if strings.Contains(rest, "missing model for variant") {
+				msg = "Exception loading blockstate definition: " + res + " (missing model for variant)"
+			} else if idx := strings.Index(rest, "Unknown blockstate property: '"); idx >= 0 {
+				prop := rest[idx+len("Unknown blockstate property: '"):]
+				if end := strings.Index(prop, "'"); end >= 0 {
+					prop = prop[:end]
+				}
+				msg = "Exception loading blockstate definition: " + res + " (Unknown blockstate property: " + prop + ")"
+			}
+			a.add(issueKey{"P2", "ModelWarning", side, inferMod(line), normalizeMsg(msg)}, clean, file, i+1)
+			continue
+		}
+		if strings.Contains(line, "Missing textures in model") {
+			mod := inferMod(line)
+			msg := normalizeMsg(clean)
+			if m := reMissingTex.FindStringSubmatch(line); m != nil {
+				mod = modFromNamespace(m[1])
+				msg = "Missing textures in model " + m[1] + ":" + m[2]
+			}
+			a.add(issueKey{"P2", "ModelWarning", side, mod, normalizeMsg(msg)}, clean, file, i+1)
+			continue
+		}
+		if strings.Contains(line, "Missing particle sprites:") {
+			mod := inferMod(line)
+			msg := "Missing particle sprites"
+			if mod != "" {
+				msg += ": " + mod
+			}
+			a.add(issueKey{"P2", "ModelWarning", side, mod, msg}, clean, file, i+1)
+			continue
+		}
+		if m := reModelLoad.FindStringSubmatch(line); m != nil {
+			mod := inferMod(line)
+			a.add(issueKey{"P2", "ModelWarning", side, mod, "Unable to load model: " + m[1]}, clean, file, i+1)
+			continue
+		}
+		// P2: missing vanilla translations/assets from an incomplete local asset index
+		if strings.Contains(line, "Failed to load translations") {
+			sample := clean
+			if cause := lookAheadCause(lines, i, 8); cause != "" {
+				sample += " | Caused by: " + cause
+			}
+			a.add(issueKey{"P2", "TranslationWarning", side, "", normalizeMsg(clean)}, sample, file, i+1)
+			continue
+		}
 		// P1: data pack / recipe / registry parse failures
 		if strings.Contains(lower, "couldn't parse") || strings.Contains(lower, "couldn't load") ||
-			strings.Contains(lower, "failed to parse") || strings.Contains(lower, "failed to load") ||
-			strings.Contains(lower, "unknown registry key") || strings.Contains(lower, "couldn't decode") ||
-			strings.Contains(lower, "error loading") || strings.Contains(lower, "parse error") {
-			a.add(issueKey{"P1", "DataPackParse", side, "", normalizeMsg(clean)}, clean, file, i+1)
+			strings.Contains(lower, "failed to parse") || strings.Contains(lower, "unknown registry key") ||
+			strings.Contains(lower, "couldn't decode") || strings.Contains(lower, "error loading") ||
+			strings.Contains(lower, "parse error") ||
+			((lvl == "ERROR" || lvl == "FATAL") && strings.Contains(lower, "failed to load")) {
+			a.add(issueKey{"P1", "DataPackParse", side, inferMod(line), normalizeMsg(clean)}, clean, file, i+1)
 			continue
 		}
 		// P1: remaining ERROR lines
 		if lvl == "ERROR" || lvl == "FATAL" {
-			a.add(issueKey{"P1", "Error", side, "", normalizeMsg(clean)}, clean, file, i+1)
+			a.add(issueKey{"P1", "Error", side, inferMod(line), normalizeMsg(clean)}, clean, file, i+1)
 			continue
 		}
 
@@ -442,7 +599,7 @@ func analyzeLines(a *analyzer, lines []string, file, side string) {
 				strings.Contains(lower, "failed to request yggdrasil") || strings.Contains(lower, "sslhandshake") {
 				cat = "ExternalNetwork"
 			}
-			a.add(issueKey{"P2", cat, side, "", normalizeMsg(clean)}, clean, file, i+1)
+			a.add(issueKey{"P2", cat, side, inferMod(line), normalizeMsg(clean)}, clean, file, i+1)
 			continue
 		}
 		// P2: loader warnings
@@ -450,8 +607,10 @@ func analyzeLines(a *analyzer, lines []string, file, side string) {
 			msg := normalizeMsg(clean)
 			if strings.Contains(clean, "access widener not applied yet:") {
 				msg = "warning: access widener not applied yet: <file>"
+			} else {
+				msg = reDigits.ReplaceAllString(msg, "<n>")
 			}
-			a.add(issueKey{"P2", "LoaderWarning", side, "", msg}, clean, file, i+1)
+			a.add(issueKey{"P2", "LoaderWarning", side, inferMod(clean), msg}, clean, file, i+1)
 			continue
 		}
 	}

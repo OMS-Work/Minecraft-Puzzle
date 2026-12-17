@@ -21,7 +21,7 @@ RIR 参考镜像：11/11 PASS；`./pdt audit`：problems 0
 
 ## 近期已完成
 
-- **PDT Go 重写**：`tools/pdt-go/` 单二进制替代 Python 脚本，`./pdt issues` 支持服务端/客户端日志的 P0/P1/P2 分类、聚合与 `--log` / `--dir` / `--min` / `--out` 输出，并保留 `./pdt audit` 检查。
+- **PDT Go 重写**：`tools/pdt-go/` 单二进制替代 Python 脚本，`./pdt issues` 支持服务端/客户端日志的 P0/P1/P2 分类、按 side/mod/资源聚合、`--log` / `--dir` / `--min` / `--out` / `--json` / `--md` / `--fail-on`，`status` 输出 P0/P1/P2 统计，`missing` / `matrix` 支持直接复用 `run-mixed`，`check.sh` 已接入 `pdt audit` 与 `pdt issues --fail-on P0` 门禁。
 - **混合包服务端兼容**：DataFixer 缺失 choice 日志静默、缺失标签警告降级、`ExtendPoiTypesEvent` 合并 POI 状态、Fabric `ServerEntityWorldChangeEvents` 派发、`SimplePreparableReloadListener` 挂载 `ContextAwareReloadListener`。
 - **Access Widener**：修复无条件“未应用”误报与重复注册，补全 `extendable` / `mutable` 隐含 accessible 语义。
 - **客户端离屏与初始化链**：新增 `-Dpuzzle.offscreen=true` 隐藏窗口模式；`ClientInit` 改在 `Minecraft.<init>` 初始资源重载前执行，修复客户端入口点/渲染器事件/SpriteSources 不触发；客户端主类兼容 Fabric/NeoForge 版本 JSON。

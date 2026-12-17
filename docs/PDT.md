@@ -12,12 +12,12 @@
 | 命令 | 作用 |
 |---|---|
 | `./pdt pick --limit 15 --copy` | 从本机 Modrinth 等外部池按 1.21.1 元数据抽选模组，去掉矩阵已有 id，可复制进 `matrix/mods/<platform>/` |
-| `./pdt matrix [--client] [--timeout 300]` | 跑 mixed 加载矩阵（服务端/客户端），结果写 `matrix/pack-*.json` |
-| `./pdt issues [--log FILE] [--dir DIR] [--min P0\|P1\|P2]` | 扫描完整服务端/客户端日志，聚合归类 P0/P1/P2 问题并写 `matrix/issues.json` 与 `matrix/issues.md` |
-| `./pdt missing [--mods DIR] [--game-jar JAR] [--limit N]` | 扫描模组常量池，列出 Puzzle/游戏 jar 缺失的 API 类 |
+| `./pdt matrix [--client] [--timeout 300] [--loader mixed\|all\|fabric\|neoforge\|forge] [--mods DIR] [--game-dir DIR]` | 跑加载矩阵（服务端/客户端），结果写 `matrix/pack-*.json`；无 jar 时非零退出，可用 `--mods run-mixed/mods --game-dir run-mixed` 直接复用现有整合包 |
+| `./pdt issues [--log FILE] [--dir DIR] [--min P0\|P1\|P2] [--out DIR] [--json] [--md] [--fail-on none\|P0\|P1\|P2] [--quiet]` | 扫描完整服务端/客户端日志，按侧/模组/类型聚合 P0/P1/P2 并写 `matrix/issues.json` 与 `matrix/issues.md`；`--fail-on` 用于脚本门禁 |
+| `./pdt missing [--mods DIR] [--game-jar JAR] [--limit N]` | 扫描模组常量池，列出 Puzzle/游戏 jar 缺失的 API 类；默认在 `matrix/mods` 不存在时回退 `run-mixed/mods`，目录缺失会报错 |
 | `./pdt package` | 生成 `dist/Puzzle-<version>/` 与 zip（带 Go 二进制与内容校验） |
-| `./pdt audit` | 代码体检：Go gofmt、compat 补丁重复注册、未引用 compat 类、注册类缺源、未使用 import |
-| `./pdt status` | 汇总双端矩阵结果、问题数量、发布包状态 |
+| `./pdt audit` | 代码体检：Go gofmt / go vet、compat 补丁重复注册、未引用 compat 类、注册类缺源、未使用 import |
+| `./pdt status` | 汇总双端矩阵结果、问题唯一条数与 P0/P1/P2 事件数、发布包状态 |
 
 ## `issues` 检查范围
 
@@ -26,18 +26,25 @@
 - **P0**：模组初始化失败、事件监听/订阅失败（带 `Caused by`）、枚举扩展失败、类链接错误
   （`NoClassDefFoundError` / `NoSuchMethodError` / `NoSuchFieldError` / `LinkageError`）、
   注册失败。
-- **P1**：DataFixer 缺失（按 `<entity>` 聚合）、标签缺失警告、数据包/配方/注册表解析失败、
-  其它 ERROR。
+- **P1**：DataFixer 缺失（按 `<entity>` 聚合）、着色器编译/创建失败（按 shader namespace 归属模组）、
+  标签缺失警告、数据包/配方/注册表解析失败、其它 ERROR。
 - **P2**：`Can't keep up!` 卡顿（保留实际落后 ms/ticks）、启动耗时（`Done (...)`、
-  `Dedicated server took ...`）、Mixin / Loader 警告（AW 未应用按模板聚合）、外部网络失败、
+  `Dedicated server took ...`）、blockstate/model 变体缺失与缺失贴图（按资源/base model 聚合并带 mod）、
+  Mixin / Loader 警告（AW 未应用按模板、数量归一）、缺失翻译等本地资源 WARN、外部网络失败、
   其它 WARN。
+
+问题条目包含 `side`（client/server，从文件名或日志内容推断）、`mod`（从命名空间/资源 ID 提取）、
+`category`、`message` 聚合键、`count`、`samples`、`files`、`first_seen`。`--fail-on P0` 等在存在
+对应级别时返回非零，可直接接入 CI / `check.sh`。
 
 示例：
 
 ```bash
 ./pdt issues --log "C:\Users\Administrator\AppData\Local\Temp\puzzle-mixed6.log" --min P2
 ./pdt issues --dir run-mixed
-./pdt issues --min P0 --quiet
+./pdt issues --log run-mixed/logs/latest.log --json --no-write
+./pdt issues --fail-on P0 --quiet
+./pdt matrix --mods run-mixed/mods --game-dir run-mixed --timeout 300
 ```
 
 未指定 `--log` / `--dir` 时自动扫描 `matrix/packs/*/{server,client}.log`、
@@ -75,7 +82,7 @@ PDT 启动的客户端会设置 `PUZZLE_DEV=1`，加载器据此在启动前把 
 
 ### `./pdt missing`
 
-扫描 `matrix/mods` 中所有 class 的常量池，列出被引用但 Puzzle/游戏 jar 未提供的
+扫描 `matrix/mods`（不存在时回退 `run-mixed/mods`，显式 `--mods` 缺失则报错）中所有 class 的常量池，列出被引用但 Puzzle/游戏 jar 未提供的
 NeoForge / Forge / Architectury / ComputerCraft API 类，输出：
 
 - `matrix/missing-apis.md`：按引用它的模组数量排序的清单；

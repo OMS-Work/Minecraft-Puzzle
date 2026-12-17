@@ -41,6 +41,8 @@ func cmdMatrix(argv []string) int {
 	loader := fs.String("loader", "mixed", "mixed, all, fabric, neoforge or forge")
 	limit := fs.Int("limit", 0, "limit jars per loader (mixed: per source)")
 	exclude := fs.String("exclude", "", "comma-separated jar name substrings to exclude")
+	modsOverride := fs.String("mods", "", "explicit mods directory (e.g. run-mixed/mods); runs this pack directly")
+	gameDirOverride := fs.String("game-dir", "", "reuse an existing game dir (e.g. run-mixed) instead of matrix/packs/<name>/game")
 	if err := fs.Parse(argv); err != nil {
 		return 2
 	}
@@ -62,7 +64,33 @@ func cmdMatrix(argv []string) int {
 			source string
 			path   string
 		}
-		if ld == "mixed" {
+		if ld == "mixed" && *modsOverride != "" {
+			dir := *modsOverride
+			if !filepath.IsAbs(dir) {
+				dir = filepath.Join(root, dir)
+			}
+			entries, err := os.ReadDir(dir)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "pdt matrix: read --mods %s: %v\n", dir, err)
+				return 1
+			}
+			var names []string
+			for _, e := range entries {
+				if !e.IsDir() && strings.HasSuffix(strings.ToLower(e.Name()), ".jar") {
+					names = append(names, e.Name())
+				}
+			}
+			sort.Strings(names)
+			if *limit > 0 && len(names) > *limit {
+				names = names[:*limit]
+			}
+			for _, n := range names {
+				jars = append(jars, struct {
+					source string
+					path   string
+				}{"", filepath.Join(dir, n)})
+			}
+		} else if ld == "mixed" {
 			for _, src := range []string{"fabric", "neoforge", "forge"} {
 				dir := filepath.Join(matrixDir, "mods", src)
 				entries, _ := os.ReadDir(dir)
@@ -104,6 +132,12 @@ func cmdMatrix(argv []string) int {
 			}
 		}
 		if len(jars) == 0 {
+			if ld == "mixed" && *modsOverride == "" {
+				fmt.Fprintf(os.Stderr, "pdt matrix: no jars found in %s; pass --mods run-mixed/mods (or populate matrix/mods)\n",
+					filepath.Join(matrixDir, "mods"))
+			} else {
+				fmt.Fprintf(os.Stderr, "pdt matrix: no mod jars selected for %s\n", ld)
+			}
 			continue
 		}
 		// Quarantine / exclude filters.
@@ -143,13 +177,14 @@ func cmdMatrix(argv []string) int {
 			jars = filtered
 		}
 		if len(jars) == 0 {
+			fmt.Fprintf(os.Stderr, "pdt matrix: all jars for %s were excluded\n", ld)
 			continue
 		}
 		packName := ld
 		if ld == "mixed" {
 			packName = "mixed"
 		}
-		res := runPackTrial(packName, jars, *client, *timeout)
+		res := runPackTrial(packName, jars, *client, *timeout, *modsOverride, *gameDirOverride)
 		results[packName] = res
 		fmt.Printf("[pack:%s] booted=%v loaded=%d failed=%d (%.1fs)\n",
 			packName, res.Booted, res.Loaded, res.Failed, res.Seconds)
@@ -161,6 +196,10 @@ func cmdMatrix(argv []string) int {
 		}
 	}
 
+	if len(results) == 0 {
+		fmt.Fprintln(os.Stderr, "pdt matrix: nothing ran (no mod jars available)")
+		return 1
+	}
 	outName := "pack-server.json"
 	if *client {
 		outName = "pack-client.json"
@@ -197,28 +236,45 @@ func splitLowerCSV(s string) []string {
 func runPackTrial(packName string, jars []struct {
 	source string
 	path   string
-}, client bool, timeoutSec int) packResult {
+}, client bool, timeoutSec int, modsOverride, gameDirOverride string) packResult {
 	matrixDir := filepath.Join(root, "matrix")
 	packDir := filepath.Join(matrixDir, "packs", packName)
 	gameDir := filepath.Join(packDir, "game")
 	packMods := filepath.Join(packDir, "mods")
-	_ = os.MkdirAll(gameDir, 0o755)
-	_ = os.RemoveAll(packMods)
-	_ = os.MkdirAll(packMods, 0o755)
-	for _, j := range jars {
-		name := filepath.Base(j.path)
-		if packName == "mixed" {
-			name = j.source + "-" + name
+	if gameDirOverride != "" {
+		gameDir = gameDirOverride
+		if !filepath.IsAbs(gameDir) {
+			gameDir = filepath.Join(root, gameDir)
 		}
-		dst := filepath.Join(packMods, name)
-		abs, _ := filepath.Abs(j.path)
-		if err := os.Symlink(abs, dst); err != nil {
-			// Windows without symlink privilege: fall back to copying.
-			_ = copyFile(abs, dst, false)
+		_ = os.MkdirAll(packDir, 0o755)
+		_ = os.MkdirAll(gameDir, 0o755)
+	} else {
+		_ = os.MkdirAll(gameDir, 0o755)
+		ensureServerProperties(gameDir)
+		_ = os.RemoveAll(filepath.Join(gameDir, "world"))
+	}
+	if modsOverride != "" {
+		packMods = modsOverride
+		if !filepath.IsAbs(packMods) {
+			packMods = filepath.Join(root, packMods)
+		}
+		_ = os.MkdirAll(packDir, 0o755)
+	} else {
+		_ = os.RemoveAll(packMods)
+		_ = os.MkdirAll(packMods, 0o755)
+		for _, j := range jars {
+			name := filepath.Base(j.path)
+			if packName == "mixed" {
+				name = j.source + "-" + name
+			}
+			dst := filepath.Join(packMods, name)
+			abs, _ := filepath.Abs(j.path)
+			if err := os.Symlink(abs, dst); err != nil {
+				// Windows without symlink privilege: fall back to copying.
+				_ = copyFile(abs, dst, false)
+			}
 		}
 	}
-	ensureServerProperties(gameDir)
-	_ = os.RemoveAll(filepath.Join(gameDir, "world"))
 	logName := "server.log"
 	if client {
 		logName = "client.log"

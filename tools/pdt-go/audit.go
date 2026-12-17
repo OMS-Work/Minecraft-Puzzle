@@ -166,6 +166,30 @@ func runAudit() auditResult {
 		}
 	}
 
+	// 6. go vet check for Go PDT sources if go is available.
+	if goBin, err := exec.LookPath("go"); err == nil {
+		pdtDir := filepath.Join(root, "tools", "pdt-go")
+		if dirExists(pdtDir) {
+			cmd := exec.Command(goBin, "vet", "./...")
+			cmd.Dir = pdtDir
+			if out, err := cmd.CombinedOutput(); err != nil {
+				lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+				for i, line := range lines {
+					if i >= 10 {
+						res.Failures = append(res.Failures, "go vet: ... (truncated)")
+						break
+					}
+					if line != "" {
+						res.Failures = append(res.Failures, "go vet: "+line)
+					}
+				}
+				if len(lines) == 0 || strings.TrimSpace(string(out)) == "" {
+					res.Failures = append(res.Failures, "go vet failed: "+err.Error())
+				}
+			}
+		}
+	}
+
 	// Count Go PDT source files as tools checked too.
 	if entries, err := os.ReadDir(filepath.Join(root, "tools", "pdt-go")); err == nil {
 		for _, e := range entries {

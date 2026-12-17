@@ -81,7 +81,7 @@
   - 不要用 AutoPuzzle 的 `%` 命令做 devkit 脚本（结束会 `System.exit`）。
   - `quit` 偶发 spark 关闭触发 SIGSEGV，退出码 134；功能已 PASS 时属已知无害。
 - 其它工具：`tools/autopuzzle`（游戏内 `%` 自然语言测试代理，`tools/AUTO_PUZZLE.md`）、`tools/reference_check.py`（RIR，需 `reference/reference.json` + 语料）、`tools/mod_matrix.py`（Modrinth 矩阵/语料）、`tools/pdt-go/`（Go 版 PDT，`pdt` wrapper 自动增量构建，见 `docs/PDT.md`）、`tools/compat_scan.py`、`tools/missing_apis.py`、`tools/fetch_mods.py`、`tools/pick_mods.py`。
-- **matrix 语料已删除**（用户要求清理冒烟垃圾）：`matrix/`、`run-test/`、`logs/`、`dist/`、`build/` 不在 git 中；`./pdt issues` 因缺 `matrix/issues.json` 会报 FileNotFoundError；RIR/矩阵回归需先重建语料（需要联网，用 `tools/mod_matrix.py` 等）。
+- **matrix 语料已清理**：`matrix/`、`run-test/`、`logs/`、`dist/`、`build/` 不入库。`./pdt issues` 已可用：未指定日志时会扫描 `matrix/packs/*/{server,client}.log`、`run-*/logs/latest.log`、`logs/latest.log`，并写回 `matrix/issues.{json,md}`；无日志时输出 0 条不报错。`./pdt matrix --mods run-mixed/mods --game-dir run-mixed` 可直接复用现有整合包，无需重建 `matrix/mods`；`./pdt missing` 会自动回退 `run-mixed/mods`。RIR 矩阵回归仍需按需重建语料（联网用 `tools/mod_matrix.py` 等）。
 
 ## 3. 调试开关（系统属性，用 `JAVA_TOOL_OPTIONS` 传入）
 
@@ -139,7 +139,7 @@
 - 禁止删除/改掉 AGPL + WIP 头与 `LICENSE`/`COMMERCIAL.md`/`NOTICE.md` 版权（OMS Work!）。
 - 不要并发跑 devkit（共享 `/tmp/puzzle-devkit` 与 `session.log`，并发会互相覆盖日志/抢存档锁 → 看似“卡标题/无输出”）。先清理残留进程再启动。
 - 不要把 `build/`、`run-test/`、`logs/`、`dist/`、`matrix/` 提交进 git（`.gitignore` 已覆盖大部分；`puzzle.jar`/`plus-shim.jar` 也在 gitignore）。
-- `matrix/` 已删；临时测试文件在 `/tmp`（如 `/tmp/patch-test`、`/tmp/logo/`、`/tmp/puzzle-devkit/session.log`），不在仓库内。
+- `matrix/`、`run-*/logs/` 等为生成物不入库；临时测试文件在 `/tmp`（如 `/tmp/patch-test`、`/tmp/logo/`、`/tmp/puzzle-devkit/session.log`），不在仓库内。
 - 用户偏好：少烧额度、批量修一批再跑一次验证、每步汇报；界面/结果要诚实（WIP 声明）。
 
 ## 7. 关键文件 / 目录索引
@@ -169,7 +169,7 @@
 - [ ] `JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home ./build.sh` EXIT=0。
 - [ ] devkit 串行复跑：无数据包基线 + `-Dpuzzle.packs.data=true`，记录 listener/subscriber 失败数量与 place/世界加载结果。
 - [ ] `git status` 干净；`docs/HANDOVER.md`、shim、compat、Logo/README 均已随提交推送。
-- [ ] 接手者知晓：网络/推送状态以 `git status -sb` 和远端为准；matrix 语料已删、`pdt issues` 不可用；devkit 并发禁忌；`-Dpuzzle.packs.data=true` 的作用；禁止修改 mod jar。
+- [ ] 接手者知晓：网络/推送状态以 `git status -sb` 和远端为准；matrix 语料不在库中、PDT 可直接扫描现有日志且 `check.sh` 已接入 `pdt audit` 与 `pdt issues --fail-on P0` 门禁；devkit 并发禁忌；`-Dpuzzle.packs.data=true` 的作用；禁止修改 mod jar。
 
 ## 10. 2026-12-16 客户端离屏冒烟更新
 
