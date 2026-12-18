@@ -42,10 +42,14 @@ public final class ClientPayloadCompat {
                 continue;
             }
             InsnList call = new InsnList();
+            org.objectweb.asm.tree.LabelNode next = new org.objectweb.asm.tree.LabelNode();
             call.add(new VarInsnNode(Opcodes.ALOAD, 1));
             call.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
                     "net/fabricmc/fabric/impl/networking/ClientPayloadBridge", "handle",
-                    "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V", false));
+                    "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)Z", false));
+            call.add(new org.objectweb.asm.tree.JumpInsnNode(Opcodes.IFEQ, next));
+            call.add(new org.objectweb.asm.tree.InsnNode(Opcodes.RETURN));
+            call.add(next);
             method.instructions.insert(call);
             method.maxStack = Math.max(1, method.maxStack + 1);
             changed = true;

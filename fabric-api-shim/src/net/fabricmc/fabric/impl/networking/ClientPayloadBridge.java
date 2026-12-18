@@ -15,20 +15,21 @@ public final class ClientPayloadBridge {
     private ClientPayloadBridge() {
     }
 
-    public static void handle(CustomPacketPayload payload) {
+    public static boolean handle(CustomPacketPayload payload) {
         if (payload == null) {
-            return;
+            return false;
         }
-        System.out.println("[Puzzle] compat: client payload " + payload.type().id() + " class=" + payload.getClass().getName());
+        boolean handled = false;
         try {
-            if (PayloadChannel.handle(payload)) {
-                return;
+            handled = PayloadChannel.handle(payload);
+        } catch (Throwable ignored) {
+        }
+        if (!handled) {
+            try {
+                handled = net.neoforged.neoforge.network.registration.NeoForgePayloads.handle(payload);
+            } catch (Throwable ignored) {
             }
-        } catch (Throwable ignored) {
         }
-        try {
-            net.neoforged.neoforge.network.registration.NeoForgePayloads.handle(payload);
-        } catch (Throwable ignored) {
-        }
+        return handled;
     }
 }
