@@ -40,6 +40,13 @@ public class RegisterEvent extends Event implements IModBusEvent {
      * Shim parity with real Forge: there is no per-event {@code ForgeRegistry} wrapper in this
      * loader; forge registries are exposed through {@link ForgeRegistries}. Returns {@code null},
      * exactly as real Forge does for vanilla-only registries.
+     *
+     * <p>Blocker to a non-null stub: the real {@code ForgeRegistry} owns entry lifecycle, add/bake/
+     * clear/validate callbacks, registry snapshots, delegated holders and the tag manager; none of
+     * that is modelled here. The shim exposes only vanilla-backed read/write views from
+     * {@link ForgeRegistries}, and {@link #register(ResourceKey, ResourceLocation, Supplier)} writes
+     * into the vanilla registry directly. A wrapper handed back here would silently bypass that
+     * bookkeeping, so the null placeholder is kept until a real mod exercises {@code getForgeRegistry()}.</p>
      */
     @SuppressWarnings("unchecked")
     public <T> IForgeRegistry<T> getForgeRegistry() {

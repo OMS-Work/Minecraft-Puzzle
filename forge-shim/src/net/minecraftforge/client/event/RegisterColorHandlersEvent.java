@@ -22,9 +22,9 @@ import net.minecraftforge.fml.event.IModBusEvent;
  * Block / item color handler registration events (1.21.1 shape).
  *
  * <p>Registration methods delegate to the vanilla {@link BlockColors} / {@link ItemColors}
- * registries, matching the reference Forge event. The event is not posted to a Forge bus yet;
- * {@code BlockColorsCompat} only mirrors the vanilla registry into a map view for accessor mixins,
- * so this class is a shape stub pending a client registration driver.</p>
+ * registries, matching the reference Forge event. The events are posted to each Forge mod bus from
+ * the client setup window in {@code ForgeLifecycleDriver.postClientSetup()}; the same vanilla
+ * registries are aggregated by the NeoForge client registration driver.</p>
  */
 public abstract class RegisterColorHandlersEvent extends Event implements IModBusEvent {
 

@@ -21,8 +21,8 @@ import net.minecraftforge.fml.event.IModBusEvent;
  * <p>Forge 1.21.1 upstream has no dedicated menu-screen event; this shape mirrors the Puzzle
  * NeoForge shim {@code net.neoforged.neoforge.client.event.RegisterMenuScreensEvent} so mods that
  * register a screen constructor against a {@link MenuType} resolve. The reflective vanilla
- * {@code MenuScreens.SCREENS} map write is reused from that shim; the event itself is not fired on
- * any Forge bus yet (see the compat note in {@code docs/FORGE_COMPAT.md}).</p>
+ * {@code MenuScreens.SCREENS} map write is reused from that shim; the event is posted to each Forge
+ * mod bus from the client setup window in {@code ForgeLifecycleDriver.postClientSetup()}.</p>
  */
 public class RegisterMenuScreensEvent extends Event implements IModBusEvent {
 

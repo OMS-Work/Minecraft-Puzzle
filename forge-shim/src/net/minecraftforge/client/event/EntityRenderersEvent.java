@@ -29,9 +29,8 @@ import java.util.function.Supplier;
  * <p>Registration bookkeeping is delegated to the Puzzle NeoForge shim
  * {@code net.neoforged.neoforge.client.event.EntityRenderersEvent}, whose renderer / layer /
  * skull-model registries are installed into the vanilla statics by the loader's existing drivers.
- * The Forge event itself is not posted to a Forge bus yet; {@code EntityRenderersCompat} /
- * {@code LayerDefinitionsCompat} are null-guard and layer-merge patches, not a firing hook, so this
- * class is a shape stub pending a client renderer registration driver.</p>
+ * The events are posted to each Forge mod bus from the client setup window in
+ * {@code ForgeLifecycleDriver.postClientSetup()}.</p>
  */
 public abstract class EntityRenderersEvent extends Event implements IModBusEvent {
 

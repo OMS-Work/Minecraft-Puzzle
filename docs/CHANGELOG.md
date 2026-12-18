@@ -63,6 +63,16 @@
 - **验证**：统一构建 EXIT=0；服务端六模组 + BoxLib `Done (1.188s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端已知 NPE，非致命）；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、两个新 mixin 注入成功，`title screen reached at tick 35`，0 ERROR；F1 验收（优先级 HIGHEST→LOWEST、取消、`receiveCanceled`、注销、DistExecutor）与 DayCount 配置读取、`tooltip gather fired` 均无回归。
 - **剩余缺口**：`EntityInteract` / `LeftClickBlock` 触发点、`LootTableLoadEvent` / `AttachCapabilitiesEvent` / `EntityPlaceEvent` 派发未接；形状桩事件尚未 post 到 Forge mod bus（当前复用 NeoForge 注册聚合，Forge 监听器不被调用）；`Opening` 监听器 `setNewScreen` 替换尚未回写；`RegisterClientCommandsEvent` 仍无触发桥；tooltip `Either.right` 不回写；能力/网络/流体/物品处理整块空白。
 
+### Forge 兼容第五批：客户端注册事件派发、交互/战利品触发点、总线取消语义
+
+- **客户端注册事件派发到 Forge mod bus**：`ForgeLifecycleDriver.postClientSetup()` 在 `RegisterKeyMappingsEvent` 之后、`FMLClientSetupEvent` 之前，逐 Forge mod bus 派发 `RegisterColorHandlersEvent.Block/Item/ColorResolvers`、`RegisterParticleProvidersEvent`、`RegisterMenuScreensEvent`、`EntityRenderersEvent.RegisterLayerDefinitions/RegisterRenderers/AddLayers`、`RegisterClientReloadListenersEvent`；`Minecraft` 实例与私有字段反射读取全部 null 安全，专用服务端/测试容忍空注册表。
+- **玩法交互补丁触发点**：新增 `ForgePlayInteractCompat`（`Player#interactOn` → `EntityInteract`；`Entity#interactAt` / `ArmorStand#interactAt` → `EntityInteractSpecific`）、`ForgePlayLeftClickCompat`（`ServerPlayerGameMode#handleBlockBreakAction` → `LeftClickBlock`）、`ForgePlayLootTableCompat`（`LootDataType#deserialize` 每个返回前交桥，取消丢弃/替换回写）；三个 stage 登记进 `CompatPatches.stages`。
+- **字节码口径**：交互/左键补丁沿用 `PlayerInteractEventCompat` 的布尔取消钩子 + 固定 `InteractionResult.FAIL` + `ClassWriter(0)` + 显式 `F_SAME` 帧，不新增局部；既有 `FrameSafeWriter` + COMPUTE_FRAMES 包络不接纳新局部（帧计算会抛 `NegativeArraySizeException`）。
+- **总线取消语义**：`Event.setCanceled` 对不可取消事件抛 `UnsupportedOperationException`（携带事件类规范名）、MONITOR 相位之后取消抛 `IllegalStateException`；总线按优先级单调盖戳 `phase`（`seenPhase` 判定），`setPhase` 拒 null、回溯到更早/等相位抛 `IllegalArgumentException`。
+- **生命周期/注册余项**：`ModList` 补 5 个 forgespi 形状桩（`getModFiles` / `getModFileById` / `getAllScanData` / `forEachModFile` / `applyForEachModFile`，空列表/空流/null/no-op）；`RegisterEvent.getForgeRegistry()` 保留 null 占位并补阻塞说明。
+- **验证**：统一构建 EXIT=0（仅既有 `DataPackRegistryDriver` Unsafe 告警）；服务端六模组 + BoxLib `Done (1.361s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端已知 NPE，不变）；三个新 compat 补丁加载期干净落表，无 `VerifyError` / `NegativeArraySizeException` / `NoClassDef` / `NoSuchMethod` / `NoSuchField`；离屏客户端六模组 + BoxLib 全部构造、客户端注册事件 post、实体渲染器事件逐家派发、13 个按键注册，F1 探针（优先级/取消/`receiveCanceled`/注销/DistExecutor）全部在跑，`title screen reached at tick 41`，0 ERROR。
+- **语义限制**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 当前为布尔取消 + 固定 `FAIL`；事件的更细 `cancellationResult` 三态映射尚未接；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍为类形状；能力/网络/流体/物品处理整块空白。
+
 ## 0.1.0 — 首个可交付版本
 
 ### 加载与运行时

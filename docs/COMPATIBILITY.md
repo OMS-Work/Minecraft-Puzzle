@@ -218,3 +218,12 @@ Forge 50+（1.20.6 起）运行时使用 Mojmap，1.21.1 Forge 模组与 Puzzle 
 - **形状桩（未派发 Forge 监听器）**：`LootTableLoadEvent`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent`/`EntityMultiPlaceEvent`、`PlayerInteractEvent` 各内部类；`RegisterMenuScreensEvent`、`RegisterColorHandlersEvent`、`EntityRenderersEvent`、`RenderGuiOverlayEvent`、`RenderLevelStageEvent`、`RegisterClientReloadListenersEvent`、`RegisterParticleProvidersEvent`。
 - **验证**：统一构建 EXIT=0；服务端六模组 + BoxLib `Done (1.188s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端已知 NPE，非致命）；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、两个新 mixin 注入成功，`title screen reached at tick 35`，0 ERROR；F1 验收与配置读取无回归。
 - **仍空白**：能力/网络/流体/物品处理整块；形状桩事件尚未 post 到 Forge mod bus；`Opening` 屏幕替换回写、tooltip `Either.right` 回写未做；`DeferredRegister` 动态/数据包阶段注册不支持。
+
+### Forge 兼容第五批：客户端注册事件派发 + 交互/战利品触发点 + 总线取消语义（2026-12-18 晚）
+
+- **客户端注册事件 post 到 Forge mod bus**：`postClientSetup` 在 `RegisterKeyMappingsEvent` 之后、`FMLClientSetupEvent` 之前派发 `RegisterColorHandlersEvent.Block/Item/ColorResolvers`、`RegisterParticleProvidersEvent`、`RegisterMenuScreensEvent`、`EntityRenderersEvent.RegisterLayerDefinitions/RegisterRenderers/AddLayers`、`RegisterClientReloadListenersEvent`；`Minecraft` 实例与私有字段反射读取 null 安全。
+- **玩法交互/战利品补丁**：`ForgePlayInteractCompat`（`Player#interactOn` → `EntityInteract`；`Entity#interactAt` / `ArmorStand#interactAt` → `EntityInteractSpecific`）、`ForgePlayLeftClickCompat`（`handleBlockBreakAction` → `LeftClickBlock`）、`ForgePlayLootTableCompat`（`deserialize` 返回前交桥，取消丢弃/替换回写），登记进 `CompatPatches.stages`。
+- **总线取消语义**：`setCanceled` 对不可取消事件抛 `UnsupportedOperationException`、MONITOR 后抛 `IllegalStateException`；总线按优先级单调盖戳 `phase`；`setPhase` 拒 null、回溯抛 `IllegalArgumentException`。`ModList` 补 5 个 forgespi 形状桩；`RegisterEvent.getForgeRegistry()` 保留 null 占位。
+- **字节码口径**：交互/左键补丁为布尔取消 + 固定 `FAIL` + `ClassWriter(0)` + `F_SAME` 帧，不新增局部（`FrameSafeWriter` + COMPUTE_FRAMES 不接纳新局部）。
+- **验证**：统一构建 EXIT=0；服务端六模组 + BoxLib `Done (1.361s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端已知 NPE，不变）；三个新 compat 补丁加载期干净落表，无 `VerifyError` / `NegativeArraySizeException` / `NoClassDef` / `NoSuchMethod` / `NoSuchField`；离屏客户端六模组 + BoxLib 全部构造、注册事件 post、实体渲染器事件逐家派发、13 个按键注册，F1 探针全部在跑，`title screen reached at tick 41`，0 ERROR。
+- **仍空白/限制**：交互事件 `cancellationResult` 三态映射未接（当前固定 `FAIL`）；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；`RenderGuiOverlayEvent` / `RenderLevelStageEvent` / `RegisterClientCommandsEvent` 未接；能力/网络/流体/物品处理整块。
