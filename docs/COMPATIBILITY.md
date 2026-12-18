@@ -205,3 +205,8 @@ Forge 50+（1.20.6 起）运行时使用 Mojmap，1.21.1 Forge 模组与 Puzzle 
 - vanilla 侧补方法：`BucketItem.getFluid()`、`EntityType.getTags()`（Forge 用 AT 加的方法，Puzzle 用运行时补丁提供）。
 - 矩阵：MouseTweaks / GuiScaleKeys / TagTooltips / MacroKeybinds / DayCount / CoordinatesDisplay(+BoxLib) 六模组，服务端 `Done (1.328s)!`、客户端 `title screen reached at tick 37`、0 ERROR。
 - 已知限制：`PlayerTickEvent` 与创造标签页刷新需玩家进服才能覆盖；`RegisterClientCommandsEvent` 仅形状；`CoordinatesDisplay` 未声明 `clientSideOnly`，专用服务端构造期仍会失败（Puzzle 记录并继续，不致命）。
+
+### Forge 兼容 rebase 复验与剩余缺口（PR #4，2026-12-18 晚）
+
+- 与上游 `main` `fd86407`（含 `f278e7d` MixinExtras locals / refmap / engine bootstrap 修复）合并后重新构建复验：服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、标题屏 tick 45，0 ERROR，无回归。对外贡献：draft PR `SodiumMC/Minecraft-Puzzle#4`（fork 分支 `forge-compat-1.21.1`）。
+- 剩余缺口汇总：进服场景事件（`PlayerTickEvent` / `PlayerInteractEvent` / `BlockEvent.PlaceEvent` / 创造标签页刷新 / `ClientPacketListenerMixin` 进世界 `connection` 影子字段）；形状桩与桥接不全（`RegisterClientCommandsEvent` 触发桥、tooltip `Either.right` 回写、Chat 覆盖层标题屏渲染、`enqueueWork` 队列化）；未接事件（`LivingDamageEvent` / `LootTableLoadEvent` / `AttachCapabilitiesEvent` / `ScreenEvent.Opening` / `ScreenEvent.Render` / `EntityRenderersEvent` / `RenderGuiOverlayEvent` / `RenderLevelStageEvent` 等）；能力 / 网络 / 流体整块空白；`DeferredRegister` 动态注册语义。完整清单与备注见 `docs/FORGE_COMPAT.md` §7。

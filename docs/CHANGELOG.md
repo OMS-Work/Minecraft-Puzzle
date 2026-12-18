@@ -47,6 +47,13 @@
 - **vanilla 侧补方法**：`BucketItem.getFluid()`、`EntityType.getTags()` 通过运行时补丁提供（Forge 用 AT 加的方法）；新增 `ForgeMod` 最小桩与 `ObfuscationReflectionHelper`。
 - **验证**：服务端 6 个 Forge 模组加载 `Done (1.328s)!`，事件桥实跑 `[ForgeDemo] commands registering` / `tags updated` / `level tick` / `server tick`；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、`title screen reached at tick 37`、0 ERROR；`[ForgeDemo] screen init post` / `tooltip gather fired` / `tooltip probe lines=1` 证明渲染期事件确有派发。
 
+### Forge 兼容 rebase 上游 main 并提交 PR #4（2026-12-18 晚）
+
+- 5 个 Forge 提交重放到上游 `main` `fd86407` 之上；仅 `HANDOVER.md` 一处文档冲突（保留上游更新后的遗留待清理说明，再接 Forge §15–§18 正文），其余干净落地，无冲突标记残留。
+- 与上游 `f278e7d` MixinExtras locals / refmap / engine bootstrap 修复合并后复验：构建仅既有 deprecation / unchecked 告警；服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、标题屏 tick 45，0 ERROR，未发现回归。
+- 对外贡献：draft PR `SodiumMC/Minecraft-Puzzle#4`（fork 分支 `forge-compat-1.21.1`，base `main`，允许维护者编辑）；fork Issues 已关闭（API 410 `Issues has been disabled`），跟踪讨论走 PR 评论。
+- 文档：`docs/FORGE_COMPAT.md` §7 重构为剩余缺口清单（进服场景未覆盖 / 形状桩与桥接不全 / 未接事件 / 能力网络流体空白 / 注册与生命周期语义 / 模组级缺陷 / 验证工具链）；`docs/HANDOVER.md` §19、`docs/COMPATIBILITY.md`、`docs/ROADMAP.md` 同步。
+
 ## 0.1.0 — 首个可交付版本
 
 ### 加载与运行时
