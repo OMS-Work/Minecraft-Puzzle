@@ -46,6 +46,7 @@ public final class DevKitDriver {
     private static boolean finished;
     private static boolean started;
     private static int waitPlayerTicks;
+    private static int waitScreenTicks;
 
     private DevKitDriver() {
     }
@@ -116,6 +117,26 @@ public final class DevKitDriver {
                 }
                 waitPlayerTicks = 0;
                 System.out.println("[Puzzle] devkit: wait_player ok");
+                wait = 2;
+                return true;
+            }
+            if ("wait_screen".equals(command)) {
+                String[] screenArgs = argument.split("\\s+", 2);
+                String screenName = screenArgs[0];
+                int max = screenArgs.length > 1 ? Integer.parseInt(screenArgs[1]) : 600;
+                Screen screen = minecraft.screen;
+                if (screen == null || !screen.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT)
+                        .contains(screenName.toLowerCase(java.util.Locale.ROOT))) {
+                    if (++waitScreenTicks > max) {
+                        fail("wait_screen: timed out");
+                        return false;
+                    }
+                    index--;
+                    wait = 10;
+                    return true;
+                }
+                waitScreenTicks = 0;
+                System.out.println("[Puzzle] devkit: wait_screen ok " + screenName);
                 wait = 2;
                 return true;
             }
