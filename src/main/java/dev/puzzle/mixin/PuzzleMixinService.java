@@ -309,6 +309,7 @@ public final class PuzzleMixinService implements IMixinService, IClassProvider, 
             throw new ClassNotFoundException(name);
         }
         bytes = dev.puzzle.adapter.fabric.FabricMixinSupport.rewriteRuntimeMixinSelectors(bytes);
+        bytes = LocalSugarCompat.stripLocalNames(bytes);
         // Mixin classes are read raw (compat's accessor rewriter would strip @Accessor/@Invoker and
         // get them rejected as target type mismatches). Ordinary classes are read after compat, so
         // grafted interfaces and redirected members survive Mixin rebuilding the class.

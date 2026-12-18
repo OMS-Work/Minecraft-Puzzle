@@ -174,6 +174,35 @@ public final class MixinEngine {
         } catch (Throwable t) {
             System.out.println("[Puzzle] mixin config refresh failed: " + t);
         }
+        // Create the transformer and register MixinExtras before the first Mixins.getConfigs()
+        // call parses any mixin config; otherwise @Inject handlers with MixinExtras sugar are
+        // bound to the vanilla injector and fail validation.
+        IMixinTransformer transformer = PuzzleMixinService.createTransformer();
+        if (transformer == null) {
+            System.out.println("[Puzzle] Mixin did not provide a transformer");
+            return false;
+        }
+        current = transformer;
+        try {
+            MixinEnvironment.getDefaultEnvironment().setActiveTransformer(transformer);
+        } catch (Throwable t) {
+            System.out.println("[Puzzle] setActiveTransformer failed: " + t);
+        }
+        try {
+            Class<?> extras = Class.forName("com.llamalad7.mixinextras.MixinExtrasBootstrap", true, loader);
+            extras.getMethod("init").invoke(null);
+            if (debug) {
+                System.out.println("[Puzzle] MixinExtras initialised");
+            }
+            Object registry = transformer.getExtensions();
+            if (registry instanceof org.spongepowered.asm.mixin.transformer.ext.Extensions extensions) {
+                extensions.select(MixinEnvironment.getDefaultEnvironment());
+            }
+        } catch (Throwable extra) {
+            System.out.println("[Puzzle] MixinExtras unavailable: " + extra);
+            Throwable cause = extra.getCause() != null ? extra.getCause() : extra;
+            cause.printStackTrace(System.out);
+        }
         if (debug) {
             try {
                 System.out.println("[Puzzle] mixin phase=" + MixinEnvironment.getDefaultEnvironment().getPhase()
@@ -272,12 +301,6 @@ public final class MixinEngine {
                 System.out.println("[Puzzle] mixin pre-transformer probe failed: " + t);
             }
         }
-        IMixinTransformer transformer = PuzzleMixinService.createTransformer();
-        if (transformer == null) {
-            System.out.println("[Puzzle] Mixin did not provide a transformer");
-            return false;
-        }
-        current = transformer;
         if (Boolean.getBoolean("puzzle.debug.mixindump")) {
             try {
                 Object active = MixinEnvironment.getDefaultEnvironment().getActiveTransformer();
@@ -297,16 +320,6 @@ public final class MixinEngine {
             Class.forName("net.minecraft.SharedConstants", false, loader);
         } catch (Throwable prepareFailure) {
             System.out.println("[Puzzle] early mixin prepare failed: " + prepareFailure);
-        }
-        try {
-            Class.forName("com.llamalad7.mixinextras.MixinExtrasBootstrap").getMethod("init").invoke(null);
-            if (debug) {
-                System.out.println("[Puzzle] MixinExtras initialised");
-            }
-        } catch (Throwable extra) {
-            if (debug) {
-                System.out.println("[Puzzle] MixinExtras unavailable: " + extra);
-            }
         }
         if (debug) {
             try {
@@ -340,47 +353,6 @@ public final class MixinEngine {
         }
         System.out.println("[Puzzle] mixin ready (" + added + " config(s), side " + side + ")");
         return true;
-    }
-
-    /**
-     * Removes mixin configurations whose {@code IMixinConfigPlugin} cannot be initialised, so one
-     * broken plugin does not abort selection for every remaining configuration.
-     */
-    private static int skipBrokenPlugins(ClassLoader loader) {
-        java.util.List<String> broken = new java.util.ArrayList<>();
-        int skipped = 0;
-        try {
-            java.lang.reflect.Method getConfigs = org.spongepowered.asm.mixin.Mixins.class.getMethod("getConfigs");
-            @SuppressWarnings("unchecked")
-            java.util.Collection<Object> configs = (java.util.Collection<Object>) getConfigs.invoke(null);
-            java.util.List<String> envConfigs = MixinEnvironment.getDefaultEnvironment().getMixinConfigs();
-            for (Object config : configs) {
-                java.lang.reflect.Method get = config.getClass().getDeclaredMethod("get");
-                get.setAccessible(true);
-                Object mixin = get.invoke(config);
-                java.lang.reflect.Field pluginField = mixin.getClass().getDeclaredField("pluginClassName");
-                pluginField.setAccessible(true);
-                String plugin = (String) pluginField.get(mixin);
-                if (plugin == null || plugin.isEmpty()) {
-                    continue;
-                }
-                try {
-                    Class.forName(plugin, true, loader);
-                } catch (Throwable t) {
-                    java.lang.reflect.Method name = config.getClass().getMethod("getName");
-                    String configName = (String) name.invoke(config);
-                    broken.add(configName);
-                    skipped++;
-                    System.out.println("[Puzzle] mixin config skipped (plugin " + plugin + "): "
-                            + configName + " -> " + (t instanceof ExceptionInInitializerError
-                            ? String.valueOf(t.getCause()) : t));
-                }
-            }
-            envConfigs.removeAll(broken);
-        } catch (Throwable t) {
-            System.out.println("[Puzzle] mixin plugin prescan failed: " + t);
-        }
-        return skipped;
     }
 
     private static volatile IMixinTransformer current;
@@ -462,18 +434,6 @@ public final class MixinEngine {
     /** The transformer currently used for class transforms (updated after a recreate). */
     public static IMixinTransformer currentTransformer() {
         return current;
-    }
-
-    /** Recreates the Mixin transformer after a poisoned processor (fresh re-entrance lock). */
-    public static synchronized void recreateTransformer() {
-        try {
-            IMixinTransformer fresh = PuzzleMixinService.createTransformer();
-            if (fresh != null) {
-                current = fresh;
-            }
-        } catch (Throwable ignored) {
-            // best effort
-        }
     }
 
     /** Clears Mixin's processor re-entrance lock after a failed transform (best effort). */
@@ -766,27 +726,6 @@ public final class MixinEngine {
         }
     }
 
-    private static String accessorFromFailure(Throwable cause, String configName) {
-        String message = String.valueOf(cause.getMessage());
-        String marker = "Critical problem: ";
-        int at = message.indexOf(marker);
-        if (at < 0) {
-            return null;
-        }
-        String rest = message.substring(at + marker.length());
-        int colon = rest.indexOf(':');
-        if (colon < 0) {
-            return null;
-        }
-        String owner = rest.substring(0, colon).trim();
-        String body = rest.substring(colon + 1).trim();
-        String simple = body.indexOf(' ') < 0 ? body : body.substring(0, body.indexOf(' '));
-        if (owner.equals(configName) && !simple.isEmpty()) {
-            return simple;
-        }
-        return null;
-    }
-
     private static String configName(Object config) {
         try {
             java.lang.reflect.Method method = config.getClass().getDeclaredMethod("getName");
@@ -907,25 +846,4 @@ public final class MixinEngine {
         }
     }
 
-    /** Mod-owned mixin plugins live in the game loader; framework classes do not. Try both. */
-    private static Class<?> loadWithFallback(String name) throws ClassNotFoundException {
-        ClassLoader context = Thread.currentThread().getContextClassLoader();
-        ClassLoader own = MixinEngine.class.getClassLoader();
-        ClassNotFoundException last = null;
-        if (context != null) {
-            try {
-                return Class.forName(name, true, context);
-            } catch (ClassNotFoundException notFound) {
-                last = notFound;
-            }
-        }
-        if (own != null && own != context) {
-            try {
-                return Class.forName(name, true, own);
-            } catch (ClassNotFoundException notFound) {
-                last = notFound;
-            }
-        }
-        throw last != null ? last : new ClassNotFoundException(name);
     }
-}

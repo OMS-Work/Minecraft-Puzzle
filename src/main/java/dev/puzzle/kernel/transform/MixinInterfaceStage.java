@@ -168,41 +168,4 @@ public final class MixinInterfaceStage implements ClassTransformer {
         }
     }
 
-    private static void bindLabels(org.objectweb.asm.tree.AbstractInsnNode insn) {
-        try {
-            if (insn instanceof org.objectweb.asm.tree.LabelNode labelNode) {
-                labelNode.getLabel();
-            } else if (insn instanceof org.objectweb.asm.tree.LineNumberNode line) {
-                line.start.getLabel();
-            } else if (insn instanceof org.objectweb.asm.tree.JumpInsnNode jump) {
-                jump.label.getLabel();
-            } else if (insn instanceof org.objectweb.asm.tree.LookupSwitchInsnNode lookup) {
-                lookup.dflt.getLabel();
-                for (org.objectweb.asm.tree.LabelNode label : lookup.labels) {
-                    label.getLabel();
-                }
-            } else if (insn instanceof org.objectweb.asm.tree.TableSwitchInsnNode table) {
-                table.dflt.getLabel();
-                for (org.objectweb.asm.tree.LabelNode label : table.labels) {
-                    label.getLabel();
-                }
-            } else if (insn instanceof org.objectweb.asm.tree.FrameNode frame) {
-                if (frame.local != null) {
-                    for (Object local : frame.local) {
-                        if (local instanceof org.objectweb.asm.tree.LabelNode label) {
-                            label.getLabel();
-                        }
-                    }
-                }
-                if (frame.stack != null) {
-                    for (Object stack : frame.stack) {
-                        if (stack instanceof org.objectweb.asm.tree.LabelNode label) {
-                            label.getLabel();
-                        }
-                    }
-                }
-            }
-        } catch (Throwable ignored) {
-        }
     }
-}

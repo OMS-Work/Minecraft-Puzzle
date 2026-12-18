@@ -80,14 +80,31 @@ public final class MixinTransformer implements ClassTransformer {
             long started = System.nanoTime();
             byte[] out = null;
             Throwable lastFailure = null;
+            byte[] attemptBytes = bytes;
+            boolean localsEnriched = false;
             try {
                 for (int attempt = 0; attempt < 12; attempt++) {
                     try {
-                        out = mixin.transformClassBytes(name, name, bytes);
+                        out = mixin.transformClassBytes(name, name, attemptBytes);
                         lastFailure = null;
                         break;
                     } catch (Throwable failure) {
                         lastFailure = failure;
+                        if (!localsEnriched
+                                && dev.puzzle.mixin.LocalTableSynthesis.isMissingLocal(failure)) {
+                            byte[] enriched = dev.puzzle.mixin.LocalTableSynthesis.enrich(attemptBytes);
+                            if (!java.util.Arrays.equals(enriched, attemptBytes)) {
+                                localsEnriched = true;
+                                attemptBytes = enriched;
+                                dev.puzzle.mixin.MixinEngine.resetErrorState();
+                                dev.puzzle.mixin.MixinEngine.clearReentranceLock();
+                                if (Boolean.getBoolean("puzzle.debug.mixin")) {
+                                    System.out.println("[Puzzle] mixin locals synthesized for " + name
+                                            + ", retrying failing mixin");
+                                }
+                                continue;
+                            }
+                        }
                         if (failure instanceof org.spongepowered.asm.mixin.transformer.throwables.ReEntrantTransformerError
                                 && attempt == 0) {
                             dev.puzzle.mixin.MixinEngine.clearReentranceLock();
@@ -98,8 +115,24 @@ public final class MixinTransformer implements ClassTransformer {
                                 && dev.puzzle.mixin.MixinEngine.quarantineMixin(culprit[0], culprit[1])) {
                             dev.puzzle.mixin.MixinEngine.resetErrorState();
                             dev.puzzle.mixin.MixinEngine.clearReentranceLock();
+                            StringBuilder detail = new StringBuilder();
+                            for (Throwable cause = failure; cause != null && detail.length() < 500;
+                                 cause = cause.getCause()) {
+                                if (detail.length() > 0) {
+                                    detail.append(" <- ");
+                                }
+                                detail.append(cause.getClass().getSimpleName()).append(": ")
+                                        .append(cause.getMessage());
+                            }
+                            String reason = detail.toString().replace('\n', ' ');
+                            if (reason.length() > 500) {
+                                reason = reason.substring(0, 500);
+                            }
                             System.out.println("[Puzzle] mixin skipped after apply failure: "
-                                    + culprit[0] + ":" + culprit[1] + " (target " + name + ")");
+                                    + culprit[0] + ":" + culprit[1] + " (target " + name + ") reason=" + reason);
+                            if (Boolean.getBoolean("puzzle.debug.mixin.stack")) {
+                                failure.printStackTrace(System.out);
+                            }
                             continue;
                         }
                         throw failure;
@@ -171,6 +204,9 @@ public final class MixinTransformer implements ClassTransformer {
                     System.out.println("[Puzzle]   cause: " + cause);
                     cause = cause.getCause();
                 }
+            }
+            if (Boolean.getBoolean("puzzle.debug.mixin.stack")) {
+                t.printStackTrace(System.out);
             }
             return bytes;
         } finally {

@@ -864,7 +864,8 @@ public final class FabricMixinSupport {
                     continue;
                 }
                 if (string.startsWith("(")) {
-                    String mapped = lookup.mapDescriptor(string);
+                    String source = refs.getOrDefault(string, string);
+                    String mapped = lookup.mapDescriptor(source);
                     if (mapped != null && !mapped.equals(string)) {
                         annotation.values.set(i + 1, mapped);
                         changed[0] = true;
@@ -888,7 +889,9 @@ public final class FabricMixinSupport {
                     if (element instanceof String string) {
                         String replacement = refs.get(string);
                         String source = replacement != null ? shapePreserving(string, replacement) : string;
-                        String mapped = lookup.mapRef(source, target);
+                        String mapped = source.startsWith("(")
+                                ? lookup.mapDescriptor(source)
+                                : lookup.mapRef(source, target);
                         if (mapped == null) {
                             mapped = string;
                         }

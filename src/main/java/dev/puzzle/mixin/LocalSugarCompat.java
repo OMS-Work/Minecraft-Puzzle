@@ -1,0 +1,133 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package dev.puzzle.mixin;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AnnotationNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodNode;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * MixinExtras {@code @Local(name = ...)} expects local variable names from the development
+ * mappings, but the release jar only carries synthetic names such as {@code $$0}. Drop the
+ * name filter so the sugar resolves by the handler parameter type instead.
+ */
+final class LocalSugarCompat {
+
+    private static final String LOCAL_DESC = "Lcom/llamalad7/mixinextras/sugar/Local;";
+
+    private LocalSugarCompat() {
+    }
+
+    static byte[] stripLocalNames(byte[] bytes) {
+        if (bytes == null || !new String(bytes, StandardCharsets.ISO_8859_1).contains("mixinextras/sugar/Local")) {
+            return bytes;
+        }
+        try {
+            ClassNode node = new ClassNode();
+            new ClassReader(bytes).accept(node, 0);
+            if (!targetsVanilla(node)) {
+                return bytes;
+            }
+            boolean changed = false;
+            for (MethodNode method : node.methods) {
+                changed |= strip(method.invisibleParameterAnnotations);
+                changed |= strip(method.visibleParameterAnnotations);
+            }
+            if (!changed) {
+                return bytes;
+            }
+            ClassWriter writer = new ClassWriter(0);
+            node.accept(writer);
+            return writer.toByteArray();
+        } catch (Throwable ignored) {
+            return bytes;
+        }
+    }
+
+    private static boolean targetsVanilla(ClassNode node) {
+        return hasVanillaTarget(node.visibleAnnotations) || hasVanillaTarget(node.invisibleAnnotations);
+    }
+
+    private static boolean hasVanillaTarget(List<AnnotationNode> annotations) {
+        if (annotations == null) {
+            return false;
+        }
+        for (AnnotationNode annotation : annotations) {
+            if (annotation.desc == null || !annotation.desc.equals("Lorg/spongepowered/asm/mixin/Mixin;")
+                    || annotation.values == null) {
+                continue;
+            }
+            for (int i = 0; i + 1 < annotation.values.size(); i += 2) {
+                Object key = annotation.values.get(i);
+                if (!"value".equals(key) && !"targets".equals(key)) {
+                    continue;
+                }
+                Object value = annotation.values.get(i + 1);
+                if (value instanceof List<?> list) {
+                    for (Object item : list) {
+                        if (isVanillaTarget(item)) {
+                            return true;
+                        }
+                    }
+                } else if (isVanillaTarget(value)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isVanillaTarget(Object value) {
+        String name = null;
+        if (value instanceof Type type) {
+            name = type.getInternalName();
+        } else if (value instanceof String text) {
+            name = text.replace('.', '/');
+        }
+        return name != null && (name.startsWith("net/minecraft/") || name.startsWith("com/mojang/"));
+    }
+
+    private static boolean strip(List<AnnotationNode>[] annotations) {
+        if (annotations == null) {
+            return false;
+        }
+        boolean changed = false;
+        for (List<AnnotationNode> list : annotations) {
+            if (list == null) {
+                continue;
+            }
+            for (AnnotationNode annotation : list) {
+                if (annotation.desc == null || !annotation.desc.equals(LOCAL_DESC) || annotation.values == null) {
+                    continue;
+                }
+                List<Object> kept = new ArrayList<>();
+                for (int i = 0; i + 1 < annotation.values.size(); i += 2) {
+                    Object key = annotation.values.get(i);
+                    Object value = annotation.values.get(i + 1);
+                    if ("name".equals(key)) {
+                        changed = true;
+                        continue;
+                    }
+                    kept.add(key);
+                    kept.add(value);
+                }
+                if (kept.size() != annotation.values.size()) {
+                    annotation.values = kept;
+                }
+            }
+        }
+        return changed;
+    }
+}

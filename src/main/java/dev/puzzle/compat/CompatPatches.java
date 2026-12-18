@@ -276,9 +276,7 @@ public final class CompatPatches {
                 CuriosCompat::appliesTo, CuriosCompat::patch));
         stages.add(new PatchTransformer("CreativeTabOutputCompat",
                 CreativeTabOutputCompat::appliesTo, CreativeTabOutputCompat::patch));
-        stages.add(new PatchTransformer("DimensionDataStorageCompat",
-                DimensionDataStorageCompat::appliesTo, DimensionDataStorageCompat::patch));
-        stages.add(new PatchTransformer("AbstractContainerScreenCompat",
+                stages.add(new PatchTransformer("AbstractContainerScreenCompat",
                 AbstractContainerScreenCompat::appliesTo, AbstractContainerScreenCompat::patch));
         stages.add(new PatchTransformer("RecipeBookCategoriesCompat",
                 RecipeBookCategoriesCompat::appliesTo, RecipeBookCategoriesCompat::patch));
