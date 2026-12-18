@@ -18,7 +18,15 @@ public final class NewRegistryDriver {
     }
 
     public static synchronized void fire() {
+        try {
+            Class.forName("net.neoforged.neoforge.common.NeoForgeMod", true, NewRegistryDriver.class.getClassLoader());
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] NeoForgeMod init failed: " + failure);
+        }
         NewRegistryEvent event = new NewRegistryEvent();
+        for (net.minecraft.core.Registry<?> registry : NeoForgeRegistries.builtinRegistries()) {
+            event.register(registry);
+        }
         for (ModContainer container : ModList.get().getMods()) {
             IEventBus bus = container.getEventBus();
             if (bus == null) {

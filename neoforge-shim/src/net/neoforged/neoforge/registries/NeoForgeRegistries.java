@@ -48,6 +48,25 @@ public final class NeoForgeRegistries {
         return null;
     }
 
+    /** Built-in placeholder registries that must live in the root registry for packet codecs. */
+    public static java.util.List<Registry<?>> builtinRegistries() {
+        java.util.List<Registry<?>> result = new java.util.ArrayList<>();
+        for (java.lang.reflect.Field field : NeoForgeRegistries.class.getDeclaredFields()) {
+            if (!Registry.class.isAssignableFrom(field.getType())) {
+                continue;
+            }
+            try {
+                Registry<?> registry = (Registry<?>) field.get(null);
+                if (registry != null) {
+                    result.add(registry);
+                }
+            } catch (IllegalAccessException ignored) {
+                // not accessible; skip
+            }
+        }
+        return result;
+    }
+
     @SuppressWarnings("unchecked")
     private static Registry<Object> empty(String path) {
         ResourceKey<Registry<Object>> key = (ResourceKey<Registry<Object>>) (ResourceKey<?>)
