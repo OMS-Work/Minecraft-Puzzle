@@ -13,6 +13,10 @@ JAR="$DIR/build/puzzle.jar"
 if [ ! -f "$JAR" ]; then
     JAR="$DIR/puzzle.jar"
 fi
+if ! compgen -G "$DIR/libs/*.jar" >/dev/null; then
+  echo "[Puzzle] 缺少第三方依赖 libs/*.jar，请先运行: python3 tools/fetch_libs.py" >&2
+  exit 1
+fi
 # Runtime selection: PUZZLE_JAVA_HOME / JAVA_HOME pin a JDK; otherwise pick the highest installed
 # JDK >= 21 (mods such as scalablelux ship Java 25+ class files). A mismatch is still reported by
 # the loader at class load time when only an older JDK is available.

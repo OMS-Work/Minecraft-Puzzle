@@ -17,3 +17,8 @@ matrix/
 # local mixed-loader test instance
 run-mixed/
 
+# brand/trademark assets are kept outside the repository
+/docs/logo/
+
+# third-party dependency jars are fetched on demand
+/libs/*.jar

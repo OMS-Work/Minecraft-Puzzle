@@ -17,8 +17,9 @@ Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内
 ## 构建
 
 ```bash
-./build.sh          # 构建 build/puzzle.jar 与 run-test/mods 下的示例模组
-./check.sh          # 构建 + 跑 RIR 基线
+python3 tools/fetch_libs.py   # 下载 libs/ 第三方依赖（不随仓库提交）
+./build.sh                    # 构建 build/puzzle.jar 与 run-test/mods 下的示例模组
+./check.sh                    # 构建 + 跑 RIR 基线
 ```
 
 ## 快速启动

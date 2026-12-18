@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md).
 # WIP / incomplete: do not use for daily play.
-# Builds the loader and the demo mod. Offline: only the vendored libs/ jars are needed.
+# Builds the loader and the demo mod. Third-party jars in libs/ are fetched by tools/fetch_libs.py.
 #
 # 跨平台：macOS / Linux 直接用；Windows 用 Git Bash、MSYS2 或 Cygwin 执行本脚本
 # （PowerShell 里可写：& 'C:\Program Files\Git\bin\bash.exe' -lc 'cd /d/.../Puzzle && ./build.sh'）。
@@ -31,6 +31,11 @@ javac_build() {
     printf -- '-cp "%s"\n' "$(puzzle_path_list "$_cp")" >build/cp.args
     "$JAVAC" @"build/cp.args" "$@"
 }
+
+# 第三方依赖 jar 不提交仓库；缺失时先下载（tools/fetch_libs.py）。
+if ! compgen -G "libs/*.jar" >/dev/null; then
+    python3 tools/fetch_libs.py
+fi
 
 # 内部 classpath 一律保持 POSIX 冒号列表，交给 javac 时再由 puzzle_path_list 转成本机格式。
 CP=""

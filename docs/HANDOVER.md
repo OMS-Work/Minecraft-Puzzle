@@ -39,7 +39,7 @@
 - `NonNullListBridge`（`neoforge-shim/src/dev/puzzle/bridge/NonNullListBridge.java`）：实现 NeoForge 补丁加入的 `NonNullList.copyOf(Collection)` 与 `NonNullList.codecOf(Codec)`。
 - `NeoForgeVanillaMembersCompat` 给 vanilla `NonNullList` 注入上述两个静态方法；`GameClassLoader.localFirst` 新增 `dev.puzzle.bridge.` 前缀（这些运行时桥类必须由子类加载器加载）。
 - `StaticAccessorBridge` 支持 `<init>` 构造器 invoker（此前 `@Invoker("<init>")` 反射调用会失败；修复后 Create 的 `Ingredient$TagValue` 等构造恢复正常）。
-- Logo 重新设计为极简像素风：`docs/logo/` 下更新浅/深色 SVG+PNG、透明 `puzzle-mark.png`/favicon、`puzzle-logo-preview.png`，`make_logo.py` 重写，删除旧版多套 PNG 素材；README Logo 说明同步更新。新增 `docs/media/fonts/`（Monocraft.ttf、Cubic_11.ttf，供后续文档/素材使用；当前 `make_logo.py` 不引用它们，Logo 所需 Minecrafter 字体仍从 cdnfonts 运行时下载）。
+- Logo 与品牌素材属于项目商标/品牌资产，不随开源仓库分发（保存在仓库外，切勿提交到仓库）。`docs/media/fonts/` 仍保留 Monocraft.ttf、Cubic_11.ttf 供文档使用。
 - `README.md` 增加 `docs/HANDOVER.md` 开发者入口链接。
 
 ## 2. 环境 / 常用命令
@@ -142,7 +142,7 @@
 
 ## 7. 关键文件 / 目录索引
 
-- `README.md`、`docs/HANDOVER.md`（本文档）、`docs/ARCHITECTURE.md`、`docs/MATRIX.md`、`docs/PROGRESS.md`、`docs/ROADMAP.md`、`docs/COMPATIBILITY.md`、`docs/PDT.md`、`docs/SCL.md`、`docs/afdian/*`、`docs/logo/*`、`docs/media/fonts/*`。
+- `README.md`、`docs/HANDOVER.md`（本文档）、`docs/ARCHITECTURE.md`、`docs/MATRIX.md`、`docs/PROGRESS.md`、`docs/ROADMAP.md`、`docs/COMPATIBILITY.md`、`docs/PDT.md`、`docs/SCL.md`、`docs/afdian/*`、`docs/media/fonts/*`。
 - 入口：`src/main/java/dev/puzzle/launch/Launch.java`、`src/main/java/dev/puzzle/boot/{Bootstrap,GameClassLoader,ModLoaderImpl,ModBootstrap,EnumExtensionLoader}.java`、`src/main/java/dev/puzzle/boot/plan/*`。
 - 平台适配：`src/main/java/dev/puzzle/adapter/{fabric,neoforge,forge,nativeformat}/*`。
 - 补丁/桥：`src/main/java/dev/puzzle/compat/*`（`CompatPatches.java` 集中注册；本轮涉及 `ItemCodecCompat`、`NeoForgeVanillaMembersCompat`、`StaticAccessorBridge`）、`neoforge-shim/src/**`、`fabric-api-shim/src/**`、`plus-shim/src/**`。
