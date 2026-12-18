@@ -9,11 +9,17 @@ package net.fabricmc.fabric.api.event.lifecycle.v1;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.resources.CloseableResourceManager;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** Minimal server lifecycle events, dispatched from Puzzle's internal mixin. */
+/**
+ * Server lifecycle events. The field and method descriptors must match the real module byte for
+ * byte: Fabric API's own mixins (which stay enabled) reference them by descriptor, so a different
+ * parameter type or arity surfaces as a {@code NoSuchMethodError} at the first save.
+ */
 public final class ServerLifecycleEvents {
 
     public interface ServerStarting {
@@ -32,18 +38,25 @@ public final class ServerLifecycleEvents {
         void onServerStopped(MinecraftServer server);
     }
 
-    public interface EndDataPackReload {
-        void endDataPackReload(MinecraftServer server,
-                               net.minecraft.server.packs.resources.ResourceManager resourceManager, boolean success);
+    public interface StartDataPackReload {
+        void startDataPackReload(MinecraftServer server, CloseableResourceManager resourceManager);
     }
 
-    public static final Event<EndDataPackReload> END_DATA_PACK_RELOAD = event(EndDataPackReload.class);
+    public interface EndDataPackReload {
+        void endDataPackReload(MinecraftServer server, CloseableResourceManager resourceManager, boolean success);
+    }
+
+    public interface BeforeSave {
+        void onBeforeSave(MinecraftServer server, boolean flush, boolean forced);
+    }
+
+    public interface AfterSave {
+        void onAfterSave(MinecraftServer server, boolean flush, boolean forced);
+    }
 
     public interface SyncDataPackContents {
-        void onSyncDataPackContents(MinecraftServer server, java.util.Map<java.util.UUID, ?> players, boolean joined);
+        void onSyncDataPackContents(ServerPlayer player, boolean joined);
     }
-
-    public static final Event<SyncDataPackContents> SYNC_DATA_PACK_CONTENTS = event(SyncDataPackContents.class);
 
     private static <T> Event<T> event(Class<T> type) {
         return new Event<>() {
@@ -78,6 +91,11 @@ public final class ServerLifecycleEvents {
     public static final Event<ServerStarting> SERVER_STARTING = event(ServerStarting.class);
     public static final Event<ServerStopping> SERVER_STOPPING = event(ServerStopping.class);
     public static final Event<ServerStopped> SERVER_STOPPED = event(ServerStopped.class);
+    public static final Event<StartDataPackReload> START_DATA_PACK_RELOAD = event(StartDataPackReload.class);
+    public static final Event<EndDataPackReload> END_DATA_PACK_RELOAD = event(EndDataPackReload.class);
+    public static final Event<BeforeSave> BEFORE_SAVE = event(BeforeSave.class);
+    public static final Event<AfterSave> AFTER_SAVE = event(AfterSave.class);
+    public static final Event<SyncDataPackContents> SYNC_DATA_PACK_CONTENTS = event(SyncDataPackContents.class);
 
     public static final Event<ServerStarted> SERVER_STARTED = new Event<>() {
         private final List<ServerStarted> listeners = new CopyOnWriteArrayList<>();

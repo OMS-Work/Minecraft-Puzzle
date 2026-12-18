@@ -49,6 +49,16 @@ public final class MixinEngine {
     private static final java.util.Set<String> APPLIED_CONFIGS =
             java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    /**
+     * Fabric API modules whose implementation {@code fabric-api-shim} replaces. Their mixins build
+     * the real impl objects (for example {@code AbstractNetworkAddon} subclasses with a three-part
+     * constructor) next to the shim's own wiring, so both halves of one class family end up loaded
+     * and the first allocation fails with {@code NoSuchMethodError}. Payload traffic is routed
+     * through the shim instead, so the module's mixins are simply not needed.
+     */
+    private static final java.util.List<String> SHIMMED_MODULES = java.util.List.of(
+            "fabric-networking-api-v1");
+
     public static boolean engineOn() {
         return MixinSettings.enabled();
     }
@@ -134,6 +144,13 @@ public final class MixinEngine {
                 if (debug) {
                     System.out.println("[Puzzle] skipping mixin config " + config
                             + " (loot event fires before loot tables are bound)");
+                }
+                continue;
+            }
+            if (SHIMMED_MODULES.stream().anyMatch(config::contains)) {
+                if (debug) {
+                    System.out.println("[Puzzle] skipping mixin config " + config
+                            + " (module reimplemented by fabric-api-shim)");
                 }
                 continue;
             }
