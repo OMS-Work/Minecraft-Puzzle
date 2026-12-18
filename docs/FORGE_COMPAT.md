@@ -129,7 +129,7 @@
 - **rebase 复验（上游 `main` `fd86407` 之上，2026-12-18 晚）**：与上游 `f278e7d`（MixinExtras locals / descriptor refmap / engine bootstrap 修复）合并后重新构建，无回归。服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造，13 个按键注册，`title screen reached at tick 45`，0 ERROR。对外贡献：draft PR `SodiumMC/Minecraft-Puzzle#4`（fork 分支 `forge-compat-1.21.1`）。
 - **第四批（六模组 + BoxLib，2026-12-18 晚）**：统一构建 EXIT=0。服务端六模组 + BoxLib `Done (1.188s)!`，0 ERROR；唯一异常链为 `CoordinatesDisplay` 专用服务端访问 `Minecraft` 实例的已知 NPE（§7.6，非致命，Puzzle 记录并继续）。离屏客户端六模组 + BoxLib 全部构造，13 个按键注册，新 mixin `ForgeScreenOpenMixin` → `Minecraft`、`ForgeScreenRenderMixin` → `Screen` 均成功注入，`title screen reached at tick 35`，0 ERROR；F1 验收（HIGHEST→LOWEST、取消、`receiveCanceled`、注销、DistExecutor）、DayCount 配置读取、`tooltip gather fired` / `tooltip probe lines=1` 均无回归。
 - **第五批（六模组 + BoxLib，2026-12-18 晚）**：统一构建 EXIT=0（仅既有 `DataPackRegistryDriver` Unsafe 告警，非错误）。服务端六模组 + BoxLib `Done (1.361s)!`，0 ERROR；唯一异常链仍为 `CoordinatesDisplay` 专用服务端 NPE（§7.6，不变）。三个新 compat 补丁均在加载期干净落表：`forge entity interaction events wired into net.minecraft.world.entity.Entity / player.Player / decoration.ArmorStand`、`forge LeftClickBlock event wired into ServerPlayerGameMode`、`forge LootTableLoadEvent wired into LootDataType`；无 `VerifyError` / `NegativeArraySizeException` / `NoClassDef` / `NoSuchMethod` / `NoSuchField`。离屏客户端六模组 + BoxLib 全部构造，`forge client registration events posted (colors/particles/menus/renderers/reload listeners)`，实体渲染器事件按模组逐家派发，13 个按键注册；F1 探针（HIGHEST/LOWEST 优先级、取消、`receiveCanceled=true` 仍收到取消事件、注销监听者首帖后不再收到、DistExecutor 客户端分支）全部在跑；`title screen reached at tick 41`，0 ERROR / 0 校验与链接错误。
-  - **语义限制（待后续补）**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 当前桥接为布尔取消 + 固定 `FAIL` 返回；事件的更细 `cancellationResult`（自定义取消结果）三态映射尚未接，与既有 `RightClickItem/RightClickBlock` 的固定失败口径一致。
+  - **语义决策（已定）**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 维持布尔取消 + 固定 `FAIL` 返回，不接事件的更细 `cancellationResult`（自定义取消结果）三态映射；理由：仓内已验证 ASM 包络不接纳新局部，动态结果需保留 invoke 引用（实测 COMPUTE_FRAMES 抛 `NegativeArraySizeException`），且矩阵无监听器使用该结果；口径与既有 `RightClickItem/RightClickBlock` 一致。后续有真实模组依赖自定义取消结果时再补。
 - **构建注意**：`./build.sh` 需设置 `PUZZLE_VERSION_JSON` 指向 1.21.1-NeoForge 版本 json（显式依赖 `authlib:6.0.54`）；不设时库去重会选到 `.minecraft/libraries` 里的 `authlib-7.0.63`（record 版 `GameProfile`，无 `getName()`），导致 neoforge-shim 的两处既有代码编译失败（与 Forge 改动无关）。
 
 ## 2. 目标与边界
@@ -198,7 +198,7 @@ mods/*.jar
 |---|---|---|---|
 | P0 启动链 | 能被识别、实例化、跑完生命周期 | `mods.toml`、`@Mod`、`FMLJavaModLoadingContext`、`IEventBus` / `addListener(Consumer)`、`@SubscribeEvent`、`FML*Event`、`ModList` / `ModContainer`、`Dist`、`clientSideOnly`、`Manifest MixinConfigs` | ✅ 已覆盖（Mouse Tweaks、TagTooltips、DayCount 等 5 个真实模组验证） |
 | P1 注册与通用 API | 能注册内容、查注册表、不崩 | `DeferredRegister`（`createOptional` / `makeRegistry` / `RegistryHolder`）、`RegistryObject.create(...)`、`IForgeRegistry` 全量方法、`RegisterEvent.getForgeRegistry()`、`DistExecutor`、`ModLoadingContext.registerConfig` / `registerConfigScreen` / `ForgeConfigSpec`、`InterModComms`、`ObfuscationReflectionHelper`、`FMLEnvironment` / `FMLPaths` | ◐ 配置（ForgeConfigSpec + TOML + ModConfigEvent）、DistExecutor、InterModComms、FMLPaths/Environment、ObfuscationReflectionHelper、`DeferredRegister.register(bus)` 的 `RegisterEvent` 监听已落地；`createOptional`/`makeRegistry`/`RegistryHolder`、`RegistryObject.create`、`IForgeRegistry` 全量方法、`RegisterEvent.getForgeRegistry()` 待补 |
-| P2 通用事件 | 常见玩法 mod 的监听器能收到事件并运行 | `TickEvent.*`、`PlayerEvent.*`、`Living*Event`、`BlockEvent.BreakEvent / PlaceEvent`、`PlayerInteractEvent.*`、`BuildCreativeModeTabContentsEvent`、`LootTableLoadEvent`、`AttachCapabilitiesEvent`、`RegisterCommandsEvent`、`TagsUpdatedEvent` | ◐ `Server/Level/PlayerTickEvent`、`PlayerLoggedIn/Out`、`LivingHurt/Death`、`LivingDamageEvent`、`BlockEvent.BreakEvent`、`RegisterCommandsEvent`、`TagsUpdatedEvent`、`BuildCreativeModeTabContentsEvent`、`PlayerInteractEvent.EntityInteract/EntityInteractSpecific/LeftClickBlock`、`LootTableLoadEvent` 已接；`PlayerInteractEvent.RightClickEmpty`、`BlockEvent.EntityPlaceEvent`/`EntityMultiPlaceEvent`、`AttachCapabilitiesEvent` 为类形状、触发点未接；交互事件取消结果暂为固定 `FAIL`（`cancellationResult` 三态未接） |
+| P2 通用事件 | 常见玩法 mod 的监听器能收到事件并运行 | `TickEvent.*`、`PlayerEvent.*`、`Living*Event`、`BlockEvent.BreakEvent / PlaceEvent`、`PlayerInteractEvent.*`、`BuildCreativeModeTabContentsEvent`、`LootTableLoadEvent`、`AttachCapabilitiesEvent`、`RegisterCommandsEvent`、`TagsUpdatedEvent` | ◐ `Server/Level/PlayerTickEvent`、`PlayerLoggedIn/Out`、`LivingHurt/Death`、`LivingDamageEvent`、`BlockEvent.BreakEvent`、`RegisterCommandsEvent`、`TagsUpdatedEvent`、`BuildCreativeModeTabContentsEvent`、`PlayerInteractEvent.EntityInteract/EntityInteractSpecific/LeftClickBlock`、`LootTableLoadEvent` 已接；`PlayerInteractEvent.RightClickEmpty`、`BlockEvent.EntityPlaceEvent`/`EntityMultiPlaceEvent`、`AttachCapabilitiesEvent` 为类形状、触发点未接；交互事件取消结果按决策固定 `FAIL`，不接 `cancellationResult` 三态映射 |
 | P3 扩展面 | 物品 / 方块 / 流体 / 能力 / 网络 / 客户端渲染 | `ScreenEvent`（Mouse + Key + Init + Opening + Render）、`IItemHandler` / `ItemStackHandler` / `ItemHandlerHelper`、`FluidStack` / `FluidType` / `FluidUtil`、`Capability` / `RegisterCapabilitiesEvent` / `ForgeCapabilities`、`SimpleChannel` / `NetworkRegistry`、`client.event.*` 其余、`client.model.*`、`RenderGuiOverlayEvent` / `RenderLevelStageEvent` | ◐ `ScreenEvent`（鼠标/键盘/Init/Opening/Render.Pre/Post）、`RenderTooltipEvent.GatherComponents`、`CustomizeGuiOverlayEvent.Chat`、`RegisterKeyMappingsEvent`、`InputEvent`、`ClientPlayerNetworkEvent` 已接；`RegisterMenuScreensEvent`/`RegisterColorHandlersEvent`/`EntityRenderersEvent`/`RegisterClientReloadListenersEvent`/`RegisterParticleProvidersEvent` 第五批起已 post 到各 Forge mod bus；覆盖层/关卡渲染/客户端命令注册事件仍为形状桩；能力/网络/流体 ✗ |
 | P4 工具 / 数据 | datagen、loot modifier、world modifier、gametest、permission | `common.data.*`、`common.loot.*`、`common.world.*`、`server.permission.*`、`gametest.*` | ✗ 低优先级，按需桩化 |
 
@@ -226,15 +226,16 @@ mods/*.jar
 
 ### F2 事件桥 + 配置（主体完成）
 
-- 已接桥：✅ 服务端 `Server*`、✅ `TickEvent.ClientTickEvent` / `ServerTickEvent` / `LevelTickEvent` / `PlayerTickEvent`（Pre/Post）、✅ `InputEvent.Key` / `InputEvent.MouseButton`、✅ `ClientPlayerNetworkEvent.LoggingIn/LoggingOut`、✅ `PlayerEvent.PlayerLoggedInEvent/PlayerLoggedOutEvent`、✅ `LivingHurtEvent` / `LivingDeathEvent`、✅ `BlockEvent.BreakEvent`、✅ `RegisterCommandsEvent`、✅ `TagsUpdatedEvent`、✅ `BuildCreativeModeTabContentsEvent`。
-- 待补：`BlockEvent.PlaceEvent`、`PlayerInteractEvent` 触发点、`LootTableLoadEvent`、`AttachCapabilitiesEvent`、`RegisterCommandsEvent` 之外的命令类事件。
+- 已接桥：✅ 服务端 `Server*`、✅ `TickEvent.ClientTickEvent` / `ServerTickEvent` / `LevelTickEvent` / `PlayerTickEvent`（Pre/Post）、✅ `InputEvent.Key` / `InputEvent.MouseButton`、✅ `ClientPlayerNetworkEvent.LoggingIn/LoggingOut`、✅ `PlayerEvent.PlayerLoggedInEvent/PlayerLoggedOutEvent`、✅ `LivingHurtEvent` / `LivingDeathEvent` / `LivingDamageEvent`、✅ `BlockEvent.BreakEvent`、✅ `RegisterCommandsEvent`、✅ `TagsUpdatedEvent`、✅ `BuildCreativeModeTabContentsEvent`、✅ `PlayerInteractEvent.EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock`（第五批补丁触发点，布尔取消 + 固定 `FAIL`）、✅ `LootTableLoadEvent`（第五批补丁触发点）。
+- 待补：`AttachCapabilitiesEvent`、`PlayerInteractEvent.RightClickEmpty`、`BlockEvent.EntityPlaceEvent`/`EntityMultiPlaceEvent`、`RegisterCommandsEvent` 之外的命令类事件；交互事件 `cancellationResult` 三态映射按决策不接。
 - `ForgeConfigSpec`：✅ 见 F1；DayCount 的 `daycount-client.toml` 已实测读取并触发 `ModConfigEvent`。
 
 ### F3 客户端事件与渲染（主体完成）
 
 - ✅ `RegisterKeyMappingsEvent`、`ScreenEvent`（鼠标四类 + `KeyPressed/KeyReleased` + `Init.Post`）、`InputEvent` Key/MouseButton、`ClientPlayerNetworkEvent`、`TickEvent.ClientTickEvent`、`ConfigScreenHandler`。
 - ✅ **渲染期事件已真正派发**：`RenderTooltipEvent.GatherComponents`（`ItemStack.getTooltipLines` 注入，vanilla `Component` ↔ `Either<FormattedText, TooltipComponent>` 双向转换）、`CustomizeGuiOverlayEvent.Chat`（`ChatComponent.render` 偏移生效）。
-- 待补：`ScreenEvent.Opening / Render`、`RegisterMenuScreensEvent`、`RegisterColorHandlersEvent`、`EntityRenderersEvent`、`RegisterClientReloadListenersEvent`、`RegisterParticleProvidersEvent`、`RenderLevelStageEvent`、`RenderGuiOverlayEvent`、`RegisterClientCommandsEvent` 触发桥。
+- ✅ **客户端注册事件已 post 到 Forge mod bus**（第五批 `postClientSetup`）：`RegisterMenuScreensEvent`、`RegisterColorHandlersEvent.Block/Item/ColorResolvers`、`EntityRenderersEvent.RegisterLayerDefinitions/RegisterRenderers/AddLayers`、`RegisterClientReloadListenersEvent`、`RegisterParticleProvidersEvent`。
+- 待补：`RenderLevelStageEvent`、`RenderGuiOverlayEvent`、`RegisterClientCommandsEvent` 触发桥。
 - `FMLClientSetupEvent.enqueueWork` 仍为同步执行。
 
 ### F4 能力 / 网络 / 流体 / 物品（按真实模组缺口驱动）
@@ -272,7 +273,7 @@ mods/*.jar
 | 缺口 | 现状 | 阻塞原因 / 备注 |
 |---|---|---|
 | `PlayerTickEvent`（逐玩家 Pre/Post） | ◐ 类已建、服务端 `playerTickPre/Post` 已挂 | 离屏客户端不进世界、专用服务端无玩家，未实测 |
-| `PlayerInteractEvent`（`EntityInteractSpecific` / `EntityInteract` / `RightClickEmpty` / `LeftClickBlock`） | ◐ `EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 第五批已接补丁触发点；`RightClickEmpty` 未接；`cancellationResult` 三态映射未接（当前固定 `FAIL`） | 需玩家持手与方块/实体交互场景；离屏矩阵测不到真实交互 |
+| `PlayerInteractEvent`（`EntityInteractSpecific` / `EntityInteract` / `RightClickEmpty` / `LeftClickBlock`） | ◐ `EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 第五批已接补丁触发点（布尔取消 + 固定 `FAIL`，`cancellationResult` 三态映射按决策不接，见 §1.3）；`RightClickEmpty` 未接 | 需玩家持手与方块/实体交互场景；离屏矩阵测不到真实交互 |
 | `BlockEvent.EntityPlaceEvent` / `EntityMultiPlaceEvent`（与 `BreakEvent` 对称） | ◐ 类 + `BlockSnapshot` 形状已建，无触发点 | 核对 52.1.21 universal 后确认 1.21.1 无 `BlockEvent.PlaceEvent`；同属进服后交互 |
 | `BuildCreativeModeTabContentsEvent` 刷新路径 | ◐ 事件已触发（`ForgeCreativeTabDriver`） | 刷新被 `client.level != null` 门控，进服后路径未验证 |
 | `ClientPacketListenerMixin` 的 `@Shadow minecraft/connection` | ◐ | 进世界路径报 field not located，无头矩阵不触发该 mixin |
@@ -290,7 +291,7 @@ mods/*.jar
 
 ### 7.3 事件类缺失或未接触发点
 
-- **F2 服务端/玩法**：`LivingDamageEvent` ✅ 已接桥（`hurt` 头部，改量/取消回写；真实 Forge 在 `actuallyHurt` 后触发，时序差异已记 javadoc）；`LootTableLoadEvent` ✅ 第五批已接桥（`LootDataType#deserialize` 每返回前交桥，取消丢弃/替换回写）；`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` ✅ 第五批已接补丁触发点（布尔取消 + 固定 `FAIL`）；`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 为类形状、加载期/创建期派发未接；交互事件 `cancellationResult` 三态映射未接。
+- **F2 服务端/玩法**：`LivingDamageEvent` ✅ 已接桥（`hurt` 头部，改量/取消回写；真实 Forge 在 `actuallyHurt` 后触发，时序差异已记 javadoc）；`LootTableLoadEvent` ✅ 第五批已接桥（`LootDataType#deserialize` 每返回前交桥，取消丢弃/替换回写）；`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` ✅ 第五批已接补丁触发点（布尔取消 + 固定 `FAIL`，`cancellationResult` 三态映射按决策不接）；`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 为类形状、加载期/创建期派发未接。
 - **F3 客户端渲染/界面**：`ScreenEvent.Opening` / `ScreenEvent.Render.Pre/Post` ✅ 已接桥（两个新 mixin）；`RegisterMenuScreensEvent`、`RegisterColorHandlersEvent`、`EntityRenderersEvent`、`RegisterClientReloadListenersEvent`、`RegisterParticleProvidersEvent` 第五批起已在 `postClientSetup` 内 post 到各 Forge mod bus；`RenderGuiOverlayEvent`、`RenderLevelStageEvent` 仍为委托 NeoForge shim 的形状桩；颜色/粒子/实体渲染器/重载监听事件到各 Forge mod bus 的派发已实测落表。
 
 ### 7.4 能力 / 网络 / 流体（整块空白，待第二批模组驱动）
