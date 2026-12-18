@@ -241,7 +241,8 @@ public final class EventBus implements IEventBus {
                 }
             }
         }
-        return event.isCancelable() && event.isCanceled();
+        // Real eventbus returns the canceled flag as-is (verified against eventbus-6.2.31.jar).
+        return event.isCanceled();
     }
 
     @Override

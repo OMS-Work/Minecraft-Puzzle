@@ -140,6 +140,14 @@ public final class GameEventCompat {
                     "(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)F",
                     false));
             call.add(new VarInsnNode(Opcodes.FSTORE, 2));
+            // Forge LivingDamageEvent second: its float result replaces the same damage local.
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            call.add(new VarInsnNode(Opcodes.FLOAD, 2));
+            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FORGE, "onLivingDamage",
+                    "(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)F",
+                    false));
+            call.add(new VarInsnNode(Opcodes.FSTORE, 2));
             call.add(new VarInsnNode(Opcodes.ALOAD, 0));
             call.add(new VarInsnNode(Opcodes.ALOAD, 1));
             call.add(new VarInsnNode(Opcodes.FLOAD, 2));

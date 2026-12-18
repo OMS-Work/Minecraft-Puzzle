@@ -84,27 +84,44 @@ public class ModLoadingContext {
 
     /**
      * Forge 1.21.1 extension point registration ({@code <T extends Record & IExtensionPoint<T>>}).
-     * Accepted and ignored for now; display tests keep their dedicated overloads below.
+     * Delegated to the active container; extension points beyond display tests are not acted on
+     * by the loader yet.
      */
     public <T extends Record & IExtensionPoint<T>> void registerExtensionPoint(
             Class<? extends IExtensionPoint<T>> extensionPointClass,
             Supplier<T> extensionSupplier) {
-        // No-op: extension points beyond display tests are not acted on yet.
+        if (container != null) {
+            container.registerExtensionPoint(extensionPointClass, extensionSupplier);
+        }
     }
 
     public void registerDisplayTest(IExtensionPoint.DisplayTest displayTest) {
+        if (container != null) {
+            container.registerDisplayTest(displayTest);
+        }
     }
 
     public void registerDisplayTest(Supplier<IExtensionPoint.DisplayTest> displayTest) {
+        if (container != null) {
+            container.registerDisplayTest(displayTest);
+        }
     }
 
     public void registerDisplayTest(String version, BiPredicate<String, Boolean> remoteVersionTest) {
+        if (container != null) {
+            container.registerDisplayTest(version, remoteVersionTest);
+        }
     }
 
     public void registerDisplayTest(Supplier<String> suppliedVersion, BiPredicate<String, Boolean> remoteVersionTest) {
+        if (container != null) {
+            container.registerDisplayTest(suppliedVersion, remoteVersionTest);
+        }
     }
 
+    @SuppressWarnings("unchecked")
     public <T> T extension() {
-        return null;
+        return container == null ? null : (T) container.getCustomExtension(IExtensionPoint.DisplayTest.class)
+                .orElse(null);
     }
 }

@@ -7,6 +7,7 @@
  */
 package net.minecraftforge.client.event;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraftforge.eventbus.api.Cancelable;
@@ -101,9 +102,110 @@ public abstract class ScreenEvent extends Event {
         }
     }
 
+    /**
+     * Fired when a screen is being drawn. See the two subclasses for listening before and after
+     * drawing the screen.
+     */
+    public static abstract class Render extends ScreenEvent {
+
+        private final GuiGraphics guiGraphics;
+        private final int mouseX;
+        private final int mouseY;
+        private final float partialTick;
+
+        protected Render(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY,
+                         float partialTick) {
+            super(screen);
+            this.guiGraphics = guiGraphics;
+            this.mouseX = mouseX;
+            this.mouseY = mouseY;
+            this.partialTick = partialTick;
+        }
+
+        /** @return the gui graphics used for rendering */
+        public GuiGraphics getGuiGraphics() {
+            return guiGraphics;
+        }
+
+        /** @return the X coordinate of the mouse pointer */
+        public int getMouseX() {
+            return mouseX;
+        }
+
+        /** @return the Y coordinate of the mouse pointer */
+        public int getMouseY() {
+            return mouseY;
+        }
+
+        /** @return the partial tick */
+        public float getPartialTick() {
+            return partialTick;
+        }
+
+        /**
+         * Fired <b>before</b> the screen is drawn.
+         *
+         * <p>This event is {@linkplain Cancelable cancellable}. If the event is cancelled, the
+         * screen will not be drawn.</p>
+         */
+        @Cancelable
+        public static class Pre extends Render {
+            public Pre(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY,
+                       float partialTick) {
+                super(screen, guiGraphics, mouseX, mouseY, partialTick);
+            }
+        }
+
+        /** Fired <b>after</b> the screen is drawn. */
+        public static class Post extends Render {
+            public Post(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY,
+                        float partialTick) {
+                super(screen, guiGraphics, mouseX, mouseY, partialTick);
+            }
+        }
+    }
+
+    /**
+     * Fired before any {@link Screen} is opened, to allow changing it or preventing it from being
+     * opened. The currently open screen may be {@code null} when no screen was open.
+     *
+     * <p>This event is {@linkplain Cancelable cancellable}. If this event is cancelled, then the
+     * {@code Screen} shall be prevented from opening and any previous screen will remain open.</p>
+     */
+    @Cancelable
+    public static class Opening extends ScreenEvent {
+
+        private final Screen currentScreen;
+        private Screen newScreen;
+
+        public Opening(Screen currentScreen, Screen newScreen) {
+            super(newScreen);
+            this.currentScreen = currentScreen;
+            this.newScreen = newScreen;
+        }
+
+        /**
+         * Gets the currently open screen at the time of the event being fired.
+         *
+         * @return the currently open screen, or {@code null} if no screen was open
+         */
+        public Screen getCurrentScreen() {
+            return currentScreen;
+        }
+
+        /** @return the screen that will be opened if the event is not cancelled (may be null) */
+        public Screen getNewScreen() {
+            return newScreen;
+        }
+
+        /** Sets the new screen to be opened if the event is not cancelled. May be null. */
+        public void setNewScreen(Screen newScreen) {
+            this.newScreen = newScreen;
+        }
+    }
+
     /** Common base of the mouse input events. */
     public abstract static class MouseInput extends ScreenEvent {
-
         protected final double mouseX;
         protected final double mouseY;
 
