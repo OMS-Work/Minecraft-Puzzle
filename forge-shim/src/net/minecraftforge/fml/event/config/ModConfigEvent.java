@@ -8,6 +8,7 @@
 package net.minecraftforge.fml.event.config;
 
 import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.fml.config.IConfigEvent;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.IModBusEvent;
 
@@ -16,7 +17,7 @@ import net.minecraftforge.fml.event.IModBusEvent;
  * {@link Loading} fires once when the config file is loaded during startup, {@link Reloading}
  * when an already-loaded config is re-read.
  */
-public class ModConfigEvent extends Event implements IModBusEvent {
+public class ModConfigEvent extends Event implements IModBusEvent, IConfigEvent {
 
     private final ModConfig config;
 

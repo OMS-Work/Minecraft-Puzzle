@@ -210,3 +210,11 @@ Forge 50+（1.20.6 起）运行时使用 Mojmap，1.21.1 Forge 模组与 Puzzle 
 
 - 与上游 `main` `fd86407`（含 `f278e7d` MixinExtras locals / refmap / engine bootstrap 修复）合并后重新构建复验：服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、标题屏 tick 45，0 ERROR，无回归。对外贡献：draft PR `SodiumMC/Minecraft-Puzzle#4`（fork 分支 `forge-compat-1.21.1`）。
 - 剩余缺口汇总：进服场景事件（`PlayerTickEvent` / `PlayerInteractEvent` / `BlockEvent.PlaceEvent` / 创造标签页刷新 / `ClientPacketListenerMixin` 进世界 `connection` 影子字段）；形状桩与桥接不全（`RegisterClientCommandsEvent` 触发桥、tooltip `Either.right` 回写、Chat 覆盖层标题屏渲染、`enqueueWork` 队列化）；未接事件（`LivingDamageEvent` / `LootTableLoadEvent` / `AttachCapabilitiesEvent` / `ScreenEvent.Opening` / `ScreenEvent.Render` / `EntityRenderersEvent` / `RenderGuiOverlayEvent` / `RenderLevelStageEvent` 等）；能力 / 网络 / 流体整块空白；`DeferredRegister` 动态注册语义。完整清单与备注见 `docs/FORGE_COMPAT.md` §7。
+
+### Forge 兼容第四批（玩法事件形状 + 屏幕/渲染接桥 + 总线/注册语义，2026-12-18 晚）
+
+- **已接桥**：`LivingDamageEvent`（`hurt` 头部与 `LivingHurtEvent` 并列，改量/取消回写）；`ScreenEvent.Opening`（`Minecraft.setScreen` HEAD，取消阻止开屏）与 `ScreenEvent.Render.Pre/Post`（`Screen.render` HEAD/RETURN），新增 mixin `ForgeScreenOpenMixin` / `ForgeScreenRenderMixin`。
+- **总线/注册语义**：`@Cancelable` / `@HasResult` 沿父类链识别（`ClassValue` 缓存），`Event.HasResult` 改为内嵌注解；`enqueueWork` 入 vanilla 客户端任务队列（渲染线程/服务端内联，`CompletableFuture` 完成/异常）；`DeferredRegister.register(bus)` 监听 `RegisterEvent` 逐条注册，`flushAll` 兜底。
+- **形状桩（未派发 Forge 监听器）**：`LootTableLoadEvent`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent`/`EntityMultiPlaceEvent`、`PlayerInteractEvent` 各内部类；`RegisterMenuScreensEvent`、`RegisterColorHandlersEvent`、`EntityRenderersEvent`、`RenderGuiOverlayEvent`、`RenderLevelStageEvent`、`RegisterClientReloadListenersEvent`、`RegisterParticleProvidersEvent`。
+- **验证**：统一构建 EXIT=0；服务端六模组 + BoxLib `Done (1.188s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端已知 NPE，非致命）；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、两个新 mixin 注入成功，`title screen reached at tick 35`，0 ERROR；F1 验收与配置读取无回归。
+- **仍空白**：能力/网络/流体/物品处理整块；形状桩事件尚未 post 到 Forge mod bus；`Opening` 屏幕替换回写、tooltip `Either.right` 回写未做；`DeferredRegister` 动态/数据包阶段注册不支持。

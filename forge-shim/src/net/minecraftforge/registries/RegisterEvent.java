@@ -36,6 +36,16 @@ public class RegisterEvent extends Event implements IModBusEvent {
         return (Registry<T>) vanillaRegistry;
     }
 
+    /**
+     * Shim parity with real Forge: there is no per-event {@code ForgeRegistry} wrapper in this
+     * loader; forge registries are exposed through {@link ForgeRegistries}. Returns {@code null},
+     * exactly as real Forge does for vanilla-only registries.
+     */
+    @SuppressWarnings("unchecked")
+    public <T> IForgeRegistry<T> getForgeRegistry() {
+        return null;
+    }
+
     public <T> void register(ResourceKey<? extends Registry<T>> key, ResourceLocation id,
                              Supplier<T> supplier) {
         register(key, helper -> helper.register(id, supplier.get()));

@@ -11,17 +11,24 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Forge's {@code DeferredRegister}. Entries are queued into the shared NeoForge deferred queue
- * (which is flushed inside vanilla's registry bootstrap window by the existing driver), so Forge
- * and NeoForge mods share one, well-tested registration path.
+ * Forge's {@code DeferredRegister}.
+ *
+ * <p>When {@link #register(IEventBus)} is called, this register subscribes to the mod bus and
+ * registers its queued entries inside the matching {@link RegisterEvent}, the same way real Forge
+ * 1.21.1 does. Entries are still mirrored into the shared NeoForge deferred queue, so the central
+ * {@code flushAll()} startup-window path remains as a fallback: anything the RegisterEvent path
+ * missed is flushed there, and a repeated registry key keeps the first value.</p>
  */
 public class DeferredRegister<T> {
 
@@ -29,6 +36,8 @@ public class DeferredRegister<T> {
     private final ResourceKey<? extends Registry<T>> registryKey;
     private final String modid;
     private final List<RegistryObject<T>> objects = new ArrayList<>();
+    private final List<Pending<T>> pending = new ArrayList<>();
+    private final Set<IEventBus> subscribedBuses = new HashSet<>();
 
     private DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String modid) {
         this.registryKey = registryKey;
@@ -61,6 +70,7 @@ public class DeferredRegister<T> {
         @SuppressWarnings("unchecked")
         RegistryObject<T> widened = (RegistryObject<T>) object;
         objects.add(widened);
+        pending.add(new Pending<>(id, supplier));
         return object;
     }
 
@@ -71,8 +81,27 @@ public class DeferredRegister<T> {
                 delegate.register(name, supplier);
     }
 
-    /** Marks this register as listening on {@code bus}; flushing is central, so this is a no-op. */
+    /**
+     * Subscribes this register to {@code bus} so queued entries are registered inside the matching
+     * {@link RegisterEvent}. Repeated calls with the same bus are ignored. The central
+     * {@code flushAll()} flush still covers entries added outside this event window.
+     */
     public void register(IEventBus bus) {
+        if (bus == null || !subscribedBuses.add(bus)) {
+            return;
+        }
+        bus.addListener(EventPriority.NORMAL, false, RegisterEvent.class, this::onRegisterEvent);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void onRegisterEvent(RegisterEvent event) {
+        if (registryKey == null || event.getRegistryKey() == null
+                || !registryKey.location().equals(event.getRegistryKey().location())) {
+            return;
+        }
+        for (Pending<T> entry : pending) {
+            event.register(registryKey, entry.id(), (Supplier<T>) entry.supplier());
+        }
     }
 
     public Collection<RegistryObject<T>> getEntries() {
@@ -93,5 +122,8 @@ public class DeferredRegister<T> {
 
     public TagKey<T> createTagKey(ResourceLocation id) {
         return TagKey.create(registryKey, id);
+    }
+
+    private record Pending<T>(ResourceLocation id, Supplier<? extends T> supplier) {
     }
 }

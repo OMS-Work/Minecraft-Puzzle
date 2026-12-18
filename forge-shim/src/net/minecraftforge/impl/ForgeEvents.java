@@ -27,6 +27,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -187,6 +188,22 @@ public final class ForgeEvents {
             return event.isCanceled() ? 0.0F : event.getAmount();
         } catch (Throwable failure) {
             report("LivingHurtEvent", failure);
+            return amount;
+        }
+    }
+
+    /**
+     * Returns the (possibly mod-adjusted) damage amount so the patch can store it back.
+     * Fired after {@link #onLivingHurt} in the same {@code hurt} head injection; real Forge fires
+     * this event in {@code actuallyHurt}, which is a recorded timing difference.
+     */
+    public static float onLivingDamage(LivingEntity entity, DamageSource source, float amount) {
+        try {
+            LivingDamageEvent event = new LivingDamageEvent(entity, source, amount);
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.isCanceled() ? 0.0F : event.getAmount();
+        } catch (Throwable failure) {
+            report("LivingDamageEvent", failure);
             return amount;
         }
     }

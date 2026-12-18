@@ -54,6 +54,15 @@
 - 对外贡献：draft PR `SodiumMC/Minecraft-Puzzle#4`（fork 分支 `forge-compat-1.21.1`，base `main`，允许维护者编辑）；fork Issues 已关闭（API 410 `Issues has been disabled`），跟踪讨论走 PR 评论。
 - 文档：`docs/FORGE_COMPAT.md` §7 重构为剩余缺口清单（进服场景未覆盖 / 形状桩与桥接不全 / 未接事件 / 能力网络流体空白 / 注册与生命周期语义 / 模组级缺陷 / 验证工具链）；`docs/HANDOVER.md` §19、`docs/COMPATIBILITY.md`、`docs/ROADMAP.md` 同步。
 
+### Forge 兼容第四批：服务端玩法事件、客户端屏幕/渲染事件、总线结果与注册语义
+
+- **总线结果语义**：`@Cancelable` / `@HasResult` 改为沿父类链识别（`ClassValue` 缓存）；`Event.HasResult` 为 `Event` 内嵌注解（对齐真实 FQN），`Result` 初始 `DEFAULT`；总线不跨监听器合并 DENY/ALLOW，胜负由消费方读 `getResult()` 裁决；`post` 返回取消标志按真实 eventbus 6.2.31 语义。
+- **服务端玩法事件**：`LivingDamageEvent`（`LivingEntity, DamageSource, float`，`@Cancelable`）在 `hurt` 头部与 `LivingHurtEvent` 并列触发、改量/取消回写；`PlayerInteractEvent` 补齐 `EntityInteractSpecific` / `EntityInteract` / `RightClickEmpty` / `LeftClickBlock`（`Action` 枚举 + `convert`，`useBlock/useItem` 三态）；`BlockEvent.EntityPlaceEvent` / `EntityMultiPlaceEvent` + `BlockSnapshot` 形状（核对 52.1.21 后确认 1.21.1 无 `BlockEvent.PlaceEvent`）；`LootTableLoadEvent`、`AttachCapabilitiesEvent` 类形状就位。
+- **客户端屏幕/渲染事件**：`ScreenEvent.Opening`（`Minecraft.setScreen` HEAD，取消可阻止开屏）与 `ScreenEvent.Render.Pre/Post`（`Screen.render` HEAD/RETURN）真正接桥；新增 mixin `ForgeScreenOpenMixin`（`Minecraft`）、`ForgeScreenRenderMixin`（`Screen`），登记 `puzzle.mixins.json` client 列表。`RegisterMenuScreensEvent` / `RegisterColorHandlersEvent` / `EntityRenderersEvent` / `RenderGuiOverlayEvent` / `RenderLevelStageEvent` / `RegisterClientReloadListenersEvent` / `RegisterParticleProvidersEvent` 为委托 NeoForge shim 的形状桩。
+- **生命周期/注册余项**：`ParallelDispatchEvent` / `FMLClientSetupEvent.enqueueWork` 入 vanilla 客户端任务队列（渲染线程/服务端内联，`Runnable→CompletableFuture<Void>`、`Supplier→CompletableFuture<T>`，异常 `completeExceptionally`）；`DeferredRegister.register(bus)` 订阅 mod bus `RegisterEvent` 逐条注册，统一 `flushAll` 启动窗口兜底；`ModContainer` / `ModLoadingContext` / `ModConfigEvent` 补状态、扩展点、配置登记与 `IConfigEvent`；新增 `ModLoadingStage` 枚举。
+- **验证**：统一构建 EXIT=0；服务端六模组 + BoxLib `Done (1.188s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端已知 NPE，非致命）；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、两个新 mixin 注入成功，`title screen reached at tick 35`，0 ERROR；F1 验收（优先级 HIGHEST→LOWEST、取消、`receiveCanceled`、注销、DistExecutor）与 DayCount 配置读取、`tooltip gather fired` 均无回归。
+- **剩余缺口**：`EntityInteract` / `LeftClickBlock` 触发点、`LootTableLoadEvent` / `AttachCapabilitiesEvent` / `EntityPlaceEvent` 派发未接；形状桩事件尚未 post 到 Forge mod bus（当前复用 NeoForge 注册聚合，Forge 监听器不被调用）；`Opening` 监听器 `setNewScreen` 替换尚未回写；`RegisterClientCommandsEvent` 仍无触发桥；tooltip `Either.right` 不回写；能力/网络/流体/物品处理整块空白。
+
 ## 0.1.0 — 首个可交付版本
 
 ### 加载与运行时

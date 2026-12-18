@@ -359,3 +359,15 @@
 - **复验（与上游 `f278e7d` MixinExtras locals / refmap / engine bootstrap 修复合并后）**：构建仅既有 deprecation / unchecked 告警；服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造，13 个按键注册，标题屏 tick 45，0 ERROR；未发现与上游 Mixin 引擎改动的回归。
 - **对外贡献**：draft PR `SodiumMC/Minecraft-Puzzle#4`，head `Xmfjuejing-1145:forge-compat-1.21.1`，base `main`，允许维护者编辑。fork 仓库 Issues 功能已关闭（API 返回 410 `Issues has been disabled`），跟踪讨论只走 PR 评论。
 - **剩余缺口**：汇总见 `docs/FORGE_COMPAT.md` §7——进服场景事件未覆盖、形状桩/桥接不全、能力/网络/流体整块空白、注册与生命周期语义余项、CoordinatesDisplay 服务端归属、pdt 工具链需 Go 环境重建。
+
+## 20. 2026-12-18 晚 Forge 兼容第四批：玩法事件形状、屏幕/渲染接桥、总线结果与注册语义
+
+- **并行三条线（服务端玩法 / 客户端屏幕渲染 / 总线·生命周期·注册），文件所有权互斥**：
+  - **服务端玩法**：`LivingDamageEvent`（`LivingEntity, DamageSource, float`，`@Cancelable`）在 `LivingEntity.hurt` 头部与 `LivingHurtEvent` 并列触发，改量/取消回写伤害局部变量；`PlayerInteractEvent` 补齐 `EntityInteractSpecific` / `EntityInteract` / `RightClickEmpty` / `LeftClickBlock`（`Action` 枚举 + `convert(ServerboundPlayerActionPacket.Action)`，`useBlock/useItem` 三态）；`BlockEvent.EntityPlaceEvent` / `EntityMultiPlaceEvent` + `common/util/BlockSnapshot` 形状（核对 52.1.21 universal 后确认 1.21.1 无 `BlockEvent.PlaceEvent`）；`LootTableLoadEvent`、`AttachCapabilitiesEvent<T>`、`common/capabilities/ICapabilityProvider` 形状就位。
+  - **客户端屏幕/渲染**：`ScreenEvent.Opening`（`Minecraft.setScreen` HEAD，取消阻止开屏）与 `ScreenEvent.Render.Pre/Post`（`Screen.render` HEAD/RETURN）接桥；新增 mixin `ForgeScreenOpenMixin`（`Minecraft`）、`ForgeScreenRenderMixin`（`Screen`），登记 `puzzle.mixins.json` client 列表；`RegisterMenuScreensEvent` / `RegisterColorHandlersEvent` / `EntityRenderersEvent` / `RenderGuiOverlayEvent` / `RenderLevelStageEvent` / `RegisterClientReloadListenersEvent` / `RegisterParticleProvidersEvent` 为委托 NeoForge shim 的形状桩。
+  - **总线/生命周期/注册**：`@Cancelable` / `@HasResult` 沿父类链识别（`ClassValue` 缓存），`Event.HasResult` 改为 `Event` 内嵌注解（删除原顶层 `HasResult` 接口），`Result` 初始 `DEFAULT`，总线不跨监听器合并 DENY/ALLOW；`enqueueWork` 入 vanilla 客户端任务队列（渲染线程/服务端内联，`Runnable→CompletableFuture<Void>`、`Supplier→CompletableFuture<T>`，异常 `completeExceptionally`）；`DeferredRegister.register(bus)` 订阅 mod bus `RegisterEvent` 按注册表过滤逐条注册，`flushAll` 兜底；`ModContainer` / `ModLoadingContext` / `ModConfigEvent` 补状态、扩展点、配置登记与 `IConfigEvent`，新增 `ModLoadingStage` 枚举。
+- **整合修复（主代理统一构建）**：`RegisterColorHandlersEvent.Block` 内部类遮蔽 vanilla `Block` 导入，varargs 签名不匹配导致编译失败；改为全限定 `net.minecraft.world.level.block.Block...` 后构建 EXIT=0。
+- **验证（Windows 本机，JDK 21，`run-test`，六模组 + BoxLib）**：
+  - 服务端：`Done (1.188s)!`，0 ERROR；唯一异常链为 `CoordinatesDisplay` 专用服务端访问 `Minecraft` 实例的已知 NPE（§7.6，非致命，Puzzle 记录并继续）。
+  - 离屏客户端：六模组 + BoxLib 全部构造，13 个按键注册，`ForgeScreenOpenMixin` → `Minecraft`、`ForgeScreenRenderMixin` → `Screen` 注入成功，`title screen reached at tick 35`，0 ERROR；F1 验收（HIGHEST→LOWEST、取消、`receiveCanceled`、注销、DistExecutor）、DayCount 配置读取、`tooltip gather fired` / `tooltip probe lines=1` 无回归。
+- **剩余缺口**：形状桩事件尚未 post 到 Forge mod bus（当前复用 NeoForge 注册聚合，Forge 监听器不被调用）；`EntityInteract` / `LeftClickBlock` / `LootTableLoadEvent` / `AttachCapabilitiesEvent` / `EntityPlaceEvent` 触发点未接；`Opening` 监听器 `setNewScreen` 替换未回写；tooltip `Either.right` 不回写；能力/网络/流体/物品处理整块空白；`DeferredRegister` 动态/数据包阶段注册不支持。完整清单见 `docs/FORGE_COMPAT.md` §7。

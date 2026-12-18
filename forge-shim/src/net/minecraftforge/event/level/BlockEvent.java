@@ -8,12 +8,16 @@
 package net.minecraftforge.event.level;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
+
+import java.util.List;
 
 /** Forge block events (1.21.1 shape). */
 public class BlockEvent extends Event {
@@ -66,6 +70,71 @@ public class BlockEvent extends Event {
 
         public void setExpToDrop(int exp) {
             this.exp = exp;
+        }
+    }
+
+    /**
+     * Fired when an entity (usually a player) places a block. Cancelling prevents the placement.
+     *
+     * <p>Shape only in this lane: no vanilla placement path is patched to post the event yet.
+     * Real Forge fires this from the placement snapshot after {@code BlockItem#place} commits the
+     * block; the bridge would need a post-placement snapshot hook to honour {@code placedBlock} /
+     * {@code placedAgainst} faithfully.</p>
+     */
+    @Cancelable
+    public static class EntityPlaceEvent extends BlockEvent {
+
+        private final Entity entity;
+        private final BlockSnapshot blockSnapshot;
+        private final BlockState placedBlock;
+        private final BlockState placedAgainst;
+
+        public EntityPlaceEvent(BlockSnapshot blockSnapshot, BlockState placedAgainst, Entity entity) {
+            super(blockSnapshot.getLevel(), blockSnapshot.getPos(),
+                    !(entity instanceof Player) ? blockSnapshot.getReplacedBlock()
+                            : blockSnapshot.getCurrentBlock());
+            this.entity = entity;
+            this.blockSnapshot = blockSnapshot;
+            this.placedBlock = !(entity instanceof Player) ? blockSnapshot.getReplacedBlock()
+                    : blockSnapshot.getCurrentBlock();
+            this.placedAgainst = placedAgainst;
+        }
+
+        public Entity getEntity() {
+            return entity;
+        }
+
+        public BlockSnapshot getBlockSnapshot() {
+            return blockSnapshot;
+        }
+
+        public BlockState getPlacedBlock() {
+            return placedBlock;
+        }
+
+        public BlockState getPlacedAgainst() {
+            return placedAgainst;
+        }
+    }
+
+    /**
+     * Fired when one placement replaces several blocks at once (e.g. a bed, door or double
+     * plant). The state exposed is where the placed block would sit if placement were single.
+     */
+    @Cancelable
+    public static class EntityMultiPlaceEvent extends EntityPlaceEvent {
+
+        private final List<BlockSnapshot> blockSnapshots;
+
+        public EntityMultiPlaceEvent(List<BlockSnapshot> blockSnapshots, BlockState placedAgainst,
+                                      Entity entity) {
+            super(blockSnapshots.get(0), placedAgainst, entity);
+            this.blockSnapshots = List.copyOf(blockSnapshots);
+        }
+
+        /** Immutable list of snapshots for every block replaced by this placement. */
+        public List<BlockSnapshot> getReplacedBlockSnapshots() {
+            return blockSnapshots;
         }
     }
 }
