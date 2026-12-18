@@ -352,3 +352,10 @@
   - 离屏客户端：`boxlib` / `coordinatesdisplay` / `daycount` / `forgedemo` / `guiscalekeys` / `macrokeybinds` 全部 `fired late forge lifecycle events`；`RegisterKeyMappingsEvent` 共注册 13 个按键（CoordinatesDisplay 8 个、DayCount 1、GuiScaleKeys 2、MacroKeybinds 1、TagTooltips 1）；`[ForgeDemo] screen init post (TitleScreen)`、`[ForgeDemo] tooltip gather fired (no crash)`、`tooltip probe lines=1`；`title screen reached at tick 37`；**0 ERROR / 0 Exception**（仅既有 demo 模型缺失 WARN 与 `EntityModelLayerImpl` 探针提示）。
   - `CoordinatesDisplay` 专用服务端仍失败：它未声明 `clientSideOnly`，构造期 `BoxLib.ClientUtils.getClient().gameDirectory` 为 null（`Minecraft` 在专用服务端不存在）。Puzzle 记录 `mod coordinatesdisplay failed ...` 后继续启动，不影响其它模组；真实 Forge 同样无法让这类模组跑在专用服务端。
 - **剩余缺口**：`PlayerTickEvent` / `PlayerInteractEvent` / `BlockEvent.PlaceEvent` / `BuildCreativeModeTabContentsEvent` 的刷新路径需要「有玩家进服」才能覆盖；`RegisterClientCommandsEvent` 仅形状；`LivingDamageEvent`、`LootTableLoadEvent`、`AttachCapabilitiesEvent`；能力 / 网络（`SimpleChannel`）/ 流体 / `ScreenEvent.Render` 等渲染阶段事件。
+
+## 19. 2026-12-18 上游 rebase 与对外贡献（PR #4）
+
+- **rebase**：fork 上 5 个 Forge 提交重放到上游 `main` `fd86407` 之上（本地分支 `forge-compat-1.21.1`）。仅第二批提交的 `docs/HANDOVER.md` 出现内容冲突：裁决保留上游 §14 后更新的遗留待清理说明，丢弃过时旧条目，再接 Forge §15 正文；§16 / §17 / §18 后续干净落地，工作区无冲突标记残留。
+- **复验（与上游 `f278e7d` MixinExtras locals / refmap / engine bootstrap 修复合并后）**：构建仅既有 deprecation / unchecked 告警；服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造，13 个按键注册，标题屏 tick 45，0 ERROR；未发现与上游 Mixin 引擎改动的回归。
+- **对外贡献**：draft PR `SodiumMC/Minecraft-Puzzle#4`，head `Xmfjuejing-1145:forge-compat-1.21.1`，base `main`，允许维护者编辑。fork 仓库 Issues 功能已关闭（API 返回 410 `Issues has been disabled`），跟踪讨论只走 PR 评论。
+- **剩余缺口**：汇总见 `docs/FORGE_COMPAT.md` §7——进服场景事件未覆盖、形状桩/桥接不全、能力/网络/流体整块空白、注册与生命周期语义余项、CoordinatesDisplay 服务端归属、pdt 工具链需 Go 环境重建。

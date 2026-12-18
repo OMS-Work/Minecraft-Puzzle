@@ -110,6 +110,7 @@
   - 新增事件实测：`[ForgeDemo] screen init post (RealmsNotificationsScreen)` / `(TitleScreen)`、`[ForgeDemo] tooltip gather fired (no crash)`、`tooltip probe lines=1`（`RenderTooltipEvent.GatherComponents` 与 `ScreenEvent.Init.Post` 确有派发）。
   - `CoordinatesDisplay` 由 BoxLib 支撑后不再 NPE，配置屏扩展点与按键全部就绪；**它没有声明 `clientSideOnly`，专用服务端构造期访问 `Minecraft` 实例仍会失败**（Puzzle 记录 `mod coordinatesdisplay failed ...` 并继续启动，不致命；真实 Forge 也不会让这类模组跑在专用服务端）。
   - 已知限制：`PlayerTickEvent` 尚未在「有玩家进服」场景实测（离屏客户端不进世界、专用服务端无玩家）；`RegisterClientCommandsEvent` 仅保形状无触发桥；`BuildCreativeModeTabContentsEvent` 的刷新路径只在进服后触发（无头矩阵无法覆盖）。
+- **rebase 复验（上游 `main` `fd86407` 之上，2026-12-18 晚）**：与上游 `f278e7d`（MixinExtras locals / descriptor refmap / engine bootstrap 修复）合并后重新构建，无回归。服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造，13 个按键注册，`title screen reached at tick 45`，0 ERROR。对外贡献：draft PR `SodiumMC/Minecraft-Puzzle#4`（fork 分支 `forge-compat-1.21.1`）。
 - **构建注意**：`./build.sh` 需设置 `PUZZLE_VERSION_JSON` 指向 1.21.1-NeoForge 版本 json（显式依赖 `authlib:6.0.54`）；不设时库去重会选到 `.minecraft/libraries` 里的 `authlib-7.0.63`（record 版 `GameProfile`，无 `getName()`），导致 neoforge-shim 的两处既有代码编译失败（与 Forge 改动无关）。
 
 ## 2. 目标与边界
@@ -243,10 +244,55 @@ mods/*.jar
 10. **构建环境**：本机 `.minecraft/libraries` 混有多个 authlib 版本，`./build.sh` 不设 `PUZZLE_VERSION_JSON` 会选到 `authlib-7.0.63` 导致 neoforge-shim 编译失败；这是环境问题，不属于 Forge 兼容改动。
 11. **只读与许可**：禁止改 mods jar；`forge-shim/**` 每个源文件保留 AGPL-3.0-or-later + WIP 头；参考件不提交。
 
-## 7. 下一步（按顺序）
+## 7. 剩余缺口清单（截至 PR #4）
 
-1. 在有 Go 工具链环境跑 `go build` 更新 `./pdt` 并执行 `./pdt audit`，确认 `audit.go` 新增的 `forge-shim/src` 扫描通过。
-2. 用「有玩家进服」的场景补测 `PlayerTickEvent`、`PlayerInteractEvent`、`BlockEvent.PlaceEvent`、`BuildCreativeModeTabContentsEvent` 的刷新路径（当前只有无头矩阵，覆盖不到）。
-3. F1 余项：`DeferredRegister.register(bus)` 的显式监听语义、`Event.HasResult` 之外的 `Event.getResult` 细节对齐、`net.minecraftforge.common.ForgeMod` 桩按真实模组需求扩展。
-4. F2 余项：`LivingDamageEvent`、`LootTableLoadEvent`、`AttachCapabilitiesEvent`、`BlockEvent.PlaceEvent`、`PlayerInteractEvent` 触发点。
-5. F3/F4 按真实模组缺口推进：`ScreenEvent.Render` / `RegisterMenuScreensEvent` / `RegisterColorHandlersEvent` / `EntityRenderersEvent` / `RenderGuiOverlayEvent`；能力（`Capability`/`IItemHandler`）、网络（`SimpleChannel`）、流体三块仍为空白，需第二批模组（AppleSkin、Controlling、Jade 等）驱动。
+> 状态口径：✅ 已落地并实测；◐ 类形状/桩已就位但未接触发桥或语义不全；✗ 尚未实现。所有新增类仍遵循「真实模组报错触发、不做预防性大而全」。
+
+### 7.1 进服场景未覆盖（无头矩阵测不到，需联机/进世界环境补测）
+
+| 缺口 | 现状 | 阻塞原因 / 备注 |
+|---|---|---|
+| `PlayerTickEvent`（逐玩家 Pre/Post） | ◐ 类已建、服务端 `playerTickPre/Post` 已挂 | 离屏客户端不进世界、专用服务端无玩家，未实测 |
+| `PlayerInteractEvent`（LeftClick/RightClick/EntityInteract 等） | ◐ 类已建，无触发点 | 需玩家持手与方块/实体交互场景 |
+| `BlockEvent.PlaceEvent`（与 `BreakEvent` 对称） | ✗ | 同属进服后交互；`BreakEvent` 已在 `ServerPlayerGameMode.useItemOn` 注入 |
+| `BuildCreativeModeTabContentsEvent` 刷新路径 | ◐ 事件已触发（`ForgeCreativeTabDriver`） | 刷新被 `client.level != null` 门控，进服后路径未验证 |
+| `ClientPacketListenerMixin` 的 `@Shadow minecraft/connection` | ◐ | 进世界路径报 field not located，无头矩阵不触发该 mixin |
+
+### 7.2 仅有形状桩 / 桥接不完整
+
+| 缺口 | 现状 | 备注 |
+|---|---|---|
+| `RegisterClientCommandsEvent` | ◐ 类形状（BoxLib 依赖） | 无客户端命令注册触发桥 |
+| `RenderTooltipEvent.GatherComponents` 回写 | ◐ 已派发、`tooltip probe lines=1` | `Either.right` 侧 `TooltipComponent` 不回写进 tooltip 列表 |
+| `CustomizeGuiOverlayEvent.Chat` | ◐ `ChatComponent.render` 已注入 | 标题屏阶段 Chat 覆盖层不渲染，偏移未在真实 HUD 场景验证 |
+| `FMLClientSetupEvent.enqueueWork` | ◐ 可调用 | 仍为同步执行，未入客户端任务队列 |
+| `Event.getResult` / `HasResult` 细节 | ◐ `Event.Result { DENY/DEFAULT/ALLOW }` + `hasResult()` 已落地 | 与真实 eventbus 的结果传播细节待对齐 |
+
+### 7.3 事件类缺失或未接触发点
+
+- **F2 服务端/玩法**：`LivingDamageEvent`、`LootTableLoadEvent`、`AttachCapabilitiesEvent`、`BlockEvent.PlaceEvent`、`PlayerInteractEvent` 触发点。
+- **F3 客户端渲染/界面**：`ScreenEvent.Opening` / `ScreenEvent.Render`、`RegisterMenuScreensEvent`、`RegisterColorHandlersEvent`、`EntityRenderersEvent`（层/注册器/距离）、`RenderGuiOverlayEvent`、`RenderLevelStageEvent`、`RegisterClientReloadListenersEvent`、`RegisterParticleProvidersEvent`。
+
+### 7.4 能力 / 网络 / 流体（整块空白，待第二批模组驱动）
+
+- **能力**：`Capability` / `ICapabilityProvider` / `RegisterCapabilitiesEvent` / `ForgeCapabilities`；对齐 NeoForge `net.neoforged.neoforge.capabilities` 既有实现做薄桥。
+- **网络**：`SimpleChannel` / `NetworkRegistry` / 自定义 payload；对齐现有 NeoForge payload 桥。
+- **流体**：`FluidStack` / `FluidType` / `FluidUtil`；转接 NeoForge 流体现有类。
+- **物品处理**：`IItemHandler` / `ItemStackHandler` / `ItemHandlerHelper`，可先独立实现。
+
+### 7.5 注册与生命周期语义余项
+
+- `DeferredRegister.register(bus)` 当前是 no-op：依赖统一 `flushAll` 启动窗口落表；动态注册 / 数据包阶段延迟注册不支持，需补 bus 监听 `RegisterEvent` 的显式语义。
+- `net.minecraftforge.common.ForgeMod` 桩与 `common.util.*` 常用类（`FakePlayerFactory` 等）按真实模组需求增补。
+- JarJar bundle：容器注册与嵌套 mod 发现已有，`${file.jarVersion}` 替换与 nested 路径处理待真实 JarJar 样本验证；`accesstransformer.cfg` 读取器可用，缺真实模组 AT 样本验证。
+
+### 7.6 模组级已知缺陷
+
+- `CoordinatesDisplay` 未声明 `clientSideOnly`：专用服务端构造期访问 `Minecraft` 实例 NPE（BoxLib `ClientUtils.getClient().gameDirectory`）。Puzzle 记录 `mod coordinatesdisplay failed ...` 后继续启动，不致命；真实 Forge 同样无法让这类模组跑专用服务端。后续可在适配层按入口/类引用推断客户端归属，或在文档中明确归类为客户端模组。
+
+### 7.7 验证与工具链
+
+1. 在有 Go 工具链的环境 `go build` 更新 `./pdt`，确认 `audit.go` 新增的 `forge-shim/src` 扫描通过（`tools/pdt-go/audit.go`，本机无 Go 链未本地重建）。
+2. 用「有玩家进服」的环境补测 §7.1 全部事件，并走 `build.sh → 服务端 → 离屏客户端 → 进世界 → ./pdt issues --fail-on P0 → ./pdt audit` 全链路。
+3. 第二批抽样轻量模组（AppleSkin、Controlling、Jade、Patchouli、FerriteCore 等）加入 `matrix/forge/mods/`，每个记录：能识别 / 能实例化 / 生命周期走完 / 进服无异常 / 可交互。
+4. 每轮复测记录按键注册数、标题屏 tick、ERROR/Exception 计数，更新 §1.3 基线。

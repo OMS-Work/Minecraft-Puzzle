@@ -47,8 +47,10 @@
 - [x] `DeferredRegister` / `RegistryObject` / `ForgeRegistries` + `RegisterEvent` 驱动
 - [x] FML 生命周期事件（`FMLCommonSetupEvent` / `FMLClientSetupEvent` / `FMLDedicatedServerSetupEvent` / `InterModEnqueueEvent` / `InterModProcessEvent` / `FMLLoadCompleteEvent`）
 - [x] 服务器生命周期事件（`ServerAboutToStart` / `ServerStarting` / `ServerStarted` / `ServerStopping` / `ServerStopped`）桥接到 `MinecraftForge.EVENT_BUS`
-- [ ] Capability / 网络（`SimpleChannel`）/ 配置（`ForgeConfigSpec`）/ 数据组件 / 事件结果与可取消语义的完整还原
-- [ ] 验收（下一阶段）：一个真实小型 Forge 模组（非 demo）能完整初始化
+- [x] 配置层：`ForgeConfigSpec` + TOML + `ModConfigEvent`（DayCount 配置 `daycount-client.toml` 实测读取并触发事件）
+- [ ] Capability / 网络（`SimpleChannel`）/ 流体 / 数据组件 / 事件结果（`Event.getResult`）与可取消语义的完整还原
+- [x] 离屏客户端验收：6 个真实 Forge 模组（Mouse Tweaks 2.26 / GuiScaleKeys 1.0.0.1 / TagTooltips 1.2.0 / MacroKeybinds 1.3.1 / DayCount 1.6.2 / CoordinatesDisplay 13.2.0 + BoxLib 14.4.2）全部构造、注册按键到标题界面
+- [ ] 验收（下一阶段）：真实模组进服后可交互；进服场景事件（玩家 tick / 交互 / 方块放置 / 创造标签页刷新）实测
 
 ## M5 — 客户端与性能
 
@@ -78,6 +80,7 @@
 | M3 NeoForge：`@Mod` / 事件总线 / DeferredRegister | ✅ |
 | M3 NeoForge：数据组件、网络 payload、能力 | ❌ |
 | M4 Forge：`mods.toml` / `@Mod` / 事件总线 / DeferredRegister / RegisterEvent / FML 生命周期 | ✅（最小闭环 M4.1） |
-| M4 Forge：Capability / 网络 / Config / 真实模组验收 | ❌ |
+| M4 Forge：Config（`ForgeConfigSpec` + TOML + `ModConfigEvent`） | ✅（六模组离屏矩阵，PR #4） |
+| M4 Forge：Capability / 网络 / 流体 / 进服可交互验收 | ❌（缺口见 `docs/FORGE_COMPAT.md` §7） |
 | 客户端启动 | ✅（macOS arm64，到主菜单；Windows x64 离屏到标题界面） |
 | 内嵌 jar / access widener | ❌ |
