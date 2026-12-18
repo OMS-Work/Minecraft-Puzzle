@@ -54,7 +54,7 @@ public final class FileUtilCompat {
                 insert.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Collections", "emptyList",
                         "()Ljava/util/List;", false));
                 insert.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/mojang/serialization/DataResult", "success",
-                        "(Ljava/lang/Object;)Lcom/mojang/serialization/DataResult;", false));
+                        "(Ljava/lang/Object;)Lcom/mojang/serialization/DataResult;", true));
                 insert.add(new org.objectweb.asm.tree.InsnNode(Opcodes.ARETURN));
                 insert.add(original);
                 method.instructions.insert(insert);
