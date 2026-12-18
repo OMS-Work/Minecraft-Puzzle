@@ -32,6 +32,7 @@ RIR 参考镜像：11/11 PASS；`./pdt audit`：problems 0
 ## 快速开始
 
 ```bash
+python3 tools/fetch_libs.py   # 下载第三方依赖（libs/*.jar 不提交仓库）
 ./build.sh
 ./puzzle --game-dir run-test --mods run-test/mods --accept-eula -- --nogui
 ```
