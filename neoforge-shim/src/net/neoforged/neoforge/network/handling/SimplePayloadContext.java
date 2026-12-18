@@ -22,13 +22,13 @@ public final class SimplePayloadContext implements IPayloadContext {
     }
 
     @Override
-    public void enqueueWork(Runnable task) {
+    public java.util.concurrent.CompletableFuture<Void> enqueueWork(Runnable task) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.isSameThread()) {
             task.run();
-        } else {
-            minecraft.execute(task);
+            return java.util.concurrent.CompletableFuture.completedFuture(null);
         }
+        return java.util.concurrent.CompletableFuture.runAsync(task, minecraft);
     }
 
     @Override

@@ -16,7 +16,7 @@ public interface IPayloadContext {
 
     Player player();
 
-    void enqueueWork(Runnable task);
+    java.util.concurrent.CompletableFuture<Void> enqueueWork(Runnable task);
 
     void reply(CustomPacketPayload payload);
 

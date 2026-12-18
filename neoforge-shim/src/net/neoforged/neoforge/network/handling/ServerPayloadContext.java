@@ -28,12 +28,12 @@ public final class ServerPayloadContext implements IPayloadContext {
     }
 
     @Override
-    public void enqueueWork(Runnable task) {
+    public java.util.concurrent.CompletableFuture<Void> enqueueWork(Runnable task) {
         if (player.getServer() != null) {
-            player.getServer().execute(task);
-        } else {
-            task.run();
+            return java.util.concurrent.CompletableFuture.runAsync(task, player.getServer());
         }
+        task.run();
+        return java.util.concurrent.CompletableFuture.completedFuture(null);
     }
 
     @Override
