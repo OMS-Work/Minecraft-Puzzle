@@ -48,7 +48,7 @@
 - [x] FML 生命周期事件（`FMLCommonSetupEvent` / `FMLClientSetupEvent` / `FMLDedicatedServerSetupEvent` / `InterModEnqueueEvent` / `InterModProcessEvent` / `FMLLoadCompleteEvent`）
 - [x] 服务器生命周期事件（`ServerAboutToStart` / `ServerStarting` / `ServerStarted` / `ServerStopping` / `ServerStopped`）桥接到 `MinecraftForge.EVENT_BUS`
 - [x] 配置层：`ForgeConfigSpec` + TOML + `ModConfigEvent`（DayCount 配置 `daycount-client.toml` 实测读取并触发事件）
-- [ ] Capability / 网络（`SimpleChannel`）/ 流体 / 数据组件整块；事件结果（`Event.getResult`）与可取消语义：`@HasResult` 内嵌注解 + 父类链识别已落地，不可取消事件抛 `UnsupportedOperationException`、MONITOR 后取消抛 `IllegalStateException` 已镜像；DENY/ALLOW 跨监听器合并裁决与交互事件 `cancellationResult` 三态映射仍待补
+- [ ] Capability / 网络（`SimpleChannel`）/ 流体 / 数据组件整块；事件结果（`Event.getResult`）与可取消语义：`@HasResult` 内嵌注解 + 父类链识别已落地，不可取消事件抛 `UnsupportedOperationException`、MONITOR 后取消抛 `IllegalStateException` 已镜像；DENY/ALLOW 跨监听器合并裁决仍待补；交互事件 `cancellationResult` 三态映射按决策固定 `FAIL`，仅在有真实模组依赖自定义取消结果时再补
 - [x] 离屏客户端验收：6 个真实 Forge 模组（Mouse Tweaks 2.26 / GuiScaleKeys 1.0.0.1 / TagTooltips 1.2.0 / MacroKeybinds 1.3.1 / DayCount 1.6.2 / CoordinatesDisplay 13.2.0 + BoxLib 14.4.2）全部构造、注册按键到标题界面
 - [ ] 验收（下一阶段）：真实模组进服后可交互；进服场景事件（玩家 tick / 交互 / 方块放置 / 创造标签页刷新）实测
 

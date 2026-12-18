@@ -71,7 +71,7 @@
 - **总线取消语义**：`Event.setCanceled` 对不可取消事件抛 `UnsupportedOperationException`（携带事件类规范名）、MONITOR 相位之后取消抛 `IllegalStateException`；总线按优先级单调盖戳 `phase`（`seenPhase` 判定），`setPhase` 拒 null、回溯到更早/等相位抛 `IllegalArgumentException`。
 - **生命周期/注册余项**：`ModList` 补 5 个 forgespi 形状桩（`getModFiles` / `getModFileById` / `getAllScanData` / `forEachModFile` / `applyForEachModFile`，空列表/空流/null/no-op）；`RegisterEvent.getForgeRegistry()` 保留 null 占位并补阻塞说明。
 - **验证**：统一构建 EXIT=0（仅既有 `DataPackRegistryDriver` Unsafe 告警）；服务端六模组 + BoxLib `Done (1.361s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端已知 NPE，不变）；三个新 compat 补丁加载期干净落表，无 `VerifyError` / `NegativeArraySizeException` / `NoClassDef` / `NoSuchMethod` / `NoSuchField`；离屏客户端六模组 + BoxLib 全部构造、客户端注册事件 post、实体渲染器事件逐家派发、13 个按键注册，F1 探针（优先级/取消/`receiveCanceled`/注销/DistExecutor）全部在跑，`title screen reached at tick 41`，0 ERROR。
-- **语义限制**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 当前为布尔取消 + 固定 `FAIL`；事件的更细 `cancellationResult` 三态映射尚未接；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍为类形状；能力/网络/流体/物品处理整块空白。
+- **语义决策（已定）**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 维持布尔取消 + 固定 `FAIL`，不接 `cancellationResult` 三态映射（ASM 包络不接纳新局部、矩阵无监听器使用该结果；与既有 `RightClickItem/RightClickBlock` 口径一致）；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍为类形状；能力/网络/流体/物品处理整块空白。
 
 ## 0.1.0 — 首个可交付版本
 
