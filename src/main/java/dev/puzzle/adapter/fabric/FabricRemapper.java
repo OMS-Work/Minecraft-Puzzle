@@ -29,7 +29,7 @@ import java.util.zip.ZipOutputStream;
 public final class FabricRemapper {
 
     /** Bump when the remap pipeline changes so stale cached jars are not reused. */
-    private static final String PIPELINE_VERSION = "44";
+    private static final String PIPELINE_VERSION = "45";
 
     private FabricRemapper() {
     }

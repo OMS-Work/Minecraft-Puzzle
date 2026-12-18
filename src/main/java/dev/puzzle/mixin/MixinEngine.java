@@ -614,6 +614,8 @@ public final class MixinEngine {
                     "org.spongepowered.asm.mixin.transformer.ext.Extensions");
             java.lang.reflect.Method prepare = configClass.getDeclaredMethod("prepare", extensionsClass);
             prepare.setAccessible(true);
+            java.lang.reflect.Method postInitialise = configClass.getDeclaredMethod("postInitialise", extensionsClass);
+            postInitialise.setAccessible(true);
             java.util.List<Object> ready = new java.util.ArrayList<>(pending);
             pending.clear();
             int ok = 0;
@@ -624,7 +626,7 @@ public final class MixinEngine {
                 // APIs through shims, so those configs mostly fight the shims instead of adding value.
                 if ((cfgName.startsWith("fabric-") || cfgName.startsWith("architectury"))
                         && !cfgName.startsWith("fabric-data-attachment-api-v1")
-                        && Boolean.parseBoolean(System.getProperty("puzzle.mixins.fabricApi", "true"))) {
+                        && Boolean.parseBoolean(System.getProperty("puzzle.mixins.skipFabricApi", "false"))) {
                     System.out.println("[Puzzle] mixin config skipped (fabric api): " + cfgName);
                     continue;
                 }
@@ -653,6 +655,8 @@ public final class MixinEngine {
                         }
                     }
                     prepare.invoke(config, extensions);
+                    addConfigListeners(processor, config);
+                    postInitialise.invoke(config, extensions);
                     selected.add(config);
                     APPLIED_CONFIGS.add(configName(config));
                     ok++;
@@ -671,6 +675,37 @@ public final class MixinEngine {
                     + ", quarantined: " + skipped);
         } catch (Throwable t) {
             System.out.println("[Puzzle] mixin config prepare skipped: " + t);
+        }
+    }
+
+    private static void addConfigListeners(Object processor, Object config) {
+        try {
+            Class<?> listenerClass = Class.forName("org.spongepowered.asm.mixin.transformer.MixinConfig$IListener");
+            java.lang.reflect.Method addListener = config.getClass().getDeclaredMethod("addListener", listenerClass);
+            addListener.setAccessible(true);
+            try {
+                java.lang.reflect.Field coprocessorsField = processor.getClass().getDeclaredField("coprocessors");
+                coprocessorsField.setAccessible(true);
+                Object coprocessors = coprocessorsField.get(processor);
+                if (coprocessors instanceof Iterable<?> iterable) {
+                    for (Object coprocessor : iterable) {
+                        if (listenerClass.isInstance(coprocessor)) {
+                            addListener.invoke(config, coprocessor);
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            try {
+                Class<?> trackerClass = Class.forName(
+                        "org.spongepowered.asm.mixin.transformer.MixinInheritanceTracker");
+                Object tracker = trackerClass.getField("INSTANCE").get(null);
+                if (listenerClass.isInstance(tracker)) {
+                    addListener.invoke(config, tracker);
+                }
+            } catch (Throwable ignored) {
+            }
+        } catch (Throwable ignored) {
         }
     }
 
@@ -754,10 +789,121 @@ public final class MixinEngine {
 
     private static String configName(Object config) {
         try {
-            Object name = config.getClass().getMethod("getName").invoke(config);
-            return String.valueOf(name);
+            java.lang.reflect.Method method = config.getClass().getDeclaredMethod("getName");
+            method.setAccessible(true);
+            return String.valueOf(method.invoke(config));
         } catch (Throwable ignored) {
             return String.valueOf(config);
+        }
+    }
+
+    /**
+     * Extracts the offending config and mixin class from a Mixin apply/prepare exception chain.
+     * Returns {@code [configName, relativeMixinClass]} or {@code null} when the failure is not tied
+     * to a single mixin.
+     */
+    public static String[] findFailingMixin(Throwable failure) {
+        java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(
+                "([A-Za-z0-9_.$/-]+\\.(?:mixins|mixin)\\.json):([A-Za-z0-9_.$/-]+)\\s+from mod");
+        Throwable cause = failure;
+        while (cause != null) {
+            String message = String.valueOf(cause.getMessage());
+            java.util.regex.Matcher matcher = pattern.matcher(message);
+            if (matcher.find()) {
+                return new String[]{matcher.group(1), matcher.group(2)};
+            }
+            cause = cause.getCause();
+        }
+        return null;
+    }
+
+    /**
+     * Removes a single failing mixin class from all target mappings of its config so the rest of
+     * the class's mixins can still be applied. The processor is retried by the caller after
+     * clearing {@code errorState}.
+     */
+    public static synchronized boolean quarantineMixin(String configName, String relativeMixin) {
+        try {
+            Object transformer = current;
+            if (transformer == null) {
+                return false;
+            }
+            java.lang.reflect.Field processorField = transformer.getClass().getDeclaredField("processor");
+            processorField.setAccessible(true);
+            Object processor = processorField.get(transformer);
+            java.lang.reflect.Field configsField = processor.getClass().getDeclaredField("configs");
+            configsField.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            java.util.List<Object> configs = (java.util.List<Object>) configsField.get(processor);
+            String suffix = relativeMixin.replace('.', '/');
+            boolean removed = false;
+            for (Object config : new java.util.ArrayList<>(configs)) {
+                if (!configName.equals(configName(config))) {
+                    continue;
+                }
+                boolean removedHere = false;
+                java.lang.reflect.Field mixinsField = config.getClass().getDeclaredField("mixins");
+                mixinsField.setAccessible(true);
+                @SuppressWarnings("unchecked")
+                java.util.List<Object> mixins = (java.util.List<Object>) mixinsField.get(config);
+                java.lang.reflect.Field pendingField = config.getClass().getDeclaredField("pendingMixins");
+                pendingField.setAccessible(true);
+                @SuppressWarnings("unchecked")
+                java.util.List<Object> pending = (java.util.List<Object>) pendingField.get(config);
+                java.lang.reflect.Field mappingField = config.getClass().getDeclaredField("mixinMapping");
+                mappingField.setAccessible(true);
+                @SuppressWarnings("unchecked")
+                java.util.Map<String, java.util.List<Object>> mapping =
+                        (java.util.Map<String, java.util.List<Object>>) mappingField.get(config);
+                java.util.List<Object> matches = new java.util.ArrayList<>();
+                for (Object info : mixins) {
+                    if (matchesMixin(info, suffix)) {
+                        matches.add(info);
+                    }
+                }
+                for (java.util.List<Object> list : mapping.values()) {
+                    java.util.Iterator<Object> it = list.iterator();
+                    while (it.hasNext()) {
+                        Object info = it.next();
+                        if (matchesMixin(info, suffix)) {
+                            if (!matches.contains(info)) {
+                                matches.add(info);
+                            }
+                            it.remove();
+                            removed = true;
+                            removedHere = true;
+                        }
+                    }
+                }
+                mapping.entrySet().removeIf(entry -> entry.getValue().isEmpty());
+                if (!matches.isEmpty()) {
+                    mixins.removeAll(matches);
+                    pending.removeAll(matches);
+                    removed = true;
+                    removedHere = true;
+                }
+                if (removedHere && mixins.isEmpty()) {
+                    configs.remove(config);
+                }
+            }
+            return removed;
+        } catch (Throwable failure) {
+            if (Boolean.getBoolean("puzzle.debug.mixin")) {
+                System.out.println("[Puzzle] mixin quarantine failed: " + failure);
+            }
+            return false;
+        }
+    }
+
+    private static boolean matchesMixin(Object info, String suffix) {
+        try {
+            java.lang.reflect.Method method = info.getClass().getDeclaredMethod("getClassName");
+            method.setAccessible(true);
+            Object name = method.invoke(info);
+            String normalized = String.valueOf(name).replace('.', '/');
+            return normalized.equals(suffix) || normalized.endsWith("/" + suffix) || normalized.endsWith(suffix);
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 

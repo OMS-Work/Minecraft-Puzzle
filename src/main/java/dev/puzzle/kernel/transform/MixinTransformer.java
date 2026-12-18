@@ -27,6 +27,7 @@ import java.util.function.Supplier;
 public final class MixinTransformer implements ClassTransformer {
 
     private final Supplier<IMixinTransformer> transformer;
+    private final ClassLoader loader;
 
     /**
      * Guards against re-entrant transformation. Mixin prepares its configs lazily on the first
@@ -37,7 +38,12 @@ public final class MixinTransformer implements ClassTransformer {
     private static final ThreadLocal<Boolean> IN_TRANSFORM = ThreadLocal.withInitial(() -> false);
 
     public MixinTransformer(Supplier<IMixinTransformer> transformer) {
+        this(transformer, null);
+    }
+
+    public MixinTransformer(Supplier<IMixinTransformer> transformer, ClassLoader loader) {
         this.transformer = transformer;
+        this.loader = loader;
     }
 
     @Override
@@ -72,9 +78,33 @@ public final class MixinTransformer implements ClassTransformer {
                 System.out.println("[Puzzle] mixin sees " + name);
             }
             long started = System.nanoTime();
-            byte[] out;
+            byte[] out = null;
+            Throwable lastFailure = null;
             try {
-                out = mixin.transformClassBytes(name, name, bytes);
+                for (int attempt = 0; attempt < 12; attempt++) {
+                    try {
+                        out = mixin.transformClassBytes(name, name, bytes);
+                        lastFailure = null;
+                        break;
+                    } catch (Throwable failure) {
+                        lastFailure = failure;
+                        if (failure instanceof org.spongepowered.asm.mixin.transformer.throwables.ReEntrantTransformerError
+                                && attempt == 0) {
+                            dev.puzzle.mixin.MixinEngine.clearReentranceLock();
+                            continue;
+                        }
+                        String[] culprit = dev.puzzle.mixin.MixinEngine.findFailingMixin(failure);
+                        if (culprit != null
+                                && dev.puzzle.mixin.MixinEngine.quarantineMixin(culprit[0], culprit[1])) {
+                            dev.puzzle.mixin.MixinEngine.resetErrorState();
+                            dev.puzzle.mixin.MixinEngine.clearReentranceLock();
+                            System.out.println("[Puzzle] mixin skipped after apply failure: "
+                                    + culprit[0] + ":" + culprit[1] + " (target " + name + ")");
+                            continue;
+                        }
+                        throw failure;
+                    }
+                }
             } finally {
                 TRANSFORMED.increment();
                 NANOS.add(System.nanoTime() - started);
@@ -83,6 +113,9 @@ public final class MixinTransformer implements ClassTransformer {
                     System.out.println("[Puzzle] mixin time: " + done + " classes, changed="
                             + CHANGED.sum() + ", total=" + (NANOS.sum() / 1_000_000) + "ms");
                 }
+            }
+            if (lastFailure != null) {
+                throw lastFailure;
             }
             long took = (System.nanoTime() - started) / 1_000_000;
             if (took > 2000) {
@@ -126,26 +159,19 @@ public final class MixinTransformer implements ClassTransformer {
                 } catch (Throwable ignored) {
                 }
             }
-            return recomputeMaxs(out);
+            return recomputeFrames(out);
         } catch (Throwable t) {
             dev.puzzle.mixin.MixinEngine.resetErrorState();
             dev.puzzle.mixin.MixinEngine.clearReentranceLock();
-            dev.puzzle.mixin.MixinEngine.recreateTransformer();
-            if (t instanceof org.spongepowered.asm.mixin.transformer.throwables.ReEntrantTransformerError) {
-                dev.puzzle.mixin.MixinEngine.clearReentranceLock();
-                try {
-                    byte[] retried = mixin.transformClassBytes(name, name, bytes);
-                    if (retried != null && !java.util.Arrays.equals(bytes, retried)) {
-                        CHANGED.increment();
-                        System.out.println("[Puzzle] mixin re-entrance recovered on " + name);
-                        return recomputeMaxs(retried);
-                    }
-                } catch (Throwable again) {
-                    dev.puzzle.mixin.MixinEngine.clearReentranceLock();
-                }
-            }
             dev.puzzle.mixin.MixinEngine.markMixinFailed(name);
             System.out.println("[Puzzle] mixin failed on " + name + ", loading untransformed: " + t);
+            if (System.getProperty("puzzle.debug.mixin") != null) {
+                Throwable cause = t.getCause();
+                while (cause != null && cause != t) {
+                    System.out.println("[Puzzle]   cause: " + cause);
+                    cause = cause.getCause();
+                }
+            }
             return bytes;
         } finally {
             IN_TRANSFORM.set(false);
@@ -157,13 +183,30 @@ public final class MixinTransformer implements ClassTransformer {
     private static final java.util.concurrent.atomic.LongAdder FAILED = new java.util.concurrent.atomic.LongAdder();
     private static final java.util.concurrent.atomic.LongAdder NANOS = new java.util.concurrent.atomic.LongAdder();
 
-    private static byte[] recomputeMaxs(byte[] bytes) {
+    /**
+     * Mixin can merge methods without StackMapTable frames (observed with interface default-method
+     * handlers in RegistryMixin), which fails verification on Java 21. Recompute frames through the
+     * game loader so the class hierarchy resolves without touching the system class loader.
+     */
+    private byte[] recomputeFrames(byte[] bytes) {
         try {
-            ClassReader reader = new ClassReader(bytes);
-            ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
-            reader.accept(writer, 0);
-            return writer.toByteArray();
+            org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+            new ClassReader(bytes).accept(node, 0);
+            ClassWriter writer = loader == null
+                    ? new ClassWriter(ClassWriter.COMPUTE_MAXS)
+                    : new dev.puzzle.compat.FrameSafeWriter(bytes, loader);
+            node.accept(writer);
+            byte[] result = writer.toByteArray();
+            if (System.getProperty("puzzle.debug.frames") != null) {
+                System.out.println("[Puzzle] frames recomputed for " + node.name
+                        + " (" + bytes.length + " -> " + result.length + ")");
+            }
+            return result;
         } catch (Throwable t) {
+            if (System.getProperty("puzzle.debug.frames") != null) {
+                System.out.println("[Puzzle] frame recompute failed for " + new org.objectweb.asm.ClassReader(bytes).getClassName() + ": " + t);
+                t.printStackTrace(System.out);
+            }
             return bytes;
         }
     }

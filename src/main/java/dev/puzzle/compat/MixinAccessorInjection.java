@@ -32,7 +32,10 @@ public final class MixinAccessorInjection {
     }
 
     public static boolean appliesTo(String name) {
-        return !MixinAccessorRegistry.bindingsFor(name.replace('.', '/')).isEmpty();
+        // With the Mixin engine enabled, Mixin applies accessor/invoker mixins itself. Pre-injecting
+        // the same methods here makes Mixin reject the accessor as an unprotected overwrite.
+        return !dev.puzzle.mixin.MixinEngine.engineOn()
+                && !MixinAccessorRegistry.bindingsFor(name.replace('.', '/')).isEmpty();
     }
 
     public static byte[] patch(String name, byte[] bytes) {

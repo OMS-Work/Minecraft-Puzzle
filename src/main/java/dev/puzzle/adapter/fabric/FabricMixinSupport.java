@@ -42,7 +42,7 @@ import java.util.zip.ZipOutputStream;
  * <p>Mixin configs also have their {@code refmap} entry removed: otherwise Mixin would try to remap
  * the already-Mojmap names again at runtime.</p>
  */
-final class FabricMixinSupport {
+public final class FabricMixinSupport {
 
     private static final String MIXIN_ANN = "Lorg/spongepowered/asm/mixin/";
     private static final String MIXIN_EXTRAS_ANN = "Lcom/llamalad7/mixinextras/";
@@ -50,8 +50,77 @@ final class FabricMixinSupport {
     private static final java.util.concurrent.ConcurrentHashMap<String, java.util.List<String[]>> GAME_METHODS =
             new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile boolean gameIndexLoaded;
+    private static volatile Lookup runtimeLookup;
+    private static volatile boolean runtimeLookupLoaded;
 
     private FabricMixinSupport() {
+    }
+
+    /**
+     * Rewrites intermediary selectors left in a mixin class loaded from a non-Fabric jar (for
+     * example NeoForge mods compiled against a Fabric mapping set without a refmap). Bytecode
+     * references are already Mojmap in those jars; only annotation selectors need mapping.
+     */
+    public static byte[] rewriteRuntimeMixinSelectors(byte[] bytes) {
+        if (bytes == null || !containsIntermediarySelector(bytes)) {
+            return bytes;
+        }
+        Lookup lookup = runtimeLookup();
+        if (lookup == null) {
+            return bytes;
+        }
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        if (mixinTarget(node) == null) {
+            return bytes;
+        }
+        boolean[] changed = {false};
+        String target = mixinTarget(node);
+        rewrite(node.visibleAnnotations, Map.of(), lookup, target, changed);
+        rewrite(node.invisibleAnnotations, Map.of(), lookup, target, changed);
+        for (MethodNode method : node.methods) {
+            rewrite(method.visibleAnnotations, Map.of(), lookup, target, changed);
+            rewrite(method.invisibleAnnotations, Map.of(), lookup, target, changed);
+        }
+        for (FieldNode field : node.fields) {
+            rewrite(field.visibleAnnotations, Map.of(), lookup, target, changed);
+            rewrite(field.invisibleAnnotations, Map.of(), lookup, target, changed);
+        }
+        if (!changed[0]) {
+            return bytes;
+        }
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
+    private static boolean containsIntermediarySelector(byte[] bytes) {
+        String text = new String(bytes, StandardCharsets.ISO_8859_1);
+        return text.contains("method_") || text.contains("field_") || text.contains("class_");
+    }
+
+    private static Lookup runtimeLookup() {
+        if (runtimeLookupLoaded) {
+            return runtimeLookup;
+        }
+        synchronized (FabricMixinSupport.class) {
+            if (runtimeLookupLoaded) {
+                return runtimeLookup;
+            }
+            runtimeLookupLoaded = true;
+            String path = System.getProperty("puzzle.mappingsTiny");
+            if (path != null) {
+                Path tiny = Path.of(path);
+                if (Files.isRegularFile(tiny)) {
+                    try {
+                        runtimeLookup = Lookup.load(tiny);
+                    } catch (IOException failure) {
+                        System.out.println("[Puzzle] runtime mixin selector mapping unavailable: " + failure);
+                    }
+                }
+            }
+            return runtimeLookup;
+        }
     }
 
     /** Indexes game class methods so bare inject selectors can be resolved to an overload. */
@@ -744,6 +813,7 @@ final class FabricMixinSupport {
                         System.out.println("[Puzzle] accessor ref miss: " + string + " (refs=" + refs.size() + ")");
                     }
                     String source = replacement != null ? replacement : string;
+                    String ownerKey = target == null ? null : lookup.intermediaryOwner(target);
                     int paren = source.indexOf('(');
                     int colon = source.indexOf(':');
                     String mapped = null;
@@ -751,9 +821,15 @@ final class FabricMixinSupport {
                         // Refmap method reference: name(desc). Keep the descriptor for @Invoker.
                         String name = source.substring(0, paren);
                         String desc = source.substring(paren);
-                        String mappedName = lookup.mapMethod(name);
+                        String mappedName = ownerKey != null ? lookup.mapName(ownerKey, name) : name;
+                        if (mappedName == null || mappedName.equals(name)) {
+                            mappedName = lookup.mapMethod(name);
+                        }
                         if (mappedName == null || mappedName.equals(name)) {
                             mappedName = lookup.mapField(name);
+                        }
+                        if (ownerKey != null && (mappedName == null || mappedName.equals(name))) {
+                            mappedName = lookup.methodByDescriptor(ownerKey, lookup.toIntermediaryDescriptor(desc));
                         }
                         if (mappedName != null && !mappedName.equals(name)) {
                             mapped = mappedName + lookup.mapDescriptor(desc);
@@ -762,12 +838,21 @@ final class FabricMixinSupport {
                         // Field reference: name:desc.
                         String name = source.substring(0, colon);
                         String desc = source.substring(colon + 1);
-                        String mappedName = lookup.mapField(name);
+                        String mappedName = ownerKey != null ? lookup.mapName(ownerKey, name) : name;
+                        if (mappedName == null || mappedName.equals(name)) {
+                            mappedName = lookup.mapField(name);
+                        }
+                        if (ownerKey != null && (mappedName == null || mappedName.equals(name))) {
+                            mappedName = lookup.fieldByDescriptor(ownerKey, lookup.toIntermediaryDescriptor(desc));
+                        }
                         if (mappedName != null && !mappedName.equals(name)) {
                             mapped = mappedName + ':' + lookup.mapDescriptor(desc);
                         }
-                    } else if (source.startsWith("method_") || source.startsWith("field_")) {
-                        String mappedName = source.startsWith("method_") ? lookup.mapMethod(source) : lookup.mapField(source);
+                    } else if (source.startsWith("method_") || source.startsWith("field_") || source.startsWith("comp_")) {
+                        String mappedName = ownerKey != null ? lookup.mapName(ownerKey, source) : source;
+                        if (mappedName == null || mappedName.equals(source)) {
+                            mappedName = source.startsWith("method_") ? lookup.mapMethod(source) : lookup.mapField(source);
+                        }
                         if (mappedName != null && !mappedName.equals(source)) {
                             mapped = mappedName;
                         }
@@ -848,8 +933,9 @@ final class FabricMixinSupport {
             return mapped;
         }
         int semi = mapped.indexOf(';');
-        // Keep the descriptor: dropping it makes Mixin pick an arbitrary overload.
-        String result = semi >= 0 ? mapped.substring(semi + 1) : mapped;
+        // Keep the descriptor intact: a method ref such as method_6078(L...;)V contains a
+        // semicolon inside its argument descriptor, so only strip when an Lowner; prefix exists.
+        String result = mapped.startsWith("L") && semi > 0 ? mapped.substring(semi + 1) : mapped;
         if (result.isBlank() || result.startsWith("(")) {
             return original;
         }

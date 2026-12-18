@@ -32,10 +32,21 @@ import java.util.Set;
  */
 public final class MixinInterfaceStage implements ClassTransformer {
 
+    private final ClassLoader loader;
+
+    public MixinInterfaceStage() {
+        this(null);
+    }
+
+    public MixinInterfaceStage(ClassLoader loader) {
+        this.loader = loader;
+    }
+
     @Override
     public boolean appliesTo(String name) {
         if (!dev.puzzle.mixin.MixinSettings.enabled()
                 || Boolean.getBoolean("puzzle.mixininterface.off")
+                || dev.puzzle.mixin.MixinEngine.engineOn()
                 || MixinInterfaceRegistry.isEmpty()) {
             return false;
         }
@@ -136,12 +147,9 @@ public final class MixinInterfaceStage implements ClassTransformer {
                 return bytes;
             }
             node.interfaces = new ArrayList<>(merged);
-            ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS) {
-                @Override
-                protected String getCommonSuperClass(String type1, String type2) {
-                    return "java/lang/Object";
-                }
-            };
+            ClassWriter writer = loader == null
+                    ? new ClassWriter(ClassWriter.COMPUTE_MAXS)
+                    : new dev.puzzle.compat.FrameSafeWriter(bytes, loader);
             node.accept(writer);
             if (Boolean.getBoolean("puzzle.debug.mixin")) {
                 System.out.println("[Puzzle] interface stage " + internalName + " +"

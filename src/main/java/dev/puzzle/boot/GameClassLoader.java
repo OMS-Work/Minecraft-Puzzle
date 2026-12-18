@@ -48,14 +48,14 @@ public final class GameClassLoader extends URLClassLoader {
         this.compatTransformer = new TransformPipeline(CompatPatches.stages(this));
         this.postGenerate = TransformPipeline.of(
                 new AccessWidenerTransformer(),
-                new MixinTransformer(this::getTransformer),
+                new MixinTransformer(this::getTransformer, this),
                 new dev.puzzle.compat.BlockPostStage(),
                 new dev.puzzle.compat.BlockEntityTypePostStage(),
                 // Run the interface graft once more after Mixin: some mixins copy their members into
                 // the target but never add the interface they declare (observed with FerriteCore's
                 // FastMapStateHolderMixin on StateHolder), and Mixin rebuilds the class from the raw
                 // node, which can drop interfaces the compat stage added earlier.
-                new dev.puzzle.kernel.transform.MixinInterfaceStage(),
+                new dev.puzzle.kernel.transform.MixinInterfaceStage(this),
                 new dev.puzzle.kernel.transform.MutableFieldStage(),
                 new AbstractDefaultMethodCompat());
     }

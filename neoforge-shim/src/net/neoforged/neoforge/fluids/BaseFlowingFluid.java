@@ -58,6 +58,18 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
         return bucket instanceof net.minecraft.world.item.Item item ? item : net.minecraft.world.item.Items.AIR;
     }
 
+    @Override
+    protected net.minecraft.world.level.block.state.BlockState createLegacyBlock(
+            net.minecraft.world.level.material.FluidState state) {
+        Object block = properties == null || properties.block() == null ? null : properties.block().get();
+        if (block instanceof net.minecraft.world.level.block.LiquidBlock liquidBlock) {
+            return liquidBlock.defaultBlockState().setValue(
+                    net.minecraft.world.level.block.LiquidBlock.LEVEL,
+                    net.minecraft.world.level.material.FlowingFluid.getLegacyLevel(state));
+        }
+        return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+    }
+
     private static net.minecraft.world.level.material.Fluid resolve(Object value) {
         return value instanceof net.minecraft.world.level.material.Fluid fluid ? fluid : null;
     }
@@ -69,6 +81,7 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
         private java.util.function.Supplier<?> source;
         private java.util.function.Supplier<?> flowing;
         private java.util.function.Supplier<?> bucket;
+        private java.util.function.Supplier<?> block;
 
         public Properties() {
         }
@@ -85,6 +98,10 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
             return bucket;
         }
 
+        public java.util.function.Supplier<?> block() {
+            return block;
+        }
+
         public Properties(java.util.function.Supplier<?> type,
                           java.util.function.Supplier<?> stillFluid,
                           java.util.function.Supplier<?> flowingFluid) {
@@ -99,6 +116,7 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
         }
 
         public Properties block(java.util.function.Supplier<?> block) {
+            this.block = block;
             return this;
         }
 
@@ -188,7 +206,7 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
         @Override
         public net.minecraft.world.level.block.state.BlockState createLegacyBlock(
                 net.minecraft.world.level.material.FluidState state) {
-            return net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+            return super.createLegacyBlock(state);
         }
 
         @Override
@@ -253,7 +271,7 @@ public abstract class BaseFlowingFluid extends FlowingFluid {
         @Override
         public net.minecraft.world.level.block.state.BlockState createLegacyBlock(
                 net.minecraft.world.level.material.FluidState state) {
-            return net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+            return super.createLegacyBlock(state);
         }
 
         @Override

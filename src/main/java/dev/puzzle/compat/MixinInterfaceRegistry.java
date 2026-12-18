@@ -218,9 +218,10 @@ public final class MixinInterfaceRegistry {
         new ClassReader(bytes).accept(node, ClassReader.SKIP_FRAMES | ClassReader.SKIP_DEBUG);
         boolean interfaceMixin = (node.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) != 0;
         List<String> contributed = new ArrayList<>(node.interfaces == null ? List.of() : node.interfaces);
-        if (interfaceMixin) {
-            // Interface mixins (notably @Accessor mixins) are implemented by their target: the
-            // accessor interface name itself is what the target has to gain.
+        if (interfaceMixin && isAccessorMixin(node)) {
+            // Accessor mixins (all methods are @Accessor/@Invoker) add their own interface to the
+            // target. Regular interface mixins only contribute their super-interfaces: adding the
+            // mixin interface itself would make a target that the mixin extends self-referential.
             contributed.add(node.name);
         }
         if (contributed.isEmpty()) {
@@ -241,6 +242,32 @@ public final class MixinInterfaceRegistry {
             added++;
         }
         return added;
+    }
+
+    private static boolean isAccessorMixin(ClassNode node) {
+        for (org.objectweb.asm.tree.MethodNode method : node.methods) {
+            if ((method.access & org.objectweb.asm.Opcodes.ACC_SYNTHETIC) != 0) {
+                continue;
+            }
+            if (hasAnnotation(method.invisibleAnnotations) || hasAnnotation(method.visibleAnnotations)) {
+                continue;
+            }
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean hasAnnotation(List<AnnotationNode> annotations) {
+        if (annotations == null) {
+            return false;
+        }
+        for (AnnotationNode annotation : annotations) {
+            if ("Lorg/spongepowered/asm/mixin/gen/Accessor;".equals(annotation.desc)
+                    || "Lorg/spongepowered/asm/mixin/gen/Invoker;".equals(annotation.desc)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void collectTargets(List<AnnotationNode> annotations, List<String> out) {

@@ -35,7 +35,7 @@ public final class MixinInterfaceInjection {
 
     /** Static hook for {@link CompatPatches} stage registration. */
     public static boolean appliesTo(String className) {
-        if (Boolean.getBoolean("puzzle.mixininterface.off")) {
+        if (Boolean.getBoolean("puzzle.mixininterface.off") || dev.puzzle.mixin.MixinEngine.engineOn()) {
             return false;
         }
         String internalName = className.replace('.', '/');

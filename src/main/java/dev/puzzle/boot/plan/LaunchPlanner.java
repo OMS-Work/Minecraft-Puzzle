@@ -12,6 +12,7 @@ import dev.puzzle.adapter.AdapterRegistry;
 import dev.puzzle.adapter.ModDescriptor;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 
 /** Orchestrates discovery, access-widener setup, classpath assembly and mixin config collection. */
@@ -62,12 +63,28 @@ accessible method net/minecraft/world/level/levelgen/feature/rootplacers/RootPla
         Classpath classpath = ClasspathBuilder.build(ctx.gameJar(), ctx.modsDir(), ctx.gameDir(),
                 mods, outcome.mergedJars(), context);
 
-        List<String> mixinConfigs = mods.stream()
+        java.util.Set<String> mixinConfigs = new java.util.LinkedHashSet<>(mods.stream()
                 .flatMap(mod -> mod.mixins().stream())
-                .distinct()
-                .toList();
+                .toList());
+        // Fabric API modules are bundled as nested jars and skipped as top-level mod descriptors,
+        // but their classes (and therefore their mixins) are on the classpath. Register their mixin
+        // configs so APIs such as fabric-transfer's FluidVariantCache get their real implementation.
+        String side = System.getProperty("puzzle.side", "server");
+        for (Path nested : classpath.nested()) {
+            try {
+                dev.puzzle.adapter.fabric.FabricMeta meta = dev.puzzle.adapter.fabric.FabricMeta.read(nested);
+                String env = meta.environment();
+                if (("client".equals(env) && !"client".equals(side))
+                        || ("server".equals(env) && "client".equals(side))) {
+                    continue;
+                }
+                mixinConfigs.addAll(meta.mixins());
+            } catch (Throwable ignored) {
+            }
+        }
+        List<String> mixinConfigList = List.copyOf(mixinConfigs);
 
         return new LaunchPlan(ctx, classpath.urls(), classpath.localClasses(), mods,
-                classpath.nested(), mixinConfigs, discoveryMs);
+                classpath.nested(), mixinConfigList, discoveryMs);
     }
 }
