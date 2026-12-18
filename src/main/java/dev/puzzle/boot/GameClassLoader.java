@@ -53,6 +53,7 @@ public final class GameClassLoader extends URLClassLoader {
     /** Fabric API shims live in Puzzle's own jar but reference Minecraft types, so they must be defined by this loader (which can see the game jar). */
     private static boolean localFirst(String name) {
         return name.startsWith("net.fabricmc.fabric.") || name.startsWith("net.neoforged.")
+                || name.startsWith("net.minecraftforge.")
                 || name.startsWith("dev.architectury.placeholder.")
                 || name.startsWith("dev.puzzle.bridge.");
     }
