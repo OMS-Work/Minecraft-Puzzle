@@ -15,6 +15,10 @@ import net.minecraft.world.level.Level;
 /** Registry of fluid-to-fluid and fluid-to-block interactions. */
 public final class FluidInteractionRegistry {
 
+    /** Referenced by Create's {@code FluidInteractionRegistryAccessor}. */
+    private static final java.util.Map<FluidType, java.util.Map<Object, InteractionInformation>> INTERACTIONS =
+            new java.util.IdentityHashMap<>();
+
     private FluidInteractionRegistry() {
     }
 
