@@ -9,12 +9,14 @@
 
 - **项目**：Minecraft Puzzle —— 从零实现的 Minecraft 1.21.1 独立模组加载器，原生承载 Fabric / Forge / NeoForge 与自有格式 **PulMod（`.PulMod`）**；**不修改模组文件**（mods 字节级只读，靠运行时 ASM/AT/AW/compat 适配）。
 - **许可/版权**：AGPL-3.0-or-later + 商业双许可（`LICENSE` / `COMMERCIAL.md` / `NOTICE.md`），版权 **OMS Work!**；所有源码文件头带 AGPL + WIP 标注，请保持。
-- **仓库**：https://github.com/SodiumMC/Puzzle （本地 `/Users/e4mc/Documents/Puzzle`，分支 `main`，跟踪 `origin/main`）。
-  - 远端地址：`origin https://github.com/SodiumMC/Puzzle.git`。本交接文档与当前全部改动已随本次提交推送；后续开发请按正常 `git pull --rebase` / `git push` 流程协作。
-- **当前阶段**：Round 22「数据包可加载 / NeoForge ingredient 兼容」进行中。Round 21 的枚举扩展时序、ModConfigSpec、DataFix null guard 等修复保留在此前提交中。
-- **当前构建状态**：2026-12-15 20:05 使用 JDK 21 执行 `./build.sh` **EXIT=0**（仅 4 个 unchecked 警告）。
-- **最近一次真机验证（未含最后几项修复）**：带 `-Dpuzzle.packs.data=true` 的 devkit 世界加载仍会在数据包解析阶段中止；致命错误已从早先的 `NoClassDefFoundError: net/neoforged/neoforge/common/crafting/CompoundIngredient` 变为 Create 序列装配的 `IndexOutOfBoundsException: Index 0 out of bounds for length 0`（`SequencedRecipe.initFromSequencedAssembly(SequencedRecipe.java:49)`，包装后的加工配方物品 ingredient 列表为空）。详细见 §5。
-- **最近一次可玩基线（Round 21，无数据包开关）**：r22 进世界 + 创造栏 + 放置 `create:cogwheel` **SUCCESS**；17 监听失败 / 2 订阅失败。后续改动后尚未重跑该项回归。
+- **仓库**：fork `origin https://github.com/Xmfjuejing-1145/Minecraft-Puzzle.git`；`upstream https://github.com/SodiumMC/Minecraft-Puzzle.git`（push DISABLED）。当前分支 `forge-compat-1.21.1`（跟踪 `origin/forge-compat-1.21.1`）；对外贡献 draft PR `SodiumMC/Minecraft-Puzzle#4`。
+  - 本轮全部改动已本地提交；**fork 推送此前 `github.com:443` 不可达**（TLS 握手失败 / 空回复 / 超时），本地提交安全保留，待网络恢复后补推。
+- **当前阶段**：Forge 1.21.1 兼容层开发，批次 1–5 已落地（见 §15–§21）。主线在 `forge-shim/` 提供 `net.minecraftforge.*` 最小 API，`compat/` 做运行时字节码补丁；依赖方向只能 forge-shim → neoforge-shim。
+- **当前构建状态**：2026-12-18 晚 JDK 21 执行 `./build.sh` **EXIT=0**（仅既有 `DataPackRegistryDriver` Unsafe 告警，非错误）。构建前 `unset _JAVA_OPTIONS`，并设 `PUZZLE_VERSION_JSON` 指向 1.21.1-NeoForge 版本 json（否则库去重选到 authlib-7.0.63，导致 neoforge-shim 两处既有代码编译失败，属环境问题）。
+- **最近一次回归基线（批次5，六模组 + BoxLib，Windows 本机）**：服务端 `Done (1.361s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端访问 `Minecraft` 实例的已知 NPE，§7.6，非致命）；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、F1 探针全部在跑，`title screen reached at tick 41`，0 ERROR / 0 校验与链接错误。
+- **当前未决（详见 §5 与 `docs/FORGE_COMPAT.md` §7）**：交互/左键事件取消当前为布尔 + 固定 `FAIL`，`cancellationResult` 三态映射未接；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；能力/网络/流体/物品处理整块空白；进服场景交互实测未覆盖。
+
+> 历史快照：§1 及 §5 前段为更早 Round 22（NeoForge ingredient / 数据包路线）记录，属历史状态，不代表当前 Forge 分支；Forge 时间线见 §15 起。
 
 ## 1. 本轮（Round 22）已提交改动
 
@@ -43,6 +45,22 @@
 - `README.md` 增加 `docs/HANDOVER.md` 开发者入口链接。
 
 ## 2. 环境 / 常用命令
+
+### 当前 Windows 开发机实测（Forge 分支，2026-12-18）
+
+- 仓库：`E:\Minecraft-Puzzle`；分支 `forge-compat-1.21.1`。Shell 用 PowerShell（Bash 工具禁用）；Git Bash 可执行 `E:\Git\bin\bash.exe`。
+- JDK 21：`D:\AgentsMod项目\runtime\jdk-21.0.9+10`（`javap.exe` 在其 `bin\`）。本机无 Go 工具链（`pdt` 需在有 Go 环境重建）。
+- 环境变量（构建/启动前）：
+  ```
+  unset _JAVA_OPTIONS          # 否则库去重选到 authlib-7.0.63，neoforge-shim 两处既有代码编译失败
+  PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"
+  PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"
+  ```
+- 回归脚本与日志（主代理 agent 工作区 scratch）：`build_unified.sh`（统一构建）、`run_server.sh`（服务端矩阵，`timeout 40`）、`run_client.sh`（离屏客户端矩阵，`timeout 180`，`JAVA_TOOL_OPTIONS=-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true -Dpuzzle.debug.forge.screen=true`）；日志 `server_forge.log` / `client_matrix.log`。
+- 矩阵模组（`run-test/mods`，不入库）：MouseTweaks、GuiScaleKeys、TagTooltips、MacroKeybinds、DayCount、CoordinatesDisplay + BoxLib，另 4 个 demo。
+- 游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`；Forge 参考件：`.puzzle-cache/forge-ref/`（sources / eventbus-6.2.31 / fmlcore / forgespi / javafml）。
+
+### 历史环境记录（更早 macOS / 旧 Windows 机，仅供参考）
 
 - JDK：本机 `/Library/Java/JavaVirtualMachines/jdk-21.jdk` 可用；`build.sh` 默认优先 JDK 21。命令：
   ```
@@ -113,6 +131,14 @@
 
 ## 5. 当前未决问题（按优先级）
 
+> **2026-12-18 晚 · Forge 分支当前未决（批次5 之后）**：
+> 1. **交互事件 `cancellationResult` 三态映射未接**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 当前桥接为布尔取消 + 固定 `InteractionResult.FAIL`；真实 Forge 取消后返回事件自定义结果。是否改为返回可取消结果属语义取舍，需用户拍板（当前口径与既有 `RightClickItem/RightClickBlock` 一致）。
+> 2. **仍类形状、未接触发点**：`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` / `EntityMultiPlaceEvent`；`RenderGuiOverlayEvent`、`RenderLevelStageEvent`、`RegisterClientCommandsEvent` 未接桥。
+> 3. **整块空白**：Capability / 网络（`SimpleChannel`）/ 流体 / 物品处理（`IItemHandler` 等）。
+> 4. **进服场景未覆盖**：离屏客户端不进世界、专用服务端无玩家；`PlayerTickEvent`、真实交互、方块放置、创造标签页刷新等需联机/进世界环境补测。
+> 5. **fork 推送阻塞**：`github.com:443` 空回复/TLS 失败，批次5 提交 `e2b2c37` 仅在本地，待网络恢复后补推 `origin forge-compat-1.21.1`。
+> 完整缺口清单与备注见 `docs/FORGE_COMPAT.md` §7。
+
 > **2026-12-16 进展（Windows 服务端，26 mod「航空学」整合包）**：连续复验推进后，全部 26 个模组初始化失败已清零、无 `event listener failed`、无方块注册失败，`Loaded 1290 recipes` / `Done`。主要修复：按平台伪装的 TCCL（`PlatformContextClassLoader`）；FramedBlocks 兼容（`BlockStateBase` 状态缓存接口 graft、`PoweredRailBlock(Properties, boolean)`、铁轨构造器默认状态抽成可覆写钩子、`StairBlock` 的 `WATERLOGGED` 用 `trySetValue`）；mixin 引擎默认关闭时在游戏类加载器内提前实例化 ModernFix 的 mixin 插件并补 `TracingPrintStream` shim。Create 序列装配空 ingredient 崩溃在服务端路径始终未复现（仅客户端 devkit 出现过），后续仍需客户端侧验证。
 
 1. **[已解决] 带 `-Dpuzzle.packs.data=true` 时世界加载在数据包解析阶段 `IndexOutOfBoundsException`**
@@ -152,6 +178,10 @@
   - `neoforge-shim/src/net/neoforged/neoforge/common/NeoForgeMod.java`（内置类型注册）
   - `neoforge-shim/src/net/neoforged/neoforge/registries/NeoForgeRegistries.java`、`DeferredHolder.java`
   - `neoforge-shim/src/dev/puzzle/bridge/NonNullListBridge.java` + `src/main/java/dev/puzzle/compat/NeoForgeVanillaMembersCompat.java`
+- **Forge 兼容层重点（当前主线）**：
+  - `forge-shim/src/net/minecraftforge/**`：`eventbus.api`（`Event`/`IEventBus`/`EventPriority`/`SubscribeEvent`）、`eventbus.EventBus`、`fml`（`@Mod`/`ModContainer`/`ModList`/生命周期/`ForgeLifecycleDriver`）、`registries`、`impl/ForgeEvents` 桥、`client.event.*`、`event.*`。
+  - `src/main/java/dev/puzzle/compat/`：运行时 ASM 补丁，集中登记在 `CompatPatches.stages`；批次5 新增 `ForgePlayInteractCompat` / `ForgePlayLeftClickCompat` / `ForgePlayLootTableCompat`。已验证可用的对象返回补丁参考 `PlayerInteractEventCompat`（`ClassWriter(0)` + `F_SAME` 帧，不新增局部）。
+  - 参考件缓存：`E:\Minecraft-Puzzle\.puzzle-cache\forge-ref\`（forge sources / eventbus / fmlcore / forgespi / javafml）；游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`。
 - 构建/启动：`build.sh`、`puzzle`、`pdt`+`tools/pdt-go/`、`check.sh`。
 - 测试/工具：`tools/devkit/{run.py,scripts/*}`、`tools/autopuzzle/*`、`tools/reference_check.py`、`tools/mod_matrix.py`、`tools/compat_scan.py`、`tools/missing_apis.py`。
 
@@ -384,4 +414,4 @@
   - 服务端：`Done (1.361s)!`，0 ERROR；唯一异常链仍为 `CoordinatesDisplay` 专用服务端访问 `Minecraft` 实例的已知 NPE（§7.6，非致命，不变）。三个新 compat 补丁加载期干净落表：`forge entity interaction events wired into Entity/Player/ArmorStand`、`forge LeftClickBlock event wired into ServerPlayerGameMode`、`forge LootTableLoadEvent wired into LootDataType`；无 `VerifyError` / `NegativeArraySizeException` / `NoClassDef` / `NoSuchMethod` / `NoSuchField`。
   - 离屏客户端：六模组 + BoxLib 全部构造，`forge client registration events posted (colors/particles/menus/renderers/reload listeners)`，实体渲染器事件逐家派发，13 个按键注册；F1 探针（HIGHEST/LOWEST 优先级、取消、`receiveCanceled=true` 仍收到取消事件、注销监听者首帖后不再收到、DistExecutor 客户端分支）全部在跑；`title screen reached at tick 41`，0 ERROR / 0 校验与链接错误。
 - **语义限制（待后续补）**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 当前为布尔取消 + 固定 `FAIL`；事件的更细 `cancellationResult`（自定义取消结果）三态映射尚未接，口径与既有 `RightClickItem/RightClickBlock` 一致。`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；`RenderGuiOverlayEvent` / `RenderLevelStageEvent` / `RegisterClientCommandsEvent` 未接；能力/网络/流体/物品处理整块空白。
-- **未提交状态**：本轮改动在工作树（12 修改 + 3 新增），回归通过后在 `forge-compat-1.21.1` 提交；fork 推送此前 GitHub `github.com:443` 不可达（TLS 握手失败/空回复/超时），本地提交安全保留，待网络恢复后补推。
+- **提交状态**：本轮改动已在分支 `forge-compat-1.21.1` 提交 `e2b2c37`（20 文件 +672/−28）；fork 推送此前 GitHub `github.com:443` 不可达（TLS 握手失败/空回复/超时），本地提交安全保留，待网络恢复后补推。
