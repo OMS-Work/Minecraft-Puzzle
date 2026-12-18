@@ -7,26 +7,56 @@
  */
 package net.minecraftforge.eventbus.api;
 
-/** Base class of every Forge event (API-compatible subset of Forge 1.21.1). */
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+/**
+ * Base class of every Forge event (API-compatible subset of Forge 1.21.1).
+ *
+ * <p>Verified against {@code eventbus-6.2.31.jar} with {@code javap}: {@link #isCancelable()} and
+ * {@link #hasResult()} are both resolved from annotations on the event class (walking the superclass
+ * chain), cached through a {@link ClassValue}; the {@link Result} field starts at {@link Result#DEFAULT}.
+ * The bus itself never merges DENY/ALLOW across listeners: each listener reads and writes the mutable
+ * field, and precedence between results is enforced by the consumer code that calls {@link #getResult()}.
+ */
 public class Event {
 
     private boolean isCanceled;
-    private Result result;
+    private Result result = Result.DEFAULT;
     private EventPriority phase = EventPriority.NORMAL;
 
     private static final ClassValue<Boolean> CANCELABLE = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
-            return type.isAnnotationPresent(Cancelable.class);
+            return hasAnnotation(type, Cancelable.class);
         }
     };
+
+    private static final ClassValue<Boolean> HAS_RESULT = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return hasAnnotation(type, HasResult.class);
+        }
+    };
+
+    private static boolean hasAnnotation(Class<?> type, Class<? extends java.lang.annotation.Annotation> annotation) {
+        for (Class<?> current = type; current != null && current != Object.class;
+             current = current.getSuperclass()) {
+            if (current.isAnnotationPresent(annotation)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     public boolean isCancelable() {
         return CANCELABLE.get(getClass());
     }
 
     public boolean isCanceled() {
-        return isCancelable() && isCanceled;
+        return isCanceled;
     }
 
     public void setCanceled(boolean canceled) {
@@ -40,11 +70,11 @@ public class Event {
     }
 
     /**
-     * {@code true} only for events implementing {@link HasResult} (Forge 6.x semantics: the
-     * interface, not an annotation, decides whether an event carries a {@link Result}).
+     * {@code true} only for events annotated with {@link HasResult} (Forge 6.x semantics: the
+     * annotation, not an implemented interface, decides whether an event carries a {@link Result}).
      */
     public boolean hasResult() {
-        return this instanceof HasResult;
+        return HAS_RESULT.get(getClass());
     }
 
     public Result getResult() {
@@ -61,6 +91,17 @@ public class Event {
 
     public void setPhase(EventPriority phase) {
         this.phase = phase;
+    }
+
+    /**
+     * Marks an event class as carrying a tri-state {@link Result}. This mirrors the real
+     * {@code net.minecraftforge.eventbus.api.Event.HasResult} nested annotation (RUNTIME retention,
+     * TYPE target); the bus resolves {@link #hasResult()} through a {@link ClassValue} over the
+     * class and its superclasses.
+     */
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.TYPE)
+    public @interface HasResult {
     }
 
     public enum Result {

@@ -219,4 +219,77 @@ public final class ForgeClientEvents {
             report("ScreenEvent.Init.Post", failure);
         }
     }
+
+    // ---- screen opening (ScreenEvent.Opening) ----
+
+    /**
+     * HEAD of {@code Minecraft.setScreen(Screen)}: posts {@link ScreenEvent.Opening}.
+     *
+     * @param currentScreen the screen currently open (may be {@code null})
+     * @param newScreen     the screen that vanilla is about to open
+     * @return {@code null} when the event was cancelled and the open should be prevented; otherwise
+     *         the (possibly listener-swapped) screen to open. With no listener registered the
+     *         original {@code newScreen} is returned untouched.
+     *
+     *         <p>Limitation: the HEAD injector cannot rewrite the incoming {@code newScreen}
+     *         argument; when a listener calls {@code setNewScreen}, the replacement is returned to
+     *         the mixin but the vanilla body still opens the original screen. The cancel path and
+     *         all accessors work; the replacement swap is a remaining gap.</p>
+     */
+    public static Screen screenOpening(Screen currentScreen, Screen newScreen) {
+        if (newScreen == null) {
+            return null;
+        }
+        if (listenerCount(ScreenEvent.Opening.class) == 0) {
+            return newScreen;
+        }
+        ScreenEvent.Opening event = new ScreenEvent.Opening(currentScreen, newScreen);
+        boolean canceled;
+        try {
+            canceled = MinecraftForge.EVENT_BUS.post(event);
+        } catch (Throwable failure) {
+            report("ScreenEvent.Opening", failure);
+            return newScreen;
+        }
+        if (canceled) {
+            return null;
+        }
+        return event.getNewScreen();
+    }
+
+    // ---- screen render (ScreenEvent.Render.Pre / Post) ----
+
+    /** HEAD of {@code Screen.render}: posts {@link ScreenEvent.Render.Pre}. */
+    public static void screenRenderPre(Screen screen, GuiGraphics graphics, int mouseX, int mouseY,
+                                        float partialTick) {
+        if (screen == null || graphics == null) {
+            return;
+        }
+        if (listenerCount(ScreenEvent.Render.Pre.class) == 0) {
+            return;
+        }
+        try {
+            MinecraftForge.EVENT_BUS.post(
+                    new ScreenEvent.Render.Pre(screen, graphics, mouseX, mouseY, partialTick));
+        } catch (Throwable failure) {
+            report("ScreenEvent.Render.Pre", failure);
+        }
+    }
+
+    /** RETURN of {@code Screen.render}: posts {@link ScreenEvent.Render.Post}. */
+    public static void screenRenderPost(Screen screen, GuiGraphics graphics, int mouseX, int mouseY,
+                                        float partialTick) {
+        if (screen == null || graphics == null) {
+            return;
+        }
+        if (listenerCount(ScreenEvent.Render.Post.class) == 0) {
+            return;
+        }
+        try {
+            MinecraftForge.EVENT_BUS.post(
+                    new ScreenEvent.Render.Post(screen, graphics, mouseX, mouseY, partialTick));
+        } catch (Throwable failure) {
+            report("ScreenEvent.Render.Post", failure);
+        }
+    }
 }
