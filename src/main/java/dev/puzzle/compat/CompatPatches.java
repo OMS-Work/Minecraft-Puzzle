@@ -304,6 +304,12 @@ public final class CompatPatches {
                 ModelRotationCompat::appliesTo, (n, b) -> ModelRotationCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ReloadListenerContextCompat",
                 ReloadListenerContextCompat::appliesTo, ReloadListenerContextCompat::patch));
+        stages.add(new PatchTransformer("ForgePlayInteractCompat", ForgePlayInteractCompat::appliesTo,
+                (n, b) -> ForgePlayInteractCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ForgePlayLeftClickCompat", ForgePlayLeftClickCompat::appliesTo,
+                (n, b) -> ForgePlayLeftClickCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ForgePlayLootTableCompat", ForgePlayLootTableCompat::appliesTo,
+                (n, b) -> ForgePlayLootTableCompat.patch(n, b, loader)));
         return stages;
     }
 

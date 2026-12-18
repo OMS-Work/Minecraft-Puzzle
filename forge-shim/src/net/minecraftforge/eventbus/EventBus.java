@@ -215,6 +215,12 @@ public final class EventBus implements IEventBus {
 
     @Override
     public boolean post(Event event) {
+        // Real eventbus inserts a per-priority phase marker that stamps the event's phase before
+        // each listener group; mirror that so post-MONITOR cancellation reports the real
+        // IllegalStateException. The shim flattens the superclass listener chain in separate
+        // passes, so the phase only advances (never rewinds): the second ancestor pass reuses the
+        // already-stamped later phase instead of re-stamping HIGHEST.
+        EventPriority stamped = null;
         for (Class<?> type = event.getClass(); type != null && type != Object.class;
              type = type.getSuperclass()) {
             List<Listener> list = listeners.get(type);
@@ -226,6 +232,10 @@ public final class EventBus implements IEventBus {
                 snapshot = new ArrayList<>(list);
             }
             for (EventPriority current : ORDER) {
+                if (stamped == null || current.ordinal() > stamped.ordinal()) {
+                    event.setPhase(current);
+                    stamped = current;
+                }
                 for (Listener listener : snapshot) {
                     if (listener.priority != current) {
                         continue;

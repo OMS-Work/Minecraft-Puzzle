@@ -12,18 +12,26 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
@@ -258,6 +266,88 @@ public final class ForgeEvents {
         } catch (Throwable failure) {
             report("PlayerInteractEvent.RightClickBlock", failure);
             return false;
+        }
+    }
+
+    // ---- entity interaction ----
+
+    /**
+     * Posts {@link PlayerInteractEvent.EntityInteract} from the server generic interact dispatch.
+     *
+     * @return {@code true} when a mod canceled the event and the vanilla interaction must be vetoed;
+     *         the veto returns {@code InteractionResult.FAIL} (the event's finer
+     *         {@code cancellationResult} is not honored yet — see the compat patch note).
+     */
+    public static boolean entityInteract(Player player, Entity target, InteractionHand hand) {
+        try {
+            PlayerInteractEvent.EntityInteract event = new PlayerInteractEvent.EntityInteract(player, hand, target);
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.isCanceled();
+        } catch (Throwable failure) {
+            report("PlayerInteractEvent.EntityInteract", failure);
+            return false;
+        }
+    }
+
+    /**
+     * Posts {@link PlayerInteractEvent.EntityInteractSpecific} before the entity's own interaction.
+     *
+     * @return {@code true} when the event was canceled and the vanilla interaction must be vetoed.
+     */
+    public static boolean entityInteractSpecific(Entity target, Player player,
+                                                  Vec3 localPos, InteractionHand hand) {
+        try {
+            PlayerInteractEvent.EntityInteractSpecific event =
+                    new PlayerInteractEvent.EntityInteractSpecific(player, hand, target, localPos);
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.isCanceled();
+        } catch (Throwable failure) {
+            report("PlayerInteractEvent.EntityInteractSpecific", failure);
+            return false;
+        }
+    }
+
+    /**
+     * Posts {@link PlayerInteractEvent.LeftClickBlock} at the server mining-action entry point.
+     *
+     * @return {@code true} when the action must be aborted: the event was canceled, or (outside
+     *         creative mode) the generic result was denied.
+     */
+    public static boolean leftClickBlock(ServerPlayerGameMode mode, ServerPlayer player, BlockPos pos,
+                                        Direction face, ServerboundPlayerActionPacket.Action action) {
+        try {
+            PlayerInteractEvent.LeftClickBlock event = new PlayerInteractEvent.LeftClickBlock(
+                    player, pos, face, PlayerInteractEvent.LeftClickBlock.Action.convert(action));
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.isCanceled() || (!mode.isCreative() && event.getResult().isDenied());
+        } catch (Throwable failure) {
+            report("PlayerInteractEvent.LeftClickBlock", failure);
+            return false;
+        }
+    }
+
+    /**
+     * Posts {@link LootTableLoadEvent} at per-table deserialization.
+     *
+     * @return the original optional when the entry is not a loot table or the event failed; an
+     *         empty optional when the event canceled the load; otherwise the (possibly replaced)
+     *         table wrapped in an optional.
+     */
+    public static java.util.Optional<LootTable> onLoadLootTable(ResourceLocation name,
+                                                                java.util.Optional<LootTable> table) {
+        try {
+            if (table.isEmpty() || !(table.get() instanceof LootTable target)) {
+                return table;
+            }
+            LootTableLoadEvent event = new LootTableLoadEvent(name, target);
+            MinecraftForge.EVENT_BUS.post(event);
+            if (event.isCanceled()) {
+                return java.util.Optional.empty();
+            }
+            return java.util.Optional.of(event.getTable());
+        } catch (Throwable failure) {
+            report("LootTableLoadEvent", failure);
+            return table;
         }
     }
 

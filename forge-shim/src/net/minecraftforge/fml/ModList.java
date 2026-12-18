@@ -79,6 +79,53 @@ public final class ModList {
         return results.stream();
     }
 
+    /**
+     * 形状桩：forgespi 类型未建模。
+     *
+     * <p>Real Forge 52.1.21 {@code ModList#getModFiles()} returns {@code List<IModFileInfo>}; that
+     * interface pulls in {@code IModInfo}/{@code IConfigurable} and related Maven types that are not on
+     * the shim compilation class path, so this stub returns an empty list instead of a typed file
+     * view. Signature verified with {@code javap} against {@code fmlcore-1.21.1-52.1.21.jar}.</p>
+     */
+    public List<Object> getModFiles() {
+        return List.of();
+    }
+
+    /**
+     * 形状桩：forgespi 类型未建模. Real Forge returns the {@code IModFileInfo} for the given mod id
+     * (nullable); the type is not modeled in this shim, so this returns {@code null}.
+     */
+    public Object getModFileById(String modId) {
+        return null;
+    }
+
+    /**
+     * 形状桩：forgespi 类型未建模. Real Forge returns {@code List<ModFileScanData>} (class and
+     * annotation scan results); the scan-data model is not built in this shim, so this returns an
+     * empty list.
+     */
+    public List<Object> getAllScanData() {
+        return List.of();
+    }
+
+    /**
+     * 形状桩：forgespi 类型未建模. Real Forge iterates its {@code IModFile}s through this consumer;
+     * the {@code IModFile} type is unavailable on the shim class path, so this no-ops. The consumer
+     * parameter is typed {@code Object} as a shape placeholder, not the real {@code IModFile}.
+     */
+    public void forEachModFile(Consumer<Object> consumer) {
+        // No-op: the forgespi IModFile model is not built (see FORGE_COMPAT §7.5).
+    }
+
+    /**
+     * 形状桩：forgespi 类型未建模. Real Forge maps each {@code IModFile} with this function; the
+     * {@code IModFile} type is unavailable on the shim class path, so this returns an empty stream.
+     * The function parameter is typed {@code Object} as a shape placeholder.
+     */
+    public <T> Stream<T> applyForEachModFile(Function<Object, T> function) {
+        return Stream.empty();
+    }
+
     public boolean isLoaded(String modId) {
         return MODS.containsKey(modId) || "forge".equals(modId) || "minecraft".equals(modId);
     }
