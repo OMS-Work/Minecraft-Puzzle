@@ -14,7 +14,7 @@
 - **当前阶段**：Forge 1.21.1 兼容层开发，批次 1–5 已落地（见 §15–§21）。主线在 `forge-shim/` 提供 `net.minecraftforge.*` 最小 API，`compat/` 做运行时字节码补丁；依赖方向只能 forge-shim → neoforge-shim。
 - **当前构建状态**：2026-12-18 晚 JDK 21 执行 `./build.sh` **EXIT=0**（仅既有 `DataPackRegistryDriver` Unsafe 告警，非错误）。构建前 `unset _JAVA_OPTIONS`，并设 `PUZZLE_VERSION_JSON` 指向 1.21.1-NeoForge 版本 json（否则库去重选到 authlib-7.0.63，导致 neoforge-shim 两处既有代码编译失败，属环境问题）。
 - **最近一次回归基线（批次5，六模组 + BoxLib，Windows 本机）**：服务端 `Done (1.361s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端访问 `Minecraft` 实例的已知 NPE，§7.6，非致命）；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、F1 探针全部在跑，`title screen reached at tick 41`，0 ERROR / 0 校验与链接错误。
-- **当前未决（详见 §5 与 `docs/FORGE_COMPAT.md` §7）**：交互/左键事件取消当前为布尔 + 固定 `FAIL`，`cancellationResult` 三态映射未接；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；能力/网络/流体/物品处理整块空白；进服场景交互实测未覆盖。
+- **当前未决（详见 §5 与 `docs/FORGE_COMPAT.md` §7）**：交互/左键事件已决定维持布尔 + 固定 `FAIL`（`cancellationResult` 三态映射按 mod 驱动再补，见 §5 决策）；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；能力/网络/流体/物品处理整块空白；进服场景交互实测未覆盖。
 
 > 历史快照：§1 及 §5 前段为更早 Round 22（NeoForge ingredient / 数据包路线）记录，属历史状态，不代表当前 Forge 分支；Forge 时间线见 §15 起。
 
@@ -132,7 +132,7 @@
 ## 5. 当前未决问题（按优先级）
 
 > **2026-12-18 晚 · Forge 分支当前未决（批次5 之后）**：
-> 1. **交互事件 `cancellationResult` 三态映射未接**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 当前桥接为布尔取消 + 固定 `InteractionResult.FAIL`；真实 Forge 取消后返回事件自定义结果。是否改为返回可取消结果属语义取舍，需用户拍板（当前口径与既有 `RightClickItem/RightClickBlock` 一致）。
+> 1. **交互事件取消结果：已决定维持布尔取消 + 固定 `FAIL`，不接 `cancellationResult` 三态映射（当前决策）**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 桥接返回 `isCanceled()`，取消时返回 `InteractionResult.FAIL`。决策理由：① 仓内两套已验证 ASM 包络（`FrameSafeWriter` COMPUTE_FRAMES、`ClassWriter(0)` + `F_SAME`）都不接纳新局部，动态 `cancellationResult` 必须保留 invoke 结果引用、需要新局部，实测在 COMPUTE_FRAMES 下抛 `NegativeArraySizeException`，仓内也无第二个可验证的对象动态返回补丁可参考；② 与既有 `RightClickItem/RightClickBlock` 固定失败口径一致；③ 遵循「真实模组报错触发、不做预防性大而全」——矩阵 Forge jar 无监听器使用 `cancellationResult`，当前行为等价。后续若有真实模组依赖自定义取消结果，再单做带显式帧/新局部的 writer 方案并经真实类加载校验。
 > 2. **仍类形状、未接触发点**：`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` / `EntityMultiPlaceEvent`；`RenderGuiOverlayEvent`、`RenderLevelStageEvent`、`RegisterClientCommandsEvent` 未接桥。
 > 3. **整块空白**：Capability / 网络（`SimpleChannel`）/ 流体 / 物品处理（`IItemHandler` 等）。
 > 4. **进服场景未覆盖**：离屏客户端不进世界、专用服务端无玩家；`PlayerTickEvent`、真实交互、方块放置、创造标签页刷新等需联机/进世界环境补测。
@@ -413,5 +413,5 @@
   - 统一构建 EXIT=0（仅既有 `DataPackRegistryDriver` Unsafe 告警，非错误）。
   - 服务端：`Done (1.361s)!`，0 ERROR；唯一异常链仍为 `CoordinatesDisplay` 专用服务端访问 `Minecraft` 实例的已知 NPE（§7.6，非致命，不变）。三个新 compat 补丁加载期干净落表：`forge entity interaction events wired into Entity/Player/ArmorStand`、`forge LeftClickBlock event wired into ServerPlayerGameMode`、`forge LootTableLoadEvent wired into LootDataType`；无 `VerifyError` / `NegativeArraySizeException` / `NoClassDef` / `NoSuchMethod` / `NoSuchField`。
   - 离屏客户端：六模组 + BoxLib 全部构造，`forge client registration events posted (colors/particles/menus/renderers/reload listeners)`，实体渲染器事件逐家派发，13 个按键注册；F1 探针（HIGHEST/LOWEST 优先级、取消、`receiveCanceled=true` 仍收到取消事件、注销监听者首帖后不再收到、DistExecutor 客户端分支）全部在跑；`title screen reached at tick 41`，0 ERROR / 0 校验与链接错误。
-- **语义限制（待后续补）**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 当前为布尔取消 + 固定 `FAIL`；事件的更细 `cancellationResult`（自定义取消结果）三态映射尚未接，口径与既有 `RightClickItem/RightClickBlock` 一致。`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；`RenderGuiOverlayEvent` / `RenderLevelStageEvent` / `RegisterClientCommandsEvent` 未接；能力/网络/流体/物品处理整块空白。
+- **语义决策（已定）**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 维持布尔取消 + 固定 `FAIL`，不接 `cancellationResult` 三态映射（理由见 §5 第 1 条；与既有 `RightClickItem/RightClickBlock` 口径一致）。`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；`RenderGuiOverlayEvent` / `RenderLevelStageEvent` / `RegisterClientCommandsEvent` 未接；能力/网络/流体/物品处理整块空白。
 - **提交状态**：本轮改动已在分支 `forge-compat-1.21.1` 提交 `e2b2c37`（20 文件 +672/−28）；fork 推送此前 GitHub `github.com:443` 不可达（TLS 握手失败/空回复/超时），本地提交安全保留，待网络恢复后补推。
