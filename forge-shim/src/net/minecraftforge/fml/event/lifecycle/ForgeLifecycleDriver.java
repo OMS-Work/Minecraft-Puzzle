@@ -7,6 +7,12 @@
  */
 package net.minecraftforge.fml.event.lifecycle;
 
+import com.google.common.collect.ImmutableList;
+import java.lang.reflect.Field;
+import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.color.item.ItemColors;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.world.level.ColorResolver;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
@@ -102,8 +108,63 @@ public final class ForgeLifecycleDriver {
         } catch (Throwable failure) {
             System.err.println("[Puzzle] forge RegisterKeyMappingsEvent failed: " + failure);
         }
+        // Same client registration window: colour handlers, particles, menu screens, entity
+        // renderers and reload listeners are constructed and posted to each Forge mod bus before
+        // FMLClientSetupEvent. The dedicated server may expose no Minecraft instance; every
+        // registry lookup below is null-safe, and the stubs tolerate null registries.
+        try {
+            net.minecraft.client.Minecraft minecraft = clientInstance();
+            BlockColors blockColors = minecraft == null ? null : minecraft.getBlockColors();
+            ItemColors itemColors = minecraft == null
+                    ? null
+                    : reflectField(minecraft, "itemColors", ItemColors.class);
+            ImmutableList.Builder<ColorResolver> resolvers = ImmutableList.builder();
+            ParticleEngine particleEngine = minecraft == null ? null : minecraft.particleEngine;
+
+            postEventEach(container -> new net.minecraftforge.client.event.RegisterColorHandlersEvent.Block(blockColors));
+            postEventEach(container -> new net.minecraftforge.client.event.RegisterColorHandlersEvent.Item(itemColors, blockColors));
+            postEventEach(container -> new net.minecraftforge.client.event.RegisterColorHandlersEvent.ColorResolvers(resolvers));
+            postEventEach(container -> new net.minecraftforge.client.event.RegisterParticleProvidersEvent(particleEngine));
+            postEventEach(container -> new net.minecraftforge.client.event.RegisterMenuScreensEvent());
+            postEventEach(container -> new net.minecraftforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions());
+            postEventEach(container -> new net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers());
+            postEventEach(container -> new net.minecraftforge.client.event.EntityRenderersEvent.AddLayers());
+            postEventEach(container -> new net.minecraftforge.client.event.RegisterClientReloadListenersEvent());
+
+            if (Boolean.getBoolean("puzzle.debug.events") || Boolean.getBoolean("puzzle.debug.forge")) {
+                System.out.println("[Puzzle] forge client registration events posted (colors/particles/menus/renderers/reload listeners)");
+            }
+        } catch (Throwable failure) {
+            System.err.println("[Puzzle] forge client registration events failed: " + failure);
+        }
         postEach(container -> new FMLClientSetupEvent(container));
         postEach(container -> new FMLLoadCompleteEvent(container));
+    }
+
+    /** @return the current Minecraft instance, or {@code null} when it is unavailable (dedicated server / tests). */
+    private static net.minecraft.client.Minecraft clientInstance() {
+        try {
+            return net.minecraft.client.Minecraft.getInstance();
+        } catch (Throwable failure) {
+            return null;
+        }
+    }
+
+    /**
+     * Reads a private vanilla field reflectively, mirroring the NeoForge {@code ClientRegistrationDriver}
+     * helper. Returns {@code null} when the field cannot be located or cast.
+     */
+    private static <T> T reflectField(Object target, String name, Class<T> type) {
+        if (target == null) {
+            return null;
+        }
+        try {
+            Field field = target.getClass().getDeclaredField(name);
+            field.setAccessible(true);
+            return type.cast(field.get(target));
+        } catch (Throwable failure) {
+            return null;
+        }
     }
 
     /** Posts an arbitrary (non-lifecycle) event to every Forge mod bus. */

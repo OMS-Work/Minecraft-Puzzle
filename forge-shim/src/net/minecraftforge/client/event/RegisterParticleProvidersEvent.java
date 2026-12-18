@@ -20,14 +20,25 @@ import net.minecraftforge.fml.event.IModBusEvent;
  * <p>{@link ParticleType}s are registered during the registry phase as usual; this event is only
  * for the {@link ParticleProvider}s. Registration bookkeeping is delegated to the Puzzle NeoForge
  * shim {@code net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent}, whose particle
- * engine registration path is mirrored by {@code ParticleEngineCompat}. The Forge event itself is
- * not posted to a Forge bus yet, so this class is a shape stub pending a client particle registration
- * driver.</p>
+ * engine registration path is mirrored by {@code ParticleEngineCompat}. The event is posted to
+ * each Forge mod bus from the client setup window in {@code ForgeLifecycleDriver.postClientSetup()}.</p>
  */
 public class RegisterParticleProvidersEvent extends Event implements IModBusEvent {
 
-    private final net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent delegate =
-            new net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent();
+    private final net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent delegate;
+
+    /** Constructs the event; the delegate resolves the particle engine from the client registration driver. */
+    public RegisterParticleProvidersEvent() {
+        this.delegate = new net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent();
+    }
+
+    /**
+     * Constructs the event against the given particle engine, matching the reference Forge
+     * constructor. A {@code null} engine is tolerated: the delegate's registration methods no-op.
+     */
+    public RegisterParticleProvidersEvent(ParticleEngine particleEngine) {
+        this.delegate = new net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent(particleEngine);
+    }
 
     /** Registers a provider for a non-json-based particle type. */
     public <T extends ParticleOptions> void registerSpecial(ParticleType<T> type,

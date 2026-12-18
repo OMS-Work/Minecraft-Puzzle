@@ -17,9 +17,9 @@ import net.minecraftforge.fml.event.IModBusEvent;
  *
  * <p>Listeners are registered through the Puzzle NeoForge shim
  * {@code net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent}, which the
- * existing {@code ReloadManagerCompat} hook attaches to the client-side resource manager. The Forge
- * event itself is not posted to a Forge bus yet, so this class is a shape stub pending a client
- * reload-listener registration driver.</p>
+ * existing {@code ReloadManagerCompat} hook attaches to the client-side resource manager. The event
+ * is posted to each Forge mod bus from the client setup window in
+ * {@code ForgeLifecycleDriver.postClientSetup()}.</p>
  */
 public class RegisterClientReloadListenersEvent extends Event implements IModBusEvent {
 

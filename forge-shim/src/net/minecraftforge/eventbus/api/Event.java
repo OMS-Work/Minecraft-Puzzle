@@ -20,12 +20,24 @@ import java.lang.annotation.Target;
  * chain), cached through a {@link ClassValue}; the {@link Result} field starts at {@link Result#DEFAULT}.
  * The bus itself never merges DENY/ALLOW across listeners: each listener reads and writes the mutable
  * field, and precedence between results is enforced by the consumer code that calls {@link #getResult()}.
+ *
+ * <p>Cancellation semantics mirror the real {@code Event#setCanceled(boolean)} bytecode:
+ * <ol>
+ *   <li>a non-cancelable event throws {@link UnsupportedOperationException} (message carries the event
+ *       class canonical name);</li>
+ *   <li>cancelling after the MONITOR phase throws {@link IllegalStateException};</li>
+ *   <li>otherwise the canceled flag is written.</li>
+ * </ol>
+ * The real bus tracks the phase internally through {@code seenPhase} and stamps the phase before each
+ * listener group; this shim approximates that with the {@code phase} field marked by the bus on
+ * dispatch. {@code seenPhase} reports {@code phase != null && phase.ordinal() >= phase.ordinal()},
+ * matching the real eventbus bytecode.
  */
 public class Event {
 
     private boolean isCanceled;
     private Result result = Result.DEFAULT;
-    private EventPriority phase = EventPriority.NORMAL;
+    private EventPriority phase;
 
     private static final ClassValue<Boolean> CANCELABLE = new ClassValue<>() {
         @Override
@@ -60,13 +72,28 @@ public class Event {
     }
 
     public void setCanceled(boolean canceled) {
-        if (isCancelable()) {
-            isCanceled = canceled;
+        if (!isCancelable()) {
+            throw new UnsupportedOperationException(
+                    "Attempted to call Event#setCanceled() on a non-cancelable event of type: "
+                            + getClass().getCanonicalName());
         }
+        if (seenPhase(EventPriority.MONITOR)) {
+            throw new IllegalStateException(
+                    "Attempted to call Event#setCanceled() after the MONITOR phase");
+        }
+        isCanceled = canceled;
     }
 
     public void cancel() {
         setCanceled(true);
+    }
+
+    /**
+     * Real eventbus internal check: the event has already been (or is being) dispatched in a phase
+     * whose ordinal is {@code >= phase.ordinal()}. {@code null} (not yet dispatched) counts as unseen.
+     */
+    private boolean seenPhase(EventPriority phase) {
+        return this.phase != null && this.phase.ordinal() >= phase.ordinal();
     }
 
     /**
@@ -89,7 +116,18 @@ public class Event {
         return phase;
     }
 
+    /**
+     * Marks the phase the bus is dispatching in. Mirrors the real eventbus guards: a null argument is
+     * rejected, and moving to an earlier/equal phase after the event was already dispatched throws
+     * {@link IllegalArgumentException}. The bus stamps the phase per listener group in monotonic
+     * {@code HIGHEST → MONITOR} order, so this never fires during normal dispatch.
+     */
     public void setPhase(EventPriority phase) {
+        java.util.Objects.requireNonNull(phase, "setPhase argument must not be null");
+        if (seenPhase(phase)) {
+            throw new IllegalArgumentException(
+                    "Attempted to set event phase to " + phase + " when already " + this.phase);
+        }
         this.phase = phase;
     }
 
