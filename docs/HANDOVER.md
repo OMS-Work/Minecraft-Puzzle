@@ -253,3 +253,32 @@
 - **服务端 95-mod 验证（`puzzle-server-mixin18.log`，使用 `run-mixed-mods-noap` 43 jar，排除 Android ARM64 原生库补丁 `sable-android-patch.jar`）**：到达 `Done (27.861s)!`；`LivingDeathInvoker`、`PoiTypeAccessor` 等 accessor/refmap 失败已消失。剩余约 13 个 mixin 被单个隔离，主因是真实 mod 冲突（如 Sable 合并 `Entity.getInBlockState` 后 Lithium 的 `INVOKE_ASSIGN` 注入点失效、C2ME 与 Lithium 的 `@Redirect` 优先级冲突），属预期隔离而非引擎崩溃。
 - **未决**：服务端 `Done` 后关闭阶段仍出现 Fabric API 模块版本/签名不一致（`AbstractNetworkAddon.<init>(GlobalReceiverRegistry, String)` 的 `NoSuchMethodError`、`ServerLifecycleEvents.BEFORE_SAVE` 的 `NoSuchFieldError`）；完整 95-mod 包在 Windows 上仍会被 `sable-android-patch.jar` 的 Android ARM64 原生库拖崩，属包内平台问题，未改动原始 mods 目录。
 - **遗留待清理**：`MixinTransformer` 仍保留 `puzzle.debug.mixin*` 诊断开关（含 `puzzle.debug.mixin.stack` 堆栈输出）；原 `MixinEngine` 旧辅助方法已在 `f278e7d` 删除。
+
+## 15. 2026-12-18 晚 关闭阶段崩溃与 NeoForge seam 补齐
+
+> 相关提交（已推送到 `SodiumMC/Minecraft-Puzzle` `main`）：`6831adb`、`be2a7b4`。
+
+- **任务 3：客户端离屏进世界（已完成）**：用 `run-mixed-mods-noap`（43 jar）跑 `--target client --quickPlaySingleplayer world`，devkit 依次 `wait_screen BackupConfirmScreen` → `click "I know what I'm doing!"` → `wait_player ok` → `wait 300` → `world-client-entered` → `quit`，截图 `run-mixed/screenshots/2026-12-18_19.54.20.png`（夜晚森林、准星/生命/快捷栏正常）。
+- **任务 4：Fabric API 关闭阶段崩溃（`6831adb`，已验证）**：
+  - 根因：`ClasspathBuilder` 把 `puzzle.jar` 里的 shim 放在 child classpath 前面，且 `GameClassLoader.localFirst` 对 `net.fabricmc.fabric.*` 直接 child-first，导致整个命名空间（包括真实模块类）被 shim 遮蔽，于是「真实 `ServerPlayNetworkAddon`/`AbstractChanneledNetworkAddon` + shim 的占位 `AbstractNetworkAddon`」混搭。`ServerPlayNetworkAddon` 构造时 `NoSuchMethodError: AbstractNetworkAddon.<init>(GlobalReceiverRegistry, String)`；真实 lifecycle 模块注入进 `MinecraftServer` 的保存路径按自己的描述符读 `ServerLifecycleEvents.BEFORE_SAVE`，shim 没有该字段 → 关闭时 `NoSuchFieldError`。
+  - 修法：
+    - `MixinEngine` 新增 `SHIMMED_MODULES`，跳过 `fabric-networking-api-v1` 的 `fabric-networking-api-v1.mixins.json` 与 `.client.mixins.json`（该模块的负载通路已由 shim 接管，不跳过会构造真实 addon 对象）。
+    - shim 的 `ServerLifecycleEvents` 按真实模块描述符补齐 `BEFORE_SAVE`/`AFTER_SAVE`（`(MinecraftServer, boolean, boolean)`）、`START_DATA_PACK_RELOAD`（`(MinecraftServer, CloseableResourceManager)`）、`END_DATA_PACK_RELOAD` 参数类型改为 `CloseableResourceManager`，`SYNC_DATA_PACK_CONTENTS` 改为真实签名 `(ServerPlayer, boolean)`；字段与方法描述符必须与真实模块逐字节一致，否则真实 mixin 注入后按描述符解析会 `NoSuchMethodError`/`NoSuchFieldError`。
+    - `FabricLifecycleHooks` 在真实 `fabric-lifecycle-events-v1.mixins.json` 已应用（`MixinEngine.isApplied`）时不再派发 lifecycle/tick 事件，避免真实模块与 shim 各触发一遍（监听器与 NeoForge 桥双跑）。
+  - 验证：`puzzle-server-mixin34.log` `Done (38.069s)!` → `Stopping server` → `Saving worlds` → `EXIT=0`，无 `NoSuchMethodError`/`NoSuchFieldError`、无 `Exception stopping the server`。
+- **任务 1：Sable 两个 mixin（一修一未通）**：
+  - `sable-neoforge.mixins.json:compatibility.create.frogports.FrogportBlockMixin` **已修好**：其 `@Local(name="arg2")` 是「无参数元数据编译」产生的 javac 生成名，而 Create 的 `FrogportBlock.lambda$setPlacedBy$0` 里该参数叫 `be`。`LocalSugarCompat.strip` 现在对原版目标照旧剥名、对 mod 目标额外剥掉 `arg\d+` 形式的生成名（保留真实名如 `picked` 等，避免混装包继续 `mixin31` 时 Create 两个 mixin 反被剥坏）。`mixin36` 中该 mixin 已不再出现在隔离清单。
+  - `sable-neoforge.mixins.json:entities_stick_sublevels.effects.LivingEntityMixin` **仍未通**：它要 `playBlockFallSound` 里有 NeoForge 补丁版的 `BlockPos standingPos` 局部（原版 1.21.1 把坐标留在操作数栈上）。已写 `LivingEntityFallSoundCompat`（把 `new BlockPos(III)` 结果 `ASTORE` 进新槽再 `ALOAD`，补 `standingPos` 的 LVT 条目），但 `mixin36` 里 compat 日志 `keeps its position` 未出现，说明该 compat 没有命中/未执行，待查（检查 `CompatPatches` 的接入、`LivingEntity` 是否在 compat 之前加载、`findBlockPosConstructor` 是否匹配；那次构建里 `localVariables == null` 已修）。
+- **任务 2：NeoForge seam 补齐（`be2a7b4`，已编译进源码但尚未构建/未跑服务端验证）**：按 `refs/neoforge`（1.21.1 分支）补丁写：
+  - `LevelMarkAndNotifyCompat`：给 `Level` 新增 `markAndNotifyBlock(BlockPos, LevelChunk, BlockState, BlockState, int, int)`，并把 `setBlock` 里对 `onBlockStateChange` 的调用点换成对 seam 的调用、由 seam 转发 `onBlockStateChange`（保证钩子只触发一次）。
+  - `ContainerSetBlockStateCompat`：给 `ChestBlockEntity` 补 `setBlockState(BlockState)` 覆盖（只补 `ChestBlockEntity`，参考仓库里 `ShulkerBoxBlockEntity` 的补丁并不含该方法；NeoForge 在覆盖里做的 `invalidateCapabilities` 未实现，Puzzle 每次现查 capability）。
+  - `LivingEntityFallSoundCompat` 见上。
+  - 这三项目标是让 `lithium-neoforge.mixins.json:block.hopper.LevelMixin`（`markAndNotifyBlock`）、`lithium-neoforge.mixins.json:util.inventory_change_listening.ChestBlockEntityMixin`（`setBlockState`）与 Sable 的 `LivingEntityMixin` 可解析；其中前两项在 `mixin36`（尚未含 seam）仍被隔离。
+- **当前隔离清单（`puzzle-server-mixin36.log`，Done (83.546s)! / Stopping server / EXIT=0，共 7 项，比 mixin32 的 8 项少 `FrogportBlockMixin`）**：
+  - `lithium.mixins.json:alloc.nbt.CompoundTagMixin` 与 `...$Type`（与 c2me-opts-allocs 的 `@Redirect` 优先级冲突，1100 > 1000，属真实 mod 冲突）
+  - `lithium.mixins.json:entity.collisions.unpushable_cramming.EntityMixin`（Sable 合并 `Entity.getInBlockState` 后 `INVOKE_ASSIGN` 失效，属真实 mod 冲突）
+  - `lithium-neoforge.mixins.json:block.hopper.LevelMixin`（缺 `Level.markAndNotifyBlock`；seam 已在 `be2a7b4` 加入，待验证）
+  - `lithium-neoforge.mixins.json:util.inventory_change_listening.ChestBlockEntityMixin`（缺 `ChestBlockEntity.setBlockState`；同上，待验证）
+  - `framedblocks.mixin.json:MixinHopperBlockEntity`（`Container.setChanged` ordinal=1 不匹配，待查）
+  - `sable-neoforge.mixins.json:entities_stick_sublevels.effects.LivingEntityMixin`（`standingPos` 局部，compat 未命中，待查）
+- **构建与测试脚本**：`puzzle.jar` 最后成功构建于 `be2a7b4` 之前（含 `LivingEntityFallSoundCompat` 的 `localVariables == null` 修复，未含三个 seam 的最终状态——`LevelMarkAndNotifyCompat`/`ContainerSetBlockStateCompat` 与 `CompatPatches` 注册是提交前才写入的，下一次需重新构建后再跑 43-mod 服务端）；`run-mixin34.sh`（`timeout 330`，`( sleep 100; echo stop )` 自动关服）、`run-mixin35.sh`、`run-mixin36.sh`（`sleep 420`/`timeout 660`）均在 `C:\Users\Administrator\AppData\Local\Temp\`。
