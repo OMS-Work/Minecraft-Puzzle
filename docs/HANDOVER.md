@@ -220,3 +220,20 @@
   - 配方探针：`precision_mechanism.json` 3 个 sequence 全部 `PASS`；服务端 95-mod 带 `-Dpuzzle.packs.data=true` 到 `Done (24.364s)`，`P0=0 P1=0 P2=0`。
 - **最新客户端基线（2026-12-17 16:06）**：`run-mixed/screenshots/2026-12-17_16.06.18.png`，离屏启动进入标题界面并正常退出（exit 0）；`./pdt issues --log run-mixed/logs/latest.log --min P1` 输出 `P0=0 P1=0 P2=0 (issues=0)`；日志无 `Failed to create shader`、无 `Invalid path ''`。
 - 仍待处理项：外网版本检查超时（偶发，非启动阻断）；Xaero 在线版本检查在部分运行中出现 `BadPaddingException`（外部网络响应/解密问题，未计入 P1）；§5 的 railways `getValidBlocks` NPE、Ponder `registerTags` ISE、CCA `ComponentKey`、空 `IllegalStateException`、Aether `TitleScreen.logoRenderer`、OPAC/chunkProtection NPE 等数据包/专项实例复验项。
+
+## 13. 2026-12-18 客户端真正进入世界（95-mod 混合包）
+
+> 相关提交（均已推送到 `SodiumMC/Minecraft-Puzzle` `main`）：`a61389c`、`c556041`、`c004e05`、`d063acb`、`18122e5`、`33bb294`、`caaf0da`、`2bb89d2`。
+
+- **加载界面卡住根因**：`FileUtilCompat` 插入的 `DataResult.success` 是接口静态方法，但 ASM `MethodInsnNode` 的 `itf` 写成了 `false`（生成 `Methodref` 而非 `InterfaceMethodref`），Veil 扫描原版资源包时在 `FileUtil.decomposePath` 抛 `IncompatibleClassChangeError`；该异常被 Veil `CompositeReloadListener` 的 `CompletableFuture.allOf` 吞掉，`SimpleReloadInstance` 永远停在 `progress≈0.983`。改为 `itf=true` 后客户端资源重载正常完成（`done=true progress=1.0`）。
+- **进世界发包失败**：`serverbound/clientbound update_recipes` 编码时抛 `IllegalStateException: Missing registry: neoforge:fluid_ingredient_types`。根因是 `NeoForgeRegistries` 的内置占位注册表只存在于独立实例中，没有进入 `BuiltInRegistries.REGISTRY`，`RegistryAccess` 查不到；修复为 `NewRegistryDriver.fire()` 先加载 `NeoForgeMod` 并把 `NeoForgeRegistries.builtinRegistries()` 一并交给 `NewRegistryEvent.fill()` 发布，启动日志显示 `new registries: 16 created [... neoforge:fluid_ingredient_types ...]`。
+- **进世界后问题**：
+  - HBM 客户端监听器访问 `Entity.level` / `blockPosition` 等报 `IllegalAccessError`：在 `neoforge.accesstransformer.cfg` 放开 `Entity.level`、`blockPosition`、`position`、`random` 及 `Player.hurtDir`，对齐 NeoForge。
+  - Create 负载 `create:clientbound_chain_conveyor` / `create:server_speed` 已被 `NeoForgePayloads.handle` 处理，但 `ClientPacketListener.handleCustomPayload` 继续执行并误报 `Unknown custom packet payload`：`ClientPayloadBridge.handle` 返回是否已处理，`ClientPayloadCompat` 注入 `IFEQ` 跳过后续原版分发，并把吞掉的异常改为打印。
+  - Create 负载处理实际抛 `NoSuchMethodError: IPayloadContext.enqueueWork(Runnable)` 期望 `CompletableFuture`：把 `IPayloadContext.enqueueWork` 及 `SimplePayloadContext` / `ServerPayloadContext` 返回类型改为 `CompletableFuture<Void>`。
+- **devkit**：`DevKitDriver` 新增 `wait_screen <simpleName> [maxTicks]`（按 Screen 简单类名包含匹配，支持 `BackupConfirmScreen` 等确认界面等待后再 `click`）。
+- **验证（最终 `puzzle-client-world11.log`）**：
+  - quickplay 进入 `run-mixed/saves/world`，`wait_screen BackupConfirmScreen` 命中后点击 `I know what I'm doing!` 跳过备份确认，`Puzzle joined the game`、`wait_player ok`、`wait 300`，`world-client-entered` 后正常 `quit`。
+  - 进世界后 `ERROR|Exception|failed|Unknown custom` 计数 **0**；全日志 `Unknown custom packet payload` 0、`payload handler failed` 0、`IllegalAccessError` 0、`Failed to encode packet` 0。
+  - 截图 `run-mixed/screenshots/2026-12-18_11.51.42.png`：真实世界画面（夜晚森林，准星、快捷栏、生命/饥饿值、移动提示均渲染正常）。
+  - 说明：`run-mixed/options.txt` 中 `onboardAccessibility:false` 是验证实例配置（生成物，不提交）。
