@@ -71,6 +71,11 @@ public final class MixinEngine {
         System.setProperty("mixin.bootstrapService", PuzzleMixinBootstrap.class.getName());
         System.setProperty("mixin.service", PuzzleMixinService.class.getName());
         System.setProperty("mixin.env.remapRefMap", "false");
+        // Puzzle runs on Mojmap names and already rewrites Fabric annotations statically in
+        // FabricMixinSupport. NeoForge jars sometimes declare missing or template refmaps
+        // (for example ferritecore's "${refmap_target}refmap.json"); reading them at runtime can
+        // only produce warnings or remap already-named selectors, so disable runtime refmaps.
+        System.setProperty("mixin.env.disableRefMap", "true");
         if (System.getProperty("mixin.debug.export") == null) {
             System.setProperty("mixin.debug.export", "false");
         }
@@ -413,13 +418,11 @@ public final class MixinEngine {
             if (!selected.isEmpty()) {
                 return;
             }
-            java.lang.reflect.Method select = processor.getClass()
-                    .getDeclaredMethod("selectConfigs", MixinEnvironment.class);
-            select.setAccessible(true);
             long selectStart = System.nanoTime();
-            select.invoke(processor, MixinEnvironment.getDefaultEnvironment());
+            int selectSkipped = selectConfigsIndividually(processor, MixinEnvironment.getDefaultEnvironment());
             System.out.println("[Puzzle] mixin selectConfigs took "
-                    + ((System.nanoTime() - selectStart) / 1_000_000) + "ms");
+                    + ((System.nanoTime() - selectStart) / 1_000_000) + "ms"
+                    + (selectSkipped > 0 ? " (skipped " + selectSkipped + " broken config(s))" : ""));
             prepareQuarantined(processor, (java.util.List<Object>) (java.util.List<?>) selected);
             System.out.println("[Puzzle] mixin configs selected: " + selected.size());
             // Mixin refuses to transform while the thread's current environment differs from the
@@ -527,6 +530,73 @@ public final class MixinEngine {
      * an accessor mixin whose target-type assumption does not hold under Puzzle's remapping) from
      * disabling the remaining hundreds of configs.</p>
      */
+    /**
+     * Replicates {@code MixinProcessor.selectConfigs} one config at a time so a plugin that
+     * throws an {@link Error} (not just {@link Exception}, e.g. ModernFix or sable referencing a
+     * missing loader API while {@code onLoad} runs) loses only its own config instead of aborting
+     * the whole selection. The broken config is removed from {@link Mixins#getConfigs()} so
+     * Mixin's own later selection cannot pick it up again.
+     */
+    private static int selectConfigsIndividually(Object processor, MixinEnvironment environment) throws Exception {
+        Class<?> configClass = Class.forName("org.spongepowered.asm.mixin.transformer.MixinConfig");
+        java.lang.reflect.Method select = configClass.getDeclaredMethod("select", MixinEnvironment.class);
+        select.setAccessible(true);
+        java.lang.reflect.Method onSelect = configClass.getDeclaredMethod("onSelect");
+        onSelect.setAccessible(true);
+        java.lang.reflect.Field pendingField = processor.getClass().getDeclaredField("pendingConfigs");
+        pendingField.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        java.util.List<Object> pending = (java.util.List<Object>) pendingField.get(processor);
+        pending.clear();
+        int skipped = 0;
+        java.util.Iterator<org.spongepowered.asm.mixin.transformer.Config> iterator =
+                Mixins.getConfigs().iterator();
+        while (iterator.hasNext()) {
+            org.spongepowered.asm.mixin.transformer.Config handle = iterator.next();
+            Object config;
+            try {
+                java.lang.reflect.Method get = handle.getClass().getDeclaredMethod("get");
+                get.setAccessible(true);
+                config = get.invoke(handle);
+            } catch (Throwable failure) {
+                iterator.remove();
+                skipped++;
+                continue;
+            }
+            try {
+                Object matches = select.invoke(config, environment);
+                if (!Boolean.TRUE.equals(matches)) {
+                    iterator.remove();
+                    continue;
+                }
+                onSelect.invoke(config);
+                pending.add(config);
+                iterator.remove();
+            } catch (Throwable failure) {
+                Throwable cause = rootCause(failure);
+                iterator.remove();
+                skipped++;
+                dev.puzzle.compat.MixinInterfaceRegistry.removeConfig(configName(config));
+                System.out.println("[Puzzle] mixin config skipped (select failed): "
+                        + configName(config) + " -> " + cause);
+            }
+        }
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        java.util.List rawPending = pending;
+        java.util.Collections.sort(rawPending);
+        return skipped;
+    }
+
+    private static Throwable rootCause(Throwable failure) {
+        Throwable cause = failure;
+        while ((cause instanceof java.lang.reflect.InvocationTargetException
+                || cause.getClass().getName().equals("java.lang.reflect.InvocationTargetException"))
+                && cause.getCause() != null && cause.getCause() != cause) {
+            cause = cause.getCause();
+        }
+        return cause;
+    }
+
     @SuppressWarnings("unchecked")
     private static void prepareQuarantined(Object processor, java.util.List<Object> selected) {
         try {
@@ -584,49 +654,10 @@ public final class MixinEngine {
                     }
                     prepare.invoke(config, extensions);
                     selected.add(config);
-                    // Mixin 0.8.7 no longer drives IMixinConfigPlugin#onLoad, but a number of
-                    // NeoForge-era mods (ModernFix and friends) keep their plugin state there and NPE
-                    // when their initialiser reads it. Replay the legacy callback once per config.
-                    try {
-                        java.lang.reflect.Field pluginField = configClass.getDeclaredField("plugin");
-                        pluginField.setAccessible(true);
-                        Object plugin = pluginField.get(config);
-                        if (plugin == null) {
-                            // Mixin only instantiates the plugin while preparing configs it selected
-                            // itself; when the config was driven through our quarantined path the
-                            // field can still be null, and mods whose static state lives in the
-                            // plugin (ModernFix) then NPE on first access.
-                            java.lang.reflect.Field nameField = configClass.getDeclaredField("pluginClassName");
-                            nameField.setAccessible(true);
-                            Object pluginClass = nameField.get(config);
-                            if (pluginClass instanceof String name && !name.isEmpty()) {
-                                Class<?> type = loadWithFallback(name);
-                                java.lang.reflect.Constructor<?> ctor = type.getDeclaredConstructor();
-                                ctor.setAccessible(true);
-                                plugin = ctor.newInstance();
-                                pluginField.set(config, plugin);
-                            }
-                        }
-                        if (plugin != null) {
-                            java.lang.reflect.Method onLoad = plugin.getClass()
-                                    .getDeclaredMethod("onLoad", String.class);
-                            onLoad.setAccessible(true);
-                            onLoad.invoke(plugin, configName(config));
-                            if (Boolean.getBoolean("puzzle.debug.mixin")) {
-                                System.out.println("[Puzzle] mixin plugin onLoad: " + configName(config)
-                                        + " -> " + plugin.getClass().getName());
-                            }
-                        }
-                    } catch (Throwable failure) {
-                        if (Boolean.getBoolean("puzzle.debug.mixin")) {
-                            System.out.println("[Puzzle] mixin plugin onLoad skipped for "
-                                    + configName(config) + ": " + failure);
-                        }
-                    }
                     APPLIED_CONFIGS.add(configName(config));
                     ok++;
                 } catch (Throwable t) {
-                    Throwable cause = t.getCause() == null ? t : t.getCause();
+                    Throwable cause = rootCause(t);
                     boolean retried = false;
                     if (!retried) {
                         skipped++;

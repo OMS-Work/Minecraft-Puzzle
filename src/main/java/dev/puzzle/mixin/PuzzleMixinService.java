@@ -189,7 +189,62 @@ public final class PuzzleMixinService implements IMixinService, IClassProvider, 
 
     @Override
     public InputStream getResourceAsStream(String name) {
-        return loader().rawResource(name);
+        InputStream in = loader().rawResource(name);
+        if (in != null && (name.endsWith(".mixins.json") || name.endsWith(".mixin.json"))) {
+            try {
+                byte[] data = in.readAllBytes();
+                in.close();
+                byte[] sanitized = sanitizeConfig(name, data);
+                return new java.io.ByteArrayInputStream(sanitized);
+            } catch (Throwable ignored) {
+                try {
+                    in.close();
+                } catch (Throwable closeFailure) {
+                    // ignore
+                }
+            }
+        }
+        return in;
+    }
+
+    private static final java.util.Map<String, byte[]> SANITIZED_CONFIGS =
+            new ConcurrentHashMap<>();
+
+    /**
+     * Drops runtime refmap declarations that cannot be used on Mojmap: Gradle placeholders that
+     * were never expanded (e.g. {@code ${refmap_target}refmap.json}) and refmap names whose file is
+     * missing from the mod jar. Mixin still tries to read the declared refmap during config select
+     * and logs a warning for every config; generated/valid refmaps are left untouched.
+     */
+    private byte[] sanitizeConfig(String name, byte[] data) {
+        byte[] cached = SANITIZED_CONFIGS.get(name);
+        if (cached != null) {
+            return cached;
+        }
+        byte[] result = data;
+        try {
+            String text = new String(data, java.nio.charset.StandardCharsets.UTF_8);
+            if (text.contains("\"refmap\"")) {
+                com.google.gson.JsonObject json =
+                        com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+                if (json.has("refmap") && json.get("refmap").isJsonPrimitive()) {
+                    String refmap = json.get("refmap").getAsString();
+                    boolean dynamic = refmap.isBlank() || refmap.contains("${") || refmap.contains("%");
+                    InputStream resource = dynamic ? null : loader().rawResource(refmap);
+                    if (resource != null) {
+                        resource.close();
+                    }
+                    if (dynamic || resource == null) {
+                        json.remove("refmap");
+                        result = json.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // leave malformed/non-JSON resources untouched for Mixin to report
+        }
+        SANITIZED_CONFIGS.putIfAbsent(name, result);
+        return result;
     }
 
     @Override

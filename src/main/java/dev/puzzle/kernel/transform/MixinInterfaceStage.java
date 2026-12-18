@@ -91,32 +91,41 @@ public final class MixinInterfaceStage implements ClassTransformer {
                         org.objectweb.asm.tree.MethodNode copy = new org.objectweb.asm.tree.MethodNode(
                                 Opcodes.ACC_PUBLIC, source.name, source.desc, source.signature,
                                 source.exceptions == null ? null : source.exceptions.toArray(new String[0]));
-                        try {
-                            for (org.objectweb.asm.tree.AbstractInsnNode insn : source.instructions) {
-                                if (insn == null) {
-                                    continue;
-                                }
-                                bindLabels(insn);
-                                org.objectweb.asm.tree.AbstractInsnNode cloned = insn.clone(new java.util.HashMap<>());
-                                if (cloned == null) {
-                                    continue;
-                                }
-                                if (cloned instanceof org.objectweb.asm.tree.MethodInsnNode mi
-                                        && contribution.mixinInternal().equals(mi.owner)) {
-                                    mi.owner = internalName;
-                                }
-                                if (cloned instanceof org.objectweb.asm.tree.FieldInsnNode fi
-                                        && contribution.mixinInternal().equals(fi.owner)) {
-                                    fi.owner = internalName;
-                                }
-                                copy.instructions.add(cloned);
+                        java.util.Map<org.objectweb.asm.tree.LabelNode, org.objectweb.asm.tree.LabelNode> labelMap =
+                                new java.util.HashMap<>();
+                        for (org.objectweb.asm.tree.AbstractInsnNode insn : source.instructions.toArray()) {
+                            if (insn instanceof org.objectweb.asm.tree.LabelNode label) {
+                                labelMap.put(label, new org.objectweb.asm.tree.LabelNode());
                             }
-                        } catch (Throwable copyFailure) {
-                            if (Boolean.getBoolean("puzzle.debug.mixin")) {
-                                System.out.println("[Puzzle] default method copy skipped: "
-                                        + source.name + source.desc + " -> " + copyFailure);
+                        }
+                        for (org.objectweb.asm.tree.AbstractInsnNode insn : source.instructions.toArray()) {
+                            if (insn == null) {
+                                continue;
                             }
-                            continue;
+                            org.objectweb.asm.tree.AbstractInsnNode cloned = insn.clone(labelMap);
+                            if (cloned == null) {
+                                continue;
+                            }
+                            if (cloned instanceof org.objectweb.asm.tree.MethodInsnNode mi
+                                    && contribution.mixinInternal().equals(mi.owner)) {
+                                mi.owner = internalName;
+                            }
+                            if (cloned instanceof org.objectweb.asm.tree.FieldInsnNode fi
+                                    && contribution.mixinInternal().equals(fi.owner)) {
+                                fi.owner = internalName;
+                            }
+                            copy.instructions.add(cloned);
+                        }
+                        if (source.tryCatchBlocks != null) {
+                            for (org.objectweb.asm.tree.TryCatchBlockNode block : source.tryCatchBlocks) {
+                                org.objectweb.asm.tree.LabelNode start = labelMap.get(block.start);
+                                org.objectweb.asm.tree.LabelNode end = labelMap.get(block.end);
+                                org.objectweb.asm.tree.LabelNode handler = labelMap.get(block.handler);
+                                if (start != null && end != null && handler != null) {
+                                    copy.tryCatchBlocks.add(new org.objectweb.asm.tree.TryCatchBlockNode(
+                                            start, end, handler, block.type));
+                                }
+                            }
                         }
                         node.methods.add(copy);
                         graftedDefaults++;
@@ -141,7 +150,7 @@ public final class MixinInterfaceStage implements ClassTransformer {
             return writer.toByteArray();
         } catch (Throwable failure) {
             System.out.println("[Puzzle] interface stage failed for " + internalName + ": " + failure);
-            if (true) {
+            if (Boolean.getBoolean("puzzle.debug.mixin")) {
                 StackTraceElement[] stack = failure.getStackTrace();
                 for (int i = 0; i < Math.min(stack.length, 8); i++) {
                     System.out.println("[Puzzle]   at " + stack[i]);
