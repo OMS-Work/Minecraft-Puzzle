@@ -22,12 +22,14 @@ public final class ClientPayloadBridge {
         boolean handled = false;
         try {
             handled = PayloadChannel.handle(payload);
-        } catch (Throwable ignored) {
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] fabric payload handler failed: " + payload.type().id() + ": " + failure);
         }
         if (!handled) {
             try {
                 handled = net.neoforged.neoforge.network.registration.NeoForgePayloads.handle(payload);
-            } catch (Throwable ignored) {
+            } catch (Throwable failure) {
+                System.out.println("[Puzzle] neoforge payload handler failed: " + payload.type().id() + ": " + failure);
             }
         }
         return handled;
