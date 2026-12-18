@@ -10,7 +10,7 @@
 - **可行性**：Forge 50（1.20.6）起运行时改用 Mojang 官方映射，1.21.1 Forge 模组的字节码命名空间与 Puzzle 运行的 Mojmap 一致，**不需要重映射**——这是 Forge 能与 Fabric/NeoForge 同级原生承载的前提。
 - **规模**：参考件里顶层 `net.minecraftforge.*` 类共 **849 个**（不含内部类；universal jar 2415 个条目），但启动一个 mod 真正会用到的核心面集中在 5 个包：`eventbus`、`fml`、`registries`、`event.*`、`common.*`。其余大多是客户端渲染辅助、数据生成器与 gametest，可以按需桩化。
 - **策略**：不一次性复刻整个 Forge。**事件总线 + 注册表 + 生命周期 + 事件桥**四件套先行；shim 只提供 API 形状，不重复实现游戏逻辑，一律委托给已有的 NeoForge shim / compat / Fabric API shim。
-- **当前进度**：F0/F1 基本完成，F2 核心（配置 + 客户端输入/网络事件）与 F3 首批（键盘/鼠标/Tick/按键注册）已落地；第四批补齐服务端玩法事件形状、客户端 `ScreenEvent.Opening/Render` 接桥、总线结果语义与 `enqueueWork`/`DeferredRegister` 注册语义。六个真实 1.21.1 Forge 模组（Mouse Tweaks 2.26、GuiScaleKeys、TagTooltips、MacroKeybinds、DayCount、CoordinatesDisplay + BoxLib）在离屏客户端矩阵中全部加载并注册按键到标题界面（`title screen reached at tick 35`，0 ERROR）；服务端 `clientSideOnly` 模组安全跳过（`Done (1.188s)!`）；详见 §1.3。
+- **当前进度**：F0/F1 基本完成，F2 核心（配置 + 客户端输入/网络事件）与 F3 首批（键盘/鼠标/Tick/按键注册）已落地；第四批补齐服务端玩法事件形状、客户端 `ScreenEvent.Opening/Render` 接桥、总线结果语义与 `enqueueWork`/`DeferredRegister` 注册语义；第五批把颜色/粒子/菜单屏/实体渲染器/重载监听事件 post 到各 Forge mod bus，并接 `EntityInteract`/`EntityInteractSpecific`/`LeftClickBlock`/`LootTableLoadEvent` 触发点，补齐总线取消语义。六个真实 1.21.1 Forge 模组（Mouse Tweaks 2.26、GuiScaleKeys、TagTooltips、MacroKeybinds、DayCount、CoordinatesDisplay + BoxLib）在离屏客户端矩阵中全部加载并注册 13 个按键到标题界面（`title screen reached at tick 41`，0 ERROR）；服务端 `clientSideOnly` 模组安全跳过（`Done (1.361s)!`）；详见 §1.3。
 
 ## 1. 现状盘点（2026-12-18）
 
