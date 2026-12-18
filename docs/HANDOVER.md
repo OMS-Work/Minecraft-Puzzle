@@ -237,3 +237,16 @@
   - 进世界后 `ERROR|Exception|failed|Unknown custom` 计数 **0**；全日志 `Unknown custom packet payload` 0、`payload handler failed` 0、`IllegalAccessError` 0、`Failed to encode packet` 0。
   - 截图 `run-mixed/screenshots/2026-12-18_11.51.42.png`：真实世界画面（夜晚森林，准星、快捷栏、生命/饥饿值、移动提示均渲染正常）。
   - 说明：`run-mixed/options.txt` 中 `onboardAccessibility:false` 是验证实例配置（生成物，不提交）。
+
+## 14. 2026-12-18 自研 Mixin 引擎与 Fabric refmap 修复
+
+> 相关提交（已推送到 `SodiumMC/Minecraft-Puzzle` `main`）：`8ffb3b7`、`c335842`。
+
+- **配置注册**：`LaunchPlanner` 遍历 `classpath.nested()`，读取嵌套 Fabric mod 的 `fabric.mod.json`，按客户端/服务端环境过滤后把 mixin 配置加入 `LaunchPlan`；`fabric-transfer-api-v1.mixins.json` 等嵌套配置已能生效。Fabric API 跳过开关改为 `puzzle.mixins.skipFabricApi`（默认 `false`）。
+- **隔离与容错**：`MixinEngine` 按配置准备，单个 mixin 应用失败时通过 `findFailingMixin` / `quarantineMixin` 移除该 mixin 并重试，其余 mixin 继续应用；冲突类异常（如 `@Redirect` 优先级冲突、其他 mod 合并方法后注入点失效）不再拖垮整个类。`GameClassLoader` 将当前 loader 传给 `MixinTransformer` 与 `MixinInterfaceStage`。
+- **接口 / accessor mixin**：`MixinInterfaceRegistry` 只把 accessor mixin（全部方法均为 `@Accessor`/`@Invoker`）自身接口加入贡献，普通接口 mixin 只贡献父接口；`MixinEngine.engineOn()` 时禁用旧的 `MixinAccessorInjection`、`MixinInterfaceInjection`、`MixinInterfaceStage` 预注入，避免双重应用和 `cannot overwrite method` / `ClassCircularityError`。
+- **Fabric refmap 动态改写**：`FabricMixinSupport.rewriteRuntimeMixinSelectors` 在运行时解析 refmap 选择器；`shapePreserving` 仅在 `Lowner;` 前缀时剥离 owner，保留 `method_xxx(L...;)V` 完整描述符（修复 Architectury `LivingDeathInvoker` 的 `Invalid name: )V`）；`@Accessor`/`@Invoker` 先按目标类的 intermediary owner 映射，再回退全局映射及 owner+descriptor 查找（修复 Moonlight `PoiTypeAccessor` 的 `comp_815` 歧义）。改动 `FabricRemapper.PIPELINE_VERSION` 到 `45` 以刷新缓存的重映射 jar。
+- **NeoForge shim**：`BaseFlowingFluid` 补回 `Properties.block(Supplier)` 保存、`block()` 与 `createLegacyBlock(FluidState)`，`Source`/`Flowing` 委托父类；修复 Aeronautics `LevititeBlendNeoForge` 的 `AbstractMethodError`。`FluidInteractionRegistry` 增加 `INTERACTIONS` 字段供 Create accessor 使用。
+- **服务端 95-mod 验证（`puzzle-server-mixin18.log`，使用 `run-mixed-mods-noap` 43 jar，排除 Android ARM64 原生库补丁 `sable-android-patch.jar`）**：到达 `Done (27.861s)!`；`LivingDeathInvoker`、`PoiTypeAccessor` 等 accessor/refmap 失败已消失。剩余约 13 个 mixin 被单个隔离，主因是真实 mod 冲突（如 Sable 合并 `Entity.getInBlockState` 后 Lithium 的 `INVOKE_ASSIGN` 注入点失效、C2ME 与 Lithium 的 `@Redirect` 优先级冲突），属预期隔离而非引擎崩溃。
+- **未决**：服务端 `Done` 后关闭阶段仍出现 Fabric API 模块版本/签名不一致（`AbstractNetworkAddon.<init>(GlobalReceiverRegistry, String)` 的 `NoSuchMethodError`、`ServerLifecycleEvents.BEFORE_SAVE` 的 `NoSuchFieldError`）；完整 95-mod 包在 Windows 上仍会被 `sable-android-patch.jar` 的 Android ARM64 原生库拖崩，属包内平台问题，未改动原始 mods 目录。
+- **遗留待清理**：`MixinEngine` 中仍有 `recreateTransformer`、`skipBrokenPlugins`、`accessorFromFailure`、`loadWithFallback`、`bindLabels` 等旧辅助/死代码，以及 `MixinTransformer` 的调试打印。
