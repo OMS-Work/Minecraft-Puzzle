@@ -240,7 +240,10 @@
 
 ## 14. 2026-12-18 自研 Mixin 引擎与 Fabric refmap 修复
 
-> 相关提交（已推送到 `SodiumMC/Minecraft-Puzzle` `main`）：`8ffb3b7`、`c335842`。
+> 相关提交（已推送到 `SodiumMC/Minecraft-Puzzle` `main`）：`8ffb3b7`、`c335842`、`56408e9`、`f38b099`、`f278e7d`。
+
+- **MixinExtras 初始化与 @Local 兼容（`f278e7d`）**：`MixinEngine` 在首次 `Mixins.getConfigs()` 前创建 transformer、绑定活动 transformer，并通过游戏 loader 初始化 `MixinExtrasBootstrap`、刷新 `extensions.select(env)`；修复 BrewingStand `@WrapOperation`、SimpleResourceReload `@Redirect`、PersistentStateManager `@WrapOperation`。`FabricMixinSupport` 对纯描述符 refmap 选择器和列表元素也走 `mapDescriptor`，缓存版本升到 `46`。Minecraft 发布 jar 缺少大部分 LVT，新增 `LocalTableSynthesis`：Mixin 报 `Unable to find matching local` 时用 ASM 数据流重建局部变量表并重试；对原版目标的 `@Local(name=...)` 由 `LocalSugarCompat` 去掉名称过滤，改按回调类型/序号匹配（不处理 mod 目标类自身的 LVT 名称）。`DimensionDataStorageCompat` 从预 compat 移到 `DimensionDataStoragePostStage`，避免提前替换 `DataFixTypes.update` 导致 Fabric API 注入失败。清理了 `MixinEngine` 的 `skipBrokenPlugins`、`recreateTransformer`、`accessorFromFailure`、`loadWithFallback` 与 `MixinInterfaceStage.bindLabels`。
+- **最新服务端验证（`puzzle-server-mixin32.log`）**：`Done (54.002s)!`，`EXIT=0`，隔离数由 12 降到 8：`lithium.mixins.json:alloc.nbt.CompoundTagMixin`、`lithium.mixins.json:alloc.nbt.CompoundTagMixin$Type`（与 C2ME 的 `@Redirect` 真实冲突）、`lithium.mixins.json:entity.collisions.unpushable_cramming.EntityMixin`、`lithium-neoforge.mixins.json:block.hopper.LevelMixin`、`lithium-neoforge.mixins.json:util.inventory_change_listening.ChestBlockEntityMixin`、`framedblocks.mixin.json:MixinHopperBlockEntity`（均依赖 NeoForge 补丁后的方法/调用点）、`sable-neoforge.mixins.json:entities_stick_sublevels.effects.LivingEntityMixin`（原版 1.21.1 `playBlockFallSound` 把 `BlockPos` 留在操作数栈上，没有局部变量槽）、`sable-neoforge.mixins.json:compatibility.create.frogports.FrogportBlockMixin`（Create `FrogportBlock` 的局部变量匹配仍失败）。
 
 - **配置注册**：`LaunchPlanner` 遍历 `classpath.nested()`，读取嵌套 Fabric mod 的 `fabric.mod.json`，按客户端/服务端环境过滤后把 mixin 配置加入 `LaunchPlan`；`fabric-transfer-api-v1.mixins.json` 等嵌套配置已能生效。Fabric API 跳过开关改为 `puzzle.mixins.skipFabricApi`（默认 `false`）。
 - **隔离与容错**：`MixinEngine` 按配置准备，单个 mixin 应用失败时通过 `findFailingMixin` / `quarantineMixin` 移除该 mixin 并重试，其余 mixin 继续应用；冲突类异常（如 `@Redirect` 优先级冲突、其他 mod 合并方法后注入点失效）不再拖垮整个类。`GameClassLoader` 将当前 loader 传给 `MixinTransformer` 与 `MixinInterfaceStage`。
@@ -249,4 +252,4 @@
 - **NeoForge shim**：`BaseFlowingFluid` 补回 `Properties.block(Supplier)` 保存、`block()` 与 `createLegacyBlock(FluidState)`，`Source`/`Flowing` 委托父类；修复 Aeronautics `LevititeBlendNeoForge` 的 `AbstractMethodError`。`FluidInteractionRegistry` 增加 `INTERACTIONS` 字段供 Create accessor 使用。
 - **服务端 95-mod 验证（`puzzle-server-mixin18.log`，使用 `run-mixed-mods-noap` 43 jar，排除 Android ARM64 原生库补丁 `sable-android-patch.jar`）**：到达 `Done (27.861s)!`；`LivingDeathInvoker`、`PoiTypeAccessor` 等 accessor/refmap 失败已消失。剩余约 13 个 mixin 被单个隔离，主因是真实 mod 冲突（如 Sable 合并 `Entity.getInBlockState` 后 Lithium 的 `INVOKE_ASSIGN` 注入点失效、C2ME 与 Lithium 的 `@Redirect` 优先级冲突），属预期隔离而非引擎崩溃。
 - **未决**：服务端 `Done` 后关闭阶段仍出现 Fabric API 模块版本/签名不一致（`AbstractNetworkAddon.<init>(GlobalReceiverRegistry, String)` 的 `NoSuchMethodError`、`ServerLifecycleEvents.BEFORE_SAVE` 的 `NoSuchFieldError`）；完整 95-mod 包在 Windows 上仍会被 `sable-android-patch.jar` 的 Android ARM64 原生库拖崩，属包内平台问题，未改动原始 mods 目录。
-- **遗留待清理**：`MixinEngine` 中仍有 `recreateTransformer`、`skipBrokenPlugins`、`accessorFromFailure`、`loadWithFallback`、`bindLabels` 等旧辅助/死代码，以及 `MixinTransformer` 的调试打印。
+- **遗留待清理**：`MixinTransformer` 仍保留 `puzzle.debug.mixin*` 诊断开关（含 `puzzle.debug.mixin.stack` 堆栈输出）；原 `MixinEngine` 旧辅助方法已在 `f278e7d` 删除。
