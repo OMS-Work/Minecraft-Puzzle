@@ -18,12 +18,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Lets mods register custom tooltip components. Vanilla's
- * {@code ClientTooltipComponent.create(TooltipComponent)} throws for any component it does not know;
- * we prepend a lookup into {@code ClientTooltipFactories} and fall through to the original body when
- * no factory matches.
- */
+/** Lets mods register custom tooltip components. */
 public final class ClientTooltipCompat {
     private static final String TARGET = "net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent";
     private static final String CREATE_DESC = "(Lnet/minecraft/world/inventory/tooltip/TooltipComponent;)"

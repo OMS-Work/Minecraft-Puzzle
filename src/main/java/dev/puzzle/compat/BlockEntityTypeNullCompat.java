@@ -19,11 +19,7 @@ import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Instrumentation helper (debug only): reports which mod hands
- * {@code BlockEntityType.Builder.of} a null block, because the NPE it raises says nothing about the
- * caller. The array is left untouched.
- */
+/** Instrumentation helper (debug only): reports which mod hands {@code BlockEntityType.Builder.of} a null block, because the NPE it raises says nothing about the caller. The array is left untouched. */
 public final class BlockEntityTypeNullCompat {
 
     private static final String OWNER = "net/minecraft/world/level/block/entity/BlockEntityType$Builder";

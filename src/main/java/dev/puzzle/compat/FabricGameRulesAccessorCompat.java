@@ -14,11 +14,7 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 
-/**
- * Fabric's game rule accessor interface ships with {@code AssertionError} placeholder bodies that the
- * mixin normally replaces. Puzzle does not run mod mixins, so rewrite the bodies to call
- * {@link GameRulesBridge}.
- */
+/** Fabric's game rule accessor interface ships with {@code AssertionError} placeholder bodies that the mixin normally replaces. */
 public final class FabricGameRulesAccessorCompat {
 
     private static final String TARGET = "net.fabricmc.fabric.mixin.gamerule.GameRulesAccessor";

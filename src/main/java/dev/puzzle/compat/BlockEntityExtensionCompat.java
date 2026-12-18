@@ -22,13 +22,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.ListIterator;
 
-/**
- * NeoForge patches {@code BlockEntity} with onLoad/onChunkUnload/getCapability/getSelf lifecycle
- * hooks. Vanilla 1.21.1 has none of them, so every NeoForge machine that registers itself into a
- * network/tick scheduler in onLoad never fires, and any getCapability call throws
- * NoSuchMethodError. We add the IBlockEntityExtension interface (whose defaults provide the hooks)
- * to the vanilla class and wire onLoad -> setLevel(level != null), onChunkUnload -> setRemoved().
- */
+/** NeoForge patches {@code BlockEntity} with onLoad/onChunkUnload/getCapability/getSelf lifecycle hooks. */
 public final class BlockEntityExtensionCompat {
 
     private static final String TARGET = "net/minecraft/world/level/block/entity/BlockEntity";

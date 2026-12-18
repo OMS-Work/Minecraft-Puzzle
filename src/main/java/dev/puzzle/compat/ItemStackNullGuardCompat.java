@@ -17,11 +17,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Registrate based creative tabs sometimes hand a {@code null} {@link net.minecraft.world.level.ItemLike}
- * to {@code new ItemStack(...)} when a row only partially replayed. Vanilla dereferences it and the whole
- * page is lost; resolving null to {@code Items.AIR} keeps the remaining entries visible.
- */
+/** Registrate based creative tabs sometimes hand a {@code null} {@link net.minecraft.world.level.ItemLike} to {@code new ItemStack(...)} when a row only partially replayed. */
 public final class ItemStackNullGuardCompat {
 
     private static final String ITEM_STACK = "net/minecraft/world/item/ItemStack";

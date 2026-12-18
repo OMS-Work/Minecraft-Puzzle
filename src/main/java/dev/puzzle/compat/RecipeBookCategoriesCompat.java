@@ -18,12 +18,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Vanilla's {@code RecipeBookCategories} enum has an {@code itemIcons} list and a
- * {@code (ItemStack...)} constructor. NeoForge adds an extension constructor
- * {@code (String name, int ordinal, Supplier<List<ItemStack>> icon)} so that enum extensions
- * (e.g. Aether's recipe book categories) can add constants with icon lists.
- */
+/** Vanilla's {@code RecipeBookCategories} enum has an {@code itemIcons} list and a {@code (ItemStack...)} constructor. */
 public final class RecipeBookCategoriesCompat {
     private static final String TARGET = "net/minecraft/client/RecipeBookCategories";
     private static final String ICONS_DESC = "Ljava/util/List;";

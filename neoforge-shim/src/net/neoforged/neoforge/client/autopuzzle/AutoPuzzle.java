@@ -28,14 +28,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * AUTO Puzzle: built-in, fully local automation for the developer kit.
- *
- * <p>A rule based planner walks the player to a target, digs blocks, places blocks and uses items by
- * driving the vanilla input keys and game mode, so everything goes through the normal client path
- * (no packet tricks, no server plugins). Tasks are read from {@code -Dpuzzle.autopuzzle=<file>} and
- * each finished task prints one {@code [AUTO Puzzle]} line the host runner asserts on.
- */
+/** AUTO Puzzle: built-in, fully local automation for the developer kit. */
 public final class AutoPuzzle {
 
     private static boolean active = System.getProperty("puzzle.autopuzzle") != null;

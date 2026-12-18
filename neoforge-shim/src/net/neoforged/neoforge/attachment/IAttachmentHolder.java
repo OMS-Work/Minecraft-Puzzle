@@ -10,13 +10,7 @@ package net.neoforged.neoforge.attachment;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-/**
- * Marker interface implemented by entities/items/levels that can carry attachment data.
- *
- * <p>NeoForge implements the storage with per-class mixins; Puzzle grafts this interface onto vanilla
- * classes (see {@code AttachmentInterfaceCompat}) and backs the default methods with
- * {@link AttachmentStore}.
- */
+/** Marker interface implemented by entities/items/levels that can carry attachment data. */
 public interface IAttachmentHolder {
 
     default <T> T getData(AttachmentType<T> type) {

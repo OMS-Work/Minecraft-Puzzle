@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
-/**
- * Minecraft 1.21 removed {@code CriteriaTriggers.register(CriterionTrigger)}; mods built for 1.20.1
- * still call it while initialising their criteria. This adds the old entry point back and registers
- * the trigger into {@code BuiltInRegistries.TRIGGER_TYPES}.
- */
+/** Minecraft 1.21 removed {@code CriteriaTriggers.register(CriterionTrigger)}; mods built for 1.20.1 still call it while initialising their criteria. */
 public final class CriteriaTriggersCompat {
 
     private static final String TARGET = "net.minecraft.advancements.CriteriaTriggers";

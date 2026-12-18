@@ -10,12 +10,7 @@ package net.neoforged.neoforge.registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 
-/**
- * Block-specific deferred holder, matching NeoForge's type shape. NeoForge makes it an
- * {@link net.minecraft.world.level.ItemLike} so a {@code DeferredBlock} can be passed straight to
- * {@code ItemStack}/{@code Output.accept}; mods rely on that (Bells & Whistles hit
- * {@code IncompatibleClassChangeError} without it).
- */
+/** Block-specific deferred holder, matching NeoForge's type shape. */
 public class DeferredBlock<T extends Block> extends DeferredHolder<Block, T>
         implements net.minecraft.world.level.ItemLike {
 

@@ -25,14 +25,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-/**
- * Removes {@code @Inject} / {@code @ModifyVariable} annotations from translated mixin classes.
- *
- * <p>A 1.20.1 mixin handler is written against the old method body: local slots, super calls and
- * callback positions all shift in 1.21.1, so keeping the annotation produces a VerifyError inside
- * the target class. Dropping only those annotations keeps {@code @Redirect}/{@code @ModifyArg}/
- * {@code @ModifyConstant} working while the incompatible callback injectors are simply not applied.
- */
+/** Removes {@code @Inject} / {@code @ModifyVariable} annotations from translated mixin classes. */
 public final class StripInjectAnnotations {
 
     private static final String INJECT = "Lorg/spongepowered/asm/mixin/injection/Inject;";

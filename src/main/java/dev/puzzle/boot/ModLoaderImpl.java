@@ -131,11 +131,7 @@ public final class ModLoaderImpl implements Loader {
         }
     }
 
-    /**
-     * ModernFix's main class reads its option table from a static mixin-plugin field. With the
-     * mod mixin engine switched off the plugin is never built, so build just that object (its
-     * constructor loads the early config) before the entrypoint runs.
-     */
+    /** ModernFix's main class reads its option table from a static mixin-plugin field. */
     private void primeModernFixPlugin(ModDescriptor mod) {
         if (!"false".equals(System.getProperty("puzzle.mixins.apply"))) {
             return;

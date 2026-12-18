@@ -15,11 +15,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Saved data created through NeoForge's two-argument {@code SavedData.Factory} carries a null
- * {@code DataFixTypes}; vanilla's {@code DimensionDataStorage.readTagFromDisk} would call
- * {@code DataFixTypes.update(null, ...)} and NPE. Route the call through a null-safe bridge.
- */
+/** Saved data created through NeoForge's two-argument {@code SavedData.Factory} carries a null {@code DataFixTypes}; vanilla's {@code DimensionDataStorage.readTagFromDisk} would call {@code… */
 public final class DimensionDataStorageCompat {
     private static final String TARGET = "net/minecraft/world/level/storage/DimensionDataStorage";
     private static final String UPDATE_DESC = "(Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/nbt/CompoundTag;II)Lnet/minecraft/nbt/CompoundTag;";

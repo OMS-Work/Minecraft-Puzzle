@@ -15,11 +15,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * When {@code -Dpuzzle.offscreen=true} is set, asks GLFW for an invisible window so automated
- * client verification can run without popping a GUI onto the user's desktop. OpenGL rendering
- * still works normally (the framebuffer is simply not shown).
- */
+/** When {@code -Dpuzzle.offscreen=true} is set, asks GLFW for an invisible window so automated client verification can run without popping a GUI onto the user's desktop. */
 public final class OffscreenWindowCompat {
 
     private static final String TARGET = "com.mojang.blaze3d.platform.Window";

@@ -13,11 +13,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 
 import java.io.File;
 
-/**
- * Debug capture for Reference Image testing: replaces the title screen with a deterministic
- * {@link ReferenceScreen}, waits a few ticks, then writes a screenshot to
- * {@code -Dpuzzle.referenceScreenshot}.
- */
+/** Debug capture for Reference Image testing: replaces the title screen with a deterministic {@link ReferenceScreen}, waits a few ticks, then writes a screenshot to {@code -Dpuzzle.referenceScreenshot}. */
 public final class ReferenceShot {
 
     private static int ticks;

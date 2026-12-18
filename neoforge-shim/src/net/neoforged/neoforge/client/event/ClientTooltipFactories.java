@@ -13,11 +13,7 @@ import java.util.function.Function;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 
-/**
- * Factories registered through {@link RegisterClientTooltipComponentFactoriesEvent}. The vanilla
- * {@code ClientTooltipComponent.create(TooltipComponent)} method is patched to ask this class
- * first, so custom tooltip components render instead of throwing.
- */
+/** Factories registered through {@link RegisterClientTooltipComponentFactoriesEvent}. */
 public final class ClientTooltipFactories {
     private static final Map<Class<?>, Function<?, ClientTooltipComponent>> FACTORIES = new ConcurrentHashMap<>();
 

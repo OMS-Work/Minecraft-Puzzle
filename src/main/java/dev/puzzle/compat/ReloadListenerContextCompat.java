@@ -14,12 +14,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 
-/**
- * NeoForge makes vanilla's {@code SimplePreparableReloadListener} extend
- * {@code ContextAwareReloadListener} so mod listeners (e.g. CreateBigCannons) can cast themselves
- * to a mixin accessor targeting that class. Re-parent the vanilla class and retarget its
- * constructor call.
- */
+/** NeoForge makes vanilla's {@code SimplePreparableReloadListener} extend {@code ContextAwareReloadListener} so mod listeners (e.g. */
 public final class ReloadListenerContextCompat {
 
     private static final String TARGET = "net.minecraft.server.packs.resources.SimplePreparableReloadListener";

@@ -12,13 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
 
-/**
- * In-memory attachment storage backing the default methods of {@link IAttachmentHolder} and
- * {@link AttachmentHolder}. NeoForge keeps attachments in per-holder maps populated by mixins; Puzzle
- * grafts the holder interface onto vanilla classes instead, so the maps live here, keyed by holder
- * identity. Data written through {@code setData}/{@code getData} stays consistent for the lifetime
- * of the holder.
- */
+/** In-memory attachment storage backing the default methods of {@link IAttachmentHolder} and {@link AttachmentHolder}. */
 public final class AttachmentStore {
 
     private static final Map<Object, Map<AttachmentType<?>, Object>> DATA = new WeakHashMap<>();

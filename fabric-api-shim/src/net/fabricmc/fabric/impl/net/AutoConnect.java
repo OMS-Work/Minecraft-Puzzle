@@ -12,10 +12,7 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 
-/**
- * Debug helper: {@code -Dpuzzle.autoconnect=host:port} makes the client join that server once it
- * reaches the title screen. Used by Puzzle's own end-to-end tests.
- */
+/** Debug helper: {@code -Dpuzzle.autoconnect=host:port} makes the client join that server once it reaches the title screen. Used by Puzzle's own end-to-end tests. */
 public final class AutoConnect {
 
     private static boolean done;

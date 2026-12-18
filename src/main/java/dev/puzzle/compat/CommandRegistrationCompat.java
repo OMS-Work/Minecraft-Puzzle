@@ -13,10 +13,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-/**
- * Fires the Fabric command registration callbacks once {@code Commands.<init>} has populated its
- * dispatcher. Without this, Fabric mods that register brigadier commands never see a hook.
- */
+/** Fires the Fabric command registration callbacks once {@code Commands.<init>} has populated its dispatcher. Without this, Fabric mods that register brigadier commands never see a hook. */
 public final class CommandRegistrationCompat {
 
     private static final java.util.concurrent.atomic.AtomicBoolean INJECTED =

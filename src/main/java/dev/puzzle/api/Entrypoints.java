@@ -35,8 +35,7 @@ public final class Entrypoints {
             if (method.getParameterCount() == 0) {
                 return method.invoke(null);
             }
-            // Fabric's "class::method" form is a no-argument static hook. Methods with parameters
-            // are not supported yet; fail with a clear message instead of passing null.
+            // Fabric's "class::method" form is a no-argument static hook. Methods with parameters are not supported yet; fail with a clear message instead of passing null.
 
         }
         throw new NoSuchMethodException(value);

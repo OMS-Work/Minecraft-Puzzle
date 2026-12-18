@@ -19,12 +19,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Before the first resource reload, mods running client setup sometimes query
- * {@code Minecraft.getResourceManager()} for their own packed data (Xaero's map reads its
- * vanilla_states.dat there). The vanilla manager is empty until reload; fall back to the
- * mod jar index installed by {@code PuzzleModPacks}.
- */
+/** Before the first resource reload, mods running client setup sometimes query {@code Minecraft.getResourceManager()} for their own packed data (Xaero's map reads its vanilla_states.dat there). */
 public final class ResourceFallbackCompat {
 
     private static final String TARGET = "net/minecraft/server/packs/resources/ReloadableResourceManager";

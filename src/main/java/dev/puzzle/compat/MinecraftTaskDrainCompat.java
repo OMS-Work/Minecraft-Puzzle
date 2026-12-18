@@ -17,15 +17,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Drains the client task queue while {@code Minecraft.doWorldLoad} waits for the loading overlay.
- *
- * <p>Vanilla's wait loop calls {@code runTick(false)}, which skips {@code runAllTasks()}. A reload
- * that starts while the world is loading (for example one requested while the initial
- * {@code LoadingOverlay} was still up) completes its per-listener barriers on the main-thread
- * executor; without draining, {@code SimpleReloadInstance} never finishes and the overlay never
- * clears. Running the queued tasks on every wait iteration lets the reload complete.</p>
- */
+/** Drains the client task queue while {@code Minecraft.doWorldLoad} waits for the loading overlay. Vanilla's wait loop calls {@code runTick(false)}, which skips {@code runAllTasks()}. */
 public final class MinecraftTaskDrainCompat {
 
     private static final String MINECRAFT = "net/minecraft/client/Minecraft";

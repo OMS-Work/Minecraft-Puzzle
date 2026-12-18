@@ -14,13 +14,7 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
 
-/**
- * Adds NeoForge's attachment capability interface to the vanilla roots that own the data.
- *
- * <p>NeoForge does this with its own mixins; without them {@code Player.getData(Supplier)} (used by
- * Dragon Survival) fails with {@link NoSuchMethodError}. The interface carries default methods, so
- * adding it is enough for callers to link.
- */
+/** Adds NeoForge's attachment capability interface to the vanilla roots that own the data. */
 public final class AttachmentInterfaceCompat {
 
     private static final String HOLDER = "net/neoforged/neoforge/attachment/IAttachmentHolder";

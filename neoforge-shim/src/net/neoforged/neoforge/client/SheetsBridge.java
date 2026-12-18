@@ -10,12 +10,7 @@ package net.neoforged.neoforge.client;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * NeoForge lets wood type names be namespaced ({@code aether:skyroot}). Vanilla builds sign textures
- * with {@code ResourceLocation.withDefaultNamespace("entity/signs/" + name)}, which rejects the
- * colon. The compat patch redirects that call here; the argument is the already-concatenated path,
- * so we strip the prefix before splitting the namespace.
- */
+/** NeoForge lets wood type names be namespaced ({@code aether:skyroot}). Vanilla builds sign textures with {@code ResourceLocation.withDefaultNamespace("entity/signs/" + name)}, which rejects the colon. */
 public final class SheetsBridge {
 
     private static final String SIGNS = "entity/signs/";

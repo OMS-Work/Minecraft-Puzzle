@@ -19,17 +19,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge's {@code ConditionalOps<T>} extends vanilla {@code RegistryOps<T>}; mods rely on that
- * subtype relationship when a method returns a {@code ConditionalOps} where {@code RegistryOps} is
- * declared (createbigcannons' {@code IndexPlatform.makeRegistryOps} is verified against it and would
- * otherwise fail with {@code VerifyError: Bad return type}). The shim source cannot spell
- * {@code extends RegistryOps} because vanilla's {@code RegistryOps} constructor is {@code private} at
- * compile time (the bundled access transformer widens it to {@code protected <init>} + a public
- * {@code lookupProvider} field only at runtime). This patch rewires the shim class at load time:
- * it re-parents it to {@code RegistryOps} and rebuilds the {@code (Object)} constructor to call
- * {@code super(delegate, ((RegistryOps) delegate).lookupProvider)}.
- */
+/** NeoForge's {@code ConditionalOps<T>} extends vanilla {@code RegistryOps<T>}; mods rely on that subtype relationship when a method returns a {@code ConditionalOps} where {@code RegistryOps} is… */
 public final class ConditionalOpsCompat {
 
     private static final String TARGET = "net.neoforged.neoforge.common.conditions.ConditionalOps";
@@ -58,8 +48,7 @@ public final class ConditionalOpsCompat {
             changed = true;
         }
 
-        // Rebuild the sole constructor `(Object registryOps)` so it invokes the AT-widened
-        // protected RegistryOps constructor with (delegate, delegate.lookupProvider).
+        // Rebuild the sole constructor `(Object registryOps)` so it invokes the AT-widened protected RegistryOps constructor with (delegate, delegate.lookupProvider).
         for (MethodNode method : node.methods) {
             if (!"<init>".equals(method.name) || !"(Ljava/lang/Object;)V".equals(method.desc)) {
                 continue;

@@ -20,15 +20,7 @@ import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Grafts the interfaces (and their simple implementations) of mod mixins onto the mixin target.
- *
- * <p>Example: {@code Changed} declares {@code @Mixin(LivingEntity.class) class ClientLivingEntityMixin
- * implements ClientLivingEntityExtender}, with the interface methods implemented by reading a mixin
- * field. Without the mixin engine, {@code (ClientLivingEntityExtender) entity} throws
- * {@code ClassCastException} inside the renderer. Copying the interface, its fields and its
- * public/protected methods restores the contract.</p>
- */
+/** Grafts the interfaces (and their simple implementations) of mod mixins onto the mixin target. */
 public final class MixinInterfaceInjection {
 
     private static final String PREFIX = "compat: mixin interfaces for ";
@@ -48,12 +40,7 @@ public final class MixinInterfaceInjection {
         if (MixinInterfaceRegistry.isEmpty() || MixinInterfaceRegistry.contributionsFor(internalName).isEmpty()) {
             return false;
         }
-        // Restrict to entity, client and content classes: engine classes (chunk/level/lighting) get
-        // their behaviour from vanilla + our accessors, and grafting mixin method bodies into them
-        // can silently override hot paths (observed: chunk height became 0 during world generation).
-        // Blocks, block entities, items and fluids are safe to graft: mods cast those vanilla types
-        // to interfaces injected by their mixins (flywheel's BlockEntityTypeExtension, for example)
-        // and fail with ClassCastException when the interface is missing.
+        // Restrict to entity, client and content classes: engine classes (chunk/level/lighting) get their behaviour from vanilla + our accessors, and grafting mixin method bodies into them can silently…
         return isEntityOrClient(internalName);
     }
 
@@ -64,15 +51,11 @@ public final class MixinInterfaceInjection {
         if (internalName.startsWith("net/minecraft/world/entity/")) {
             return true;
         }
-        // Block entities / block entity types only: mixins inject fields into Block/BlockState
-        // constructors, and grafting those classes while the mixin engine is partially active
-        // produced NoSuchFieldError for the mixin's own injected field.
+        // Block entities / block entity types only: mixins inject fields into Block/BlockState constructors, and grafting those classes while the mixin engine is partially active produced NoSuchFieldError for…
         if (internalName.startsWith("net/minecraft/world/level/block/entity/")) {
             return true;
         }
-        // BlockState carries mod extension interfaces (FramedBlocks' IStateCacheAccessor stores
-        // its per-state cache on BlockStateBase and casts states to that interface). Only grafted
-        // while the mixin engine is off; when it runs, the mixin applies on its own.
+        // BlockState carries mod extension interfaces (FramedBlocks' IStateCacheAccessor stores its per-state cache on BlockStateBase and casts states to that interface).
         if (internalName.equals("net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase")) {
             return true;
         }
@@ -80,14 +63,11 @@ public final class MixinInterfaceInjection {
                 || internalName.equals("net/minecraft/world/item/BlockItem")) {
             return true;
         }
-        // Server-side extension interfaces (Veil's MinecraftServerExtension, Xaero's
-        // IMinecraftServer, ...) are grafted onto MinecraftServer; without them listeners cast
-        // the server to the extension interface and fail with ClassCastException.
+        // Server-side extension interfaces (Veil's MinecraftServerExtension, Xaero's IMinecraftServer, ...) are grafted onto MinecraftServer; without them listeners cast the server to the extension interface…
         if ("net/minecraft/server/MinecraftServer".equals(internalName)) {
             return true;
         }
-        // TerraBlender grafts extension interfaces (IExtendedBiomeSource / IExtendedTheEndBiomeSource /
-        // IExtendedMultiNoiseBiomeSource) onto biome sources; mods cast worldgen biome sources to them.
+        // TerraBlender grafts extension interfaces (IExtendedBiomeSource / IExtendedTheEndBiomeSource / IExtendedMultiNoiseBiomeSource) onto biome sources; mods cast worldgen biome sources to them.
         if (internalName.startsWith("net/minecraft/world/level/biome/")) {
             return true;
         }
@@ -109,9 +89,7 @@ public final class MixinInterfaceInjection {
         List<MixinInterfaceRegistry.Contribution> contributions =
                 MixinInterfaceRegistry.contributionsFor(internalName);
         if (dev.puzzle.mixin.MixinEngine.engineOn()) {
-            // With the mixin engine running, only graft interfaces whose mixin config actually
-            // applied. A skipped config (for example fabric's fluid-variant mixins) would otherwise
-            // leave an interface on the target without its implementation (AbstractMethodError).
+            // With the mixin engine running, only graft interfaces whose mixin config actually applied.
             List<MixinInterfaceRegistry.Contribution> applied = new ArrayList<>();
             for (MixinInterfaceRegistry.Contribution contribution : contributions) {
                 if (dev.puzzle.mixin.MixinEngine.isApplied(contribution.config())) {
@@ -136,8 +114,7 @@ public final class MixinInterfaceInjection {
         ClassNode target = new ClassNode();
         new ClassReader(bytes).accept(target, 0);
         Set<String> interfaces = new LinkedHashSet<>(target.interfaces == null ? List.of() : target.interfaces);
-        // NeoForge adds these through its own mixins, which never run here. Attach the capability
-        // interfaces to the vanilla roots so mods compiled against NeoForge resolve them.
+        // NeoForge adds these through its own mixins, which never run here. Attach the capability interfaces to the vanilla roots so mods compiled against NeoForge resolve them.
         if ("net/minecraft/world/entity/Entity".equals(internalName)) {
             interfaces.add("net/neoforged/neoforge/attachment/IAttachmentHolder");
         }
@@ -149,9 +126,7 @@ public final class MixinInterfaceInjection {
         for (MixinInterfaceRegistry.Contribution contribution : contributions) {
             List<String> usable = new ArrayList<>();
             for (String iface : contribution.interfaces()) {
-                // Interface mixins (e.g. AppleSkin's TooltipComponentMixin) extend their target
-                // interface, so their declared interface list contains the target itself. Grafting
-                // it onto itself creates a self-interface and recurses while loading it.
+                // Interface mixins (e.g. AppleSkin's TooltipComponentMixin) extend their target interface, so their declared interface list contains the target itself.
                 if (iface.equals(internalName)) {
                     continue;
                 }
@@ -226,8 +201,7 @@ public final class MixinInterfaceInjection {
                             && !call.name.startsWith("<")) {
                         helperRefs.add(call.name + call.desc);
                     } else if (insn instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode dynamic) {
-                        // Lambda bodies live as private (often instance) methods on the mixin class;
-                        // remapOwners moves the bootstrap handle to the target, so copy them too.
+                        // Lambda bodies live as private (often instance) methods on the mixin class; remapOwners moves the bootstrap handle to the target, so copy them too.
                         for (Object argument : dynamic.bsmArgs) {
                             if (argument instanceof org.objectweb.asm.Handle handle
                                     && contribution.mixinInternal().equals(handle.getOwner())
@@ -249,9 +223,7 @@ public final class MixinInterfaceInjection {
                 copied.add(copy);
                 copiedMethods++;
             }
-            // Copied interface methods may call private helpers of the mixin (Fabric's
-            // ScreenExtensions delegates to ensureEventsAreInitialized). Copy those helpers too,
-            // remapping their owner references to the target class.
+            // Copied interface methods may call private helpers of the mixin (Fabric's ScreenExtensions delegates to ensureEventsAreInitialized).
             java.util.Set<String> wanted = new java.util.LinkedHashSet<>(helperRefs);
             boolean progressed = true;
             for (int pass = 0; progressed && pass < 8; pass++) {
@@ -313,9 +285,7 @@ public final class MixinInterfaceInjection {
                     + merged.subList(target.interfaces.size(), merged.size()) + " methods=" + copiedMethods);
         }
         target.interfaces = merged;
-        // Only the copied methods carry frames that mention the mixin class as "this"; rewriting
-        // those entries keeps every pre-existing frame valid, so no global frame recomputation
-        // (which would need a working class hierarchy resolver) is required.
+        // Only the copied methods carry frames that mention the mixin class as "this"; rewriting those entries keeps every pre-existing frame valid, so no global frame recomputation (which would need a…
         byte[] debugDump = null;
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES) {
             @Override
@@ -332,7 +302,6 @@ public final class MixinInterfaceInjection {
                     java.nio.file.Files.write(java.nio.file.Path.of("/tmp/patched.tmp"),
                             writer.toByteArray());
                 } catch (java.io.IOException ignored) {
-                    // debug only
                 }
             }
         }
@@ -342,7 +311,6 @@ public final class MixinInterfaceInjection {
             try {
                 java.nio.file.Files.write(java.nio.file.Path.of("/tmp/graft-" + dumpName + ".class"), result);
             } catch (java.io.IOException ignored) {
-                // debug only
             }
         }
         if (internalName.endsWith("block/state/StateHolder")) {
@@ -489,12 +457,7 @@ public final class MixinInterfaceInjection {
         }
     }
 
-    /**
-     * Mixin classes often initialise their own fields in a constructor that is merged into the
-     * target by the real mixin engine. Without that merge the grafted methods read {@code null}
-     * (Changed: {@code LivingEntityMixin.accessorySlots}). Replays the straight-line initialiser
-     * expressions after every target constructor's super call.
-     */
+    /** Mixin classes often initialise their own fields in a constructor that is merged into the target by the real mixin engine. */
     private static void copyFieldInitializers(ClassNode target, List<MixinInterfaceRegistry.Contribution> contributions,
             String targetInternal) {
         List<org.objectweb.asm.tree.AbstractInsnNode> initializers = new ArrayList<>();
@@ -718,8 +681,7 @@ public final class MixinInterfaceInjection {
 
     private static boolean available(String internalName) {
         String binary = internalName.replace('/', '.');
-        // Mod interfaces are only visible to the game class loader; the compat class itself is
-        // loaded by the launcher, so Thread.contextClassLoader / own loader cannot see them.
+        // Mod interfaces are only visible to the game class loader; the compat class itself is loaded by the launcher, so Thread.contextClassLoader / own loader cannot see them.
         try {
             dev.puzzle.api.Puzzle.getLoader().gameClassLoader()
                     .loadClass(binary);

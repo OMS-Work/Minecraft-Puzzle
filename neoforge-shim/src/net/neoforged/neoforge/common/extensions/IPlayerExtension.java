@@ -7,10 +7,6 @@
  */
 package net.neoforged.neoforge.common.extensions;
 
-/**
- * Marker counterpart of NeoForge's {@code IPlayerExtension}. NeoForge mixins graft this interface onto vanilla
- * classes; the type has to exist so the verifier accepts the grafted class, while Puzzle supplies
- * the behaviour through its own compat patches.
- */
+/** Marker counterpart of NeoForge's {@code IPlayerExtension}. */
 public interface IPlayerExtension {
 }

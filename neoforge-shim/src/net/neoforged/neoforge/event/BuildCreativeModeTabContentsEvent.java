@@ -19,11 +19,7 @@ import net.neoforged.fml.event.IModBusEvent;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * Fired on the mod event bus to let mods add items to a creative mode tab.
- * The {@code CreativeModeTab.Output} interface and its {@code TabVisibility} overloads are grafted
- * by the runtime compat pipeline because {@code TabVisibility} is protected in vanilla sources.
- */
+/** Fired on the mod event bus to let mods add items to a creative mode tab. */
 public class BuildCreativeModeTabContentsEvent extends Event implements IModBusEvent {
 
     private final CreativeModeTab tab;
@@ -92,8 +88,7 @@ public class BuildCreativeModeTabContentsEvent extends Event implements IModBusE
         if (stack == null || stack.isEmpty()) {
             return;
         }
-        // A block item whose block failed to register has a null block; rendering it crashes the
-        // item renderer, so it must never enter a creative page.
+        // A block item whose block failed to register has a null block; rendering it crashes the item renderer, so it must never enter a creative page.
         if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
                 && blockItem.getBlock() == null) {
             return;

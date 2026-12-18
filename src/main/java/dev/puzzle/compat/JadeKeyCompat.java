@@ -14,11 +14,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Jade casts {@code InputConstants.Key} to its accessor interface {@code KeyAccess} to attach a
- * display name. When the accessor mixin is unavailable, implementing the interface directly keeps
- * the cast valid; the display name is simply not stored.
- */
+/** Jade casts {@code InputConstants.Key} to its accessor interface {@code KeyAccess} to attach a display name. */
 public final class JadeKeyCompat {
 
     private JadeKeyCompat() {

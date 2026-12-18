@@ -20,14 +20,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Splits the creative inventory tabs into pages of ten so custom tabs stop stacking on top of the
- * vanilla ones. Purely presentational: the tab list itself is untouched, only the coordinates the
- * screen asks for are remapped.
- *
- * <p>The search and inventory tabs stay pinned to the first page at their vanilla columns — they
- * are how players navigate, so they must not move to another page.
- */
+/** Splits the creative inventory tabs into pages of ten so custom tabs stop stacking on top of the vanilla ones. */
 public final class CreativeTabsPaging {
     public static final int COLUMNS = 5;
     public static final int PER_PAGE = COLUMNS * 2;
@@ -50,10 +43,7 @@ public final class CreativeTabsPaging {
     private record Layout(Map<CreativeModeTab, Slot> slots, int pageCount) {
     }
 
-    /**
-     * Tabs pinned to the first page, mirroring Fabric API's {@code ItemGroupsMixin}: all vanilla
-     * groups stay where the game put them, and only modded groups are paginated, ten per page.
-     */
+    /** Tabs pinned to the first page, mirroring Fabric API's {@code ItemGroupsMixin}: all vanilla groups stay where the game put them, and only modded groups are paginated, ten per page. */
     private static final List<String> PINNED = List.of(
             "minecraft:building_blocks", "minecraft:colored_blocks", "minecraft:natural_blocks",
             "minecraft:functional_blocks", "minecraft:redstone_blocks", "minecraft:hotbar",
@@ -188,11 +178,7 @@ public final class CreativeTabsPaging {
         }
     }
 
-    /**
-     * After flipping pages the previously selected tab usually lives on the old page: its button is
-     * invisible but its contents would still be on screen. Selecting the first visible tab keeps
-     * what the player sees consistent with what they can click.
-     */
+    /** After flipping pages the previously selected tab usually lives on the old page: its button is invisible but its contents would still be on screen. */
     private static void selectFirstOnPage(CreativeModeInventoryScreen screen) {
         int page = currentPage(screen);
         CreativeModeTab candidate = null;

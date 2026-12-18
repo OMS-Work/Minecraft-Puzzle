@@ -13,12 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
-/**
- * Fabric API entity world change events (shim).
- *
- * <p>Signatures mirror Fabric API: the entity callback receives both the original entity (removed
- * from the origin world) and the copy created in the destination world.</p>
- */
+/** Fabric API entity world change events (shim). */
 public final class ServerEntityWorldChangeEvents {
 
     public interface AfterPlayerChange {

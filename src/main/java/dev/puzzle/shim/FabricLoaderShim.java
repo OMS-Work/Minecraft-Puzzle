@@ -99,9 +99,7 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
                 .findFirst()
                 .map(ShimContainer::new);
         if (found.isEmpty()) {
-            // NeoForge publishes <id>_runtime for Fabric-first mods (lambdynlights_runtime vs
-            // lambdynlights) and some metadata queries the parent id; resolve it instead of
-            // returning an empty Optional that upstream call sites turn into orElseThrow.
+            // NeoForge publishes <id>_runtime for Fabric-first mods (lambdynlights_runtime vs lambdynlights) and some metadata queries the parent id; resolve it instead of returning an empty Optional that…
             String normalized = id.replace('-', '_');
             java.util.List<ModInfo> pool = new java.util.ArrayList<>(live);
             if (early != null) {
@@ -138,10 +136,7 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
                     .map(ShimContainer::new);
         }
         if (found.isEmpty() && !"false".equalsIgnoreCase(System.getProperty("puzzle.fabricloader.lenient", "true"))) {
-            // Third-party metadata is allowed to reference sibling/virtual ids that this instance does
-            // not install (c2me/owo/yumi compatibility probes). Upstream Fabric returns an empty
-            // Optional, but several mods call orElseThrow() unconditionally and take the whole game
-            // down; a metadata-only stand-in keeps the lookup total without pretending the mod exists.
+            // Third-party metadata is allowed to reference sibling/virtual ids that this instance does not install (c2me/owo/yumi compatibility probes).
             return Optional.of(new SimpleModContainer(id));
         }
         return found;
@@ -333,7 +328,6 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
         try {
             java.nio.file.Files.createDirectories(dir);
         } catch (Exception ignored) {
-            // best effort
         }
         return dir;
     }
@@ -381,14 +375,7 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
         return containers;
     }
 
-    /**
-     * Bridges Fabric and NeoForge mod ids: connector-ported jars are known to NeoForge by the
-     * FML-sanitised id ({@code shape_shifter_curse_unofficial}) while Fabric metadata keeps the
-     * original ({@code shape-shifter-curse-unofficial}). Libraries such as Yumi build their id map
-     * from one platform and then resolve entrypoint providers from the other, so report whichever
-     * spelling the other platform actually registered. The lookup is lexical (only '-' vs '_'),
-     * never guesses an unrelated id.
-     */
+    /** Bridges Fabric and NeoForge mod ids: connector-ported jars are known to NeoForge by the FML-sanitised id ({@code shape_shifter_curse_unofficial}) while Fabric metadata keeps the original ({@code… */
     private static String canonicalId(String id) {
         if (dev.puzzle.api.Puzzle.getLoader() == null) {
             return id;

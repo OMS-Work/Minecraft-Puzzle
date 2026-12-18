@@ -18,11 +18,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge makes {@code Item.byBlock(block)} work for modded block items; vanilla only fills that
- * map for its own registry helper, so modded {@code new BlockItem(...)} stayed invisible to
- * {@code new ItemStack(Block)} (creative tabs then showed empty pages).
- */
+/** NeoForge makes {@code Item.byBlock(block)} work for modded block items; vanilla only fills that map for its own registry helper, so modded {@code new BlockItem(...)} stayed invisible to {@code new… */
 public final class BlockItemByBlockCompat {
 
     private static final String BLOCK_ITEM = "net/minecraft/world/item/BlockItem";

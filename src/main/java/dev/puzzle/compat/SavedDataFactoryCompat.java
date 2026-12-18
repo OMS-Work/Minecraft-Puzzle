@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge adds a two-argument {@code SavedData.Factory(Supplier, BiFunction)} constructor that
- * forwards to the vanilla three-argument constructor with {@code DataFixTypes} unset. Mods use it
- * for saved-data factories without data fixing; the vanilla class only has the three-arg form.
- */
+/** NeoForge adds a two-argument {@code SavedData.Factory(Supplier, BiFunction)} constructor that forwards to the vanilla three-argument constructor with {@code DataFixTypes} unset. */
 public final class SavedDataFactoryCompat {
 
     private static final String TARGET = "net.minecraft.world.level.saveddata.SavedData$Factory";

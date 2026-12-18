@@ -13,14 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 
-/**
- * Runtime helper backing the NeoForge {@code RecipeType.simple(ResourceLocation)} compat patch.
- * NeoForge registers a recipe type under a full mod-namespaced {@link ResourceLocation}; vanilla's
- * {@code RecipeType.register(String)} only accepts a bare path (it calls
- * {@code ResourceLocation.withDefaultNamespace}, which rejects a {@code namespace:path} string). This
- * bridge lives in a NeoForge namespace so it loads on the game classloader (where vanilla
- * {@code net.minecraft.*} classes resolve), and registers directly under the given location.
- */
+/** Runtime helper backing the NeoForge {@code RecipeType.simple(ResourceLocation)} compat patch. */
 public final class RecipeTypeBridge {
 
     private RecipeTypeBridge() {

@@ -13,12 +13,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-/**
- * Vanilla keeps {@code Blocks.never(...)} and {@code BlockBehaviour.never(...)} private, while
- * NeoForge widens every overload. Mods compiled against NeoForge call the boolean three argument
- * form directly, which fails with {@code IllegalAccessError} when only the AT provided overloads
- * are widened.
- */
+/** Vanilla keeps {@code Blocks.never(...)} and {@code BlockBehaviour.never(...)} private, while NeoForge widens every overload. */
 public final class BlockNeverAccessCompat {
 
     private static final String BLOCKS = "net/minecraft/world/level/block/Blocks";

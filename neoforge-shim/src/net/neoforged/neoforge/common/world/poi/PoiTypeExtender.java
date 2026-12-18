@@ -19,10 +19,7 @@ import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Fires {@link ExtendPoiTypesEvent} and merges the requested block states into
- * {@code PoiTypes.TYPE_BY_STATE} and each {@link PoiType}'s mutable matching-state set.
- */
+/** Fires {@link ExtendPoiTypesEvent} and merges the requested block states into {@code PoiTypes.TYPE_BY_STATE} and each {@link PoiType}'s mutable matching-state set. */
 public final class PoiTypeExtender {
 
     private static volatile Field typeByStateField;

@@ -7,10 +7,7 @@
  */
 package net.minecraftforge.fml.config;
 
-/**
- * Legacy Forge config type: several Fabric/ForgeConfigAPIPort code paths still reference
- * {@code net.minecraftforge.fml.config.ModConfig}, so a compatible surface is provided.
- */
+/** Legacy Forge config type: several Fabric/ForgeConfigAPIPort code paths still reference {@code net.minecraftforge.fml.config.ModConfig}, so a compatible surface is provided. */
 public class ModConfig {
 
     public enum Type {

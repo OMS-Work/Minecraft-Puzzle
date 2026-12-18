@@ -16,13 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge overrides {@code setBlockState} in container block entities so an inventory view can
- * drop its cached item handler when the chest changes facing or type. Mods inject into that
- * override by name (lithium's change listener), and Mixin cannot target a method the class only
- * inherits, so the whole mixin is dropped. Declaring the override here restores the seam; the cap
- * invalidation NeoForge performs is unnecessary because Puzzle resolves capabilities per query.
- */
+/** NeoForge overrides {@code setBlockState} in container block entities so an inventory view can drop its cached item handler when the chest changes facing or type. */
 public final class ContainerSetBlockStateCompat {
 
     private static final String[] TARGETS = {

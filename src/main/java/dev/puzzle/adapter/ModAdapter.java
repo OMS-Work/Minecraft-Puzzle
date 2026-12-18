@@ -9,15 +9,7 @@ package dev.puzzle.adapter;
 
 import java.nio.file.Path;
 
-/**
- * One adapter per ecosystem. Adapters are responsible for:
- * <ul>
- *   <li>recognising their metadata file,</li>
- *   <li>translating it into a {@link ModDescriptor},</li>
- *   <li>preparing the jar (remapping, extraction, patching) so the class loader can use it.</li>
- * </ul>
- * Everything after that - class loading, ordering, lifecycle - is shared by the core.
- */
+/** One adapter per ecosystem. */
 public interface ModAdapter {
 
     Platform platform();

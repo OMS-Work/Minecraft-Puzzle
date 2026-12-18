@@ -9,10 +9,7 @@ package net.fabricmc.loader.impl;
 
 import net.fabricmc.loader.api.FabricLoader;
 
-/**
- * Abstract loader base: mods cast {@code FabricLoader.getInstance()} to this type, so Puzzle's
- * shim extends it while keeping the actual implementation in the shim.
- */
+/** Abstract loader base: mods cast {@code FabricLoader.getInstance()} to this type, so Puzzle's shim extends it while keeping the actual implementation in the shim. */
 public abstract class FabricLoaderImpl implements FabricLoader {
 
     protected FabricLoaderImpl() {

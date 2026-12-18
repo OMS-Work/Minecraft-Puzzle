@@ -15,10 +15,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 
-/**
- * A type of holder set that can be (de)serialized from a datapack.
- * Mods register concrete types into the {@code neoforge:holder_set_types} registry.
- */
+/** A type of holder set that can be (de)serialized from a datapack. Mods register concrete types into the {@code neoforge:holder_set_types} registry. */
 public interface HolderSetType {
 
     <T> MapCodec<? extends ICustomHolderSet<T>> makeCodec(

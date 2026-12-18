@@ -14,17 +14,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Collapses the flat discovery result into one descriptor per mod id. Selection prefers the lowest
- * platform rank (Puzzle &gt; Fabric &gt; NeoForge &gt; Forge), then the newest version. The set of
- * mod ids whose losing platform classes must still be exposed is a data-driven policy table.
- */
+/** Collapses the flat discovery result into one descriptor per mod id. Selection prefers the lowest platform rank (Puzzle &gt; Fabric &gt; NeoForge &gt; Forge), then the newest version. */
 public final class ModResolver {
 
-    /**
-     * Mod ids whose platform-specific classes must be exposed even when their variant loses
-     * de-duplication, so the winning variant can link against them.
-     */
+    /** Mod ids whose platform-specific classes must be exposed even when their variant loses de-duplication, so the winning variant can link against them. */
     private static final Set<String> MERGED_PLATFORM_CLASS_IDS = Set.of("puzzleslib");
 
     public record Resolution(List<ModDescriptor> mods, List<Path> mergedJars, List<String> notes) {
@@ -54,8 +47,7 @@ public final class ModResolver {
             } else {
                 notes.add("duplicate mod id '" + descriptor.id() + "' ignored ("
                         + descriptor.jar().getFileName() + ")");
-                // NeoForge/Forge variants share Mojmap names; expose their platform-specific
-                // classes so the selected variant can link against them.
+                // NeoForge/Forge variants share Mojmap names; expose their platform-specific classes so the selected variant can link against them.
                 if (MERGED_PLATFORM_CLASS_IDS.contains(descriptor.id())
                         && (descriptor.platform() == Platform.NEOFORGE
                         || descriptor.platform() == Platform.FORGE)) {
@@ -81,11 +73,7 @@ public final class ModResolver {
         return 0;
     }
 
-    /**
-     * Puzzle &gt; Fabric &gt; NeoForge &gt; Forge: keep one ecosystem variant per mod id. Preferring
-     * Fabric keeps the long-standing matrix baseline; flipping the order to prefer NeoForge variants
-     * caused 17 mod failures (Moonlight and friends are built against Fabric's loader API here).
-     */
+    /** Puzzle &gt; Fabric &gt; NeoForge &gt; Forge: keep one ecosystem variant per mod id. */
     private static int platformRank(Platform platform) {
         return switch (platform) {
             case PUZZLE -> 0;

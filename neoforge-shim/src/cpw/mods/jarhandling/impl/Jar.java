@@ -109,7 +109,6 @@ public final class Jar implements SecureJar {
                     }
                 }
             } catch (Throwable ignored) {
-                // best effort
             }
         }
         return new ArrayList<>(packages);

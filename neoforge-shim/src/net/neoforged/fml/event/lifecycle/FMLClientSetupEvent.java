@@ -20,8 +20,7 @@ public class FMLClientSetupEvent extends net.neoforged.bus.api.Event implements 
                 future.completeExceptionally(failure);
             }
         };
-        // During Minecraft construction we are already on the render thread; executing queued work
-        // there is required because renderers are snapshotted right after client setup.
+        // During Minecraft construction we are already on the render thread; executing queued work there is required because renderers are snapshotted right after client setup.
         if (Thread.currentThread().getName().contains("Render thread")) {
             task.run();
             return future;

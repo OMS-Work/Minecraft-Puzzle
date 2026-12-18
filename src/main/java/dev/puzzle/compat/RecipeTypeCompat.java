@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge patches {@code RecipeType} with {@code simple(ResourceLocation)} (and a String overload);
- * Create addons call {@code RecipeType.simple(new ResourceLocation(...))} during static init. Provide
- * the missing {@code simple} overloads on vanilla, delegating to {@code register(name)}.
- */
+/** NeoForge patches {@code RecipeType} with {@code simple(ResourceLocation)} (and a String overload); Create addons call {@code RecipeType.simple(new ResourceLocation(...))} during static init. */
 public final class RecipeTypeCompat {
 
     private static final String TARGET = "net.minecraft.world.item.crafting.RecipeType";

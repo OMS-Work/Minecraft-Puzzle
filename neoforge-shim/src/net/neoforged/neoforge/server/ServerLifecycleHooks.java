@@ -9,12 +9,7 @@ package net.neoforged.neoforge.server;
 
 import net.minecraft.server.MinecraftServer;
 
-/**
- * Server lifecycle access. Puzzle does not drive NeoForge's server lifecycle hooks, so the current
- * server is tracked here and populated opportunistically; {@link #getCurrentServer()} returns
- * {@code null} during mod initialisation (which callers such as Cobblemon treat as "use built-in
- * registry access").
- */
+/** Server lifecycle access. */
 public class ServerLifecycleHooks {
 
     private static volatile MinecraftServer currentServer;

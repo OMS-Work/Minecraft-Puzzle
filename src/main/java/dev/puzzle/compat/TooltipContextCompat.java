@@ -17,10 +17,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge exposes {@code Item.TooltipContext.level()}; mods compiled against it fail to link on
- * vanilla. The vanilla interface only has {@code getLevel()}, so add the alias.
- */
+/** NeoForge exposes {@code Item.TooltipContext.level()}; mods compiled against it fail to link on vanilla. The vanilla interface only has {@code getLevel()}, so add the alias. */
 public final class TooltipContextCompat {
 
     private static final String TARGET = "net/minecraft/world/item/Item$TooltipContext";

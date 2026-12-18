@@ -16,10 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Redirects {@code EntityDataSerializers.getSerializedId}/{@code getSerializer} to a bridge that also
- * sees serializers registered in NeoForge's {@code entity_data_serializer} registry (id offset 1000).
- */
+/** Redirects {@code EntityDataSerializers.getSerializedId}/{@code getSerializer} to a bridge that also sees serializers registered in NeoForge's {@code entity_data_serializer} registry (id offset 1000). */
 public final class EntityDataSerializerCompat {
 
     private static final String OWNER = "net/minecraft/network/syncher/EntityDataSerializers";

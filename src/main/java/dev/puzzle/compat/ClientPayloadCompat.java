@@ -16,10 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Mixin-free custom payload dispatch for the client: {@code ClientPacketListenerMixin} is dropped
- * together with the rest of the config on client startup, so the call is injected directly.
- */
+/** Mixin-free custom payload dispatch for the client: {@code ClientPacketListenerMixin} is dropped together with the rest of the config on client startup, so the call is injected directly. */
 public final class ClientPayloadCompat {
 
     private ClientPayloadCompat() {

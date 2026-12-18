@@ -18,12 +18,7 @@ public final class PuzzleBlockHelpers {
     private PuzzleBlockHelpers() {
     }
 
-    /**
-     * NeoForge's {@code lootFrom(Supplier<LootTable>)} keeps the supplier; vanilla stores a resource
-     * key and loot tables are a dynamic registry that is not loaded during block registration.
-     * We keep the call shape working and leave the drop table at its default (blocks still drop
-     * themselves). A follow-up can bind the supplier once a server-level registry exists.
-     */
+    /** NeoForge's {@code lootFrom(Supplier<LootTable>)} keeps the supplier; vanilla stores a resource key and loot tables are a dynamic registry that is not loaded during block registration. */
     public static ResourceKey<LootTable> lootKey(Supplier<?> supplier) {
         return null;
     }

@@ -15,11 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Intercepts {@code Registry.register} calls made before vanilla bootstrapped its registries and
- * replays them right before the freeze. Without this, Fabric mods registering blocks/items during
- * their initialiser get "Not bootstrapped" and abort.
- */
+/** Intercepts {@code Registry.register} calls made before vanilla bootstrapped its registries and replays them right before the freeze. */
 @Mixin(Registry.class)
 public interface RegistryRegisterMixin {
 

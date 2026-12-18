@@ -17,10 +17,7 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Routes chat lines that start with {@code %} into AUTO Puzzle before they reach the server, so
- * instructions work in single player and on any server without a plugin.
- */
+/** Routes chat lines that start with {@code %} into AUTO Puzzle before they reach the server, so instructions work in single player and on any server without a plugin. */
 public final class AutoPuzzleChatCompat {
 
     private static final String BRIDGE = "net/neoforged/neoforge/client/autopuzzle/AutoPuzzleBridge";

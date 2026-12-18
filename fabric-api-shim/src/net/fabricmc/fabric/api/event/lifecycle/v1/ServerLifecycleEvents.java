@@ -15,11 +15,7 @@ import net.minecraft.server.packs.resources.CloseableResourceManager;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Server lifecycle events. The field and method descriptors must match the real module byte for
- * byte: Fabric API's own mixins (which stay enabled) reference them by descriptor, so a different
- * parameter type or arity surfaces as a {@code NoSuchMethodError} at the first save.
- */
+/** Server lifecycle events. */
 public final class ServerLifecycleEvents {
 
     public interface ServerStarting {

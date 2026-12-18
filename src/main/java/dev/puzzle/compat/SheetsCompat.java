@@ -15,13 +15,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * NeoForge allows namespaced {@link net.minecraft.world.level.block.state.properties.WoodType}
- * names. Vanilla builds sign texture and model-layer ids with
- * {@code ResourceLocation.withDefaultNamespace("entity/signs/" + name)} and
- * {@code ModelLayers.createLocation("sign/" + name, "main")}, both of which throw on the colon in
- * {@code aether:skyroot}. Redirect those calls to {@code SheetsBridge}, which splits the namespace.
- */
+/** NeoForge allows namespaced {@link net.minecraft.world.level.block.state.properties.WoodType} names. */
 public final class SheetsCompat {
 
     private static final String SHEETS = "net.minecraft.client.renderer.Sheets";

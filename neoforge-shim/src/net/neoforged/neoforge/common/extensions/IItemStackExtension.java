@@ -12,10 +12,7 @@ import net.neoforged.neoforge.capabilities.ItemCapability;
 
 import javax.annotation.Nullable;
 
-/**
- * NeoForge counterpart: item capability queries. Grafted onto vanilla ItemStack by
- * {@code CapabilityExtensionCompat}.
- */
+/** NeoForge counterpart: item capability queries. Grafted onto vanilla ItemStack by {@code CapabilityExtensionCompat}. */
 public interface IItemStackExtension {
 
     @SuppressWarnings("unchecked")

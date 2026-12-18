@@ -18,17 +18,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge splits the notification tail of {@code Level.setBlock} into
- * {@code markAndNotifyBlock(BlockPos, LevelChunk, BlockState, BlockState, int, int)} and calls it
- * from {@code setBlock}. Mods written for NeoForge inject into that seam by name (lithium's hopper
- * counters, for example), so on a class without the method their whole mixin is dropped even though
- * vanilla performs exactly the same notifications.
- *
- * <p>Vanilla here keeps the notification inline. We add the seam method and call it at the exact
- * point vanilla calls {@code onBlockStateChange}: the seam forwards to that hook, and the original
- * call is removed so the hook still fires exactly once per block change.
- */
+/** NeoForge splits the notification tail of {@code Level.setBlock} into {@code markAndNotifyBlock(BlockPos, LevelChunk, BlockState, BlockState, int, int)} and calls it from {@code setBlock}. */
 public final class LevelMarkAndNotifyCompat {
 
     private static final String TARGET = "net/minecraft/world/level/Level";

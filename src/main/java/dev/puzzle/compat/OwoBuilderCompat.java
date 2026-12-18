@@ -12,11 +12,7 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
 
-/**
- * owo-lib's mixin adds the {@code OwoComponentTypeBuilder} interface (with default
- * {@code endec(...)} methods) to {@code DataComponentType.Builder}. Mixins are off by default, so
- * graft the interface here when owo is on the class path; mods then resolve the default methods.
- */
+/** owo-lib's mixin adds the {@code OwoComponentTypeBuilder} interface (with default {@code endec(...)} methods) to {@code DataComponentType.Builder}. */
 public final class OwoBuilderCompat {
 
     private static final String TARGET = "net.minecraft.core.component.DataComponentType$Builder";

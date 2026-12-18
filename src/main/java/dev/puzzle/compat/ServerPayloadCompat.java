@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Mixin-free server payload dispatch: {@code ServerGamePacketListenerImpl.handleCustomPayload}
- * forwards the decoded payload to the NeoForge payload bridge with the sending player, so
- * client-to-server payloads registered via {@code PayloadRegistrar} reach their handler.
- */
+/** Mixin-free server payload dispatch: {@code ServerGamePacketListenerImpl.handleCustomPayload} forwards the decoded payload to the NeoForge payload bridge with the sending player, so client-to-server… */
 public final class ServerPayloadCompat {
 
     private static final String TARGET = "net/minecraft/server/network/ServerGamePacketListenerImpl";

@@ -21,10 +21,7 @@ import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.fml.LogicalSide;
 import net.neoforged.neoforge.common.util.TriState;
 
-/**
- * Interaction events. Vanilla 1.21.1 never fires these; the Puzzle bridge posts them before item
- * and block interaction so mods can alter or cancel the action.
- */
+/** Interaction events. Vanilla 1.21.1 never fires these; the Puzzle bridge posts them before item and block interaction so mods can alter or cancel the action. */
 public class PlayerInteractEvent extends PlayerEvent implements ICancellableEvent {
 
     private final InteractionHand hand;

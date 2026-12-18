@@ -143,10 +143,7 @@ public final class ClientReloadListeners {
         }
     }
 
-    /**
-     * The manager allocates its listener list inside its constructor; when we install during
-     * construction the field can still be null, so seed it before calling through.
-     */
+    /** The manager allocates its listener list inside its constructor; when we install during construction the field can still be null, so seed it before calling through. */
     private static void register(ReloadableResourceManager manager, PreparableReloadListener listener) {
         try {
             manager.registerReloadListener(listener);

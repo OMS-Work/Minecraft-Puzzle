@@ -16,10 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Provides Fabric API's {@code BlockEntityType.addSupportedBlock(Block)} before the mixin
- * interface graft runs, replacing the immutable valid-block set with a mutable copy.
- */
+/** Provides Fabric API's {@code BlockEntityType.addSupportedBlock(Block)} before the mixin interface graft runs, replacing the immutable valid-block set with a mutable copy. */
 public final class BlockEntityTypeAddSupportedCompat {
 
     private static final String TARGET = "net/minecraft/world/level/block/entity/BlockEntityType";

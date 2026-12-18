@@ -18,11 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 
-/**
- * Fabric API's reload-listener registration point. The real implementation hooks the resource
- * manager through client mixins, which Puzzle does not apply; Puzzle instead collects the listeners
- * here and installs them when the matching ReloadableResourceManager is created.
- */
+/** Fabric API's reload-listener registration point. */
 public interface ResourceManagerHelper {
 
     Map<PackType, List<IdentifiableResourceReloadListener>> PENDING_BY_TYPE =

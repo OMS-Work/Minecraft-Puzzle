@@ -11,13 +11,7 @@ import net.minecraft.core.IdMap;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/**
- * NeoForge keeps entity data serializers in its own registry ({@code neoforge:entity_data_serializers}),
- * while vanilla's {@code SynchedEntityData} looks ids up in a private {@link IdMap}. Mods register
- * through the former, so without this bridge every custom serializer looks unregistered.
- *
- * <p>Ids below {@value #OFFSET} are vanilla's; modded serializers get {@code OFFSET + registryId}.</p>
- */
+/** NeoForge keeps entity data serializers in its own registry ({@code neoforge:entity_data_serializers}), while vanilla's {@code SynchedEntityData} looks ids up in a private {@link IdMap}. */
 public final class PuzzleEntityDataSerializers {
 
     private static final int OFFSET = 1000;

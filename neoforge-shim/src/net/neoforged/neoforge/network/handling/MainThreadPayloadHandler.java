@@ -9,11 +9,7 @@ package net.neoforged.neoforge.network.handling;
 
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/**
- * Wraps a payload handler so it runs on the game's main thread. NeoForge lets mods wrap their
- * handlers when registering payloads; the enqueued task is executed on the main thread by
- * {@link IPayloadContext#enqueueWork(Runnable)}.
- */
+/** Wraps a payload handler so it runs on the game's main thread. */
 public class MainThreadPayloadHandler<T extends CustomPacketPayload> implements IPayloadHandler<T> {
 
     private final IPayloadHandler<T> handler;

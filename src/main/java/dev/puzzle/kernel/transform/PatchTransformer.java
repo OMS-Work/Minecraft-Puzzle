@@ -12,12 +12,7 @@ import dev.puzzle.kernel.ClassTransformer;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
-/**
- * A single named bytecode patch exposed as a {@link ClassTransformer}. The predicate is the patch's
- * own name guard (see {@code XxxCompat.appliesTo}); the transform is the patch body. Keeping them as
- * one object lets every compat patch become an ordinary, independently ordered step in the pipeline
- * instead of a hard-coded line in {@code CompatPatches}.
- */
+/** A single named bytecode patch exposed as a {@link ClassTransformer}. The predicate is the patch's own name guard (see {@code XxxCompat.appliesTo}); the transform is the patch body. */
 public final class PatchTransformer implements ClassTransformer {
 
     private final String name;

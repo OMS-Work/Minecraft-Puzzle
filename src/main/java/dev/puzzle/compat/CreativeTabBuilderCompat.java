@@ -13,10 +13,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-/**
- * NeoForge adds {@code CreativeModeTab.Builder.displayItems(Collection)} so mods can feed a
- * pre-built list of stacks; vanilla only takes a generator.
- */
+/** NeoForge adds {@code CreativeModeTab.Builder.displayItems(Collection)} so mods can feed a pre-built list of stacks; vanilla only takes a generator. */
 public final class CreativeTabBuilderCompat {
 
     private static final String TARGET = "net/minecraft/world/item/CreativeModeTab$Builder";

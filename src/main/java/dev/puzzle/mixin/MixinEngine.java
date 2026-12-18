@@ -17,13 +17,7 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 import java.net.URI;
 import java.util.List;
 
-/**
- * Starts Mixin before the game main class and hands the transformer to Puzzle's class loader.
- *
- * <p>Mixin is bootstrapped through its own service SPI: the system properties below are read in
- * {@code MixinBootstrap}'s static initialiser, so they must be set before the first Mixin class is
- * touched.</p>
- */
+/** Starts Mixin before the game main class and hands the transformer to Puzzle's class loader. */
 public final class MixinEngine {
     /** Classes whose mixin application failed; post-mixin interface grafting must not touch them. */
     private static final java.util.Set<String> MIXIN_FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -49,13 +43,7 @@ public final class MixinEngine {
     private static final java.util.Set<String> APPLIED_CONFIGS =
             java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    /**
-     * Fabric API modules whose implementation {@code fabric-api-shim} replaces. Their mixins build
-     * the real impl objects (for example {@code AbstractNetworkAddon} subclasses with a three-part
-     * constructor) next to the shim's own wiring, so both halves of one class family end up loaded
-     * and the first allocation fails with {@code NoSuchMethodError}. Payload traffic is routed
-     * through the shim instead, so the module's mixins are simply not needed.
-     */
+    /** Fabric API modules whose implementation {@code fabric-api-shim} replaces. */
     private static final java.util.List<String> SHIMMED_MODULES = java.util.List.of(
             "fabric-networking-api-v1");
 
@@ -81,10 +69,7 @@ public final class MixinEngine {
         System.setProperty("mixin.bootstrapService", PuzzleMixinBootstrap.class.getName());
         System.setProperty("mixin.service", PuzzleMixinService.class.getName());
         System.setProperty("mixin.env.remapRefMap", "false");
-        // Puzzle runs on Mojmap names and already rewrites Fabric annotations statically in
-        // FabricMixinSupport. NeoForge jars sometimes declare missing or template refmaps
-        // (for example ferritecore's "${refmap_target}refmap.json"); reading them at runtime can
-        // only produce warnings or remap already-named selectors, so disable runtime refmaps.
+        // Puzzle runs on Mojmap names and already rewrites Fabric annotations statically in FabricMixinSupport.
         System.setProperty("mixin.env.disableRefMap", "true");
         if (System.getProperty("mixin.debug.export") == null) {
             System.setProperty("mixin.debug.export", "false");
@@ -102,9 +87,7 @@ public final class MixinEngine {
             return false;
         }
 
-        // Raise the compatibility ceiling before any configuration is parsed: MixinConfig
-        // validates each config's level against MAX_SUPPORTED at construction time, so raising it
-        // afterwards rejects (and silently drops) every JAVA_17/JAVA_21 config.
+        // Raise the compatibility ceiling before any configuration is parsed: MixinConfig validates each config's level against MAX_SUPPORTED at construction time, so raising it afterwards rejects (and…
         try {
             int feature = Runtime.version().feature();
             MixinEnvironment.CompatibilityLevel level = feature >= 21
@@ -121,8 +104,7 @@ public final class MixinEngine {
             System.out.println("[Puzzle] mixin MAX_SUPPORTED raise failed: " + t);
         }
 
-        // Side must switch before registering configs: changing it afterwards rebuilds the
-        // environment and silently drops configs added to the previous side (client only).
+        // Side must switch before registering configs: changing it afterwards rebuilds the environment and silently drops configs added to the previous side (client only).
         try {
             MixinEnvironment.getDefaultEnvironment()
                     .setSide(client ? MixinEnvironment.Side.CLIENT : MixinEnvironment.Side.SERVER);
@@ -191,9 +173,7 @@ public final class MixinEngine {
         } catch (Throwable t) {
             System.out.println("[Puzzle] mixin config refresh failed: " + t);
         }
-        // Create the transformer and register MixinExtras before the first Mixins.getConfigs()
-        // call parses any mixin config; otherwise @Inject handlers with MixinExtras sugar are
-        // bound to the vanilla injector and fail validation.
+        // Create the transformer and register MixinExtras before the first Mixins.getConfigs() call parses any mixin config; otherwise @Inject handlers with MixinExtras sugar are bound to the vanilla injector…
         IMixinTransformer transformer = PuzzleMixinService.createTransformer();
         if (transformer == null) {
             System.out.println("[Puzzle] Mixin did not provide a transformer");
@@ -331,9 +311,7 @@ public final class MixinEngine {
         }
         loader.setTransformer(transformer);
         try {
-            // Trigger config preparation while no mixin target has been loaded yet: otherwise
-            // accessor mixins (e.g. owo's Holder$Reference accessor) fail with
-            // MixinTargetAlreadyLoadedException and Mixin drops every prepared config.
+            // Trigger config preparation while no mixin target has been loaded yet: otherwise accessor mixins (e.g. owo's Holder$Reference accessor) fail with MixinTargetAlreadyLoadedException and Mixin drops…
             Class.forName("net.minecraft.SharedConstants", false, loader);
         } catch (Throwable prepareFailure) {
             System.out.println("[Puzzle] early mixin prepare failed: " + prepareFailure);
@@ -414,9 +392,7 @@ public final class MixinEngine {
                     + (selectSkipped > 0 ? " (skipped " + selectSkipped + " broken config(s))" : ""));
             prepareQuarantined(processor, (java.util.List<Object>) (java.util.List<?>) selected);
             System.out.println("[Puzzle] mixin configs selected: " + selected.size());
-            // Mixin refuses to transform while the thread's current environment differs from the
-            // one the configs were selected for (it is still PREINIT when we start lazily). Pin the
-            // current environment to the default one so couldTransformClass() accepts the targets.
+            // Mixin refuses to transform while the thread's current environment differs from the one the configs were selected for (it is still PREINIT when we start lazily).
             try {
                 java.lang.reflect.Field currentEnv = MixinEnvironment.class
                         .getDeclaredField("currentEnvironment");
@@ -442,12 +418,7 @@ public final class MixinEngine {
         }
     }
 
-    /**
-     * Clears {@code MixinProcessor.errorState}. Mixin sets it on any single failure and then
-     * refuses to transform every later class, so one broken config would silently disable the
-     * whole engine. Puzzle quarantines the failing class instead and resets this flag so the
-     * remaining mixins keep working.
-     */
+    /** Clears {@code MixinProcessor.errorState}. Mixin sets it on any single failure and then refuses to transform every later class, so one broken config would silently disable the whole engine. */
     /** The transformer currently used for class transforms (updated after a recreate). */
     public static IMixinTransformer currentTransformer() {
         return current;
@@ -473,7 +444,6 @@ public final class MixinEngine {
                 reentrance.clear();
             }
         } catch (Throwable ignored) {
-            // best effort
         }
     }
 
@@ -494,26 +464,11 @@ public final class MixinEngine {
             field.setAccessible(true);
             field.setBoolean(processor, false);
         } catch (Throwable ignored) {
-            // best effort
         }
     }
 
-    /**
-     * Prepares each selected mixin config individually and quarantines the ones that fail.
-     *
-     * <p>Mixin's own preparation runs as one batch and the first failure flips
-     * {@code MixinProcessor.errorState}, after which {@code couldTransformClass} refuses every
-     * subsequent class. Preparing one config at a time keeps a single broken config (for example
-     * an accessor mixin whose target-type assumption does not hold under Puzzle's remapping) from
-     * disabling the remaining hundreds of configs.</p>
-     */
-    /**
-     * Replicates {@code MixinProcessor.selectConfigs} one config at a time so a plugin that
-     * throws an {@link Error} (not just {@link Exception}, e.g. ModernFix or sable referencing a
-     * missing loader API while {@code onLoad} runs) loses only its own config instead of aborting
-     * the whole selection. The broken config is removed from {@link Mixins#getConfigs()} so
-     * Mixin's own later selection cannot pick it up again.
-     */
+    /** Prepares each selected mixin config individually and quarantines the ones that fail. */
+    /** Replicates {@code MixinProcessor.selectConfigs} one config at a time so a plugin that throws an {@link Error} (not just {@link Exception}, e.g. */
     private static int selectConfigsIndividually(Object processor, MixinEnvironment environment) throws Exception {
         Class<?> configClass = Class.forName("org.spongepowered.asm.mixin.transformer.MixinConfig");
         java.lang.reflect.Method select = configClass.getDeclaredMethod("select", MixinEnvironment.class);
@@ -599,8 +554,7 @@ public final class MixinEngine {
             int skipped = 0;
             for (Object config : ready) {
                 String cfgName = configName(config);
-                // Fabric API ships mixins for a real Fabric runtime; our loader provides the same
-                // APIs through shims, so those configs mostly fight the shims instead of adding value.
+                // Fabric API ships mixins for a real Fabric runtime; our loader provides the same APIs through shims, so those configs mostly fight the shims instead of adding value.
                 if ((cfgName.startsWith("fabric-") || cfgName.startsWith("architectury"))
                         && !cfgName.startsWith("fabric-data-attachment-api-v1")
                         && Boolean.parseBoolean(System.getProperty("puzzle.mixins.skipFabricApi", "false"))) {
@@ -608,18 +562,14 @@ public final class MixinEngine {
                     continue;
                 }
                 if (cfgName.contains("playerabilitylib")) {
-                    // The bundled PlayerAbilityLib predates 1.21.1's ServerPlayer constructor; its
-                    // mixins inject a handler that casts ServerPlayer to PlayerAbilityView even
-                    // though the interface injection failed. Our PlayerAbilityViewCompat provides
-                    // the view through a fallback proxy instead.
+                    // The bundled PlayerAbilityLib predates 1.21.1's ServerPlayer constructor; its mixins inject a handler that casts ServerPlayer to PlayerAbilityView even though the interface injection failed.
                     System.out.println("[Puzzle] mixin config skipped (known-incompatible): " + cfgName);
                     skipped++;
                     continue;
                 }
                 try {
                     stripMixinClasses(config, null);
-                    // Configs whose accessor targets a class Bootstrap already touched cannot be
-                    // prepared as-is; drop the accessor up-front so the rest of the config applies.
+                    // Configs whose accessor targets a class Bootstrap already touched cannot be prepared as-is; drop the accessor up-front so the rest of the config applies.
                     stripKnownEarlyAccessors(config);
                     if ("21".equals(System.getProperty("puzzle.mixins.level", ""))) {
                         try {
@@ -686,13 +636,7 @@ public final class MixinEngine {
         }
     }
 
-    /**
-     * Removes individual mixin classes from a config before preparing it. Some configs bundle an
-     * accessor for a type that Puzzle has already loaded (for example
-     * {@code registry.ReferenceAccessor} targeting {@code Holder$Reference}); Mixin then rejects
-     * the whole config as "target was loaded too early" even though the rest of it is usable.
-     * Tokens come from {@code -Dpuzzle.mixins.strip=classA,classB}.
-     */
+    /** Removes individual mixin classes from a config before preparing it. */
     private static void stripMixinClasses(Object config, String explicitTokens) {
         String strip = explicitTokens == null ? System.getProperty("puzzle.mixins.strip", "") : explicitTokens;
         if (strip.isBlank()) {
@@ -753,11 +697,7 @@ public final class MixinEngine {
         }
     }
 
-    /**
-     * Extracts the offending config and mixin class from a Mixin apply/prepare exception chain.
-     * Returns {@code [configName, relativeMixinClass]} or {@code null} when the failure is not tied
-     * to a single mixin.
-     */
+    /** Extracts the offending config and mixin class from a Mixin apply/prepare exception chain. */
     public static String[] findFailingMixin(Throwable failure) {
         java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(
                 "([A-Za-z0-9_.$/-]+\\.(?:mixins|mixin)\\.json):([A-Za-z0-9_.$/-]+)\\s+from mod");
@@ -773,11 +713,7 @@ public final class MixinEngine {
         return null;
     }
 
-    /**
-     * Removes a single failing mixin class from all target mappings of its config so the rest of
-     * the class's mixins can still be applied. The processor is retried by the caller after
-     * clearing {@code errorState}.
-     */
+    /** Removes a single failing mixin class from all target mappings of its config so the rest of the class's mixins can still be applied. */
     public static synchronized boolean quarantineMixin(String configName, String relativeMixin) {
         try {
             Object transformer = current;

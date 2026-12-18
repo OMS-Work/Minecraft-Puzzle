@@ -39,10 +39,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Set;
 
-/**
- * Mixin service for Puzzle: hands Mixin the game/mod class bytes from Puzzle's own class loader and
- * keeps the transformer around so the class loader can run it before {@code defineClass}.
- */
+/** Mixin service for Puzzle: hands Mixin the game/mod class bytes from Puzzle's own class loader and keeps the transformer around so the class loader can run it before {@code defineClass}. */
 public final class PuzzleMixinService implements IMixinService, IClassProvider, IClassBytecodeProvider,
         IClassTracker, ITransformerProvider {
 
@@ -65,11 +62,7 @@ public final class PuzzleMixinService implements IMixinService, IClassProvider, 
         return transformer;
     }
 
-    /**
-     * Mixin snapshots the config list when a transformer is constructed, so the transformer must be
-     * built <em>after</em> {@code Mixins.addConfiguration} calls. The factory is captured from
-     * {@link #offer(IMixinInternal)} during {@code MixinBootstrap.init()}.
-     */
+    /** Mixin snapshots the config list when a transformer is constructed, so the transformer must be built after {@code Mixins.addConfiguration} calls. */
     public static IMixinTransformer createTransformer() {
         IMixinTransformerFactory factory = transformerFactory;
         if (factory == null) {
@@ -105,15 +98,13 @@ public final class PuzzleMixinService implements IMixinService, IClassProvider, 
 
     @Override
     public MixinEnvironment.Phase getInitialPhase() {
-        // Report the real launch phase: returning DEFAULT here makes Mixin believe the game has
-        // already passed pre-init and it silently drops every configuration registered afterwards.
+        // Report the real launch phase: returning DEFAULT here makes Mixin believe the game has already passed pre-init and it silently drops every configuration registered afterwards.
         return MixinEnvironment.Phase.PREINIT;
     }
 
     @Override
     public void offer(IMixinInternal internal) {
-        // Only capture the factory: MixinTransformer must be constructed exactly once, after the
-        // configuration list is complete.
+        // Only capture the factory: MixinTransformer must be constructed exactly once, after the configuration list is complete.
         if (internal instanceof IMixinTransformerFactory factory) {
             transformerFactory = factory;
         }
@@ -200,7 +191,6 @@ public final class PuzzleMixinService implements IMixinService, IClassProvider, 
                 try {
                     in.close();
                 } catch (Throwable closeFailure) {
-                    // ignore
                 }
             }
         }
@@ -210,12 +200,7 @@ public final class PuzzleMixinService implements IMixinService, IClassProvider, 
     private static final java.util.Map<String, byte[]> SANITIZED_CONFIGS =
             new ConcurrentHashMap<>();
 
-    /**
-     * Drops runtime refmap declarations that cannot be used on Mojmap: Gradle placeholders that
-     * were never expanded (e.g. {@code ${refmap_target}refmap.json}) and refmap names whose file is
-     * missing from the mod jar. Mixin still tries to read the declared refmap during config select
-     * and logs a warning for every config; generated/valid refmaps are left untouched.
-     */
+    /** Drops runtime refmap declarations that cannot be used on Mojmap: Gradle placeholders that were never expanded (e.g. */
     private byte[] sanitizeConfig(String name, byte[] data) {
         byte[] cached = SANITIZED_CONFIGS.get(name);
         if (cached != null) {
@@ -310,9 +295,7 @@ public final class PuzzleMixinService implements IMixinService, IClassProvider, 
         }
         bytes = dev.puzzle.adapter.fabric.FabricMixinSupport.rewriteRuntimeMixinSelectors(bytes);
         bytes = LocalSugarCompat.stripLocalNames(bytes);
-        // Mixin classes are read raw (compat's accessor rewriter would strip @Accessor/@Invoker and
-        // get them rejected as target type mismatches). Ordinary classes are read after compat, so
-        // grafted interfaces and redirected members survive Mixin rebuilding the class.
+        // Mixin classes are read raw (compat's accessor rewriter would strip @Accessor/@Invoker and get them rejected as target type mismatches).
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, readerFlags);
         return node;

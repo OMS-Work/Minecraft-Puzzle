@@ -14,11 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 
-/**
- * Minimal Trinkets facade. Mods that only require the API at class-load time can initialise against
- * it; entities report no equipped trinkets, so accessory behaviour degrades to "nothing equipped"
- * instead of aborting mod initialisation.
- */
+/** Minimal Trinkets facade. */
 public final class TrinketsApi {
     private static final Map<Item, Trinket> REGISTERED = new ConcurrentHashMap<>();
 

@@ -19,14 +19,7 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Clears {@code final} from fields that mixin-generated code assigns outside a constructor.
- *
- * <p>Mixin's {@code @Mutable} normally strips the bit itself, but callbacks copied into the target
- * by our own stages (and some mixin versions) keep the original access. A non-constructor write to
- * a final field is already illegal Java, so relaxing the bit restores exactly the semantics mixin
- * intends and avoids {@code IllegalAccessError: Update to non-static final field}.
- */
+/** Clears {@code final} from fields that mixin-generated code assigns outside a constructor. */
 public final class MutableFieldStage implements ClassTransformer {
 
     @Override

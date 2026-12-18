@@ -16,10 +16,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Base for holder sets built from several component holder sets.
- * Subclasses supply the concrete set via {@link #createSet()}.
- */
+/** Base for holder sets built from several component holder sets. Subclasses supply the concrete set via {@link #createSet()}. */
 public abstract class CompositeHolderSet<T> extends HolderSet.ListBacked<T> implements ICustomHolderSet<T> {
 
     public abstract List<HolderSet<T>> getIncludeComponents();

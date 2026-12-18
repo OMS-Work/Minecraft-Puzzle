@@ -22,8 +22,7 @@ public interface IModFile {
 
     /** Resolves a resource inside the mod file (NeoForge uses a path array). */
     default Path findResource(String... path) {
-        // Never null: NeoForge's contract returns a resolvable (if absent) path and callers wrap it
-        // with Optional.of, so a null would turn into an NPE inside mod code.
+        // Never null: NeoForge's contract returns a resolvable (if absent) path and callers wrap it with Optional.of, so a null would turn into an NPE inside mod code.
         return Path.of("").toAbsolutePath().resolve(String.join("/", path));
     }
 

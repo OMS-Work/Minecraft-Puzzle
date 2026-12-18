@@ -85,8 +85,7 @@ public final class BlockBridge {
                 }
                 return found;
             }
-            // Some mixin combinations rebuild BlockItem and drop the BY_BLOCK registration patch.
-            // Fall back to scanning the item registry once so ghost renderers still see the item.
+            // Some mixin combinations rebuild BlockItem and drop the BY_BLOCK registration patch. Fall back to scanning the item registry once so ghost renderers still see the item.
             ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(block);
             for (Item candidate : BuiltInRegistries.ITEM) {
                 if (candidate instanceof BlockItem item && block(item) == block) {
@@ -96,9 +95,7 @@ public final class BlockBridge {
                     return candidate;
                 }
             }
-            // FramedBlocks 10.5.3 registers ghost behaviour for its itemless legacy
-            // framed_vertical_double_half_slope block. Give it a cached placeholder so its
-            // client init does not abort; the placeholder is not added to the item registry.
+            // FramedBlocks 10.5.3 registers ghost behaviour for its itemless legacy framed_vertical_double_half_slope block.
             if (blockId != null && "framedblocks".equals(blockId.getNamespace())) {
                 Item placeholder = new BlockItem(block, new Item.Properties());
                 if (itemField != null) {

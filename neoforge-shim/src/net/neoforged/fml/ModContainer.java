@@ -13,8 +13,7 @@ import net.neoforged.fml.config.ModConfig;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Minimal mod container: the piece mods use to register configs.
- *  Also exposes itself as an {@code IModInfo} (NeoForge's {@code ModContainer implements IModInfo}). */
+/** Minimal mod container: the piece mods use to register configs. Also exposes itself as an {@code IModInfo} (NeoForge's {@code ModContainer implements IModInfo}). */
 public class ModContainer implements net.neoforged.neoforgespi.language.IModInfo {
 
     public String getNamespace() {

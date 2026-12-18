@@ -21,15 +21,7 @@ import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 
-/**
- * Collects the interfaces that mixin classes add to their target classes.
- *
- * <p>Puzzle does not run the mixin engine for mod mixins yet, so a mod that relies on a mixin such as
- * {@code @Mixin(LivingEntity.class) class ClientLivingEntityMixin implements ClientLivingEntityExtender}
- * ends up with a target class that does not implement the interface. Renderers then fail with
- * {@code ClassCastException} on every entity of that type. This registry remembers the mixin bodies so
- * {@link MixinInterfaceInjection} can graft the interface (and its implementations) onto the target.</p>
- */
+/** Collects the interfaces that mixin classes add to their target classes. */
 public final class MixinInterfaceRegistry {
 
     /** One mixin contributor: the mixin class body plus the interfaces it declares. */
@@ -118,12 +110,7 @@ public final class MixinInterfaceRegistry {
     }
 
 
-    /**
-     * Scans Fabric nested jars ({@code META-INF/jars/}) and NeoForge jar-in-jar libraries
-     * ({@code META-INF/jarjar/}) for mixin classes the top level hides. Flywheel, for example,
-     * ships its {@code BlockEntityType}/{@code EntityType} interface mixins inside create's
-     * jarjar, and mods cast those vanilla types to the injected interfaces.
-     */
+    /** Scans Fabric nested jars ({@code META-INF/jars/}) and NeoForge jar-in-jar libraries ({@code META-INF/jarjar/}) for mixin classes the top level hides. */
     private static int scanNestedJars(ZipFile outer) {
         int found = 0;
         var entries = outer.entries();
@@ -219,9 +206,7 @@ public final class MixinInterfaceRegistry {
         boolean interfaceMixin = (node.access & org.objectweb.asm.Opcodes.ACC_INTERFACE) != 0;
         List<String> contributed = new ArrayList<>(node.interfaces == null ? List.of() : node.interfaces);
         if (interfaceMixin && isAccessorMixin(node)) {
-            // Accessor mixins (all methods are @Accessor/@Invoker) add their own interface to the
-            // target. Regular interface mixins only contribute their super-interfaces: adding the
-            // mixin interface itself would make a target that the mixin extends self-referential.
+            // Accessor mixins (all methods are @Accessor/@Invoker) add their own interface to the target.
             contributed.add(node.name);
         }
         if (contributed.isEmpty()) {

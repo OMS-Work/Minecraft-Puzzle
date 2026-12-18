@@ -18,11 +18,7 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Registrate based tabs occasionally contain {@code null} {@code ItemLike} entries when a row only
- * partially replayed. Vanilla throws {@code NullPointerException} and the whole tab is lost; we skip
- * the entry so the remaining items stay visible instead of replacing the page with a placeholder.
- */
+/** Registrate based tabs occasionally contain {@code null} {@code ItemLike} entries when a row only partially replayed. */
 public final class CreativeTabNullItemCompat {
 
     private static final String OUTPUT = "net/minecraft/world/item/CreativeModeTab$Output";

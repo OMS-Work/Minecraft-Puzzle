@@ -21,13 +21,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge serves block colours from a {@code Map<Block, BlockColor>} field named
- * {@code blockColors} (Aether and PuzzlesLib read it through {@code @Accessor} mixins compiled
- * against that layout), while vanilla keeps an {@code IdMapper<BlockColor>} under the same name.
- * Rename the vanilla field, expose a {@code Map} under the original name and mirror every
- * {@code register(...)} call into it, leaving vanilla's lookup path untouched.
- */
+/** NeoForge serves block colours from a {@code Map<Block, BlockColor>} field named {@code blockColors} (Aether and PuzzlesLib read it through {@code @Accessor} mixins compiled against that layout),… */
 public final class BlockColorsCompat {
 
     private static final String TARGET = "net.minecraft.client.color.block.BlockColors";

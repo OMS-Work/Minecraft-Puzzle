@@ -23,15 +23,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
-/**
- * Emulates Artifacts' attribute mixins without running the mixin engine.
- *
- * <p>Artifacts' {@code PlayerMixin} and {@code LivingEntityMixin} add its custom attributes to the
- * vanilla attribute builders via {@code AttributeSupplier.Builder.add(...)}. Those mixins are not
- * applied when the mixin engine is off, so the attributes never reach the entity suppliers and the
- * game later throws {@code IllegalArgumentException: Can't find attribute artifacts:...}. This patch
- * appends the same holders right before the builder is returned.</p>
- */
+/** Emulates Artifacts' attribute mixins without running the mixin engine. */
 public final class AttributeMixinCompat {
 
     private static final String PLAYER = "net.minecraft.world.entity.player.Player";

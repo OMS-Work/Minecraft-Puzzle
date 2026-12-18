@@ -23,11 +23,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.Set;
 
-/**
- * NeoForge patches a handful of vanilla classes with extra members. Mods call them directly from
- * client setup / item builders, and a {@code NoSuchMethodError} aborts the whole registrate row
- * (every later entry of that row then resolves to null and its creative tab dies).
- */
+/** NeoForge patches a handful of vanilla classes with extra members. */
 public final class NeoForgeVanillaMembersCompat {
 
     private static final String FOOD_BUILDER = "net/minecraft/world/food/FoodProperties$Builder";
@@ -168,11 +164,7 @@ public final class NeoForgeVanillaMembersCompat {
                 }
             }
 
-            /**
-             * NeoForge patches PoweredRailBlock with an {@code isActivator} flag: a public
-             * {@code (Properties, boolean)} constructor and an {@code isActivator()} getter.
-             * Mods such as FramedBlocks subclass it to build activator-rail variants.
-             */
+            /** NeoForge patches PoweredRailBlock with an {@code isActivator} flag: a public {@code (Properties, boolean)} constructor and an {@code isActivator()} getter. */
             private void poweredRailActivator() {
                 super.visitField(Opcodes.ACC_PRIVATE, "isActivator", "Z", null, null).visitEnd();
                 MethodVisitor ctor = super.visitMethod(Opcodes.ACC_PUBLIC, "<init>",
@@ -549,12 +541,7 @@ public final class NeoForgeVanillaMembersCompat {
     private static final String PROPERTIES_DESC =
             "(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V";
 
-    /**
-     * NeoForge splits the default-state assignment out of the rail constructors into an
-     * overridable {@code protected void registerDefaultState()} hook. FramedBlocks overrides it
-     * with a no-op so its slope variants can declare a different property set; without the hook
-     * the vanilla constructor tries to set properties the subclass removed.
-     */
+    /** NeoForge splits the default-state assignment out of the rail constructors into an overridable {@code protected void registerDefaultState()} hook. */
     private static byte[] railDefaultStateHook(byte[] bytes, String owner) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
@@ -585,8 +572,7 @@ public final class NeoForgeVanillaMembersCompat {
             for (int i = superIndex + 1; i <= endIndex; i++) {
                 AbstractInsnNode insn = ctor.instructions.get(i);
                 if (insn.getOpcode() >= 0) {
-                    // Clone: an instruction node stays linked in the constructor list until the
-                    // range is removed below, and InsnList.add would re-link it.
+                    // Clone: an instruction node stays linked in the constructor list until the range is removed below, and InsnList.add would re-link it.
                     register.instructions.add(insn.clone(new java.util.HashMap<>()));
                 }
             }
@@ -611,12 +597,7 @@ public final class NeoForgeVanillaMembersCompat {
         return call;
     }
 
-    /**
-     * FramedBlocks' double stairs drop WATERLOGGED from their state definition; the vanilla
-     * StairBlock constructor then trips over the missing property while building its default
-     * state. Its mixin normally swallows that call — use {@code trySetValue} (which ignores
-     * unknown properties) so removed properties are skipped instead of aborting construction.
-     */
+    /** FramedBlocks' double stairs drop WATERLOGGED from their state definition; the vanilla StairBlock constructor then trips over the missing property while building its default state. */
     private static byte[] stairWaterloggedTolerance(byte[] bytes) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);

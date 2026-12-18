@@ -15,10 +15,7 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.neoforged.neoforge.common.conditions.ConditionalOps;
 import net.neoforged.neoforge.common.conditions.ICondition;
 
-/**
- * NeoForge base class that carries the datapack reload context. Vanilla's
- * {@code SimplePreparableReloadListener} is re-parented onto this class at runtime.
- */
+/** NeoForge base class that carries the datapack reload context. Vanilla's {@code SimplePreparableReloadListener} is re-parented onto this class at runtime. */
 public abstract class ContextAwareReloadListener implements PreparableReloadListener {
     private ICondition.IContext conditionContext = ICondition.IContext.EMPTY;
     private HolderLookup.Provider registryLookup = RegistryAccess.EMPTY;

@@ -20,19 +20,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.lang.reflect.Method;
 import java.util.Map;
 
-/**
- * Fabric's {@code EntityModelsMixin} merges {@code EntityModelLayerImpl.PROVIDERS} (populated by
- * {@code EntityModelLayerRegistry.registerModelLayer}) into the vanilla
- * {@code LayerDefinitions.createRoots()} map before the "missing layer definitions" validation runs.
- * That Mixin does not apply under Puzzle, so custom entity model layers (e.g. dummmmmmy's
- * {@code dummy} plus two armor layers) stay absent and {@code createRoots} throws
- * {@code IllegalStateException: Missing layer definitions}. This patch injects an equivalent merge
- * call right before {@code ImmutableMap.Builder.build()}.
- *
- * <p>The compat classes live in the parent (system) class loader, so {@code Class.forName} would not
- * see the Fabric module (which is child-first on the game class loader). The patch therefore
- * captures the game class loader during {@link #patch} and reuses it at merge time.</p>
- */
+/** Fabric's {@code EntityModelsMixin} merges {@code EntityModelLayerImpl.PROVIDERS} (populated by {@code EntityModelLayerRegistry.registerModelLayer}) into the vanilla {@code… */
 public final class LayerDefinitionsCompat {
 
     private static final String TARGET = "net.minecraft.client.model.geom.LayerDefinitions";
@@ -80,11 +68,7 @@ public final class LayerDefinitionsCompat {
             merge.add(new MethodInsnNode(Opcodes.INVOKESTATIC, SELF, "addProviders",
                     "(Ljava/lang/Object;)V", false));
             method.instructions.insertBefore(buildCall, merge);
-            // Vanilla validates every known ModelLayers location against this map and throws when
-            // one is missing. Mod layer locations can be known before mods register their
-            // definition (registry filled in client setup, which runs after this builder). The
-            // bakeLayer fallback supplies such layers on demand, so skip the hard failure instead
-            // of refusing to start the game.
+            // Vanilla validates every known ModelLayers location against this map and throws when one is missing.
             for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
                 if (insn.getOpcode() == Opcodes.ATHROW) {
                     method.instructions.set(insn, new org.objectweb.asm.tree.InsnNode(Opcodes.POP));
@@ -105,11 +89,7 @@ public final class LayerDefinitionsCompat {
         return writer.toByteArray();
     }
 
-    /**
-     * Adds every {@code EntityModelLayerImpl.PROVIDERS} entry into the Guava builder. Reflection +
-     * the captured game loader make this work from the parent class loader and link safely when the
-     * Fabric rendering module is absent (e.g. a dedicated server).
-     */
+    /** Adds every {@code EntityModelLayerImpl.PROVIDERS} entry into the Guava builder. */
     public static void addProviders(Object builder) {
         if (Boolean.getBoolean("puzzle.debug.events")) {
             System.out.println("[Puzzle] LayerDefinitionsCompat.addProviders(" + builder.getClass().getName() + ")");
@@ -139,9 +119,7 @@ public final class LayerDefinitionsCompat {
                 System.out.println("[Puzzle] layer source probe failed: " + t);
             }
         }
-        // With mixins enabled, Fabric's rendering mixin already feeds EntityModelLayerImpl.PROVIDERS
-        // into createRoots (duplicate keys if we add them); NeoForge layer registrations always
-        // come from RendererRegistry and are never fed by a mixin.
+        // With mixins enabled, Fabric's rendering mixin already feeds EntityModelLayerImpl.PROVIDERS into createRoots (duplicate keys if we add them); NeoForge layer registrations always come from…
         int fabric = mixins ? 0 : mergeFabricLayers(loader, builder, put);
         int neoforge = mergeNeoForgeLayers(loader, builder, put);
         if (neoforge == 0) {

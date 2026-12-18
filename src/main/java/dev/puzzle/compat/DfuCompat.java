@@ -15,12 +15,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * DataFixerUpper 6 -> 8: {@code com.mojang.serialization.DataResult} changed from a class to an
- * interface, so call sites that use {@code invokevirtual} (and subclasses constructed with
- * {@code new}) fail with {@code IncompatibleClassChangeError}. Rewrite the call sites to
- * {@code invokeinterface}; translated 1.20.1 mods hit this through DFU codecs.
- */
+/** DataFixerUpper 6 -> 8: {@code com.mojang.serialization.DataResult} changed from a class to an interface, so call sites that use {@code invokevirtual} (and subclasses constructed with {@code new})… */
 public final class DfuCompat {
 
     private static final String DATA_RESULT = "com/mojang/serialization/DataResult";

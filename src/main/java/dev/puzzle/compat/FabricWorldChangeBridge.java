@@ -12,11 +12,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/**
- * Runtime side of {@link FabricWorldChangeCompat}. Kept free of direct Fabric/NMS types because
- * the Fabric API shim classes are loaded child-first in the game class loader; the actual event
- * dispatch is done by {@code net.fabricmc.fabric.impl.entity.FabricEntityWorldChangeHooks}.
- */
+/** Runtime side of {@link FabricWorldChangeCompat}. */
 public final class FabricWorldChangeBridge {
 
     private static final Map<Object, Object> ORIGINS = Collections.synchronizedMap(new WeakHashMap<>());

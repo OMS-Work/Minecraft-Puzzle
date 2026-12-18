@@ -12,10 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.function.Supplier;
 
-/**
- * Holder returned by {@link DeferredRegister}. The value is filled in when the queue is flushed
- * inside vanilla's registry bootstrap window.
- */
+/** Holder returned by {@link DeferredRegister}. The value is filled in when the queue is flushed inside vanilla's registry bootstrap window. */
 public class DeferredHolder<R, T extends R> implements Supplier<T>, net.minecraft.core.Holder<T> {
 
     private final ResourceKey<R> key;
@@ -52,9 +49,7 @@ public class DeferredHolder<R, T extends R> implements Supplier<T>, net.minecraf
                 v = lateBindRegistrate();
             }
             if (v == null && !FLUSHING.get()) {
-                // The holder was created by a mod class that initialised after our last flush (very
-                // common for registrate/DeferredRegister mods that only load when a creative tab
-                // generator touches them). Drain the queue once, then look again.
+                // The holder was created by a mod class that initialised after our last flush (very common for registrate/DeferredRegister mods that only load when a creative tab generator touches them).
                 FLUSHING.set(Boolean.TRUE);
                 try {
                     DeferredRegister.flushAll();
@@ -75,22 +70,14 @@ public class DeferredHolder<R, T extends R> implements Supplier<T>, net.minecraf
         return v;
     }
 
-    /**
-     * registrate builds its {@code Registration} objects in mod constructors but registers them
-     * when its own {@code RegisterEvent} listener fires. A mod whose item/block holder class is
-     * first touched after that window (very common for addon tabs, which are built at world join)
-     * ends up with a row that never runs: our holder then resolves to null forever. Replay the one
-     * registration here, lazily, guarded against recursion.
-     */
+    /** registrate builds its {@code Registration} objects in mod constructors but registers them when its own {@code RegisterEvent} listener fires. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private T lateBindRegistrate() {
         if (!getClass().getName().startsWith("com.tterrag.registrate")) {
             return null;
         }
         if (LATE_BINDING.get()) {
-            // Re-entrant replay: a registrate row is being materialised and touched a sibling
-            // from another row. Replaying that row mid-flight aborts both, so leave it for the
-            // next outer attempt.
+            // Re-entrant replay: a registrate row is being materialised and touched a sibling from another row. Replaying that row mid-flight aborts both, so leave it for the next outer attempt.
             LATE_ATTEMPTED.remove(this);
             return null;
         }
@@ -144,8 +131,7 @@ public class DeferredHolder<R, T extends R> implements Supplier<T>, net.minecraf
                             nameMethod.invoke(registration);
                     net.neoforged.neoforge.registries.RegisterEvent event =
                             new net.neoforged.neoforge.registries.RegisterEvent(registryKey, registry);
-                    // Registration is a package-private inner class, so reflection needs the
-                    // class's own lookup (a reflective setAccessible call is rejected).
+                    // Registration is a package-private inner class, so reflection needs the class's own lookup (a reflective setAccessible call is rejected).
                     java.lang.invoke.MethodHandle register = java.lang.invoke.MethodHandles
                             .privateLookupIn(registration.getClass(), java.lang.invoke.MethodHandles.lookup())
                             .findVirtual(registration.getClass(), "register",
@@ -165,8 +151,7 @@ public class DeferredHolder<R, T extends R> implements Supplier<T>, net.minecraf
                 return null;
             }
         } catch (Throwable failure) {
-            // A creator that needs a sibling entry which is not registered yet fails with an NPE;
-            // allow a later attempt once that sibling has been filled in.
+            // A creator that needs a sibling entry which is not registered yet fails with an NPE; allow a later attempt once that sibling has been filled in.
             LATE_ATTEMPTED.remove(this);
             if (Boolean.getBoolean("puzzle.debug.creative")) {
                 System.out.println("[Puzzle] late registration failed ("
@@ -182,11 +167,7 @@ public class DeferredHolder<R, T extends R> implements Supplier<T>, net.minecraf
         return null;
     }
 
-    /**
-     * Entries registered through the {@code RegisterEvent} path (not through
-     * {@link DeferredRegister#flushAll()}) never reach {@link #setValue}. Resolve them from the
-     * live registry so a holder always sees the value that actually got registered.
-     */
+    /** Entries registered through the {@code RegisterEvent} path (not through {@link DeferredRegister#flushAll()}) never reach {@link #setValue}. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private T resolveFromRegistry() {
         try {

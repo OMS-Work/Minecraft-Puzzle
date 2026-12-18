@@ -19,10 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
- * Minimal DeferredRegister. Entries are queued and flushed at the head of
- * {@code BuiltInRegistries.bootStrap()} (see RegistryBootstrapMixin), while registries are writable.
- */
+/** Minimal DeferredRegister. Entries are queued and flushed at the head of {@code BuiltInRegistries.bootStrap()} (see RegistryBootstrapMixin), while registries are writable. */
 public class DeferredRegister<T> {
 
     private static final List<Pending> PENDING = new ArrayList<>();
@@ -219,11 +216,7 @@ public class DeferredRegister<T> {
         return holder;
     }
 
-    /**
-     * Registers everything queued so far. Called before vanilla freezes the registries and again
-     * after the FML lifecycle events, because mods (Create, for one) queue more entries from
-     * {@code FMLCommonSetupEvent}.
-     */
+    /** Registers everything queued so far. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static final java.util.List<Pending> DEFERRED = new java.util.ArrayList<>();
     private static volatile boolean flushedOnce;
@@ -307,8 +300,7 @@ public class DeferredRegister<T> {
             }
         }
         flushedOnce = true;
-        // Entries queued while flushing (e.g. a block registering its own block item) are drained
-        // here so mods that register lazily still end up in the real registry.
+        // Entries queued while flushing (e.g. a block registering its own block item) are drained here so mods that register lazily still end up in the real registry.
         for (int extra = 0; extra < 3 && !PENDING.isEmpty(); extra++) {
             java.util.List<Pending> batch = new ArrayList<>(PENDING);
             PENDING.clear();

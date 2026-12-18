@@ -14,13 +14,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * GeckoLib ships one jar per loader. Puzzle's duplicate-id policy keeps the Fabric variant (lower
- * platform rank), whose {@code GeckoLibClient} is a Fabric {@code ClientModInitializer} with no
- * static {@code init()}. NeoForge mods (Dragon Survival) call {@code GeckoLibClient.init()}, which
- * only registers the model reload listener — the Fabric entrypoint already does that in
- * {@code onInitializeClient()}. Add a no-op static {@code init()} so those mods link.
- */
+/** GeckoLib ships one jar per loader. */
 public final class GeckoLibClientCompat {
 
     private static final String TARGET = "software.bernie.geckolib.GeckoLibClient";

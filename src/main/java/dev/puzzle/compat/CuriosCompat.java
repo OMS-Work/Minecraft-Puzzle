@@ -20,11 +20,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Curios ships its real API implementation inside mixins (CuriosImplMixinHooks + MixinCuriosApi).
- * Puzzle's mixin engine does not apply those, so CuriosApi's static methods end in apiError().
- * Rewrite each stub to call the hook implementation directly.
- */
+/** Curios ships its real API implementation inside mixins (CuriosImplMixinHooks + MixinCuriosApi). Puzzle's mixin engine does not apply those, so CuriosApi's static methods end in apiError(). */
 public final class CuriosCompat {
 
     private static final String TARGET = "top/theillusivec4/curios/api/CuriosApi";

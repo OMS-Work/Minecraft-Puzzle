@@ -57,15 +57,8 @@ public final class CreativeTabGuard {
         fillFromNamespaceIfEmpty(tab);
     }
 
-    /**
-     * Last-resort placeholder fill: when a mod tab generator aborts (usually because an entry was
-     * never registered), expose that mod's own items instead of an empty page, so the tab is still
-     * usable. Only items from the tab's namespace are used; vanilla tabs are never touched.
-     */
-    /**
-     * Fills a modded tab that produced no items without throwing (registrate-style generators do
-     * this when their entries are not tracked yet). Vanilla tabs are never touched.
-     */
+    /** Last-resort placeholder fill: when a mod tab generator aborts (usually because an entry was never registered), expose that mod's own items instead of an empty page, so the tab is still usable. */
+    /** Fills a modded tab that produced no items without throwing (registrate-style generators do this when their entries are not tracked yet). Vanilla tabs are never touched. */
     private static void fillFromNamespaceIfEmpty(Object tab) {
         if (!isEmpty(tab)) {
             return;
@@ -131,8 +124,7 @@ public final class CreativeTabGuard {
             if ("minecraft".equals(namespace)) {
                 return;
             }
-            // Tab ids do not always share the item namespace (create_connected vs createconnected),
-            // so compare on the compact form as a secondary match.
+            // Tab ids do not always share the item namespace (create_connected vs createconnected), so compare on the compact form as a secondary match.
             String compactNamespace = namespace.replace("_", "");
 
             java.lang.reflect.Field field = null;
@@ -177,18 +169,12 @@ public final class CreativeTabGuard {
 
     private static volatile boolean refreshed;
 
-    /**
-     * Rebuilds every creative tab once the world (and therefore the mod registries) is ready. Tabs
-     * cache their item list on first open; NeoForge rebuilds them per event, so we drop the cache
-     * and re-run each generator, firing the tab-contents event for the entries mods append there.
-     */
+    /** Rebuilds every creative tab once the world (and therefore the mod registries) is ready. */
     public static void refreshIfNeeded() {
         if (refreshed || gameLoader == null) {
             return;
         }
-        // Delegate to the shim refresher: it also fires the NeoForge tab-contents event and fills
-        // a placeholder for mod tabs whose own generator produced nothing. Running two different
-        // refresh loops used to clear those placeholders right after they were written.
+        // Delegate to the shim refresher: it also fires the NeoForge tab-contents event and fills a placeholder for mod tabs whose own generator produced nothing.
         try {
             Class<?> refresher = Class.forName(
                     "net.neoforged.neoforge.client.CreativeTabRefresher", true, gameLoader);

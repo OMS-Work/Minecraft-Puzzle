@@ -19,11 +19,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Fires the NeoForge game events that vanilla bytecode never emits, so mods listening for them
- * (block break, entity hurt/death) actually run. Mirrors NeoForge's {@code CommonHooks}/EventHooks
- * injection points without requiring the mixin engine.
- */
+/** Fires the NeoForge game events that vanilla bytecode never emits, so mods listening for them (block break, entity hurt/death) actually run. */
 public final class GameEventCompat {
 
     private static final String GAME_MODE = "net/minecraft/server/level/ServerPlayerGameMode";

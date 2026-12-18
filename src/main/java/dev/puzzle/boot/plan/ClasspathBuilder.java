@@ -20,10 +20,7 @@ import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * Assembles the game class loader inputs: the URL list, the child-first ("local") class set, and
- * the extracted nested jars. Mirrors the original inlined logic in {@code Bootstrap.main} exactly.
- */
+/** Assembles the game class loader inputs: the URL list, the child-first ("local") class set, and the extracted nested jars. Mirrors the original inlined logic in {@code Bootstrap.main} exactly. */
 public final class ClasspathBuilder {
 
     private ClasspathBuilder() {
@@ -35,8 +32,7 @@ public final class ClasspathBuilder {
         Set<String> localClasses = new HashSet<>(index(gameJar));
         List<URL> urls = new ArrayList<>();
         urls.add(gameJar.toUri().toURL());
-        // Version libraries (DFU, guava, ...) must share the game loader with mods; otherwise
-        // mixin interfaces cannot be implemented on library classes.
+        // Version libraries (DFU, guava, ...) must share the game loader with mods; otherwise mixin interfaces cannot be implemented on library classes.
         String classPath = System.getProperty("java.class.path", "");
         for (String entry : classPath.split(java.io.File.pathSeparator)) {
             if (entry.isBlank()) {
@@ -70,8 +66,7 @@ public final class ClasspathBuilder {
                 }
             }
         }
-        // Platform variants that lost de-duplication: only their classes are exposed, so a
-        // Fabric-selected library can still satisfy NeoForge-only call sites.
+        // Platform variants that lost de-duplication: only their classes are exposed, so a Fabric-selected library can still satisfy NeoForge-only call sites.
         for (Path merged : mergedJars) {
             try {
                 urls.add(merged.toUri().toURL());
@@ -111,8 +106,7 @@ public final class ClasspathBuilder {
                             context));
         } catch (Throwable ignored) {
         }
-        // Fabric API modules are often bundled by several mods at different versions; keeping all
-        // of them duplicates mixin accessors. Keep only the newest version of each fabric-* module.
+        // Fabric API modules are often bundled by several mods at different versions; keeping all of them duplicates mixin accessors. Keep only the newest version of each fabric-* module.
         nested = LibraryDeduper.dedup(nested, mods);
         for (int i = 0; i < nested.size(); i++) {
             nested.set(i, dev.puzzle.plus.PuzzlePlus.translateNested(nested.get(i), context));
@@ -131,10 +125,7 @@ public final class ClasspathBuilder {
         return new Classpath(urls, localClasses, nested);
     }
 
-    /**
-     * Classes that must stay in the parent loader (or be supplied by a permissive shim) are
-     * excluded from the child-first set.
-     */
+    /** Classes that must stay in the parent loader (or be supplied by a permissive shim) are excluded from the child-first set. */
     private static boolean shouldExpose(String name) {
         // MixinExtras must stay in the parent loader: a child copy breaks sugar LocalRef.
         if (name.startsWith("com.llamalad7.mixinextras")) {
@@ -153,10 +144,7 @@ public final class ClasspathBuilder {
         if (name.equals("net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry")) {
             return false; // shim avoids the module's untransformed accessor stub
         }
-        // Fabric loader API + entrypoint interfaces must stay parent-first: Puzzle's own shim
-        // classes (dev.puzzle.shim.FabricLoaderShim, dev.puzzle.boot.ModLoaderImpl) implement /
-        // check them in the app loader, so exposing a child copy splits interface identity
-        // (IncompatibleClassChangeError: FabricLoaderShim does not implement FabricLoader).
+        // Fabric loader API + entrypoint interfaces must stay parent-first: Puzzle's own shim classes (dev.puzzle.shim.FabricLoaderShim, dev.puzzle.boot.ModLoaderImpl) implement / check them in the app…
         if (name.startsWith("net.fabricmc.loader.") || name.startsWith("net.fabricmc.api.")) {
             return false;
         }

@@ -13,13 +13,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-/**
- * NeoForge adds a {@code ShaderInstance(ResourceProvider, ResourceLocation, VertexFormat)}
- * constructor which NeoForge-only mods (ModernUI, ...) link against, and it resolves shader
- * resources from the location's namespace. Vanilla concatenates {@code shaders/core/<name>.json}
- * and applies the default namespace, which cannot express a namespaced shader. This patch adds the
- * constructor and a small static resolver used for every shader path lookup.
- */
+/** NeoForge adds a {@code ShaderInstance(ResourceProvider, ResourceLocation, VertexFormat)} constructor which NeoForge-only mods (ModernUI, ...) link against, and it resolves shader resources from the… */
 public final class ShaderInstanceCompat {
 
     private static final String OWNER = "net/minecraft/client/renderer/ShaderInstance";

@@ -21,12 +21,7 @@ public class RegisterMenuScreensEvent extends Event implements IModBusEvent {
                  net.minecraft.network.chat.Component title);
     }
 
-    /**
-     * NeoForge signature: {@code register(MenuType, MenuScreens.ScreenConstructor)}. The nested
-     * vanilla interface is package-private in the Mojang jar so the shim cannot name it here;
-     * {@code MenuScreensEventCompat} rewrites this method's {@code Object} descriptor to the exact
-     * NeoForge descriptor at load time.
-     */
+    /** NeoForge signature: {@code register(MenuType, MenuScreens.ScreenConstructor)}. */
     public void register(MenuType<?> type, Object constructor) {
         registerRaw(type, constructor);
     }

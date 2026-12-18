@@ -11,15 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * Collected client renderer registrations.
- *
- * <p>NeoForge patches the vanilla {@code EntityRenderers}/{@code BlockEntityRenderers}/
- * {@code LayerDefinitions} classes so the regular registration events feed them. Puzzle runs the
- * vanilla classes, so the events collect into these tables and
- * {@link EntityRenderersDriver} installs them into the vanilla statics before the first resource
- * reload.</p>
- */
+/** Collected client renderer registrations. */
 public final class RendererRegistry {
 
     private static final boolean DEBUG = Boolean.getBoolean("puzzle.debug.events");

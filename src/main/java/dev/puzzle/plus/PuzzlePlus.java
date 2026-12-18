@@ -22,12 +22,7 @@ import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Puzzle+: first-launch translation of older-version mods onto the running Minecraft version.
- *
- * <p>The source jar is never modified. Translation output is content-addressed and cached, so a
- * given mod is translated once and every later launch reuses the result.
- */
+/** Puzzle+: first-launch translation of older-version mods onto the running Minecraft version. The source jar is never modified. */
 public final class PuzzlePlus {
 
     private static volatile boolean translatedAny;
@@ -55,11 +50,7 @@ public final class PuzzlePlus {
         return translate(modJar, context, declaredMinecraft, false);
     }
 
-    /**
-     * Some Fabric mods omit the {@code minecraft} dependency entirely (AppleSkin is one). Detect
-     * cross-version jars by looking for intermediary class ids that do not exist in the target
-     * version but do exist in 1.20.1, and translate them as 1.20.1.
-     */
+    /** Some Fabric mods omit the {@code minecraft} dependency entirely (AppleSkin is one). */
     private static final String[] REMOVED_API_MARKERS = {
             "ClientboundCustomPayloadPacket", "ServerboundCustomPayloadPacket",
             "class_8489", "class_163", "field_41176", "class_1248"
@@ -67,8 +58,7 @@ public final class PuzzlePlus {
 
     static String inferDeclared(Path modJar, AdapterContext context) {
         System.out.println("[Puzzle+] infer source for " + modJar.getFileName());
-        // Mappings are normally built later by the adapter; make sure both sides exist before
-        // comparing class sets, otherwise the removed-class diff is empty and nothing is inferred.
+        // Mappings are normally built later by the adapter; make sure both sides exist before comparing class sets, otherwise the removed-class diff is empty and nothing is inferred.
         try {
             dev.puzzle.adapter.fabric.FabricRemapper.ensure(modJar, context);
         } catch (Throwable ignored) {
@@ -79,9 +69,7 @@ public final class PuzzlePlus {
         }
         try {
             String fileName = modJar.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
-            // A jar whose file name already names a 1.21.x build is not a 1.20.1 mod, even when it
-            // declares an old fabricloader floor (many modern Fabric mods use `fabric` instead of a
-            // minecraft dependency, e.g. EMI 1.21.1).
+            // A jar whose file name already names a 1.21.x build is not a 1.20.1 mod, even when it declares an old fabricloader floor (many modern Fabric mods use `fabric` instead of a minecraft dependency, e.g.
             boolean namedTarget = fileName.contains("1.21");
             if (!namedTarget && oldFabricLoaderDependency(modJar)) {
                 System.out.println("[Puzzle+] inferred source version 1.20.1 for " + modJar.getFileName()
@@ -155,8 +143,7 @@ public final class PuzzlePlus {
                     hits++;
                 }
             }
-            // A handful of compatibility references is normal; older jars reference a whole block of
-            // removed classes (AppleSkin: dozens). Require at least 3 hits and 2% of all references.
+            // A handful of compatibility references is normal; older jars reference a whole block of removed classes (AppleSkin: dozens). Require at least 3 hits and 2% of all references.
             return hits >= 3 && hits * 50 >= referenced.size();
         } catch (Throwable ignored) {
         }
@@ -166,11 +153,7 @@ public final class PuzzlePlus {
     private static final java.util.Map<String, java.util.Set<String>> TARGET_ONLY_CACHE =
             new java.util.concurrent.ConcurrentHashMap<>();
 
-    /**
-     * True when the jar references intermediary classes that only exist in the target version
-     * (added after the source version). Such a jar was compiled for the target (or newer) even if
-     * its metadata also carries an old API compatibility hint.
-     */
+    /** True when the jar references intermediary classes that only exist in the target version (added after the source version). */
     private static boolean referencesTargetOnlyClass(Path jar, AdapterContext context, String source) {
         try {
             String target = context.minecraftVersion();
@@ -240,8 +223,7 @@ public final class PuzzlePlus {
             com.google.gson.JsonObject depends = root.getAsJsonObject("depends");
             if (root.has("id")) {
                 String id = root.get("id").getAsString();
-                // Fabric API itself declares an old fabricloader floor but is a 1.21.1 build; never
-                // infer it (or any nested fabric api module) as a 1.20.1 jar.
+                // Fabric API itself declares an old fabricloader floor but is a 1.21.1 build; never infer it (or any nested fabric api module) as a 1.20.1 jar.
                 if (id.startsWith("fabric-") || id.equals("fabricloader")) {
                     return false;
                 }
@@ -330,9 +312,7 @@ public final class PuzzlePlus {
         if (source == null || isAtLeast(declaredMinecraft, target)) {
             return modJar;
         }
-        // Open ranges such as ">=1.20.1" are also used by mods already built against 1.21.1 (their
-        // metadata merely allows newer game versions). Only translate when the jar actually carries
-        // API that was removed after 1.20.1; otherwise it is a native target-version build.
+        // Open ranges such as ">=1.20.1" are also used by mods already built against 1.21.1 (their metadata merely allows newer game versions).
         if (rangeFallback && (!usesRemovedApi(modJar) && !referencesRemovedClass(modJar, context)
                 || referencesTargetOnlyClass(modJar, context, source))) {
             return modJar;
@@ -366,11 +346,7 @@ public final class PuzzlePlus {
         }
     }
 
-    /**
-     * Range declarations such as "&gt;=1.20.1" are common. Only translate when the floor is 1.20.x;
-     * broader ranges (1.16.x, 1.18.x, ...) come from multi-version libraries such as Fabric API
-     * modules and must be left untouched.
-     */
+    /** Range declarations such as "&gt;=1.20.1" are common. */
     private static String rangeSource201(String declared) {
         if (declared == null) {
             return null;
@@ -412,10 +388,7 @@ public final class PuzzlePlus {
         return false;
     }
 
-    /**
-     * Translates a nested (jar-in-jar) library when its own metadata targets an older release.
-     * Nested libraries are extracted after the outer mod is remapped, so they need a second pass.
-     */
+    /** Translates a nested (jar-in-jar) library when its own metadata targets an older release. Nested libraries are extracted after the outer mod is remapped, so they need a second pass. */
     public static Path translateNested(Path jar, AdapterContext context) {
         if (!enabled() || translatedAny == false) {
             return jar;

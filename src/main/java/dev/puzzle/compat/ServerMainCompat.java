@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Compatibility patch for Fabric-launcher oriented mixins (e.g. owo-lib): they inject at an
- * {@code INVOKE startServer(File, Object)} inside {@code net.minecraft.server.Main.main} which the
- * direct launch path never emits. Inserting a no-op call site keeps those mixins applicable.
- */
+/** Compatibility patch for Fabric-launcher oriented mixins (e.g. owo-lib): they inject at an {@code INVOKE startServer(File, Object)} inside {@code net.minecraft.server.Main.main} which the direct… */
 public final class ServerMainCompat {
 
     private ServerMainCompat() {

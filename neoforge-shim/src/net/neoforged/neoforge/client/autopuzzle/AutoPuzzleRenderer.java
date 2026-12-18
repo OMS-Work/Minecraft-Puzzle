@@ -24,10 +24,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Draws the AUTO Puzzle route in the world, Baritone style: a bright line that walks the player
- * through every planned node.
- */
+/** Draws the AUTO Puzzle route in the world, Baritone style: a bright line that walks the player through every planned node. */
 public final class AutoPuzzleRenderer {
 
     private AutoPuzzleRenderer() {

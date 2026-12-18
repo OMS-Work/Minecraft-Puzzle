@@ -13,10 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Flushes deferred registrations immediately before vanilla freezes its registries. This is the
- * window a real loader uses for registry events; doing it earlier breaks the registry bootstrap.
- */
+/** Flushes deferred registrations immediately before vanilla freezes its registries. This is the window a real loader uses for registry events; doing it earlier breaks the registry bootstrap. */
 @Mixin(targets = "net.minecraft.core.registries.BuiltInRegistries")
 public abstract class RegistryBootstrapMixin {
 

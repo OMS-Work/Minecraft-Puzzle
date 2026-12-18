@@ -7,11 +7,7 @@
  */
 package net.minecraft.network;
 
-/**
- * Legacy (1.20.1) packet sender surface. Removed in 1.21.1; kept as a stub so cross-version mods
- * that still reference {@code net.minecraft.network.PacketSender} in their handler signatures can
- * link. Puzzle passes {@code null} where a live sender is not available.
- */
+/** Legacy (1.20.1) packet sender surface. Removed in 1.21.1; kept as a stub so cross-version mods that still reference {@code net.minecraft.network.PacketSender} in their handler signatures can link. */
 public interface PacketSender {
     default void sendPacket(net.minecraft.network.protocol.Packet<?> packet) {
     }

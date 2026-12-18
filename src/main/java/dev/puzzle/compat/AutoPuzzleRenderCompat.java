@@ -15,9 +15,7 @@ import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Draws the AUTO Puzzle route while the debug renderer runs (matrices are already set there).
- */
+/** Draws the AUTO Puzzle route while the debug renderer runs (matrices are already set there). */
 public final class AutoPuzzleRenderCompat {
 
     private static final String TARGET = "net/minecraft/client/renderer/debug/DebugRenderer";

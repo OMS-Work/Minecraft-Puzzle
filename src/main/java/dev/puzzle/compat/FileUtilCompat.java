@@ -18,12 +18,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * {@code FileUtil.decomposePath("")} fails on 1.21.1, so every vanilla pack implementation that
- * forwards an empty path into it ({@code PathPackResources}, {@code VanillaPackResources}, and
- * Moonlight's copy) logs {@code Invalid path ''} and returns no resources. Some mods list a
- * namespace root with {@code path=""}; treat that as an empty path segment list instead.
- */
+/** {@code FileUtil.decomposePath("")} fails on 1.21.1, so every vanilla pack implementation that forwards an empty path into it ({@code PathPackResources}, {@code VanillaPackResources}, and Moonlight's… */
 public final class FileUtilCompat {
 
     private static final String TARGET = "net.minecraft.FileUtil";

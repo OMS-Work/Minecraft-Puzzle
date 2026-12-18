@@ -22,14 +22,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.ArrayList;
 
-/**
- * Vanilla {@code LivingEntity.playBlockFallSound} builds the {@code BlockPos} inline on the operand
- * stack, while NeoForge keeps it in a local named {@code standingPos} so mods can redirect the
- * following {@code Level.getBlockState}. Mixins written against NeoForge ask for that local with
- * MixinExtras {@code @Local} and cannot resolve it here (they fail with "unable to find matching
- * local" and the whole mixin is dropped). We materialize the same local: the freshly built position
- * is stored into a new slot and reloaded, with a local variable entry so the sugar can find it.
- */
+/** Vanilla {@code LivingEntity.playBlockFallSound} builds the {@code BlockPos} inline on the operand stack, while NeoForge keeps it in a local named {@code standingPos} so mods can redirect the… */
 public final class LivingEntityFallSoundCompat {
 
     private static final String TARGET = "net/minecraft/world/entity/LivingEntity";

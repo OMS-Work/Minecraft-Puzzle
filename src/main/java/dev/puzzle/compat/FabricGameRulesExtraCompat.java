@@ -14,10 +14,7 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 
-/**
- * Remaining Fabric game rule mixin replacements: the boolean rule factory accessor and the integer
- * rule value accessors. Both ship as placeholder bodies/absent members because the mixins never ran.
- */
+/** Remaining Fabric game rule mixin replacements: the boolean rule factory accessor and the integer rule value accessors. Both ship as placeholder bodies/absent members because the mixins never ran. */
 public final class FabricGameRulesExtraCompat {
 
     private static final String BOOLEAN_ACCESSOR = "net.fabricmc.fabric.mixin.gamerule.GameRulesBooleanRuleAccessor";

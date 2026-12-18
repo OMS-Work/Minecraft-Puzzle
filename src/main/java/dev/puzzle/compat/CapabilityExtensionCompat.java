@@ -13,11 +13,7 @@ import org.objectweb.asm.tree.ClassNode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * NeoForge mixins graft extension interfaces onto vanilla classes. We do the same here so mods'
- * {@code getCapability(...)} calls and extension casts resolve against Puzzle's shims instead of
- * throwing NoSuchMethodError / ClassCastException.
- */
+/** NeoForge mixins graft extension interfaces onto vanilla classes. */
 public final class CapabilityExtensionCompat {
 
     private static final String ENTITY_EXT = "net/neoforged/neoforge/common/extensions/IEntityExtension";

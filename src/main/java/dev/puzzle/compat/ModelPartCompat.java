@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Mods add parts to vanilla model classes at runtime (NeoForge patches some of their model
- * builders); a missing part name otherwise aborts rendering. Creating an empty part on demand keeps
- * the game running instead of crashing the overlay.
- */
+/** Mods add parts to vanilla model classes at runtime (NeoForge patches some of their model builders); a missing part name otherwise aborts rendering. */
 public final class ModelPartCompat {
 
     private static final String TARGET = "net.minecraft.client.model.geom.ModelPart";

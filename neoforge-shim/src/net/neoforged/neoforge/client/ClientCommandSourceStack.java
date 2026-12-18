@@ -34,10 +34,7 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * NeoForge's client-side {@link CommandSourceStack}: overrides the server-bound methods so client
- * command feedback and suggestions work without a server.
- */
+/** NeoForge's client-side {@link CommandSourceStack}: overrides the server-bound methods so client command feedback and suggestions work without a server. */
 public class ClientCommandSourceStack extends CommandSourceStack {
     private final CommandSource puzzleSource;
 

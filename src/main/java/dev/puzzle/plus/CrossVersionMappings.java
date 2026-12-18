@@ -35,14 +35,7 @@ import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * Puzzle+ first-launch translation tables.
- *
- * <p>Composes three public mapping sources into one tiny v2 file that tiny-remapper can consume:
- * the source version's intermediary names, the source version's Mojang names, and the target
- * version's Mojang names. Everything is cached next to the launcher's normal mappings, so the
- * expensive download happens once per source version.
- */
+/** Puzzle+ first-launch translation tables. */
 public final class CrossVersionMappings {
 
     private static final String INTERMEDIARY_BASE = "https://maven.fabricmc.net/net/fabricmc/intermediary/";
@@ -177,11 +170,7 @@ public final class CrossVersionMappings {
     }
 
 
-    /**
-     * Builds a table from source-version intermediary member names to target {@code {name, desc}}
-     * pairs. Intermediary member ids are globally unique, so mixin selectors can be resolved even
-     * when the annotation lost its owner information.
-     */
+    /** Builds a table from source-version intermediary member names to target {@code {name, desc}} pairs. */
     static Map<String, String[]> selectors(Path tiny) {
         Map<String, String[]> out = new HashMap<>();
         if (!Files.isRegularFile(tiny)) {
@@ -327,8 +316,7 @@ public final class CrossVersionMappings {
             if (targetClasses.contains(named) || SHIMMED.contains(named)) {
                 resolved = named;
             } else {
-                // Classes are sometimes moved between packages across versions
-                // (ClientboundCustomPayloadPacket moved from protocol.game to protocol.common in 1.20.2).
+                // Classes are sometimes moved between packages across versions (ClientboundCustomPayloadPacket moved from protocol.game to protocol.common in 1.20.2).
                 int slash = named.lastIndexOf('/');
                 List<String> candidates = targetBySimpleName.get(slash < 0 ? named : named.substring(slash + 1));
                 if (candidates != null && candidates.size() == 1) {

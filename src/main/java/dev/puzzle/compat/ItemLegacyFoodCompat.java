@@ -18,11 +18,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Restores {@code Item.method_19263()Z} (the 1.20.1 {@code Item#isEdible} that cross-version mods
- * still call). 1.21.1 removed the method; the equivalent check is "the default stack has the FOOD
- * component".
- */
+/** Restores {@code Item.method_19263()Z} (the 1.20.1 {@code Item#isEdible} that cross-version mods still call). */
 public final class ItemLegacyFoodCompat {
 
     private static final String ITEM = "net/minecraft/world/item/Item";

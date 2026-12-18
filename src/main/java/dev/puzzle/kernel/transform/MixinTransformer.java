@@ -14,27 +14,13 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 
 import java.util.function.Supplier;
 
-/**
- * Delegates to the Mixin {@link IMixinTransformer}. The transformer is installed after the loader
- * is constructed, so it is read through a supplier. A broken foreign mixin must not take the whole
- * game down: on failure the class is loaded untransformed.
- *
- * <p>Mixin's accessor/invoker generation can emit method bodies without recomputing {@code max_stack}
- * (observed as {@code VerifyError: Operand stack overflow} in {@code @Invoker} mixins such as
- * Cobblemon's {@code BooleanRuleInvoker}). We therefore re-serialise every transformed class through
- * ASM with {@link ClassWriter#COMPUTE_MAXS} so stack/heap limits always match the emitted code.</p>
- */
+/** Delegates to the Mixin {@link IMixinTransformer}. The transformer is installed after the loader is constructed, so it is read through a supplier. */
 public final class MixinTransformer implements ClassTransformer {
 
     private final Supplier<IMixinTransformer> transformer;
     private final ClassLoader loader;
 
-    /**
-     * Guards against re-entrant transformation. Mixin prepares its configs lazily on the first
-     * transformed class; that preparation loads mixin support classes through the same loader,
-     * which would call back into this transformer while the processor lock is held. Returning the
-     * original bytes for the nested call keeps preparation consistent instead of aborting it.
-     */
+    /** Guards against re-entrant transformation. */
     private static final ThreadLocal<Boolean> IN_TRANSFORM = ThreadLocal.withInitial(() -> false);
 
     public MixinTransformer(Supplier<IMixinTransformer> transformer) {
@@ -48,11 +34,7 @@ public final class MixinTransformer implements ClassTransformer {
 
     @Override
     public boolean appliesTo(String name) {
-        // Accessor/invoker mixin interfaces are eagerly rewritten by StaticAccessorCompat (via
-        // StaticAccessorBridge reflection), because the Mixin engine's own accessor/invoker
-        // generation fails to resolve the target method under Puzzle's classloader (returns null).
-        // Letting both run produces a double rewrite whose second (Mixin) result is broken, so we
-        // skip them here and leave them to StaticAccessorCompat.
+        // Accessor/invoker mixin interfaces are eagerly rewritten by StaticAccessorCompat (via StaticAccessorBridge reflection), because the Mixin engine's own accessor/invoker generation fails to resolve the…
         return !Boolean.getBoolean("puzzle.mixins.bypass")
                 && transformer.get() != null
                 && !name.startsWith("org.spongepowered.")
@@ -177,8 +159,7 @@ public final class MixinTransformer implements ClassTransformer {
                 return bytes;
             }
             if (out == bytes) {
-                // Nothing was mixed in: rewriting the class would only burn CPU (the world scenario
-                // loads tens of thousands of model classes and this used to add minutes).
+                // Nothing was mixed in: rewriting the class would only burn CPU (the world scenario loads tens of thousands of model classes and this used to add minutes).
                 return out;
             }
             String dump = System.getProperty("puzzle.debug.dump");
@@ -219,11 +200,7 @@ public final class MixinTransformer implements ClassTransformer {
     private static final java.util.concurrent.atomic.LongAdder FAILED = new java.util.concurrent.atomic.LongAdder();
     private static final java.util.concurrent.atomic.LongAdder NANOS = new java.util.concurrent.atomic.LongAdder();
 
-    /**
-     * Mixin can merge methods without StackMapTable frames (observed with interface default-method
-     * handlers in RegistryMixin), which fails verification on Java 21. Recompute frames through the
-     * game loader so the class hierarchy resolves without touching the system class loader.
-     */
+    /** Mixin can merge methods without StackMapTable frames (observed with interface default-method handlers in RegistryMixin), which fails verification on Java 21. */
     private byte[] recomputeFrames(byte[] bytes) {
         try {
             org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();

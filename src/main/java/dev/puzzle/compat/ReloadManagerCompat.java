@@ -36,9 +36,7 @@ public final class ReloadManagerCompat {
             if (!"<init>".equals(method.name)) {
                 continue;
             }
-            // At the end of the constructor: field initialisers (including the listener list) have run by
-            // then, so listeners registered through attach() are not lost when the constructor replaces
-            // the list after super().
+            // At the end of the constructor: field initialisers (including the listener list) have run by then, so listeners registered through attach() are not lost when the constructor replaces the list after…
             var insns = method.instructions;
             var cursor = insns.getFirst();
             while (cursor != null) {

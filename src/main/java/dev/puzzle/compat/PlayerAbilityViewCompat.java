@@ -18,12 +18,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
 import java.util.List;
 
-/**
- * PlayerAbilityLib's {@code PlayerAbilityView.of}: the bundled library's mixin cannot inject into
- * 1.21.1's {@code ServerPlayer} constructor (1.20.1 signature), so {@code ServerPlayer} never
- * implements the view. Make {@code of} fall back to a no-op proxy for such players instead of a
- * {@code ClassCastException} that aborts {@code placeNewPlayer}.
- */
+/** PlayerAbilityLib's {@code PlayerAbilityView.of}: the bundled library's mixin cannot inject into 1.21.1's {@code ServerPlayer} constructor (1.20.1 signature), so {@code ServerPlayer} never implements… */
 public final class PlayerAbilityViewCompat {
 
     private static final String VIEW = "io.github.ladysnake.pal.impl.PlayerAbilityView";

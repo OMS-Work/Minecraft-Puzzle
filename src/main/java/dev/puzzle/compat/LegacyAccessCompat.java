@@ -13,10 +13,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Re-opens members that older Minecraft versions exposed publicly but 1.21 made private. Mods
- * compiled against 1.20.1 still link against them (for example {@code new ResourceLocation(ns, path)}).
- */
+/** Re-opens members that older Minecraft versions exposed publicly but 1.21 made private. Mods compiled against 1.20.1 still link against them (for example {@code new ResourceLocation(ns, path)}). */
 public final class LegacyAccessCompat {
 
     private LegacyAccessCompat() {

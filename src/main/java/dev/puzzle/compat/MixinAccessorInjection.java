@@ -21,19 +21,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Adds Mixin accessor/invoker interfaces to their target class (and forwards the members) while the
- * target is being defined. Mixin normally does this at runtime via bytecode generation; Puzzle does it
- * in the class-loading pipeline so mod code can cast target instances to its accessor interfaces.
- */
+/** Adds Mixin accessor/invoker interfaces to their target class (and forwards the members) while the target is being defined. */
 public final class MixinAccessorInjection {
 
     private MixinAccessorInjection() {
     }
 
     public static boolean appliesTo(String name) {
-        // With the Mixin engine enabled, Mixin applies accessor/invoker mixins itself. Pre-injecting
-        // the same methods here makes Mixin reject the accessor as an unprotected overwrite.
+        // With the Mixin engine enabled, Mixin applies accessor/invoker mixins itself. Pre-injecting the same methods here makes Mixin reject the accessor as an unprotected overwrite.
         return !dev.puzzle.mixin.MixinEngine.engineOn()
                 && !MixinAccessorRegistry.bindingsFor(name.replace('.', '/')).isEmpty();
     }

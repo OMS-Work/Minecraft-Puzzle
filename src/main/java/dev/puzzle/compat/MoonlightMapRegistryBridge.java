@@ -47,7 +47,6 @@ public final class MoonlightMapRegistryBridge {
                 field.setAccessible(true);
                 return field;
             } catch (NoSuchFieldException ignored) {
-                // walk up
             }
         }
         throw new NoSuchFieldException(name);

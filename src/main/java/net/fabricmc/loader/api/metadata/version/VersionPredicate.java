@@ -14,10 +14,7 @@ import java.util.function.Predicate;
 
 import net.fabricmc.loader.api.Version;
 
-/**
- * Minimal Fabric version predicate: supports the common {@code >=}, {@code <=}, {@code >},
- * {@code <}, {@code =}, {@code ~} and {@code ^} operators, plus comma separated conjunctions.
- */
+/** Minimal Fabric version predicate: supports the common {@code >=}, {@code <=}, {@code >}, {@code <}, {@code =}, {@code ~} and {@code ^} operators, plus comma separated conjunctions. */
 public interface VersionPredicate extends Predicate<Version> {
 
     static VersionPredicate parse(String predicate) throws VersionParsingException {

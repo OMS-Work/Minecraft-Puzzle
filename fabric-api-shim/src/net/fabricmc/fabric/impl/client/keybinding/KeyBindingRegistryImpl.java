@@ -12,10 +12,7 @@ import net.minecraft.client.KeyMapping;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Deferred key-binding registry: mods register during client init, before {@code Minecraft} exists,
- * so bindings are collected and merged into the options array later.
- */
+/** Deferred key-binding registry: mods register during client init, before {@code Minecraft} exists, so bindings are collected and merged into the options array later. */
 public final class KeyBindingRegistryImpl {
 
     private static final List<KeyMapping> MODDED_KEY_BINDINGS = new ArrayList<>();

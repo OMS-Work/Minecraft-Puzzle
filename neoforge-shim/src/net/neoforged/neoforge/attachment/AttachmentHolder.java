@@ -9,11 +9,7 @@ package net.neoforged.neoforge.attachment;
 
 import java.util.function.Supplier;
 
-/**
- * NeoForge data-attachment holder interface (legacy alias). Vanilla {@code Entity}/{@code BlockEntity}/
- * {@code Level} gain data attachments through NeoForge's mixins; Puzzle grafts {@link IAttachmentHolder}
- * onto them and backs both interfaces with {@link AttachmentStore}.
- */
+/** NeoForge data-attachment holder interface (legacy alias). */
 public interface AttachmentHolder {
 
     default <T> boolean hasData(Supplier<AttachmentType<T>> type) {

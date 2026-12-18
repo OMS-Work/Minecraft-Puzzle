@@ -12,11 +12,7 @@ import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.Iterator;
 
-/**
- * Keeps {@code Block.BLOCK_STATE_REGISTRY} in sync when blocks are created late (deferred replay,
- * cross-version bridges). A block state that is missing from that {@link net.minecraft.core.IdMapper}
- * cannot be encoded in {@code block_update}, which disconnects the player the moment they place it.
- */
+/** Keeps {@code Block.BLOCK_STATE_REGISTRY} in sync when blocks are created late (deferred replay, cross-version bridges). */
 public final class BlockStateIdsBridge {
 
     private static long lastRun;

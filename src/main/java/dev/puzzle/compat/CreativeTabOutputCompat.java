@@ -17,11 +17,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge makes {@code BuildCreativeModeTabContentsEvent} implement {@code CreativeModeTab.Output}.
- * Vanilla's {@code CreativeModeTab$TabVisibility} is protected, so the shim class cannot reference
- * the interface in Java sources; the interface and its visibility overloads are grafted here.
- */
+/** NeoForge makes {@code BuildCreativeModeTabContentsEvent} implement {@code CreativeModeTab.Output}. */
 public final class CreativeTabOutputCompat {
 
     private static final String TARGET = "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent";

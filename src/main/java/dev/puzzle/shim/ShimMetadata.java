@@ -21,10 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.jar.JarFile;
 
-/**
- * ModMetadata backed by the mod jar's {@code fabric.mod.json}. Only the identity fields and the
- * {@code custom} block are read; everything else keeps the interface's safe defaults.
- */
+/** ModMetadata backed by the mod jar's {@code fabric.mod.json}. Only the identity fields and the {@code custom} block are read; everything else keeps the interface's safe defaults. */
 public final class ShimMetadata implements ModMetadata {
 
     private static final Map<Path, Map<String, CustomValue>> CACHE = new java.util.concurrent.ConcurrentHashMap<>();

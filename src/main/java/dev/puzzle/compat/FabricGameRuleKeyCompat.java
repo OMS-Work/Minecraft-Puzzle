@@ -13,11 +13,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-/**
- * Fabric API's game rule module injects {@code RuleKeyExtensions} into the vanilla rule key through a
- * mixin. Puzzle does not run mod mixins, so mods that call {@code fabric_setCustomCategory} hit a
- * missing interface. Reproduce the mixin: append the interface, its backing field and accessors.
- */
+/** Fabric API's game rule module injects {@code RuleKeyExtensions} into the vanilla rule key through a mixin. */
 public final class FabricGameRuleKeyCompat {
 
     private static final String TARGET = "net.minecraft.world.level.GameRules$Key";

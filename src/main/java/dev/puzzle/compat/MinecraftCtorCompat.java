@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Runs mod client entrypoints (and FMLClientSetupEvent) from inside {@code Minecraft.<init>},
- * right before {@code EntityRenderers.createEntityRenderers()} snapshots the renderer providers.
- * Dispatching later leaves every renderer a mod registered at client setup missing.
- */
+/** Runs mod client entrypoints (and FMLClientSetupEvent) from inside {@code Minecraft.<init>}, right before {@code EntityRenderers.createEntityRenderers()} snapshots the renderer providers. */
 public final class MinecraftCtorCompat {
     private static final String TARGET = "net/minecraft/client/renderer/entity/EntityRenderers";
     private static final String MINECRAFT = "net/minecraft/client/Minecraft";
@@ -56,9 +52,7 @@ public final class MinecraftCtorCompat {
                         && field.getOpcode() == Opcodes.GETSTATIC
                         && "net/minecraft/client/ResourceLoadStateTracker$ReloadReason".equals(field.owner)
                         && "INITIAL".equals(field.name)) {
-                    // Walk back to the start of "this.reloadStateTracker.startReload(...)" and run
-                    // client entrypoints/setup before the initial pack reload; mods register atlas
-                    // sprite sources, resource reload listeners and renderers during setup.
+                    // Walk back to the start of "this.reloadStateTracker.startReload(...)" and run client entrypoints/setup before the initial pack reload; mods register atlas sprite sources, resource reload listeners…
                     AbstractInsnNode start = insn;
                     for (int j = i - 1; j >= 0; j--) {
                         AbstractInsnNode prev = method.instructions.get(j);

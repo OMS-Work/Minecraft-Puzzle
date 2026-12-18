@@ -17,20 +17,7 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge patches {@code EntityType.Builder} with extra members that vanilla 1.21.1 lacks, and
- * renames {@code updateInterval(int)} to {@code setUpdateInterval(int)}. NeoForge mods compiled
- * against the patched class call these during entity registration (e.g. Dynamic Trees), so this
- * patch adds the members back onto the vanilla class.
- *
- * <p>Added members: field {@code trackingRange} (int) + {@code setTrackingRange(int)} /
- * {@code getTrackingRange()}; field {@code shouldReceiveVelocityUpdates} (boolean) +
- * {@code setShouldReceiveVelocityUpdates(boolean)} / {@code shouldReceiveVelocityUpdates()};
- * alias {@code setUpdateInterval(int)} that writes the vanilla {@code updateInterval} field.</p>
- *
- * <p>The velocity flag is stored but not consulted by the vanilla entity tick; wiring it into
- * {@code Entity#tick} is a follow-up semantic concern, not a load blocker.</p>
- */
+/** NeoForge patches {@code EntityType.Builder} with extra members that vanilla 1.21.1 lacks, and renames {@code updateInterval(int)} to {@code setUpdateInterval(int)}. */
 public final class EntityTypeBuilderCompat {
 
     private static final String TARGET = "net.minecraft.world.entity.EntityType$Builder";
@@ -70,11 +57,7 @@ public final class EntityTypeBuilderCompat {
         return writer.toByteArray();
     }
 
-    /**
-     * Fabric API 0.116 builds entity types through {@code alwaysUpdateVelocity(boolean)}, a name
-     * that only exists in some mapping sets. The flag is stored and mirrored onto the vanilla
-     * update interval so the call links.
-     */
+    /** Fabric API 0.116 builds entity types through {@code alwaysUpdateVelocity(boolean)}, a name that only exists in some mapping sets. */
     private static boolean addAlwaysUpdateVelocity(ClassNode node) {
         String desc = "(Z)" + BUILDER_DESC;
         for (MethodNode method : node.methods) {

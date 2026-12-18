@@ -14,11 +14,7 @@ import net.minecraft.world.item.SpawnEggItem;
 
 import java.util.function.Supplier;
 
-/**
- * Spawn egg backed by a deferred entity type. The entity type is usually not registered yet when
- * the item is constructed, so every accessor resolves the supplier first instead of relying on the
- * (then null) type captured by the vanilla constructor.
- */
+/** Spawn egg backed by a deferred entity type. */
 public class DeferredSpawnEggItem extends SpawnEggItem {
 
     private final Supplier<? extends EntityType<? extends Mob>> entityType;

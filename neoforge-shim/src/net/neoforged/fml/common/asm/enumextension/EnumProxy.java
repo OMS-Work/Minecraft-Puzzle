@@ -10,11 +10,7 @@ package net.neoforged.fml.common.asm.enumextension;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Holds the parameters used to create one extended enum constant. NeoForge resolves these through
- * its {@code RuntimeEnumExtender}; Puzzle reads {@code META-INF/enumextensions.json} at bootstrap and
- * calls {@link #setValue(Object)} once the constant has been materialised.
- */
+/** Holds the parameters used to create one extended enum constant. */
 public final class EnumProxy<T extends Enum<T> & IExtensibleEnum> {
     private final Class<T> enumClass;
     private final List<Object> parameters;

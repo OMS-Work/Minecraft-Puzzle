@@ -17,13 +17,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Hooks vanilla 1.21.1's dimension-change methods so Fabric API's
- * {@code ServerEntityWorldChangeEvents} callbacks actually fire: players go through
- * {@code ServerPlayer.changeDimension(DimensionTransition)}, all other entities through
- * {@code Entity.changeDimension(DimensionTransition)}. The shim itself lives in the game class
- * loader, so {@link FabricWorldChangeBridge} forwards via reflection.
- */
+/** Hooks vanilla 1.21.1's dimension-change methods so Fabric API's {@code ServerEntityWorldChangeEvents} callbacks actually fire: players go through {@code… */
 public final class FabricWorldChangeCompat {
 
     private static final String SERVER_PLAYER = "net.minecraft.server.level.ServerPlayer";
@@ -70,8 +64,7 @@ public final class FabricWorldChangeCompat {
                     tail.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BRIDGE, "afterPlayerChange",
                             "(Ljava/lang/Object;)V", false));
                 } else {
-                    // Stack already holds the returned entity; duplicate it so the bridge sees
-                    // (newEntity, originalEntity) without consuming the return value.
+                    // Stack already holds the returned entity; duplicate it so the bridge sees (newEntity, originalEntity) without consuming the return value.
                     tail.add(new org.objectweb.asm.tree.InsnNode(Opcodes.DUP));
                     tail.add(new VarInsnNode(Opcodes.ALOAD, 0));
                     tail.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BRIDGE, "afterEntityChange",

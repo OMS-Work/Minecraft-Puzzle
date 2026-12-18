@@ -14,13 +14,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Shape Shifter Curse's {@code EntityAttributeRegister} only falls back to Fabric's
- * {@code FabricDefaultAttributeRegistry} when the "changed" mod is absent. With Changed loaded it
- * parks attribute builders in a private map that only its mixin ever reads, so every entity of the
- * mod ends up with "has no attributes". Force the Fabric path so the shimmed registry writes
- * straight into {@code DefaultAttributes.SUPPLIERS}.
- */
+/** Shape Shifter Curse's {@code EntityAttributeRegister} only falls back to Fabric's {@code FabricDefaultAttributeRegistry} when the "changed" mod is absent. */
 public final class ShapeShifterCompat {
 
     private static final String TARGET = "net.onixary.shapeShifterCurseFabric.util.EntityAttributeRegister";

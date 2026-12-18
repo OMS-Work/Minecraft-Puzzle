@@ -20,11 +20,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-/**
- * Fabric API merges modded key bindings into {@code Options.keyMappings} with a mixin
- * ({@code GameOptionsMixin}). With mixins off the bindings are registered but never appear in the
- * controls screen, so append them at the end of the {@code Options} constructor instead.
- */
+/** Fabric API merges modded key bindings into {@code Options.keyMappings} with a mixin ({@code GameOptionsMixin}). */
 public final class KeyBindingCompat {
 
     private static final String TARGET = "net/minecraft/client/Options";

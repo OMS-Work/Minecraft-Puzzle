@@ -16,12 +16,7 @@ import dev.puzzle.adapter.UnsupportedPlatformException;
 import java.nio.file.Path;
 import java.util.zip.ZipFile;
 
-/**
- * Recognises legacy Forge mods ({@code META-INF/mods.toml}).
- *
- * <p>Same situation as NeoForge, plus Forge's own patch set and event bus. Kept as a separate
- * adapter because the two ecosystems will need different shims even if they share a lot.</p>
- */
+/** Recognises legacy Forge mods ({@code META-INF/mods.toml}). Same situation as NeoForge, plus Forge's own patch set and event bus. */
 public final class ForgeAdapter implements ModAdapter {
 
     public static final String METADATA = "META-INF/mods.toml";

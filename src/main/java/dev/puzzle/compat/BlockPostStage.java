@@ -9,10 +9,7 @@ package dev.puzzle.compat;
 
 import dev.puzzle.kernel.ClassTransformer;
 
-/**
- * Re-applies vanilla Block/BlockItem patches after the mixin engine has rebuilt those classes
- * from their raw nodes (FramedBlocks and other mods target BlockItem/Block with mixins).
- */
+/** Re-applies vanilla Block/BlockItem patches after the mixin engine has rebuilt those classes from their raw nodes (FramedBlocks and other mods target BlockItem/Block with mixins). */
 public final class BlockPostStage implements ClassTransformer {
 
     private static final String BLOCK = "net/minecraft/world/level/block/Block";

@@ -21,11 +21,7 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.List;
 
-/**
- * Deobfuscates the vanilla jar to Mojang names once, then caches it.
- * tiny-remapper is used instead of a naive ASM pass because it resolves the class hierarchy,
- * which matters for inherited/overridden members.
- */
+/** Deobfuscates the vanilla jar to Mojang names once, then caches it. tiny-remapper is used instead of a naive ASM pass because it resolves the class hierarchy, which matters for inherited/overridden… */
 public final class GameRemapper {
 
     public static final String REMAPPER_VERSION = "puzzle-remap-1";
@@ -75,8 +71,7 @@ public final class GameRemapper {
                 output.addNonClassFiles(install.clientJar());
                 remapper.apply(output);
             }
-            // The vanilla jar is signed; rewritten classes can never match its digests, so the
-            // signatures (and the per-entry digest attributes in the manifest) must go.
+            // The vanilla jar is signed; rewritten classes can never match its digests, so the signatures (and the per-entry digest attributes in the manifest) must go.
             dev.puzzle.launch.JarSanitizer.stripSignatures(tmp, unsigned);
             Files.move(unsigned, target, StandardCopyOption.REPLACE_EXISTING);
             Files.deleteIfExists(tmp);

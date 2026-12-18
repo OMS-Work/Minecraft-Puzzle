@@ -100,11 +100,7 @@ public final class AutoConnectSupport {
     }
 
 
-    /**
-     * Mixin-free reference screenshot: waits for the title screen (no Mojang/onboarding overlay),
-     * swaps in the deterministic ReferenceScreen, then captures the game window to {@code path}.
-     * Used by {@code tools/reference_check.py -Dpuzzle.referenceScreenshot=...}.
-     */
+    /** Mixin-free reference screenshot: waits for the title screen (no Mojang/onboarding overlay), swaps in the deterministic ReferenceScreen, then captures the game window to {@code path}. */
     public static void startReference(ClassLoader loader, String path, int ticks) {
         Thread thread = new Thread(() -> {
             try {

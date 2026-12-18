@@ -12,12 +12,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Mods compiled against NeoForge call {@code RegisterMenuScreensEvent.register(MenuType,
- * MenuScreens.ScreenConstructor)}. That nested interface is package-private in the Mojang jar, so
- * the shim declares the overload with an {@code Object} parameter and this patch rewrites its
- * descriptor to the exact NeoForge descriptor.
- */
+/** Mods compiled against NeoForge call {@code RegisterMenuScreensEvent.register(MenuType, MenuScreens.ScreenConstructor)}. */
 public final class MenuScreensEventCompat {
     private static final String TARGET = "net.neoforged.neoforge.client.event.RegisterMenuScreensEvent";
     private static final String OLD_DESC = "(Lnet/minecraft/world/inventory/MenuType;Ljava/lang/Object;)V";

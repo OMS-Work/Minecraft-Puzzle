@@ -9,10 +9,7 @@ package net.fabricmc.loader.launch.common;
 
 import net.fabricmc.loader.api.MappingResolver;
 
-/**
- * Pre-1.21 Fabric Loader exposed its launcher through this package. Older mods still link against
- * it, so forward to the current implementation.
- */
+/** Pre-1.21 Fabric Loader exposed its launcher through this package. Older mods still link against it, so forward to the current implementation. */
 public final class FabricLauncherBase {
 
     private FabricLauncherBase() {

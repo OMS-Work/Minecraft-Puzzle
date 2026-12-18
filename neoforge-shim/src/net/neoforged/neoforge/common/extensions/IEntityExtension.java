@@ -12,10 +12,7 @@ import net.neoforged.neoforge.capabilities.EntityCapability;
 
 import javax.annotation.Nullable;
 
-/**
- * NeoForge counterpart: entity capability queries. Grafted onto vanilla Entity by
- * {@code CapabilityExtensionCompat}; default methods resolve against the registered providers.
- */
+/** NeoForge counterpart: entity capability queries. Grafted onto vanilla Entity by {@code CapabilityExtensionCompat}; default methods resolve against the registered providers. */
 public interface IEntityExtension {
 
     default Entity getSelf() {

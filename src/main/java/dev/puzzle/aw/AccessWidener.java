@@ -23,10 +23,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Fabric Access Widener support: mods declare which MC classes/members must be widened;
- * the rules are applied while the game classes are defined.
- */
+/** Fabric Access Widener support: mods declare which MC classes/members must be widened; the rules are applied while the game classes are defined. */
 public final class AccessWidener {
 
     private static final List<String> RAW = new CopyOnWriteArrayList<>();
@@ -38,12 +35,7 @@ public final class AccessWidener {
     private AccessWidener() {
     }
 
-    /**
-     * Reads access wideners / access transformers before any game class is loaded. Nested jars
-     * ({@code META-INF/jars/} for Fabric, {@code META-INF/jarjar/} for NeoForge) are scanned too:
-     * NeoForge jarjar libraries such as Veil ship their own access transformers, and their widened
-     * members (e.g. {@code RegistryDataLoader$Loader}) are required as soon as the nested mod loads.
-     */
+    /** Reads access wideners / access transformers before any game class is loaded. */
     public static void scan(java.nio.file.Path modsDir) {
         if (modsDir == null || !java.nio.file.Files.isDirectory(modsDir)) {
             return;
@@ -53,7 +45,6 @@ public final class AccessWidener {
                 scanJar(jar, 0);
             }
         } catch (Throwable ignored) {
-            // best effort
         }
     }
 
@@ -102,7 +93,6 @@ public final class AccessWidener {
                     }
                     scanJar(tmp, depth + 1);
                 } catch (Throwable ignored) {
-                    // best effort
                 } finally {
                     if (tmp != null) {
                         try {
@@ -113,15 +103,10 @@ public final class AccessWidener {
                 }
             }
         } catch (Throwable ignored) {
-            // best effort
         }
     }
 
-    /**
-     * NeoForge mods keep their access wideners in {@code META-INF/*.accesswidener} or root
-     * {@code *.accesswidener} and access transformers in {@code META-INF/accesstransformer.cfg};
-     * read them so their widened members behave like Fabric mods.
-     */
+    /** NeoForge mods keep their access wideners in {@code META-INF/*.accesswidener} or root {@code *.accesswidener} and access transformers in {@code META-INF/accesstransformer.cfg}; read them so their… */
     private static void scanNeoForge(java.util.zip.ZipFile zip, String label) {
         try {
             var entries = zip.entries();
@@ -132,8 +117,7 @@ public final class AccessWidener {
                     continue;
                 }
                 if (name.endsWith(".accesswidener")) {
-                    // Fabric-style metadata sometimes points at a root-level widener; widening it
-                    // is harmless and matches what Fabric Loader would apply.
+                    // Fabric-style metadata sometimes points at a root-level widener; widening it is harmless and matches what Fabric Loader would apply.
                     try (var stream = zip.getInputStream(entry)) {
                         register(new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
                     }
@@ -153,7 +137,6 @@ public final class AccessWidener {
                 }
             }
         } catch (Throwable ignored) {
-            // best effort
         }
     }
 
@@ -161,8 +144,7 @@ public final class AccessWidener {
         if (text == null || text.isBlank()) {
             return;
         }
-        // A Fabric mod's AW is discovered twice: once from fabric.mod.json and once by the
-        // generic *.accesswidener scan. Keep the rules but avoid duplicate parsing / log lines.
+        // A Fabric mod's AW is discovered twice: once from fabric.mod.json and once by the generic *.accesswidener scan. Keep the rules but avoid duplicate parsing / log lines.
         if (!REGISTERED.add(text)) {
             return;
         }
@@ -253,8 +235,7 @@ public final class AccessWidener {
                 if ("accessible".equals(action)) {
                     rules.accessibleMethods.add(name + descriptor);
                 } else if ("extendable".equals(action)) {
-                    // extendable implies accessible; otherwise a subclass in a mod still hits
-                    // IllegalAccessError when overriding a protected/private method.
+                    // extendable implies accessible; otherwise a subclass in a mod still hits IllegalAccessError when overriding a protected/private method.
                     rules.accessibleMethods.add(name + descriptor);
                     rules.extendableMethods.add(name + descriptor);
                 }
@@ -279,11 +260,7 @@ public final class AccessWidener {
         }
     }
 
-    /**
-     * Parses the bundled NeoForge access transformer (mojmap names, already in Puzzle's
-     * namespace so no mapping is needed). AT modifiers are public/protected/private/default
-     * with an optional {@code -f} suffix that also removes final.
-     */
+    /** Parses the bundled NeoForge access transformer (mojmap names, already in Puzzle's namespace so no mapping is needed). */
     private static void parseAt(String text) {
         for (String rawLine : text.split("\\R")) {
             String line = rawLine.trim();

@@ -16,10 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 
-/**
- * Entity teleport event family (NeoForge 1.21.1 shape). The target position is stored as three
- * doubles like upstream; entity teleports also accept a {@link Vec3}.
- */
+/** Entity teleport event family (NeoForge 1.21.1 shape). The target position is stored as three doubles like upstream; entity teleports also accept a {@link Vec3}. */
 public class EntityTeleportEvent extends Event implements ICancellableEvent {
 
     private final Entity entity;

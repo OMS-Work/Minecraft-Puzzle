@@ -11,13 +11,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 
-/**
- * Called by Puzzle's internal mixin; fans out to the Fabric lifecycle events.
- *
- * <p>When a real Fabric API is on the classpath its {@code fabric-lifecycle-events-v1} mixins fire
- * the very same event objects, so the shim only dispatches when that module is absent — otherwise
- * every listener (and every NeoForge bridge) runs twice per lifecycle step or per tick.
- */
+/** Called by Puzzle's internal mixin; fans out to the Fabric lifecycle events. */
 public final class FabricLifecycleHooks {
 
     private static volatile MinecraftServer startedServer;

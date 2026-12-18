@@ -15,10 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
-/**
- * Fabric API entity attribute registration. Vanilla's {@code DefaultAttributes.SUPPLIERS} table is
- * made mutable by {@code DefaultAttributesCompat}, so entries are written there directly.
- */
+/** Fabric API entity attribute registration. Vanilla's {@code DefaultAttributes.SUPPLIERS} table is made mutable by {@code DefaultAttributesCompat}, so entries are written there directly. */
 public final class FabricDefaultAttributeRegistry {
 
     private FabricDefaultAttributeRegistry() {

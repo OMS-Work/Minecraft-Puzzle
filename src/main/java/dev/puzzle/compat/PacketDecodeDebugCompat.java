@@ -17,11 +17,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Debug aid: wraps {@code PacketDecoder#decode} in a catch-all that prints the failure cause before
- * rethrowing. Enabled with {@code -Dpuzzle.debug.packet=true}; used to diagnose "Failed to decode
- * packet" disconnects which vanilla only reports as a netty wrapper.
- */
+/** Debug aid: wraps {@code PacketDecoder#decode} in a catch-all that prints the failure cause before rethrowing. */
 public final class PacketDecodeDebugCompat {
     public static boolean appliesTo(String name) {
         boolean hit = Boolean.getBoolean("puzzle.debug.packet")

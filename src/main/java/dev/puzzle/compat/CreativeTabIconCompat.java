@@ -17,13 +17,7 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TryCatchBlockNode;
 
-/**
- * Keeps a creative tab whose icon entry was never registered from crashing the creative screen.
- *
- * <p>Registrate registers some items lazily; a tab built from {@code ItemProviderEntry} whose entry
- * stayed null throws inside {@code getIconItem} while the tab button renders. Vanilla has no
- * fallback, so the whole screen dies on open. Returning an empty stack just hides the icon.</p>
- */
+/** Keeps a creative tab whose icon entry was never registered from crashing the creative screen. */
 public final class CreativeTabIconCompat {
 
     private static final String TAB = "net/minecraft/world/item/CreativeModeTab";

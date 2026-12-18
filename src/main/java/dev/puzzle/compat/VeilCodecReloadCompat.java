@@ -18,12 +18,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Veil's {@code CodecReloadListener} passes a null registry provider in its 2-arg constructor,
- * which makes registry-aware codecs (post-pipeline stages, shader buffers) fail with
- * "Unknown registry key". Patch the constructor to keep an explicit provider if given, otherwise
- * fall back to the built-in registry access.
- */
+/** Veil's {@code CodecReloadListener} passes a null registry provider in its 2-arg constructor, which makes registry-aware codecs (post-pipeline stages, shader buffers) fail with "Unknown registry key". */
 public final class VeilCodecReloadCompat {
 
     private static final String TARGET = "foundry.veil.api.CodecReloadListener";

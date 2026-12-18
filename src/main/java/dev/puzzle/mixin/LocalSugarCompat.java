@@ -18,13 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * MixinExtras {@code @Local(name = ...)} expects local variable names from the development
- * mappings, but release jars do not agree on them: the vanilla jar only carries synthetic names
- * such as {@code $$0}, and a mod jar built without parameter metadata names lambda parameters
- * {@code arg0}, {@code arg1}, ... while the build the mixin was written against used real names.
- * Drop the name filter so the sugar resolves by the handler parameter type (and ordinal) instead.
- */
+/** MixinExtras {@code @Local(name = ...)} expects local variable names from the development mappings, but release jars do not agree on them: the vanilla jar only carries synthetic names such as {@code… */
 final class LocalSugarCompat {
 
     private static final String LOCAL_DESC = "Lcom/llamalad7/mixinextras/sugar/Local;";

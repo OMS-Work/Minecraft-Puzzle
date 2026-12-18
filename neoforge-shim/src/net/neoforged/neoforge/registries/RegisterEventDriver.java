@@ -21,13 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Fires {@link RegisterEvent} once per built-in registry on every mod's event bus.
- *
- * <p>NeoForge does this from its registry manager during {@code BuiltInRegistries.bootStrap()}.
- * Puzzle never fired it, so every mod that registers through Registrate (the whole Create
- * ecosystem) ended up with null entries in the creative menu.</p>
- */
+/** Fires {@link RegisterEvent} once per built-in registry on every mod's event bus. NeoForge does this from its registry manager during {@code BuiltInRegistries.bootStrap()}. */
 public final class RegisterEventDriver {
 
     private static final Set<net.minecraft.resources.ResourceLocation> FIRED = new LinkedHashSet<>();
@@ -37,11 +31,7 @@ public final class RegisterEventDriver {
     private RegisterEventDriver() {
     }
 
-    /**
-     * Defers a registration that arrived on the wrong registry's event until that registry's own
-     * event has fired, so cross-registry dependencies (a BlockItem resolving its Block, for example)
-     * always see the earlier registry populated.
-     */
+    /** Defers a registration that arrived on the wrong registry's event until that registry's own event has fired, so cross-registry dependencies (a BlockItem resolving its Block, for example) always see… */
     public static void defer(net.minecraft.resources.ResourceLocation registryId, Runnable task) {
         if (registryId == null) {
             return;
@@ -69,12 +59,7 @@ public final class RegisterEventDriver {
     }
 
 
-    /**
-     * NeoForge's GameData registration order: data components/attributes/armor materials first
-     * (block and item creators resolve those holders while being built), then block, then item,
-     * then everything else. Wrong order makes registrate rows throw while materialising a value,
-     * which silently drops every later entry of that row.
-     */
+    /** NeoForge's GameData registration order: data components/attributes/armor materials first (block and item creators resolve those holders while being built), then block, then item, then everything else. */
     private static int rank(ResourceKey<Registry<?>> key) {
         String path = key.location().getPath();
         switch (path) {
@@ -142,9 +127,7 @@ public final class RegisterEventDriver {
         for (net.minecraft.resources.ResourceLocation remaining : new ArrayList<>(QUEUED.keySet())) {
             drain(remaining);
         }
-        // NeoForge fires BlockEntityTypeAddBlocksEvent after block entity types are registered,
-        // letting mods append valid blocks to a shared type. Registrate's BlockEntityBuilder relies
-        // on this when a type is registered before all of its blocks (the "can't place block" crash).
+        // NeoForge fires BlockEntityTypeAddBlocksEvent after block entity types are registered, letting mods append valid blocks to a shared type.
         for (ModContainer container : ModList.get().getMods()) {
             IEventBus bus = container.getEventBus();
             if (bus == null) {

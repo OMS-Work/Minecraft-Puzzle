@@ -20,13 +20,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Applies NeoForge's patch to {@code BiomeSpecialEffects$GrassColorModifier}: turns the vanilla
- * abstract {@code modifyColor} into a concrete delegate-backed method, adds the
- * {@code ColorModifier} constructor used by extensible-enum entries (e.g. HBMSNTM's crater color
- * modifiers), and marks the enum as {@code IExtensibleEnum}. The nested {@code ColorModifier}
- * interface itself is synthesised by {@link GeneratedClasses}.
- */
+/** Applies NeoForge's patch to {@code BiomeSpecialEffects$GrassColorModifier}: turns the vanilla abstract {@code modifyColor} into a concrete delegate-backed method, adds the {@code ColorModifier}… */
 public final class GrassColorModifierCompat {
     private static final String TARGET = "net/minecraft/world/level/biome/BiomeSpecialEffects$GrassColorModifier";
     private static final String COLOR_MODIFIER =
@@ -46,9 +40,7 @@ public final class GrassColorModifierCompat {
         new ClassReader(bytes).accept(node, 0);
         boolean changed = false;
 
-        // Vanilla marks the enum abstract because modifyColor was abstract; once it delegates
-        // (NeoForge patch), the enum itself must be concrete so extended constants can be
-        // instantiated via the new constructor.
+        // Vanilla marks the enum abstract because modifyColor was abstract; once it delegates (NeoForge patch), the enum itself must be concrete so extended constants can be instantiated via the new…
         if ((node.access & Opcodes.ACC_ABSTRACT) != 0) {
             node.access &= ~Opcodes.ACC_ABSTRACT;
             changed = true;
@@ -120,8 +112,7 @@ public final class GrassColorModifierCompat {
             changed = true;
         }
 
-        // Vanilla declares modifyColor abstract; NeoForge replaces it with a delegate call so
-        // extended constants (which have no anonymous subclass body) work.
+        // Vanilla declares modifyColor abstract; NeoForge replaces it with a delegate call so extended constants (which have no anonymous subclass body) work.
         for (MethodNode m : node.methods) {
             if (!"modifyColor".equals(m.name) || !"(DDI)I".equals(m.desc)) {
                 continue;

@@ -7,10 +7,7 @@
  */
 package dev.puzzle.boot;
 
-/**
- * Mod initialisation is deferred into vanilla's registry bootstrap window: registries are populated
- * but not frozen yet, which is exactly where Fabric/NeoForge expect registry calls to happen.
- */
+/** Mod initialisation is deferred into vanilla's registry bootstrap window: registries are populated but not frozen yet, which is exactly where Fabric/NeoForge expect registry calls to happen. */
 public final class ModBootstrap {
 
     private static Runnable task;
@@ -26,8 +23,7 @@ public final class ModBootstrap {
         task = runnable;
     }
 
-    /** NeoForge enum extensions must be materialised before vanilla's registry bootstrap touches
-     *  any codec that captured {@code MobCategory.CODEC} / {@code Rarity.*} during its own static init. */
+    /** NeoForge enum extensions must be materialised before vanilla's registry bootstrap touches any codec that captured {@code MobCategory.CODEC} / {@code Rarity.*} during its own static init. */
     public static void scheduleEnumExtensions(Runnable runnable) {
         enumTask = runnable;
     }

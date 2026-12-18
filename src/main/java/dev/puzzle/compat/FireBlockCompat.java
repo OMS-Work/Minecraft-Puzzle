@@ -17,11 +17,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Fabric's content-registry module adds {@code FireBlockHooks} to FireBlock through a mixin that
- * does not always apply in a mixed-loader setup. The interface and its single method are added
- * directly, delegating to the vanilla odds accessors.
- */
+/** Fabric's content-registry module adds {@code FireBlockHooks} to FireBlock through a mixin that does not always apply in a mixed-loader setup. */
 public final class FireBlockCompat {
 
     private static final String HOOKS = "net/fabricmc/fabric/impl/content/registry/FireBlockHooks";

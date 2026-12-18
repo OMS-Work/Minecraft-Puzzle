@@ -22,11 +22,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Post-Mixin repair for BlockEntityType: Fabric's BlockEntityTypeMixin injects addSupportedBlock()
- * but its constructor injection can be dropped while the class is rebuilt, leaving validBlocks
- * immutable (ImmutableCollection.add -> UnsupportedOperationException). Runs after Mixin.
- */
+/** Post-Mixin repair for BlockEntityType: Fabric's BlockEntityTypeMixin injects addSupportedBlock() but its constructor injection can be dropped while the class is rebuilt, leaving validBlocks… */
 public final class BlockEntityTypePostStage implements ClassTransformer {
 
     private static final String TARGET = "net/minecraft/world/level/block/entity/BlockEntityType";

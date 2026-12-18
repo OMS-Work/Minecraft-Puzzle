@@ -21,12 +21,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * Blockbench / newer datapack model exports use Euler-angle rotation objects
- * ({@code {"x":90,"y":0,"z":0}}) while 1.21.1's {@code BlockElement.Deserializer} only accepts the
- * legacy single-axis form ({@code {"angle":90,"axis":"x"}}). Normalize single-axis modern
- * rotations in place before vanilla parses them.
- */
+/** Blockbench / newer datapack model exports use Euler-angle rotation objects ({@code {"x":90,"y":0,"z":0}}) while 1.21.1's {@code BlockElement.Deserializer} only accepts the legacy single-axis form… */
 public final class ModelRotationCompat {
 
     private static final String TARGET = "net.minecraft.client.renderer.block.model.BlockElement$Deserializer";
@@ -105,8 +100,7 @@ public final class ModelRotationCompat {
                 changed = true;
             } else if ("getAngle".equals(method.name)
                     && "(Lcom/google/gson/JsonObject;)F".equals(method.desc)) {
-                // Newer model formats allow arbitrary single-axis angles (e.g. 90 degrees); vanilla
-                // 1.21.1 restricts them to +/-22.5/45. Read the angle without that whitelist.
+                // Newer model formats allow arbitrary single-axis angles (e.g. 90 degrees); vanilla 1.21.1 restricts them to +/-22.5/45. Read the angle without that whitelist.
                 method.instructions.clear();
                 method.tryCatchBlocks.clear();
                 method.localVariables = null;

@@ -19,12 +19,7 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Some mods register entity types without a matching renderer (usually because their
- * EntityRenderersEvent subscriber failed). Vanilla then dereferences a null renderer in
- * {@code EntityRenderDispatcher.shouldRender} and the client dies while rendering the level.
- * Treating a missing renderer as "not visible" keeps the game playable.
- */
+/** Some mods register entity types without a matching renderer (usually because their EntityRenderersEvent subscriber failed). */
 public final class EntityRendererGuardCompat  {
     public static final EntityRendererGuardCompat INSTANCE = new EntityRendererGuardCompat();
 

@@ -16,13 +16,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
-/**
- * NeoForge's {@code BuildCreativeModeTabContentsEvent} exposes overloads that take
- * {@code CreativeModeTab.TabVisibility}. That nested type is {@code protected} in vanilla, so those
- * methods cannot be written in Java here; they are injected with a visitor instead. Each one drops
- * its visibility argument and delegates to a public helper on the shim class. Re-serialising a
- * ClassNode breaks the shim's class name under the game loader, so this stays visitor based.
- */
+/** NeoForge's {@code BuildCreativeModeTabContentsEvent} exposes overloads that take {@code CreativeModeTab.TabVisibility}. */
 public final class TabContentsAcceptCompat {
 
     private static final String TARGET = "net/neoforged/neoforge/event/BuildCreativeModeTabContentsEvent";

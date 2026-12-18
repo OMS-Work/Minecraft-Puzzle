@@ -16,16 +16,7 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
-/**
- * Makes {@code ResourceConditions.register} idempotent.
- *
- * <p>Fabric's API throws when a condition id is registered twice. With Mixin enabled, Fabric's own
- * resource-conditions module and mods that bundle a bridge (Moonlight) both end up registering
- * {@code fabric:mod_loaded}; Fabric Loader happens to initialise the module first, Puzzle does not
- * guarantee that ordering for every jar. Re-registering the same id is harmless — the later codec
- * replaces the earlier one — so turn the duplicate error into a no-op instead of failing the whole
- * mod initialisation.</p>
- */
+/** Makes {@code ResourceConditions.register} idempotent. Fabric's API throws when a condition id is registered twice. */
 public final class ResourceConditionsCompat {
     private static final String TARGET =
             "net/fabricmc/fabric/api/resource/conditions/v1/ResourceConditions";
@@ -59,8 +50,7 @@ public final class ResourceConditionsCompat {
                 if (newException == null) {
                     continue;
                 }
-                // Drop the construction plus ATHROW, then return normally: the duplicate id keeps
-                // whichever codec was registered last, which is what the second caller expects.
+                // Drop the construction plus ATHROW, then return normally: the duplicate id keeps whichever codec was registered last, which is what the second caller expects.
                 AbstractInsnNode cursor = newException;
                 while (cursor != null) {
                     AbstractInsnNode next = cursor.getNext();

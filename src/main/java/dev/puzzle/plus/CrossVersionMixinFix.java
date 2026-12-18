@@ -33,14 +33,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-/**
- * Fixes mixin annotation targets whose method descriptor changed between the source and target
- * Minecraft versions (for example {@code applyEffectTick(...)V} becoming {@code ...Z}).
- *
- * <p>tiny-remapper rewrites the member name but keeps the descriptor, so an {@code @Inject} would
- * point at a method that no longer exists. The cross-version table knows the target descriptor for
- * name-only matches; this pass applies it directly to the annotations of translated jars.</p>
- */
+/** Fixes mixin annotation targets whose method descriptor changed between the source and target Minecraft versions (for example {@code applyEffectTick(...)V} becoming {@code ...Z}). tiny-remapper… */
 final class CrossVersionMixinFix {
 
     private static final Set<String> METHOD_ANNOTATIONS = Set.of(
@@ -225,11 +218,7 @@ final class CrossVersionMixinFix {
         }
     }
 
-    /**
-     * Rewrites a mixin selector. Handles both {@code name(desc)} and {@code Lowner;name(desc)},
-     * first by resolving remaining intermediary ids through the cross-version table, then by
-     * correcting the descriptor to the one the target class actually declares.
-     */
+    /** Rewrites a mixin selector. */
     private static String fixSelector(String text, Set<String> signatures, Map<String, String[]> selectors) {
         int paren = text.indexOf('(');
         if (paren <= 0) {
@@ -270,11 +259,7 @@ final class CrossVersionMixinFix {
     private static final String CALLBACK_INFO_RETURNABLE =
             "Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;";
 
-    /**
-     * When a target method gained a return value between versions, Mixin requires the handler to
-     * take {@code CallbackInfoReturnable} instead of {@code CallbackInfo}. Rewrites the last
-     * parameter accordingly.
-     */
+    /** When a target method gained a return value between versions, Mixin requires the handler to take {@code CallbackInfoReturnable} instead of {@code CallbackInfo}. Rewrites the last parameter accordingly. */
     private static boolean fixHandlerDescriptors(ClassNode node, Set<String> targets,
                                                  Map<String, Set<String>> cache, Path gameJar) {
         boolean changed = false;
@@ -364,10 +349,7 @@ final class CrossVersionMixinFix {
         return -1;
     }
 
-    /**
-     * Installs a tiny wrapper with the 1.21.1 parameter list that forwards to the original body,
-     * renamed so its (still valid) local variable layout stays untouched.
-     */
+    /** Installs a tiny wrapper with the 1.21.1 parameter list that forwards to the original body, renamed so its (still valid) local variable layout stays untouched. */
     private static void wrapHandler(ClassNode node, MethodNode method, Type[] expected, int extra) {
         String originalDesc = method.desc;
         String originalName = method.name;
@@ -492,10 +474,7 @@ final class CrossVersionMixinFix {
         return out;
     }
 
-    /**
-     * Shifts every local variable with index >= 1 by {@code extra} so the handler body keeps
-     * referring to its own parameters after extra leading parameters were added to the descriptor.
-     */
+    /** Shifts every local variable with index >= 1 by {@code extra} so the handler body keeps referring to its own parameters after extra leading parameters were added to the descriptor. */
     private static void shiftLocals(MethodNode method, int extra) {
         for (org.objectweb.asm.tree.AbstractInsnNode insn = method.instructions.getFirst();
              insn != null; insn = insn.getNext()) {

@@ -7,11 +7,7 @@
  */
 package dev.puzzle.compat;
 
-/**
- * Hook point expected by mods that mixin into {@code net.minecraft.server.Main.main} looking for a
- * Fabric-launcher style {@code startServer(File, Object)} call. Puzzle launches the server directly,
- * so a compatibility pass makes the call site exist.
- */
+/** Hook point expected by mods that mixin into {@code net.minecraft.server.Main.main} looking for a Fabric-launcher style {@code startServer(File, Object)} call. */
 public final class ServerMainBridge {
 
     private ServerMainBridge() {

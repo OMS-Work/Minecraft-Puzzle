@@ -15,10 +15,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * c2me targets an older ChunkMap where the unload queue was a {@code Queue}; 1.21.1 uses a
- * {@code LongSet}. The handler only calls {@code size()}, so retargeting the descriptor is enough.
- */
+/** c2me targets an older ChunkMap where the unload queue was a {@code Queue}; 1.21.1 uses a {@code LongSet}. The handler only calls {@code size()}, so retargeting the descriptor is enough. */
 public final class C2meCompat {
 
     private C2meCompat() {

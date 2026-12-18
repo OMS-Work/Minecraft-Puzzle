@@ -12,12 +12,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * The NeoForge particle event takes {@code ParticleEngine.SpriteParticleRegistration}, a nested type
- * that is package-private in the Mojang jar, so the shim source cannot name it directly. The method
- * is compiled with an {@code Object} parameter and its descriptor is rewritten here to the exact
- * NeoForge descriptor mods call.
- */
+/** The NeoForge particle event takes {@code ParticleEngine.SpriteParticleRegistration}, a nested type that is package-private in the Mojang jar, so the shim source cannot name it directly. */
 public final class ParticleEventSignatureCompat {
     private static final String TARGET = "net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent";
     private static final String OLD_DESC =

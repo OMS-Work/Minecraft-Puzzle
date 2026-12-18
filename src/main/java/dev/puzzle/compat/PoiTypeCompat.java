@@ -19,12 +19,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/**
- * Vanilla's {@code PoiType} record wraps its state set in {@code Set.copyOf}, which is immutable.
- * NeoForge replaces that set with a mutable one so {@code ExtendPoiTypesEvent} can append extra
- * block states. We swap {@code Set.copyOf} for a mutable copy; the POI extender then mutates the
- * existing set in place without touching final record fields.
- */
+/** Vanilla's {@code PoiType} record wraps its state set in {@code Set.copyOf}, which is immutable. */
 public final class PoiTypeCompat {
 
     private static final String TARGET = "net.minecraft.world.entity.ai.village.poi.PoiType";

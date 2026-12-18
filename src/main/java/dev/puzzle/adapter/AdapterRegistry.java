@@ -24,11 +24,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.zip.ZipFile;
 
-/**
- * Tries every adapter for every jar, then recurses into Fabric's nested jars
- * ({@code META-INF/jars/*.jar}, "jar-in-jar"). Preparation runs in parallel; results keep the
- * on-disk order so logs stay stable.
- */
+/** Tries every adapter for every jar, then recurses into Fabric's nested jars ({@code META-INF/jars/*.jar}, "jar-in-jar"). */
 public final class AdapterRegistry {
 
     private static final int MAX_NESTING = 2;
@@ -106,13 +102,7 @@ public final class AdapterRegistry {
         return List.of();
     }
 
-    /**
-     * Nested jars are real mods and must be discovered recursively: Fabric jar-in-jar bundles
-     * ({@code META-INF/jars/}) and NeoForge jarjar bundles ({@code META-INF/jarjar/}). NeoForge
-     * jarjar entries are mostly plain libraries (Kotlin stdlib, sqlite, ...), so only those that
-     * carry mod metadata are treated as nested mods; otherwise the notes would be flooded with
-     * "not a Puzzle-compatible mod" for every bundled library.
-     */
+    /** Nested jars are real mods and must be discovered recursively: Fabric jar-in-jar bundles ({@code META-INF/jars/}) and NeoForge jarjar bundles ({@code META-INF/jarjar/}). */
     private List<ModDescriptor> readNested(Path jar, AdapterContext context, List<String> notes, int depth) {
         List<ModDescriptor> nested = new ArrayList<>();
         Path dir = context.cacheDir().resolve("nested").resolve(shortHash(jar));

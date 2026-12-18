@@ -19,11 +19,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Vanilla 1.21.1 never fires NeoForge's interaction events; modded items therefore appear inert
- * (right click does nothing). Fire RightClickItem / RightClickBlock before the vanilla body and
- * honour {@code setCanceled}.
- */
+/** Vanilla 1.21.1 never fires NeoForge's interaction events; modded items therefore appear inert (right click does nothing). */
 public final class PlayerInteractEventCompat {
 
     private static final String TARGET = "net.minecraft.world.item.ItemStack";

@@ -18,11 +18,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge adds a {@code (Supplier<? extends Block>, Supplier<? extends Block>, Properties)}
- * constructor so potted plants can be registered without resolving their content eagerly. Mods
- * compiled against NeoForge call that overload; recreate it on top of the vanilla constructor.
- */
+/** NeoForge adds a {@code (Supplier<? extends Block>, Supplier<? extends Block>, Properties)} constructor so potted plants can be registered without resolving their content eagerly. */
 public final class FlowerPotCompat {
 
     private static final String TARGET = "net.minecraft.world.level.block.FlowerPotBlock";

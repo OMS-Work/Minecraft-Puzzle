@@ -16,13 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Veil 4.0.0's skinned meshes use {@code uniform uint BoneCount * gl_InstanceID}. GLSL 150/330
- * rejects uint*int (newer NeoForge drivers accept the implicit conversion), so older OpenGL 4.x
- * drivers fail to compile {@code veil:necromancer/skinned_mesh}. Intercept
- * {@code GlStateManager.glShaderSource} and cast {@code gl_InstanceID} to uint only when the
- * source declares the matching uniform as uint.
- */
+/** Veil 4.0.0's skinned meshes use {@code uniform uint BoneCount * gl_InstanceID}. */
 public final class GlShaderSourceCompat {
 
     private static final String OWNER = "com/mojang/blaze3d/platform/GlStateManager";

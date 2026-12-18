@@ -23,11 +23,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * Collects Mixin accessor/invoker interfaces ({@code @Mixin(X) interface A { @Accessor ... }}) from
- * every mod jar so {@link MixinAccessorInjection} can add those interfaces to the target class when
- * it loads. Upstream Mixin does this at runtime; Puzzle performs it eagerly during class loading.
- */
+/** Collects Mixin accessor/invoker interfaces ({@code @Mixin(X) interface A { @Accessor ... }}) from every mod jar so {@link MixinAccessorInjection} can add those interfaces to the target class when it… */
 public final class MixinAccessorRegistry {
 
     /** One accessor/invoker member declared by a mixin accessor interface. */
@@ -166,10 +162,7 @@ public final class MixinAccessorRegistry {
         return Character.toLowerCase(name.charAt(0)) + name.substring(1);
     }
 
-    /**
-     * Mixin convention for an {@code @Invoker} without an explicit value: {@code invokeCreate} targets
-     * {@code create}. Without this the generated method would call itself (infinite recursion).
-     */
+    /** Mixin convention for an {@code @Invoker} without an explicit value: {@code invokeCreate} targets {@code create}. Without this the generated method would call itself (infinite recursion). */
     private static String invokerNameFromMethod(String methodName) {
         String name = methodName;
         if (name.startsWith("invoke") && name.length() > 6) {

@@ -16,10 +16,7 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge exposes {@code AbstractContainerScreen#getSlotUnderMouse()}; several mods (Jade and
- * friends) call it. Vanilla keeps the same value in {@code hoveredSlot}.
- */
+/** NeoForge exposes {@code AbstractContainerScreen#getSlotUnderMouse()}; several mods (Jade and friends) call it. Vanilla keeps the same value in {@code hoveredSlot}. */
 public final class AbstractContainerScreenCompat {
 
     private static final String TARGET = "net/minecraft/client/gui/screens/inventory/AbstractContainerScreen";

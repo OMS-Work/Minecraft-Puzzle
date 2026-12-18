@@ -7,15 +7,7 @@
  */
 package dev.puzzle.kernel;
 
-/**
- * One step in the class-loading transform pipeline. Transformers are applied in order to every
- * class that reaches {@link dev.puzzle.boot.GameClassLoader#findClass}; each one declares whether
- * it applies to a given class and, if so, rewrites its bytes. This replaces the previous
- * hard-coded chain of {@code CompatPatches → AccessWidener → Mixin} with an ordered, extensible
- * list so adapter-specific or future transforms can be added without touching the loader.
- *
- * <p>Names are dotted ({@code net.minecraft.server.Main}), matching {@code findClass} semantics.</p>
- */
+/** One step in the class-loading transform pipeline. */
 public interface ClassTransformer {
 
     /** Cheap, must-not-throw predicate: does this transformer touch the given class? */

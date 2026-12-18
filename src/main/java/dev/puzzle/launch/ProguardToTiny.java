@@ -18,10 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Converts Mojang's proguard mappings (client.txt / server.txt) into tiny v2, which is what
- * tiny-remapper consumes. The source namespace is "official" (obfuscated), the target "named".
- */
+/** Converts Mojang's proguard mappings (client.txt / server.txt) into tiny v2, which is what tiny-remapper consumes. The source namespace is "official" (obfuscated), the target "named". */
 public final class ProguardToTiny {
 
     private ProguardToTiny() {

@@ -23,11 +23,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-/**
- * Rewrites removed pre-1.20.2 custom-payload constructors in translated jars:
- * {@code new ClientboundCustomPayloadPacket(ResourceLocation, FriendlyByteBuf)} becomes a factory
- * call returning the packet built from a {@link LegacyPackets.RawPayload}.
- */
+/** Rewrites removed pre-1.20.2 custom-payload constructors in translated jars: {@code new ClientboundCustomPayloadPacket(ResourceLocation, FriendlyByteBuf)} becomes a factory call returning the packet… */
 final class LegacyPacketFix {
 
     private static final String CLIENTBOUND = "net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket";
@@ -49,8 +45,7 @@ final class LegacyPacketFix {
             var entries = in.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
-                // Copy every entry verbatim; only class files are rewritten. Writing null for
-                // resources used to truncate mixin configs/refmaps/lang files to 0 bytes.
+                // Copy every entry verbatim; only class files are rewritten. Writing null for resources used to truncate mixin configs/refmaps/lang files to 0 bytes.
                 byte[] bytes = read(in, entry);
                 if (bytes != null && entry.getName().endsWith(".class")) {
                     byte[] fixed = fix(bytes);

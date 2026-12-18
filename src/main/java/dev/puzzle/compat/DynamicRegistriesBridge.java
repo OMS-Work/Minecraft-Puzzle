@@ -28,8 +28,7 @@ public final class DynamicRegistriesBridge {
     @SuppressWarnings("unchecked")
     public static Object register(Object key, Object codec) {
         try {
-            // Must resolve through the game loader: the fabric-registry-sync module classes live in
-            // the game loader's path, not on Puzzle's own (parent) classpath.
+            // Must resolve through the game loader: the fabric-registry-sync module classes live in the game loader's path, not on Puzzle's own (parent) classpath.
             ClassLoader gameLoader = dev.puzzle.api.Puzzle.getLoader().gameClassLoader();
             Class<?> type = Class.forName(
                     "net.fabricmc.fabric.impl.registry.sync.DynamicRegistriesImpl", false,
@@ -81,7 +80,6 @@ public final class DynamicRegistriesBridge {
                 field.setAccessible(true);
                 return field;
             } catch (NoSuchFieldException ignored) {
-                // keep walking
             }
         }
         throw new NoSuchFieldException(name);

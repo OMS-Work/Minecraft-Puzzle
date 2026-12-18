@@ -39,11 +39,7 @@ public class RegisterParticleProvidersEvent extends Event implements IModBusEven
         ClientRegistrationDriver.registerParticleSprite(engine, type, sprite);
     }
 
-    /**
-     * NeoForge passes a {@code ParticleEngine.SpriteParticleRegistration<T>}; that nested type is
-     * package-private in the Mojang jar, so the descriptor is rewritten at load time by
-     * {@code ParticleEventSignatureCompat} while this body accepts any registration object.
-     */
+    /** NeoForge passes a {@code ParticleEngine.SpriteParticleRegistration<T>}; that nested type is package-private in the Mojang jar, so the descriptor is rewritten at load time by {@code… */
     public <T extends ParticleOptions> void registerSpriteSet(ParticleType<T> type, Object spriteSet) {
         ClientRegistrationDriver.registerParticleSpriteSet(engine, type, spriteSet);
     }

@@ -11,11 +11,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Map;
 
-/**
- * Runtime half of {@code FabricGameRulesAccessorCompat}: the Fabric accessor interface ships with
- * placeholder bodies ({@code AssertionError}) that only the mixin replaces, so the game rule module
- * cannot register anything. These helpers reach the vanilla members reflectively instead.
- */
+/** Runtime half of {@code FabricGameRulesAccessorCompat}: the Fabric accessor interface ships with placeholder bodies ({@code AssertionError}) that only the mixin replaces, so the game rule module… */
 public final class GameRulesBridge {
 
     private static Method register;

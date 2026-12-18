@@ -18,13 +18,7 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * A mod can hand {@code BlockEntityRenderers.register} a null type when the block entity type it
- * looks up never got registered. Vanilla happily stores the null key and then dies while building
- * the renderer map, which takes the whole client down.
- *
- * <p>Dropping the null registration loses one renderer instead of the game.
- */
+/** A mod can hand {@code BlockEntityRenderers.register} a null type when the block entity type it looks up never got registered. */
 public final class BlockEntityRenderersCompat {
     private static final String TARGET = "net.minecraft.client.renderer.blockentity.BlockEntityRenderers";
     private static final String DESC = "(Lnet/minecraft/world/level/block/entity/BlockEntityType;"

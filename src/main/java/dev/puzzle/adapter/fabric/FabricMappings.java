@@ -22,11 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Composes Fabric's intermediary mappings with Mojang's proguard mappings and emits a single
- * tiny v2 file ({@code intermediary -> named}). That lets the loader use one remapping engine
- * (tiny-remapper, with hierarchy fixups) for both the game and Fabric mods.
- */
+/** Composes Fabric's intermediary mappings with Mojang's proguard mappings and emits a single tiny v2 file ({@code intermediary -> named}). */
 public final class FabricMappings {
 
     private FabricMappings() {
@@ -153,8 +149,7 @@ public final class FabricMappings {
             }
         }
 
-        // Loose index: descriptor spaces can disagree between the two mapping sources,
-        // so keep a name-only fallback (used only when the exact lookup misses).
+        // Loose index: descriptor spaces can disagree between the two mapping sources, so keep a name-only fallback (used only when the exact lookup misses).
         Map<String, String> loose = new HashMap<>(members.size());
         Map<String, String> ambiguousLoose = new HashMap<>();
         for (Map.Entry<String, String> entry : members.entrySet()) {
@@ -201,8 +196,7 @@ public final class FabricMappings {
                     String intermediaryDesc = mapDescriptor(member.officialDesc(), officialToIntermediary);
                     writer.write('\t' + String.valueOf(member.kind()) + '\t' + intermediaryDesc + '\t'
                             + member.intermediaryName() + '\t' + namedMember + "\n");
-                    // Record accessors: intermediary exposes comp_* only as a field; Fabric mods call it
-                    // as a no-arg method, so synthesize the matching method mapping.
+                    // Record accessors: intermediary exposes comp_* only as a field; Fabric mods call it as a no-arg method, so synthesize the matching method mapping.
                     if (member.kind() == 'f' && member.intermediaryName().startsWith("comp_")) {
                         writer.write("\tm\t()" + intermediaryDesc + '\t' + member.intermediaryName()
                                 + '\t' + namedMember + "\n");

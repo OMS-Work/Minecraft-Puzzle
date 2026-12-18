@@ -18,10 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Puzzle's own mod list. Deliberately plain: a searchable list of the mods the loader actually
- * started, without depending on any one mod loader's screen implementation.
- */
+/** Puzzle's own mod list. Deliberately plain: a searchable list of the mods the loader actually started, without depending on any one mod loader's screen implementation. */
 public class PuzzleModsScreen extends Screen {
     private static final int ROW_HEIGHT = 20;
     private static final int LIST_TOP = 50;

@@ -15,11 +15,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.List;
 
-/**
- * lithium's inactive-navigation mixins use injection points that no longer exist in 1.21.1; their
- * failure aborts the whole ServerLevel transform (and with it every other lithium mixin). The
- * handlers are dropped so the class transform (and the mixin-added interfaces) still applies.
- */
+/** lithium's inactive-navigation mixins use injection points that no longer exist in 1.21.1; their failure aborts the whole ServerLevel transform (and with it every other lithium mixin). */
 public final class LithiumCompat {
 
     private LithiumCompat() {

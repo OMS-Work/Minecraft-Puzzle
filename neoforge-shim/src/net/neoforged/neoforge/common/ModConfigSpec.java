@@ -20,11 +20,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-/**
- * ModConfigSpec backed by nightconfig's {@link ConfigSpec}: default values are kept in memory
- * and can be written into a nightconfig {@code CommentedConfig} with {@link #correct}.
- * File persistence is still handled by the caller; the loader does not write config files yet.
- */
+/** ModConfigSpec backed by nightconfig's {@link ConfigSpec}: default values are kept in memory and can be written into a nightconfig {@code CommentedConfig} with {@link #correct}. */
 public class ModConfigSpec implements IConfigSpec {
 
     private final List<ConfigValue<?>> values;
@@ -39,9 +35,7 @@ public class ModConfigSpec implements IConfigSpec {
         return true;
     }
 
-    /** NeoForge semantics: the config tree whose leaves are the {@link ConfigValue} handles
-     *  (Aether's {@code ConfigSerializationUtil.deserialize} casts {@code getValues().get(path)}
-     *  to {@code ConfigValue}; Moonlight walks the tree looking for {@code ConfigValue} leaves). */
+    /** NeoForge semantics: the config tree whose leaves are the {@link ConfigValue} handles (Aether's {@code ConfigSerializationUtil.deserialize} casts {@code getValues().get(path)} to {@code ConfigValue};… */
     public UnmodifiableConfig getValues() {
         Config out = Config.inMemory();
         for (ConfigValue<?> value : values) {
@@ -50,8 +44,7 @@ public class ModConfigSpec implements IConfigSpec {
         return out;
     }
 
-    /** NeoForge semantics: the spec tree whose leaves are {@link ValueSpec} (Moonlight reads
-     *  {@code getSpec().get(path)} and casts to {@code ValueSpec}). */
+    /** NeoForge semantics: the spec tree whose leaves are {@link ValueSpec} (Moonlight reads {@code getSpec().get(path)} and casts to {@code ValueSpec}). */
     public UnmodifiableConfig getSpec() {
         Config out = Config.inMemory();
         for (ConfigValue<?> value : values) {
@@ -73,10 +66,7 @@ public class ModConfigSpec implements IConfigSpec {
         }, null);
     }
 
-    /**
-     * Nightconfig's 3-argument correction entry point: fills missing values and fixes invalid
-     * ones according to the definitions registered through {@link Builder}.
-     */
+    /** Nightconfig's 3-argument correction entry point: fills missing values and fixes invalid ones according to the definitions registered through {@link Builder}. */
     public int correct(CommentedConfig config, ConfigSpec.CorrectionListener listener,
                        ConfigSpec.CorrectionListener secondListener) {
         return spec.correct(config, listener);

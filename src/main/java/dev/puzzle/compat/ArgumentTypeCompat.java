@@ -14,11 +14,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Repairs command argument type registration. NeoForge mods register argument types through
- * {@code ArgumentTypeInfos.registerByClass}; when that mapping is created without a matching
- * registry entry the command packet writes id {@code -1} and the client cannot decode it.
- */
+/** Repairs command argument type registration. */
 public final class ArgumentTypeCompat {
 
     private ArgumentTypeCompat() {
@@ -51,9 +47,7 @@ public final class ArgumentTypeCompat {
             ClassLoader loader = Thread.currentThread().getContextClassLoader();
             Class<?> infosClass = Class.forName("net.minecraft.commands.synchronization.ArgumentTypeInfos",
                     false, loader);
-            // Iterate in a deterministic order so the server and the client assign the same registry
-            // ids to the same repaired argument types. The BY_CLASS map is a HashMap whose iteration
-            // order is JVM-dependent; a mismatch here would misalign the command packet byte stream.
+            // Iterate in a deterministic order so the server and the client assign the same registry ids to the same repaired argument types.
             List<Map.Entry<Object, Object>> entries = new ArrayList<>(byClass(infosClass).entrySet());
             entries.sort(Comparator.comparing(entry -> ((Class<?>) entry.getKey()).getName()));
             if (entries.isEmpty()) {

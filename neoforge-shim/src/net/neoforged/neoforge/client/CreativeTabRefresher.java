@@ -10,11 +10,7 @@ package net.neoforged.neoforge.client;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 
-/**
- * Vanilla fills {@code CreativeModeTab.displayItems} once, during early bootstrap; mods that
- * register their tab entries afterwards are silently omitted. Clearing the cached list after mod
- * initialisation makes the creative screen rebuild every tab with the full registry.
- */
+/** Vanilla fills {@code CreativeModeTab.displayItems} once, during early bootstrap; mods that register their tab entries afterwards are silently omitted. */
 public final class CreativeTabRefresher {
 
     private CreativeTabRefresher() {
@@ -40,11 +36,7 @@ public final class CreativeTabRefresher {
         }
     }
 
-    /**
-     * Last-resort placeholder: a mod tab whose generator produced nothing (registrate-style
-     * generators do this when their entries are not tracked) is filled with that namespace's own
-     * items so the page is still usable. Vanilla tabs are never touched.
-     */
+    /** Last-resort placeholder: a mod tab whose generator produced nothing (registrate-style generators do this when their entries are not tracked) is filled with that namespace's own items so the page is… */
     private static void placeholder(CreativeModeTab tab, java.lang.reflect.Field field) {
         try {
             net.minecraft.resources.ResourceLocation id =

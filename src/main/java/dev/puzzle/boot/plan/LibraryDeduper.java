@@ -17,19 +17,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Collapses the nested-jar list so that duplicate Fabric modules, duplicate singleton services and
- * duplicate bundled libraries each appear only once. The selection rules here are load-bearing and
- * must stay byte-for-byte equivalent to the original inlined logic.
- */
+/** Collapses the nested-jar list so that duplicate Fabric modules, duplicate singleton services and duplicate bundled libraries each appear only once. */
 public final class LibraryDeduper {
 
     private LibraryDeduper() {
     }
 
     public static List<Path> dedup(List<Path> nested, List<ModDescriptor> mods) {
-        // Fabric API modules are often bundled by several mods at different versions; keeping all
-        // of them duplicates mixin accessors. Keep only the newest version of each fabric-* module.
+        // Fabric API modules are often bundled by several mods at different versions; keeping all of them duplicates mixin accessors. Keep only the newest version of each fabric-* module.
         Map<String, Path> fabricModules = new LinkedHashMap<>();
         for (Path jar : nested) {
             String id = singleModId(jar);

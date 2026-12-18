@@ -14,11 +14,7 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Wraps vanilla's custom-payload codec so payload types registered by mods can actually be encoded
- * and decoded. Vanilla only knows its own types and falls back to {@code DiscardedPayload}, which
- * makes any mod payload fail with a ClassCastException.
- */
+/** Wraps vanilla's custom-payload codec so payload types registered by mods can actually be encoded and decoded. */
 public final class WrappedPayloadCodec
         implements StreamCodec<RegistryFriendlyByteBuf, ClientboundCustomPayloadPacket> {
 

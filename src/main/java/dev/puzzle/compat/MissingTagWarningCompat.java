@@ -16,12 +16,7 @@ import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Vanilla warns when a tag was created eagerly through {@code MappedRegistry.getOrCreateTag}
- * (Create does this for the intentionally empty {@code create:tracks} item tag) but the data pack
- * does not contain a matching json. The tag is legitimately empty, so downgrade the warning to
- * debug instead of treating every such tag as a loading failure.
- */
+/** Vanilla warns when a tag was created eagerly through {@code MappedRegistry.getOrCreateTag} (Create does this for the intentionally empty {@code create:tracks} item tag) but the data pack does not… */
 public final class MissingTagWarningCompat {
 
     private static final String TARGET = "net.minecraft.core.MappedRegistry";

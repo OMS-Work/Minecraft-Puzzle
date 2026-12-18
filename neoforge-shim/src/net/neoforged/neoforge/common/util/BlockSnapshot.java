@@ -15,10 +15,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Snapshot of a block (state + block entity data) that mods can restore later.
- * NeoForge exposes this through {@code BlockSnapshot.create(dimension, level, pos)}.
- */
+/** Snapshot of a block (state + block entity data) that mods can restore later. NeoForge exposes this through {@code BlockSnapshot.create(dimension, level, pos)}. */
 public class BlockSnapshot {
 
     private final ResourceKey<Level> dimension;

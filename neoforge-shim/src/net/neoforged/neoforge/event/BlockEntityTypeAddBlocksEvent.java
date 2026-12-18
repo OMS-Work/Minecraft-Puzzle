@@ -65,8 +65,7 @@ public class BlockEntityTypeAddBlocksEvent extends Event implements IModBusEvent
             copy.addAll(Arrays.asList(blocks));
             field.set(type, copy);
         } catch (Throwable ignored) {
-            // validBlocks is widened to public/non-final by NeoForgeFinalFieldCompat; if the
-            // reflection still fails we keep the previous set rather than crashing a mod event.
+            // validBlocks is widened to public/non-final by NeoForgeFinalFieldCompat; if the reflection still fails we keep the previous set rather than crashing a mod event.
         }
     }
 }

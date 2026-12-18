@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Adds NeoForge's per-fluid-type heights to {@code Entity}: {@code setFluidTypeHeight(FluidType,double)},
- * {@code getFluidTypeHeight(FluidType)}, {@code isInFluidType(FluidType)} and {@code isInFluidType()}.
- * NeoForge ships these as patches on Entity; mods (sable, create) shadow them directly.
- */
+/** Adds NeoForge's per-fluid-type heights to {@code Entity}: {@code setFluidTypeHeight(FluidType,double)}, {@code getFluidTypeHeight(FluidType)}, {@code isInFluidType(FluidType)} and {@code… */
 public final class EntityFluidHeightCompat {
     private static final String TARGET = "net/minecraft/world/entity/Entity";
     private static final String FLUID_TYPE = "Lnet/neoforged/neoforge/fluids/FluidType;";
@@ -53,8 +49,7 @@ public final class EntityFluidHeightCompat {
                 new int[]{Opcodes.ALOAD},
                 "(Lnet/minecraft/world/entity/Entity;)Z",
                 new InsnNode(Opcodes.IRETURN));
-        // NeoForge renames vanilla's no-arg fluid push to updateFluidHeightAndDoFluidPushing;
-        // some mods @Overwrite it. Vanilla 1.21.1 has no such method, so add a delegating stub.
+        // NeoForge renames vanilla's no-arg fluid push to updateFluidHeightAndDoFluidPushing; some mods @Overwrite it. Vanilla 1.21.1 has no such method, so add a delegating stub.
         boolean hasPush = node.methods.stream().anyMatch(m -> "updateFluidHeightAndDoFluidPushing".equals(m.name) && "()V".equals(m.desc));
         if (!hasPush) {
             MethodNode push = new MethodNode(Opcodes.ACC_PRIVATE, "updateFluidHeightAndDoFluidPushing", "()V", null, null);

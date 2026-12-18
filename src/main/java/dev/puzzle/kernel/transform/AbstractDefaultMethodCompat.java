@@ -17,13 +17,7 @@ import org.objectweb.asm.Type;
 
 import java.util.function.Function;
 
-/**
- * Replaces abstract methods left in concrete classes by a call to the matching interface default
- * method. Mixins (e.g. owo's screen-extension mixin) sometimes add the interface and its method
- * declaration to a class but not the body; the JVM then raises {@code AbstractMethodError} the
- * first time the method runs. Delegating to the default method keeps the call working without
- * duplicating the interface body.
- */
+/** Replaces abstract methods left in concrete classes by a call to the matching interface default method. */
 public final class AbstractDefaultMethodCompat implements ClassTransformer {
     public static volatile Function<String, byte[]> classBytes;
 

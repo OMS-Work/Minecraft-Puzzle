@@ -14,11 +14,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Vanilla rejects a BlockEntity whose BlockEntityType does not list the state's block. Addon
- * registrate types sometimes capture an incomplete block list (blocks registered in a later
- * RegisterEvent round), which turns placing their block into a hard crash. Keep the entity.
- */
+/** Vanilla rejects a BlockEntity whose BlockEntityType does not list the state's block. */
 public final class BlockEntityLenientCompat {
 
     private static final String TARGET = "net/minecraft/world/level/block/entity/BlockEntity";

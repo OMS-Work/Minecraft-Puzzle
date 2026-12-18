@@ -16,11 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Stage 1 of the loader: prepares a vanilla installation (deobfuscated + cached), then starts the
- * game JVM in a controlled working directory. Everything that touches the game happens in stage 2
- * ({@code dev.puzzle.boot.Bootstrap}).
- */
+/** Stage 1 of the loader: prepares a vanilla installation (deobfuscated + cached), then starts the game JVM in a controlled working directory. */
 public final class Launch {
 
     public static void main(String[] args) throws Exception {
@@ -74,8 +70,7 @@ public final class Launch {
         String mainClass = options.target == Target.SERVER ? "net.minecraft.server.Main" : install.clientMainClass();
         if (options.target == Target.CLIENT && mainClass != null
                 && (mainClass.startsWith("net.fabricmc.") || mainClass.startsWith("net.neoforged."))) {
-            // Version JSONs from Fabric/NeoForge launchers point at their own bootstrap class
-            // (e.g. Fabric's KnotClient), which Puzzle replaces with its built-in loaders.
+            // Version JSONs from Fabric/NeoForge launchers point at their own bootstrap class (e.g. Fabric's KnotClient), which Puzzle replaces with its built-in loaders.
             System.out.println("[Puzzle] client main class " + mainClass
                     + " replaced by net.minecraft.client.main.Main");
             mainClass = "net.minecraft.client.main.Main";

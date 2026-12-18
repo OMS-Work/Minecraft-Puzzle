@@ -26,13 +26,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge exposes particle providers as {@code Map<ResourceLocation, ParticleProvider<?>> providers}
- * (Ponder and Physics read it through accessor mixins compiled against that layout), while vanilla
- * keeps an {@code Int2ObjectMap<ParticleProvider<?>>} under the same name. Rename the vanilla field,
- * expose a read-only {@code Map} view under the original name that resolves ids through
- * {@code BuiltInRegistries.PARTICLE_TYPE}, and leave vanilla's lookup path untouched.
- */
+/** NeoForge exposes particle providers as {@code Map<ResourceLocation, ParticleProvider<?>> providers} (Ponder and Physics read it through accessor mixins compiled against that layout), while vanilla… */
 public final class ParticleEngineCompat {
 
     private static final String TARGET = "net.minecraft.client.particle.ParticleEngine";

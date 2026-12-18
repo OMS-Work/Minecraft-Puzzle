@@ -19,11 +19,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Moonlight registers a client resource pack from a common initialiser; when Minecraft does not
- * exist yet that call throws. The original method is renamed and re-entered only once the client
- * is available.
- */
+/** Moonlight registers a client resource pack from a common initialiser; when Minecraft does not exist yet that call throws. */
 public final class MoonlightCompat {
 
     private static final String TARGET = "net.mehvahdjukaar.moonlight.api.platform.platform.RegHelperImpl";

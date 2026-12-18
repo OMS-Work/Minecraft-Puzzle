@@ -20,13 +20,7 @@ import net.neoforged.fml.event.IModBusEvent;
 
 import java.util.function.Supplier;
 
-/**
- * Client renderer registration events.
- *
- * <p>Signatures mirror NeoForge 1.21.1 exactly so mods compiled against NeoForge link correctly;
- * the registrations are collected in {@link RendererRegistry} and installed into the vanilla
- * statics by {@link EntityRenderersDriver}.</p>
- */
+/** Client renderer registration events. */
 public class EntityRenderersEvent extends Event implements IModBusEvent {
 
     public static class AddLayers extends EntityRenderersEvent {

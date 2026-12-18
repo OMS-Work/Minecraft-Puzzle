@@ -18,15 +18,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Restores the pre-1.21 {@code new ResourceLocation(String)} /
- * {@code new ResourceLocation(namespace, path)} constructors that were replaced by the static
- * factories {@code ResourceLocation.parse} and {@code ResourceLocation.fromNamespaceAndPath}.
- *
- * <p>Cross-version (Puzzle+) mods compiled against 1.20.1 still use the constructors, and the JVM
- * resolves constructor calls by exact descriptor, so a source-level replacement is not enough for
- * old bytecode. The added constructors delegate to the factories and copy the two record fields.</p>
- */
+/** Restores the pre-1.21 {@code new ResourceLocation(String)} / {@code new ResourceLocation(namespace, path)} constructors that were replaced by the static factories {@code ResourceLocation.parse} and… */
 public final class ResourceLocationCompat {
 
     private static final String OWNER = "net/minecraft/resources/ResourceLocation";

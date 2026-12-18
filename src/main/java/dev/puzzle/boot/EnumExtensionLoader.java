@@ -27,15 +27,7 @@ import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
-/**
- * Implements NeoForge's extensible-enum contract ({@code META-INF/enumextensions.json}) without the
- * ASM transform: each declared entry is materialised by loading the enum, invoking its private
- * constructor reflectively, and appending the new constant to the synthetic {@code $VALUES} array
- * through {@code sun.misc.Unsafe} so {@code values()}/{@code valueOf()} observe it.
- *
- * <p>Parameters may be (a) a JSON array of literals, (b) an {@code EnumProxy} static field, or
- * (c) a static factory method {@code Object method(int paramIndex, Class<?> paramType)}.</p>
- */
+/** Implements NeoForge's extensible-enum contract ({@code META-INF/enumextensions.json}) without the ASM transform: each declared entry is materialised by loading the enum, invoking its private… */
 public final class EnumExtensionLoader {
 
     private static final sun.misc.Unsafe UNSAFE = unsafe();
@@ -50,11 +42,7 @@ public final class EnumExtensionLoader {
         }
     }
 
-    /**
-     * Extensions that upstream NeoForge would materialise through Mixin ({@code enumextensions.json}
-     * entries bundled as mixin code). Applied after mod-declared entries so {@code valueOf}/{@code values}
-     * observe them before mod init.
-     */
+    /** Extensions that upstream NeoForge would materialise through Mixin ({@code enumextensions.json} entries bundled as mixin code). */
     private static final String[] BUILTIN_EXTENSIONS = {
             "{\"enum\":\"net.minecraft.world.entity.vehicle.AbstractMinecart$Type\",\"name\":\"RAILWAY_JUKEBOX\",\"constructor\":\"()V\"}",
             "{\"enum\":\"net.minecraft.world.entity.vehicle.AbstractMinecart$Type\",\"name\":\"RAILWAY_WORKBENCH\",\"constructor\":\"()V\"}"
@@ -77,8 +65,7 @@ public final class EnumExtensionLoader {
                 if (!el.isJsonObject()) continue;
                 JsonObject e = el.getAsJsonObject();
                 String enumName = e.get("enum").getAsString().replace('/', '.');
-                // Client-only enums must not be materialised on the dedicated server; loading them
-                // would pull in net.minecraft.client.* and poison BuiltInRegistries before bootstrap.
+                // Client-only enums must not be materialised on the dedicated server; loading them would pull in net.minecraft.client.* and poison BuiltInRegistries before bootstrap.
                 if (!"client".equals(target) && enumName.startsWith("net.minecraft.client.")) {
                     continue;
                 }
@@ -135,18 +122,13 @@ public final class EnumExtensionLoader {
         fullTypes[1] = int.class;
         System.arraycopy(realTypes, 0, fullTypes, 2, realTypes.length);
 
-        // java.lang.reflect.Constructor.newInstance() refuses to create enum instances
-        // ("Cannot reflectively create enum objects"), so invoke the private constructor through a
-        // MethodHandle obtained from a private Lookup — this runs the constructor bytecode directly.
+        // java.lang.reflect.Constructor.newInstance() refuses to create enum instances ("Cannot reflectively create enum objects"), so invoke the private constructor through a MethodHandle obtained from a…
         MethodType mt = MethodType.methodType(void.class, fullTypes);
         MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(enumCls, MethodHandles.lookup());
         MethodHandle ctor = lookup.findConstructor(enumCls, mt);
         Object instance = ctor.invokeWithArguments(fullArgs);
 
-        // Rarity's numeric id must stay contiguous with the ordinal: ByIdMap.continuous() (used by
-        // Rarity.BY_ID / STREAM_CODEC) rejects gaps, while NeoForge mods (e.g. Aether) pass -1 as a
-        // placeholder because NeoForge injects constants before <clinit> and the id ends up being
-        // the ordinal. Rewrite the instance's id to the ordinal it was just appended at.
+        // Rarity's numeric id must stay contiguous with the ordinal: ByIdMap.continuous() (used by Rarity.BY_ID / STREAM_CODEC) rejects gaps, while NeoForge mods (e.g.
         if ("net.minecraft.world.item.Rarity".equals(enumName)) {
             try {
                 Field idField = enumCls.getDeclaredField("id");
@@ -176,12 +158,7 @@ public final class EnumExtensionLoader {
         System.out.println("[Puzzle] enum extension " + enumName + "." + constName + " (ordinal " + ordinal + ")");
     }
 
-    /**
-     * Enums whose static lookups are built inside {@code <clinit>} (e.g. {@code MobCategory.CODEC},
-     * {@code Rarity.CODEC/BY_ID/STREAM_CODEC}) captured the vanilla constants before the runtime
-     * extension appended the new ones. Rebuild those caches so data packs can reference the
-     * extended constants (NeoForge does this by injecting constants before the static initializer).
-     */
+    /** Enums whose static lookups are built inside {@code <clinit>} (e.g. */
     private static void refreshCaches(Class<?> enumCls, ClassLoader loader) {
         String name = enumCls.getName();
         try {

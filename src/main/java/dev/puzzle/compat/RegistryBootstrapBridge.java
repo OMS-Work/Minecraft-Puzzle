@@ -7,14 +7,7 @@
  */
 package dev.puzzle.compat;
 
-/**
- * Runs mod initialisation and flushes deferred registrations right before {@code bootStrap} returns.
- *
- * <p>The shim classes ({@code net.neoforged.*}, {@code net.fabricmc.fabric.*}) are loaded child-first
- * by the game class loader, so their static registration queues live there — not in the parent loader
- * that loaded this bridge. Flushing must therefore target the game loader's class instances, otherwise
- * the queues are simply empty (the mods queued into a different copy).</p>
- */
+/** Runs mod initialisation and flushes deferred registrations right before {@code bootStrap} returns. */
 public final class RegistryBootstrapBridge {
 
     private static volatile ClassLoader gameLoader;
@@ -27,8 +20,7 @@ public final class RegistryBootstrapBridge {
         gameLoader = loader;
     }
 
-    /** Called at the head of {@code BuiltInRegistries.bootStrap()}, before vanilla registers entries
-     *  (and initialises structure/biome codecs that capture enum codecs). */
+    /** Called at the head of {@code BuiltInRegistries.bootStrap()}, before vanilla registers entries (and initialises structure/biome codecs that capture enum codecs). */
     public static void onBootStrapStart() {
         try {
             dev.puzzle.boot.ModBootstrap.runEnumExtensionsIfPending();

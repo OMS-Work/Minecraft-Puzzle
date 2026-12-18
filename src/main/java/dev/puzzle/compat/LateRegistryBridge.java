@@ -97,12 +97,7 @@ public final class LateRegistryBridge {
     }
 
 
-    /**
-     * Items and blocks capture their registry holder in the constructor (before they are
-     * registered), so the registry must promote that intrusive holder instead of creating a new
-     * stand-alone one: otherwise {@code Item#builtInRegistryHolder()} keeps a null key and every
-     * {@code ItemStack} encode/decode of the item throws "Trying to access unbound value".
-     */
+    /** Items and blocks capture their registry holder in the constructor (before they are registered), so the registry must promote that intrusive holder instead of creating a new stand-alone one:… */
     private static Object takeIntrusive(Object registry, Class<?> type, Object value, Object key) {
         try {
             Field holdersField = field(type, "unregisteredIntrusiveHolders");
@@ -130,11 +125,7 @@ public final class LateRegistryBridge {
         }
     }
 
-    /**
-     * Frozen-registry fallback for mods that construct blocks/items from a late initialiser.
-     * A stand-alone holder is returned without touching the registry's holder table, so vanilla's
-     * intrusive-holder bookkeeping (and resource loading) is unaffected.
-     */
+    /** Frozen-registry fallback for mods that construct blocks/items from a late initialiser. */
     public static Object intrusive(Object registry, Object value) {
         try {
             Class<?> type = registry.getClass();

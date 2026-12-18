@@ -13,13 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Tiny local natural-language front end for AUTO Puzzle.
- *
- * <p>No network, no model files: a deterministic intent classifier plus slot filler. Chinese and
- * English phrases are normalised, split into clauses and matched against the task vocabulary; block
- * and item names resolve through the registry ids with a small synonym table. Cost is microseconds.
- */
+/** Tiny local natural-language front end for AUTO Puzzle. No network, no model files: a deterministic intent classifier plus slot filler. */
 final class LocalNlu {
 
     private static final Map<String, String> BLOCK_SYNONYMS = new LinkedHashMap<>();

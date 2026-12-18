@@ -12,13 +12,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 
-/**
- * Fires the FML lifecycle events on every mod's bus.
- *
- * <p>Puzzle used to construct mods and then never tell them that loading had progressed, so any
- * {@code onCommonSetup}/{@code onClientSetup}/IMC handler was dead code. Registrate, for example,
- * finishes its registration from {@code FMLCommonSetupEvent}.</p>
- */
+/** Fires the FML lifecycle events on every mod's bus. */
 public final class LifecycleEventDriver {
 
     private LifecycleEventDriver() {
@@ -27,8 +21,7 @@ public final class LifecycleEventDriver {
     public static void fire() {
         boolean client = "client".equals(System.getProperty("puzzle.side"));
         int before = count();
-        // NeoForge fires this while mods are still being constructed, before setup: datapack
-        // registries must exist before any world (and its data packs) is loaded.
+        // NeoForge fires this while mods are still being constructed, before setup: datapack registries must exist before any world (and its data packs) is loaded.
         net.neoforged.neoforge.registries.DataPackRegistryDriver.fire();
         net.neoforged.neoforge.registries.DataPackRegistryDriver.inject();
         if (Boolean.getBoolean("puzzle.debug.events")) {
@@ -48,8 +41,7 @@ public final class LifecycleEventDriver {
                     + ModList.get().getMods().size() + " containers");
         }
         post(new FMLCommonSetupEvent());
-        // NeoForge asks mods for their entity attribute suppliers once entity types are known;
-        // without this every modded LivingEntity is created with a null AttributeSupplier.
+        // NeoForge asks mods for their entity attribute suppliers once entity types are known; without this every modded LivingEntity is created with a null AttributeSupplier.
         post(new net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent());
         post(new net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent());
         net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent.applyAll();
@@ -58,12 +50,9 @@ public final class LifecycleEventDriver {
         post(new InterModProcessEvent());
         if (!client) {
             post(new FMLDedicatedServerSetupEvent());
-            // Payload handlers are registered after the side setup events: mods such as XaeroLib
-            // only freeze their packet registries in a task deferred from dedicated server setup.
+            // Payload handlers are registered after the side setup events: mods such as XaeroLib only freeze their packet registries in a task deferred from dedicated server setup.
             post(new net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent());
-            // On the client, FMLLoadCompleteEvent is deferred until after FMLClientSetupEvent:
-            // libraries such as owo freeze their registries on load-complete, and client setup
-            // (e.g. Accessories registering clientbound payload handlers) must run before that.
+            // On the client, FMLLoadCompleteEvent is deferred until after FMLClientSetupEvent: libraries such as owo freeze their registries on load-complete, and client setup (e.g.
             post(new FMLLoadCompleteEvent());
         }
         net.neoforged.neoforge.common.world.poi.PoiTypeExtender.extendPoiTypes();

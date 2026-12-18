@@ -31,11 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Developer kit: drives the real client through a small script so the loader can be exercised
- * end to end (open screens, switch creative tabs, place blocks, capture screenshots) without a
- * human in the loop. Enabled with {@code -Dpuzzle.debug.devkit=/abs/path/script.txt}.
- */
+/** Developer kit: drives the real client through a small script so the loader can be exercised end to end (open screens, switch creative tabs, place blocks, capture screenshots) without a human in the… */
 public final class DevKitDriver {
 
     private static final boolean ENABLED = System.getProperty("puzzle.debug.devkit") != null;

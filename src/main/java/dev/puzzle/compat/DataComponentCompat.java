@@ -18,12 +18,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge lets mods pass a component type supplier to {@code get}/{@code getOrDefault}/{@code has}
- * (see {@code IDataComponentHolderExtension}). Vanilla only accepts the resolved type, so translated
- * and NeoForge mods compiled against that patch fail with {@code NoSuchMethodError}. We add the
- * supplier overloads to {@code ItemStack} and resolve the type at call time.
- */
+/** NeoForge lets mods pass a component type supplier to {@code get}/{@code getOrDefault}/{@code has} (see {@code IDataComponentHolderExtension}). */
 public final class DataComponentCompat {
 
     private static final String TARGET = "net.minecraft.world.item.ItemStack";

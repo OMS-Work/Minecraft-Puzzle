@@ -15,10 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Permissive receiver registry: the module's implementation refuses handlers whose payload type was
- * not registered first, which breaks several mods during mixed startup. Handlers are accepted as-is.
- */
+/** Permissive receiver registry: the module's implementation refuses handlers whose payload type was not registered first, which breaks several mods during mixed startup. Handlers are accepted as-is. */
 public final class GlobalReceiverRegistry<H> {
 
     public static final int DEFAULT_CHANNEL_NAME_MAX_LENGTH = 64;

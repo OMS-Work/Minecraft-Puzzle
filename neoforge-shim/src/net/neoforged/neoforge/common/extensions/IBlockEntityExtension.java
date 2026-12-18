@@ -11,11 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.BlockCapability;
 
-/**
- * NeoForge adds these hooks to {@link BlockEntity} itself (via mixin + AT). Puzzle cannot rewrite
- * the vanilla class the same way, so the hooks live here as interface defaults and
- * {@code BlockEntityExtensionCompat} adds this interface to the vanilla class at runtime.
- */
+/** NeoForge adds these hooks to {@link BlockEntity} itself (via mixin + AT). */
 public interface IBlockEntityExtension {
 
     /** Called when the block entity is added to a level (on place / on chunk load). */

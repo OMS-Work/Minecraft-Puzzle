@@ -20,11 +20,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.List;
 
-/**
- * Fabric's Mixin fork supports static accessors/invokers: the stub body of the interface method is
- * rewritten to call the method Mixin injects into the target class. Upstream Mixin does not do that,
- * so the stub would throw at runtime; this patch performs the same redirection eagerly.
- */
+/** Fabric's Mixin fork supports static accessors/invokers: the stub body of the interface method is rewritten to call the method Mixin injects into the target class. */
 public final class StaticAccessorCompat {
 
     /** Removes {@code @Accessor}/{@code @Invoker} so Mixin stops generating its own accessor. */

@@ -45,8 +45,7 @@ public final class ModFileInfo implements IModFileInfo {
 
     @Override
     public String moduleName() {
-        // KotlinForForge resolves the module from the game layer with ModuleLayer#findModule and
-        // throws when it is absent; mods are not real JPMS modules here, so expose a boot-layer name.
+        // KotlinForForge resolves the module from the game layer with ModuleLayer#findModule and throws when it is absent; mods are not real JPMS modules here, so expose a boot-layer name.
         return "java.base";
     }
 

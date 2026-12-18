@@ -13,10 +13,7 @@ import net.neoforged.neoforge.capabilities.BlockCapability;
 
 import javax.annotation.Nullable;
 
-/**
- * NeoForge counterpart: level-side block capability queries. Grafted onto vanilla Level by
- * {@code CapabilityExtensionCompat}.
- */
+/** NeoForge counterpart: level-side block capability queries. Grafted onto vanilla Level by {@code CapabilityExtensionCompat}. */
 public interface ILevelExtension {
 
     default Level getSelf() {

@@ -10,10 +10,7 @@ package cpw.mods.modlauncher;
 import cpw.mods.modlauncher.api.IModuleLayerManager;
 import java.util.Optional;
 
-/**
- * Minimal stand-in for ModLauncher's launcher singleton. Puzzle is not ModLauncher, so layer probes
- * report empty; mods that only feature-detect (early window hacks, workarounds) stay functional.
- */
+/** Minimal stand-in for ModLauncher's launcher singleton. Puzzle is not ModLauncher, so layer probes report empty; mods that only feature-detect (early window hacks, workarounds) stay functional. */
 public final class Launcher {
     public static final Launcher INSTANCE = new Launcher();
 

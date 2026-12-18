@@ -15,11 +15,7 @@ import org.objectweb.asm.Opcodes;
 
 import java.lang.reflect.Field;
 
-/**
- * Cardinal Components' container is normally created by a mixin injected into the target's
- * constructor. Puzzle does not run mixins, so {@code ComponentProvider.getComponentContainer()}
- * returns null and every component access fails. Create the container lazily on first access.
- */
+/** Cardinal Components' container is normally created by a mixin injected into the target's constructor. */
 public final class CcaContainerCompat {
 
     private static boolean unavailable;

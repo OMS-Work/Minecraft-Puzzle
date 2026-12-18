@@ -13,10 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Runtime source fixups for shaders that older OpenGL drivers reject. Runs inside the patched
- * {@code GlStateManager.glShaderSource} before the source list is uploaded.
- */
+/** Runtime source fixups for shaders that older OpenGL drivers reject. Runs inside the patched {@code GlStateManager.glShaderSource} before the source list is uploaded. */
 public final class GlShaderSourceFix {
 
     private static final Pattern UNIFORM_UINT =

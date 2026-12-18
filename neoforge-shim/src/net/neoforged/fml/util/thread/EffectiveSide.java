@@ -7,10 +7,7 @@
  */
 package net.neoforged.fml.util.thread;
 
-/**
- * Which logical side the current thread is effectively running on. Mods compare the result with
- * {@code LogicalSide.CLIENT}/{@code SERVER}, so the return type is NeoForge's enum, not ours.
- */
+/** Which logical side the current thread is effectively running on. Mods compare the result with {@code LogicalSide.CLIENT}/{@code SERVER}, so the return type is NeoForge's enum, not ours. */
 public final class EffectiveSide {
 
     private EffectiveSide() {

@@ -14,12 +14,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * CCA injects {@code toComponentPacket(...)} into {@code Entity} through its mixin. Puzzle does not
- * run that mixin, so mods compiled against the patched class fail with NoSuchMethodError as soon as
- * they sync a component. Upstream CCA's implementation returns null, so satisfy the linkage with
- * null-returning methods (the bridge shape used by callers and the interface shape).
- */
+/** CCA injects {@code toComponentPacket(...)} into {@code Entity} through its mixin. */
 final class EntityCcaPacketCompat {
     private static final String ENTITY = "net.minecraft.world.entity.Entity";
 
@@ -34,9 +29,7 @@ final class EntityCcaPacketCompat {
         if (dev.puzzle.mixin.MixinSettings.enabled()) {
             return input; // CCA's own mixin provides the bridge when mixins are active
         }
-        // Never add a method whose signature points at a class that is not on the classpath:
-        // reflection over Entity and any subclass (event-bus subscriber scanning, etc.) resolves
-        // declared method descriptors and would throw NoClassDefFoundError for ComponentKey.
+        // Never add a method whose signature points at a class that is not on the classpath: reflection over Entity and any subclass (event-bus subscriber scanning, etc.) resolves declared method descriptors…
         try {
             Class.forName("org.ladysnake.cca.api.v3.component.ComponentKey", false, loader);
         } catch (Throwable absent) {

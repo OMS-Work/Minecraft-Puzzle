@@ -17,16 +17,7 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Adds NeoForge's HUD offset counters to {@code Gui}.
- *
- * <p>NeoForge patches {@code net.minecraft.client.gui.Gui} with two public instance fields,
- * {@code leftHeight} and {@code rightHeight}, which track the vertical space already used by
- * overlays on the left/right of the hotbar. Mods (AppleSkin, Artifacts, Dragon Survival, Farmer's
- * Delight, PuzzlesLib, Create, ...) read and mutate them when positioning their own HUD layers.
- * Vanilla has no such fields, so we add them and reset them to the NeoForge base offset of 39 at
- * the start of every frame.</p>
- */
+/** Adds NeoForge's HUD offset counters to {@code Gui}. */
 public final class GuiHeightsCompat {
 
     private static final String TARGET = "net.minecraft.client.gui.Gui";

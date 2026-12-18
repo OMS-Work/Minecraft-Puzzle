@@ -15,10 +15,7 @@ import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Mod-initialisation trigger without Mixin: call {@code ModBootstrap.runIfPending()} at the head of
- * {@code BuiltInRegistries.bootStrap()}, the same point the internal mixin targets.
- */
+/** Mod-initialisation trigger without Mixin: call {@code ModBootstrap.runIfPending()} at the head of {@code BuiltInRegistries.bootStrap()}, the same point the internal mixin targets. */
 public final class RegistryBootstrapCompat {
 
     private RegistryBootstrapCompat() {
@@ -40,8 +37,7 @@ public final class RegistryBootstrapCompat {
             if (!"bootStrap".equals(method.name) || !"()V".equals(method.desc)) {
                 continue;
             }
-            // Head: materialise NeoForge enum extensions before vanilla's registrations initialise
-            // the structure/biome codecs that capture MobCategory.CODEC / Rarity.
+            // Head: materialise NeoForge enum extensions before vanilla's registrations initialise the structure/biome codecs that capture MobCategory.CODEC / Rarity.
             method.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC,
                     "dev/puzzle/compat/RegistryBootstrapBridge", "onBootStrapStart", "()V", false));
             for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {

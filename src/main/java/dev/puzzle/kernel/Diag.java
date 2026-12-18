@@ -7,11 +7,7 @@
  */
 package dev.puzzle.kernel;
 
-/**
- * Central diagnostic switch. Verbose output is opt-in per category via a system property:
- * {@code -Dpuzzle.debug.&lt;category&gt;=true}. Default behaviour prints only the essential
- * one-line summaries, never per-class or per-config noise.
- */
+/** Central diagnostic switch. Verbose output is opt-in per category via a system property: {@code -Dpuzzle.debug.&lt;category&gt;=true}. */
 public final class Diag {
 
     private Diag() {

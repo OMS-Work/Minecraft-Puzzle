@@ -16,14 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
-/**
- * Tolerates player data written before an enum extension added recipe book types.
- *
- * <p>{@code RecipeBookSettings.replaceFrom} loops over {@code RecipeBookType.values()} and copies
- * the matching entry from the loaded settings. Enum extensions (aether adds ALTAR/FREEZER/INCUBATOR)
- * grow that enum, so an older save simply has no entry for the new constants and the vanilla copy
- * dereferences null — the client then reports "invalid player data" and refuses to join.</p>
- */
+/** Tolerates player data written before an enum extension added recipe book types. */
 public final class RecipeBookSettingsCompat {
 
     private static final String TARGET = "net.minecraft.stats.RecipeBookSettings";

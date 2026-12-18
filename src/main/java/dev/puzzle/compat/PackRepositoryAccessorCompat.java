@@ -17,15 +17,7 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * PuzzlesLib's Fabric variant declares a Mixin accessor interface
- * {@code fuzs.puzzleslib.fabric.mixin.accessor.PackRepositoryFabricAccessor} with
- * {@code puzzleslib$getSources}/{@code puzzleslib$setSources}, and casts a vanilla
- * {@code PackRepository} to it. Upstream Mixin would make {@code PackRepository} implement the
- * interface; Puzzle's Mixin engine does not apply, so the cast throws {@code ClassCastException}
- * (visualworkbench / easymagic). This patch adds the interface and implements both accessors against
- * the existing {@code sources} field (un-finaled so the setter can write it).
- */
+/** PuzzlesLib's Fabric variant declares a Mixin accessor interface {@code fuzs.puzzleslib.fabric.mixin.accessor.PackRepositoryFabricAccessor} with {@code puzzleslib$getSources}/{@code… */
 public final class PackRepositoryAccessorCompat {
 
     private static final String TARGET = "net.minecraft.server.packs.repository.PackRepository";
@@ -45,8 +37,7 @@ public final class PackRepositoryAccessorCompat {
         if (!TARGET.equals(name.replace('/', '.'))) {
             return bytes;
         }
-        // Only graft the PuzzlesLib accessor interface when PuzzlesLib is actually present;
-        // otherwise defining PackRepository would fail with NoClassDefFoundError.
+        // Only graft the PuzzlesLib accessor interface when PuzzlesLib is actually present; otherwise defining PackRepository would fail with NoClassDefFoundError.
         if (loader == null || loader.getResource(ACCESSOR + ".class") == null) {
             return bytes;
         }

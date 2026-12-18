@@ -21,15 +21,7 @@ import java.net.URLClassLoader;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Child-first for the classes that belong to the game or to mods, parent-first for everything else
- * (the loader API, Mixin, ASM, log4j, netty, ...). The set is precomputed from the jars, so we never
- * accidentally shadow a library that also happens to be bundled inside the game jar.
- *
- * <p>Every locally loaded class is pushed through a {@link TransformPipeline} exactly once, before
- * {@code defineClass}: compatibility patches first (on real bytes only), then access widening and
- * Mixin injection on whatever bytes resulted.</p>
- */
+/** Child-first for the classes that belong to the game or to mods, parent-first for everything else (the loader API, Mixin, ASM, log4j, netty, ...). */
 public final class GameClassLoader extends URLClassLoader {
     private static final ThreadLocal<Boolean> COMPAT_READING = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
@@ -52,20 +44,13 @@ public final class GameClassLoader extends URLClassLoader {
                 new dev.puzzle.compat.BlockPostStage(),
                 new dev.puzzle.compat.BlockEntityTypePostStage(),
                 new dev.puzzle.compat.DimensionDataStoragePostStage(),
-                // Run the interface graft once more after Mixin: some mixins copy their members into
-                // the target but never add the interface they declare (observed with FerriteCore's
-                // FastMapStateHolderMixin on StateHolder), and Mixin rebuilds the class from the raw
-                // node, which can drop interfaces the compat stage added earlier.
+                // Run the interface graft once more after Mixin: some mixins copy their members into the target but never add the interface they declare (observed with FerriteCore's FastMapStateHolderMixin on…
                 new dev.puzzle.kernel.transform.MixinInterfaceStage(this),
                 new dev.puzzle.kernel.transform.MutableFieldStage(),
                 new AbstractDefaultMethodCompat());
     }
 
-    /**
-     * Fabric API shims live in Puzzle's own jar but reference Minecraft types, so they must be
-     * defined by this loader (which can see the game jar). Loader/API packages stay parent-first so
-     * {@code instanceof} checks against Puzzle's own interfaces keep working.
-     */
+    /** Fabric API shims live in Puzzle's own jar but reference Minecraft types, so they must be defined by this loader (which can see the game jar). */
     private static boolean localFirst(String name) {
         return name.startsWith("net.fabricmc.fabric.") || name.startsWith("net.neoforged.")
                 || name.startsWith("dev.architectury.placeholder.")
@@ -100,17 +85,12 @@ public final class GameClassLoader extends URLClassLoader {
                     }
                 }
             } catch (Throwable ignored) {
-                // keep looking
             }
         }
         return null;
     }
 
-    /**
-     * Resolves a URL on the game classpath to the archive file it reads from, supporting both
-     * {@code jar:file:/x.jar!/} and plain {@code file:/x.jar} URLs (the latter is how mod jars are
-     * added by {@link dev.puzzle.boot.plan.ClasspathBuilder}).
-     */
+    /** Resolves a URL on the game classpath to the archive file it reads from, supporting both {@code jar:file:/x.jar!/} and plain {@code file:/x.jar} URLs (the latter is how mod jars are added by {@link… */
     private static String archivePath(java.net.URL url) {
         String path = url.getPath();
         if ("jar".equals(url.getProtocol())) {
@@ -163,13 +143,7 @@ public final class GameClassLoader extends URLClassLoader {
         return found;
     }
 
-    /**
-     * Bytes Mixin should read for {@code name}. Mixin rebuilds a class from {@code getClassNode}, so
-     * anything the compat pipeline added to an <em>ordinary</em> class (interfaces grafted from
-     * mixins, redirected members, ...) would be lost if Mixin read the raw class. Mixin classes
-     * themselves must stay raw: compat's accessor rewriter strips {@code @Accessor} annotations and
-     * they would then be rejected as target type mismatches.
-     */
+    /** Bytes Mixin should read for {@code name}. */
     private static byte[] widenPackagePrivate(String name, byte[] bytes) {
         try {
             org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
@@ -181,8 +155,7 @@ public final class GameClassLoader extends URLClassLoader {
                 return bytes;
             }
             node.access = access | org.objectweb.asm.Opcodes.ACC_PUBLIC;
-            // Anonymous classes get package-private constructors, but Mixin inlines their use into
-            // the (other-package) target class, so the constructor and members must be public too.
+            // Anonymous classes get package-private constructors, but Mixin inlines their use into the (other-package) target class, so the constructor and members must be public too.
             for (org.objectweb.asm.tree.MethodNode method : node.methods) {
                 method.access = (method.access
                         & ~(org.objectweb.asm.Opcodes.ACC_PRIVATE | org.objectweb.asm.Opcodes.ACC_PROTECTED))
@@ -219,8 +192,7 @@ public final class GameClassLoader extends URLClassLoader {
             patched = compatOutput.get(name.replace('.', '/'));
         }
         if (patched == null && name.startsWith("net/minecraft") && !COMPAT_READING.get()) {
-            // Mixin may inspect a target class before that class is loaded; apply compat on demand so
-            // grafted members (e.g. NeoForge Entity API) are visible to it.
+            // Mixin may inspect a target class before that class is loaded; apply compat on demand so grafted members (e.g. NeoForge Entity API) are visible to it.
             COMPAT_READING.set(true);
             try {
                 patched = dev.puzzle.compat.CompatPatches.apply(name, raw, this);
@@ -375,10 +347,7 @@ public final class GameClassLoader extends URLClassLoader {
             Class<?> type = findLoadedClass(name);
             if (type == null) {
                 if (name.startsWith("dev.architectury.") && architecturyInMods()) {
-                    // The real Architectury jar is on the game classpath. Loading Platform from the
-                    // mod jar but Platform$Handle from Puzzle's shim splits the type across loaders
-                    // (REI: "loader constraint violation ... Platform$Handle.<init>"). Force the
-                    // whole package to come from the mod jars whenever they provide it.
+                    // The real Architectury jar is on the game classpath. Loading Platform from the mod jar but Platform$Handle from Puzzle's shim splits the type across loaders (REI: "loader constraint violation ...
                     type = findClass(name);
                 } else if (localFirst(name)) {
                     try {
@@ -403,13 +372,7 @@ public final class GameClassLoader extends URLClassLoader {
         }
     }
 
-    /**
-     * Cross-version translation can reference a Minecraft class that no longer exists in the target
-     * version (for example 1.20.1 {@code AdvancementList}). Loading would fail with
-     * {@link ClassNotFoundException} even when the mod never calls into it, so synthesize an empty
-     * class: unused paths keep working, real uses fail with a clear {@code NoSuchMethodError}
-     * instead of breaking class loading wholesale.
-     */
+    /** Cross-version translation can reference a Minecraft class that no longer exists in the target version (for example 1.20.1 {@code AdvancementList}). */
     private static byte[] stubRemovedClass(String name) {
         try {
             org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
@@ -460,8 +423,7 @@ public final class GameClassLoader extends URLClassLoader {
                         + (bytes == null ? "null" : bytes.length));
             }
         } else {
-            // Mixin generates synthetic inner classes (e.g. Target$Anonymous$<hash>); ask it before
-            // falling back to Puzzle's own generated glue classes.
+            // Mixin generates synthetic inner classes (e.g. Target$Anonymous$<hash>); ask it before falling back to Puzzle's own generated glue classes.
             IMixinTransformer mixin = transformer;
             if (mixin != null) {
                 try {
@@ -493,10 +455,7 @@ public final class GameClassLoader extends URLClassLoader {
             System.out.println("[Puzzle] classload " + name + " post=" + beforePost + "->"
                     + (bytes == null ? "null" : bytes.length));
         }
-        // Mixin inlines references to its own package-private helper/anonymous classes into the
-        // (differently packaged) target class, which the JVM then rejects with IllegalAccessError.
-        // Real Mixin rewrites those references through InnerClassGenerator; Puzzle keeps the original
-        // names for now, so widen access on classes that live in a mixin package.
+        // Mixin inlines references to its own package-private helper/anonymous classes into the (differently packaged) target class, which the JVM then rejects with IllegalAccessError.
         if (bytes != null && name.contains(".mixin.")) {
             bytes = widenPackagePrivate(name, bytes);
         }

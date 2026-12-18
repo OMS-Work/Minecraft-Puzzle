@@ -15,11 +15,7 @@ import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * NeoForge's data maps expose {@code Holder#getData(DataMapType)}. Puzzle does not run the data map
- * loader yet, so the method is added as a default returning {@code null} (absent data), which is
- * exactly what mods see when no data map entry exists.
- */
+/** NeoForge's data maps expose {@code Holder#getData(DataMapType)}. */
 public final class HolderDataMapCompat {
 
     private static final String TARGET = "net/minecraft/core/Holder";

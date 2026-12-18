@@ -34,14 +34,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-/**
- * Fabric ships mixin annotations with <em>Yarn</em> names plus a refmap that maps them to
- * intermediary. Puzzle's remapper works intermediary -> Mojmap, so annotations are first rewritten
- * to intermediary with the refmap, then tiny-remapper's MixinExtension takes them the rest of the way.
- *
- * <p>Mixin configs also have their {@code refmap} entry removed: otherwise Mixin would try to remap
- * the already-Mojmap names again at runtime.</p>
- */
+/** Fabric ships mixin annotations with Yarn names plus a refmap that maps them to intermediary. */
 public final class FabricMixinSupport {
 
     private static final String MIXIN_ANN = "Lorg/spongepowered/asm/mixin/";
@@ -56,11 +49,7 @@ public final class FabricMixinSupport {
     private FabricMixinSupport() {
     }
 
-    /**
-     * Rewrites intermediary selectors left in a mixin class loaded from a non-Fabric jar (for
-     * example NeoForge mods compiled against a Fabric mapping set without a refmap). Bytecode
-     * references are already Mojmap in those jars; only annotation selectors need mapping.
-     */
+    /** Rewrites intermediary selectors left in a mixin class loaded from a non-Fabric jar (for example NeoForge mods compiled against a Fabric mapping set without a refmap). */
     public static byte[] rewriteRuntimeMixinSelectors(byte[] bytes) {
         if (bytes == null || !containsIntermediarySelector(bytes)) {
             return bytes;
@@ -450,10 +439,7 @@ public final class FabricMixinSupport {
         }
     }
 
-    /**
-     * Writes a copy of the mod jar where mixin annotations use intermediary references and mixin
-     * configs no longer reference a refmap.
-     */
+    /** Writes a copy of the mod jar where mixin annotations use intermediary references and mixin configs no longer reference a refmap. */
     static Path preprocess(Path modJar, Path cacheDir, String key,
                            Map<String, Map<String, String>> refmaps, Lookup lookup) throws IOException {
         Map<String, String> globalRefs = new LinkedHashMap<>();
@@ -914,11 +900,7 @@ public final class FabricMixinSupport {
         }
     }
 
-    /**
-     * Keeps the reference form of the original annotation. Mixin treats a fully qualified
-     * {@code Lowner;name} in {@code @Inject(method=...)} as a target-class selector, so a bare name
-     * must stay a bare name - only the owner-less member name is taken from the refmap.
-     */
+    /** Keeps the reference form of the original annotation. */
     private static String stripOwnerForInjection(String annotationDesc, String mapped) {
         if (annotationDesc == null || !annotationDesc.contains("/injection/") || annotationDesc.endsWith("/At;")) {
             return mapped;
@@ -936,8 +918,7 @@ public final class FabricMixinSupport {
             return mapped;
         }
         int semi = mapped.indexOf(';');
-        // Keep the descriptor intact: a method ref such as method_6078(L...;)V contains a
-        // semicolon inside its argument descriptor, so only strip when an Lowner; prefix exists.
+        // Keep the descriptor intact: a method ref such as method_6078(L...;)V contains a semicolon inside its argument descriptor, so only strip when an Lowner; prefix exists.
         String result = mapped.startsWith("L") && semi > 0 ? mapped.substring(semi + 1) : mapped;
         if (result.isBlank() || result.startsWith("(")) {
             return original;
@@ -949,7 +930,6 @@ public final class FabricMixinSupport {
         try {
             Files.deleteIfExists(path);
         } catch (IOException ignored) {
-            // best effort
         }
     }
 

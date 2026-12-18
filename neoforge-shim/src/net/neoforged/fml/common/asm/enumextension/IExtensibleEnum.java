@@ -7,10 +7,6 @@
  */
 package net.neoforged.fml.common.asm.enumextension;
 
-/**
- * Marker interface for enums that mods may extend. Puzzle honours the NeoForge extensible-enum
- * contract declared in {@code META-INF/enumextensions.json} and materialises the constants at
- * bootstrap time (see {@code dev.puzzle.boot.EnumExtensionLoader}).
- */
+/** Marker interface for enums that mods may extend. */
 public interface IExtensibleEnum {
 }

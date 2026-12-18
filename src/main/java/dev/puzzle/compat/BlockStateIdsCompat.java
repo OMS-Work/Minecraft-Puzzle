@@ -15,17 +15,7 @@ import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Registers block state ids that were created after the global id mapper was populated.
- *
- * <p>Vanilla only fills {@code Block.BLOCK_STATE_REGISTRY} for the blocks present in
- * {@code Blocks.<clinit>}; modded block states created during mod loading are missing, so chunk
- * sections and block update packets serialize them as id {@code -1}. The client then aborts with
- * {@code IllegalArgumentException: No value with id -1} (shown as "网络协议错误").
- *
- * <p>The bridge is installed at every network serialization entry point: chunk section writes,
- * block/section update packet construction, the first server tick, level creation and chunk saves.
- */
+/** Registers block state ids that were created after the global id mapper was populated. */
 public final class BlockStateIdsCompat {
 
     private static final String BRIDGE = "dev/puzzle/compat/BlockStateIdsBridge";

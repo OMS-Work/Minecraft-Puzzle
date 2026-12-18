@@ -11,10 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
-/**
- * A mod as Puzzle sees it: one format-independent record produced by an adapter.
- * {@code jar} points at the jar that should be put on the class path (already remapped if needed).
- */
+/** A mod as Puzzle sees it: one format-independent record produced by an adapter. {@code jar} points at the jar that should be put on the class path (already remapped if needed). */
 public record ModDescriptor(String id,
                             String version,
                             String name,

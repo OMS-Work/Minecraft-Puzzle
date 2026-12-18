@@ -20,11 +20,7 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 
-/**
- * Entity attribute modification event. Mods (and NeoForge itself, for its own attributes such as
- * swim speed) add extra attributes to entity types here; because LivingEntity reads the vanilla
- * {@link DefaultAttributes} cache, every addition has to be folded back into that cache.
- */
+/** Entity attribute modification event. */
 public class EntityAttributeModificationEvent extends Event implements IModBusEvent {
 
     private static final List<Object[]> ADDITIONS = new ArrayList<>();

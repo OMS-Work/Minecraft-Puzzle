@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Fires NeoForge's tick events from the vanilla game loop. Mods' entire "active" layer (machines,
- * abilities, schedules, backpacks, ...) hangs off {@code TickEvent.*}; without these the mods load
- * but never do anything.
- */
+/** Fires NeoForge's tick events from the vanilla game loop. */
 public final class TickEventsCompat {
 
     private static final String BRIDGE = "net/neoforged/neoforge/event/tick/TickEventBridge";

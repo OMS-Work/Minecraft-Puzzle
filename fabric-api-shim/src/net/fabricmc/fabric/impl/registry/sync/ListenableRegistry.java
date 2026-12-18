@@ -10,10 +10,7 @@ package net.fabricmc.fabric.impl.registry.sync;
 import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.core.Registry;
 
-/**
- * Shim replacement for the registry-sync mixin-backed listener registry. Registries do not get the
- * mixin here, so a no-op wrapper keeps callers working instead of throwing "Unsupported registry".
- */
+/** Shim replacement for the registry-sync mixin-backed listener registry. Registries do not get the mixin here, so a no-op wrapper keeps callers working instead of throwing "Unsupported registry". */
 public interface ListenableRegistry<T> {
 
     Event<?> fabric_getAddObjectEvent();

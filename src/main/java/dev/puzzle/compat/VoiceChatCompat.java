@@ -17,10 +17,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * VoiceChat's mixin adds a duck interface to PackRepository; when that mixin cannot apply we add the
- * same interface and its single method directly (only when the mod is present on the classpath).
- */
+/** VoiceChat's mixin adds a duck interface to PackRepository; when that mixin cannot apply we add the same interface and its single method directly (only when the mod is present on the classpath). */
 public final class VoiceChatCompat {
 
     private static final String INTERFACE = "de/maxhenkel/voicechat/resourcepacks/IPackRepository";

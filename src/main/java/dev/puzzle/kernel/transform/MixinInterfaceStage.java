@@ -19,17 +19,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Completes interfaces a mixin declared but Mixin itself did not graft onto the target.
- *
- * <p>FerriteCore's {@code FastMapStateHolderMixin} copies its fields and accessors into
- * {@code StateHolder} but the resulting class never lists {@code FastMapStateHolder}, which makes
- * any {@code (FastMapStateHolder) fluidState} cast fail with {@link IncompatibleClassChangeError}.
- * The registry scan already knows the mapping (mixin class interfaces + {@code @Mixin} targets), so
- * Only runs when Mixin itself is enabled: without Mixin the members are missing and grafting just
- * the interface would turn a missing feature into an {@link AbstractMethodError}. After Mixin ran we only need to append the missing interface names. Members are deliberately not
- * copied here: Mixin already applied them, and copying twice would duplicate fields.</p>
- */
+/** Completes interfaces a mixin declared but Mixin itself did not graft onto the target. */
 public final class MixinInterfaceStage implements ClassTransformer {
 
     private final ClassLoader loader;
@@ -84,8 +74,7 @@ public final class MixinInterfaceStage implements ClassTransformer {
             boolean interfaceTarget = (node.access & Opcodes.ACC_INTERFACE) != 0;
             int graftedDefaults = 0;
             if (interfaceTarget) {
-                // Interface targets cannot list a super-interface with implementations; copy the mixin's
-                // default methods straight into the interface instead (e.g. PuzzlesLib Container helpers).
+                // Interface targets cannot list a super-interface with implementations; copy the mixin's default methods straight into the interface instead (e.g. PuzzlesLib Container helpers).
                 for (MixinInterfaceRegistry.Contribution contribution : contributions) {
                     if (contribution.body() == null) {
                         continue;

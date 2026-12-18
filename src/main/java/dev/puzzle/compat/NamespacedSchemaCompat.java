@@ -18,13 +18,7 @@ import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Vanilla {@code EntityType.Builder.build(String)} feeds its id into the datafixer registry, and
- * {@code NamespacedSchema.ensureNamespaced} dereferences it unconditionally. Fabric API's
- * {@code FabricEntityTypeBuilder.build()} passes {@code null} (it relies on Fabric's lazy datafixer
- * setup), which turns into a {@code NullPointerException} here. Substituting a placeholder keeps the
- * choice-type lookup alive; the real id is supplied by the registry a moment later.
- */
+/** Vanilla {@code EntityType.Builder.build(String)} feeds its id into the datafixer registry, and {@code NamespacedSchema.ensureNamespaced} dereferences it unconditionally. */
 public final class NamespacedSchemaCompat {
     private static final String TARGET = "net.minecraft.util.datafix.schemas.NamespacedSchema";
 

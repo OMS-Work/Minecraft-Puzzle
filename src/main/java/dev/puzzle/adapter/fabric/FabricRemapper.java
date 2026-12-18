@@ -97,8 +97,7 @@ public final class FabricRemapper {
             return target;
         }
 
-        // Rewrite mixin annotation strings before remapping: Yarn (via refmap) -> intermediary -> Mojmap.
-        // Doing it ourselves keeps the final strings stable; tiny-remapper only touches bytecode.
+        // Rewrite mixin annotation strings before remapping: Yarn (via refmap) -> intermediary -> Mojmap. Doing it ourselves keeps the final strings stable; tiny-remapper only touches bytecode.
         FabricMixinSupport.Lookup lookup = FabricMixinSupport.Lookup.load(tiny);
         FabricMixinSupport.loadGameIndex(context.gameJar());
         Path input = modJar;
@@ -119,8 +118,7 @@ public final class FabricRemapper {
         Files.deleteIfExists(tmp);
         Files.deleteIfExists(unsigned);
         try {
-            // The deobfuscated game jar is the class path: tiny-remapper needs the hierarchy to
-            // rewrite overrides correctly.
+            // The deobfuscated game jar is the class path: tiny-remapper needs the hierarchy to rewrite overrides correctly.
             remapper.readClassPath(context.gameJar());
             remapper.readInputs(input);
             try (OutputConsumerPath output = new OutputConsumerPath.Builder(tmp)
@@ -184,11 +182,7 @@ public final class FabricRemapper {
         return target;
     }
 
-    /**
-     * Safety net: tiny-remapper occasionally leaves interface/record members with their intermediary
-     * names. Map any remaining {@code method_*}/{@code field_*} through the unique-name index and
-     * strip signatures in the same pass.
-     */
+    /** Safety net: tiny-remapper occasionally leaves interface/record members with their intermediary names. */
     private static void cleanup(Path input, Path output, FabricMixinSupport.Lookup lookup) throws IOException {
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(input));
              ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(output))) {

@@ -14,11 +14,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Configuration compatibility layer: some mods assert that their config holders were frozen by a
- * loader-specific config lifecycle we do not drive yet. The layer treats those holders as frozen
- * instead of aborting startup, so the configs stay readable and the game can boot.
- */
+/** Configuration compatibility layer: some mods assert that their config holders were frozen by a loader-specific config lifecycle we do not drive yet. */
 public final class ConfigCompat {
 
     private ConfigCompat() {

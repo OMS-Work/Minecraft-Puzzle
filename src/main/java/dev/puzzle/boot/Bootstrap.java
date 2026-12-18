@@ -23,11 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Stage 2: parses launch options, delegates discovery + classpath assembly to the planner, then
- * builds the game class loader, runs the adapter chain, initialises every recognised mod and hands
- * control to Minecraft.
- */
+/** Stage 2: parses launch options, delegates discovery + classpath assembly to the planner, then builds the game class loader, runs the adapter chain, initialises every recognised mod and hands control… */
 public final class Bootstrap {
 
     /** Silences every client launched by Puzzle (the user asked for no audio). */
@@ -71,8 +67,7 @@ public final class Bootstrap {
 
     private static void preInitCompatibility(GameClassLoader classLoader) {
         try {
-            // Load an otherwise unused game class so every mixin config added by mods is prepared
-            // before any target becomes reachable.
+            // Load an otherwise unused game class so every mixin config added by mods is prepared before any target becomes reachable.
             Class.forName("net.minecraft.world.entity.animal.allay.Allay", false, classLoader);
         } catch (Throwable ignored) {
         }
@@ -88,10 +83,7 @@ public final class Bootstrap {
         }
     }
 
-    /**
-     * Publishes the mod id/path table to the NeoForge shim loaded by {@code loader}. The shim is
-     * child-first in the game loader, so the app-loader copy does not see mods' lookups.
-     */
+    /** Publishes the mod id/path table to the NeoForge shim loaded by {@code loader}. The shim is child-first in the game loader, so the app-loader copy does not see mods' lookups. */
     private static void publishModList(ClassLoader loader, LaunchPlan plan, String label) {
         try {
             java.util.List<String> ids = new java.util.ArrayList<>();
@@ -162,9 +154,7 @@ public final class Bootstrap {
                     descriptor.entrypoints(), descriptor.depends()));
         }
         dev.puzzle.shim.FabricLoaderShim.registerModJars(earlyInfos);
-        // ModernFix's early config expects its own mixins to have been prepared; with the mixin
-        // engine active its bootstrap throws. Default the engine off for packs that ship it unless
-        // the user explicitly asked for mixins.
+        // ModernFix's early config expects its own mixins to have been prepared; with the mixin engine active its bootstrap throws.
         if (System.getProperty("puzzle.mixins.apply") == null) {
             for (dev.puzzle.adapter.ModDescriptor descriptor : plan.mods()) {
                 if ("modernfix".equals(descriptor.id())) {
@@ -179,8 +169,7 @@ public final class Bootstrap {
 
         GameClassLoader classLoader = new GameClassLoader(plan.urls().toArray(URL[]::new),
                 Bootstrap.class.getClassLoader(), plan.localClasses());
-        // The NeoForge shim (FMLLoader/LoadingModList) is child-first, so the game loader defines
-        // its own copy: publish the mod list against that copy as well or getModFileById() is empty.
+        // The NeoForge shim (FMLLoader/LoadingModList) is child-first, so the game loader defines its own copy: publish the mod list against that copy as well or getModFileById() is empty.
         publishModList(classLoader, plan, "game");
 
         try {
@@ -210,15 +199,12 @@ public final class Bootstrap {
         try {
             java.nio.file.Files.createDirectories(plan.context().gameDir().resolve("config"));
         } catch (java.io.IOException ignored) {
-            // best effort
         }
 
         java.nio.file.Path plusShim = java.nio.file.Path.of(System.getProperty("puzzle.home", "."))
                 .resolve("plus-shim.jar");
         if (java.nio.file.Files.isRegularFile(plusShim)) {
-            // The shim must be reachable whenever a translated jar is on the classpath. Cache hits do
-            // not call translate() again, so translatedAny() is false on warm starts even though the
-            // translated jars still reference dev.puzzle.plus.LegacyPackets.
+            // The shim must be reachable whenever a translated jar is on the classpath.
             classLoader.addPath(plusShim);
             if (dev.puzzle.plus.PuzzlePlus.translatedAny()) {
                 dev.puzzle.api.Puzzle.setDiscoveryLoader(new DiscoveryLoader(plan));
@@ -233,9 +219,7 @@ public final class Bootstrap {
             }
             MixinEngine.start(classLoader, gameJar.toUri(), target, plan.mixinConfigs());
             if (dev.puzzle.mixin.MixinSettings.enabled()) {
-                // Select configs here, on the main thread, while the mod list is already published:
-                // doing it lazily from the first transformed class can run during Netty/render
-                // class loading and stall the client.
+                // Select configs here, on the main thread, while the mod list is already published: doing it lazily from the first transformed class can run during Netty/render class loading and stall the client.
                 MixinEngine.ensureSelected();
             }
         }
@@ -267,10 +251,6 @@ public final class Bootstrap {
         ModLoaderImpl loader = new ModLoaderImpl("0.1.0", gameDir, plan.mods(), classLoader, target);
         Puzzle.setLoader(loader);
         // Registry-safe window: run mod initialisers inside BuiltInRegistries.bootStrap (see mixin).
-        // Materialise NeoForge extensible-enum constants before BuiltInRegistries.bootStrap registers
-        // anything: vanilla's structure/biome registrations initialise MobSpawnSettings$SpawnerData and
-        // Biome, whose codecs capture MobCategory.CODEC at class-init time. Refreshing after that point
-        // leaves those codecs stale (Aether's extra MobCategory constants become "Unknown element name").
         ModBootstrap.scheduleEnumExtensions(() -> EnumExtensionLoader.apply(plan.mods(), classLoader, target));
         ModBootstrap.schedule(() -> {
             ModBootstrap.runEnumExtensionsIfPending();
@@ -283,12 +263,9 @@ public final class Bootstrap {
                 + " (mod discovery + remap " + plan.discoveryMs() + " ms, "
                 + plan.localClasses().size() + " classes indexed)");
         if ("client".equals(target)) {
-            // Mod client entrypoints and FMLClientSetupEvent must run inside Minecraft.<init>, before
-            // EntityRenderers.createEntityRenderers(): NeoForge mods register renderers there, and a
-            // later dispatch leaves every modded renderer missing.
+            // Mod client entrypoints and FMLClientSetupEvent must run inside Minecraft.<init>, before EntityRenderers.createEntityRenderers(): NeoForge mods register renderers there, and a later dispatch leaves…
             dev.puzzle.compat.ClientInit.setHook(() -> {
-                // Registry bootstrap can be skipped when a mixin fails inside Bootstrap.bootStrap;
-                // make sure mod initialisers still run before any client entrypoint.
+                // Registry bootstrap can be skipped when a mixin fails inside Bootstrap.bootStrap; make sure mod initialisers still run before any client entrypoint.
                 dev.puzzle.boot.ModBootstrap.runIfPending();
                 loader.initializeClient();
                 fireClientSetup(classLoader);

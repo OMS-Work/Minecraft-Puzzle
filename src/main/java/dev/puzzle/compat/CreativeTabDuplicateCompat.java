@@ -15,11 +15,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * NeoForge lets a tab display generator add the same stack twice (it is skipped), while vanilla
- * throws {@code IllegalStateException: Accidentally adding the same item stack twice}. Several
- * Create addons rely on the NeoForge behaviour.
- */
+/** NeoForge lets a tab display generator add the same stack twice (it is skipped), while vanilla throws {@code IllegalStateException: Accidentally adding the same item stack twice}. */
 public final class CreativeTabDuplicateCompat {
 
     private static final String DISPLAY_BUILDER = "net/minecraft/world/item/CreativeModeTab$ItemDisplayBuilder";

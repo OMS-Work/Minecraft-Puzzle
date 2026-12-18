@@ -16,14 +16,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Minimal NeoForge common packet listener extension.
- *
- * <p>NeoForge 1.21.1 mixes this interface into the vanilla (client/server) packet listeners so
- * mods can send payloads and check channel availability through a common type. Puzzle's shim
- * does not patch the vanilla listener hierarchy, so every method is a safe default and the
- * interface exists so mod code that casts/links against it keeps working.</p>
- */
+/** Minimal NeoForge common packet listener extension. */
 public interface ICommonPacketListener extends PacketListener {
 
     /** Sends a raw protocol packet. No-op in the shim. */

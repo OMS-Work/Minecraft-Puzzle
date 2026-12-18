@@ -19,11 +19,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Adds NeoForge's {@code Registry.addCallback} default method to the vanilla interface and keeps
- * the callbacks alive so newly registered entries can be announced. Mods (Changed, for one) use
- * the callback to create the block item right after the block lands in the registry.
- */
+/** Adds NeoForge's {@code Registry.addCallback} default method to the vanilla interface and keeps the callbacks alive so newly registered entries can be announced. */
 public final class RegistryCallbackCompat {
 
     private static final String TARGET = "net.minecraft.core.Registry";

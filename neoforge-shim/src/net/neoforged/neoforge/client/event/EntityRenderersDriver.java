@@ -16,10 +16,7 @@ import net.neoforged.fml.ModList;
 import java.lang.reflect.Field;
 import java.util.Map;
 
-/**
- * Fires {@link EntityRenderersEvent} on every mod bus and installs the collected renderers into the
- * vanilla static maps, replacing the NeoForge patches to those classes.
- */
+/** Fires {@link EntityRenderersEvent} on every mod bus and installs the collected renderers into the vanilla static maps, replacing the NeoForge patches to those classes. */
 public final class EntityRenderersDriver {
 
     private EntityRenderersDriver() {

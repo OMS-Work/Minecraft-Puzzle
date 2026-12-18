@@ -15,12 +15,7 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 
-/**
- * Entity attribute registration event. NeoForge lets mods supply the default {@link AttributeSupplier}
- * of their own entity types here; the vanilla {@link DefaultAttributes} cache is what {@code LivingEntity}
- * actually reads, so the entry has to be forwarded into it (the vanilla map is mutable thanks to
- * {@code DefaultAttributesCompat}).
- */
+/** Entity attribute registration event. */
 public class EntityAttributeCreationEvent extends Event implements IModBusEvent {
 
     private static boolean logged;

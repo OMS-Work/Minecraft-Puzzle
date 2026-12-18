@@ -46,12 +46,7 @@ public final class NeoForgeLoaderSupport {
                 if (type.isInterface()) {
                     continue;
                 }
-                // NeoForge routes @EventBusSubscriber by its bus() annotation: explicit Bus.MOD
-                // subscribers listen on the mod's own bus; default (Bus.GAME) subscribers listen on
-                // the shared game bus, but NeoForge also delivers mod-bus events to default-annotated
-                // classes whose @SubscribeEvent methods take IModBusEvent types (e.g. IceAndFire's
-                // IafEntities and Dragon Survival's DSEntities register EntityAttributeCreationEvent
-                // with a bare @EventBusSubscriber). Missing that left modded attributes unregistered.
+                // NeoForge routes @EventBusSubscriber by its bus() annotation: explicit Bus.MOD subscribers listen on the mod's own bus; default (Bus.GAME) subscribers listen on the shared game bus, but NeoForge also…
                 boolean gameBus = true;
                 try {
                     EventBusSubscriber annotation = type.getAnnotation(EventBusSubscriber.class);
@@ -133,8 +128,7 @@ public final class NeoForgeLoaderSupport {
     public static Object instantiate(String className, ClassLoader loader, String modId) throws Exception {
         Class<?> type = Class.forName(className, true, loader);
         if (Boolean.getBoolean("puzzle.debug.events")) { System.out.println("[Puzzle] neo instantiate " + className); }
-        // One bus per mod: the main entrypoint and a client-only entrypoint must share it, otherwise
-        // listeners registered by the client entrypoint never receive the lifecycle events we post.
+        // One bus per mod: the main entrypoint and a client-only entrypoint must share it, otherwise listeners registered by the client entrypoint never receive the lifecycle events we post.
         ModContainer existing = ModList.get().getModContainerById(modId).orElse(null);
         EventBus bus;
         ModContainer container;
@@ -176,9 +170,7 @@ public final class NeoForgeLoaderSupport {
             if (supported) {
                 Object instance = constructor.newInstance(arguments);
                 bus.post(new net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent());
-                // RegisterPayloadHandlersEvent is fired later, after FMLCommonSetupEvent, mirroring
-                // NeoForge: mods such as XaeroLib freeze their packet registry during common setup
-                // and iterate it when payload handlers are registered.
+                // RegisterPayloadHandlersEvent is fired later, after FMLCommonSetupEvent, mirroring NeoForge: mods such as XaeroLib freeze their packet registry during common setup and iterate it when payload…
                 return instance;
             }
         }

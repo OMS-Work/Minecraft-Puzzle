@@ -14,11 +14,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Compatibility tolerance for mixed packs: some mods register directly into built-in registries
- * from their initializers, which run after the registries were frozen. The write guard is disabled
- * so those registrations are accepted instead of aborting startup.
- */
+/** Compatibility tolerance for mixed packs: some mods register directly into built-in registries from their initializers, which run after the registries were frozen. */
 public final class RegistryWriteCompat {
 
     private RegistryWriteCompat() {

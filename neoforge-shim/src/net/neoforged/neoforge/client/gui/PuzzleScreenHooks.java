@@ -20,10 +20,7 @@ import net.minecraft.client.gui.components.Renderable;
 
 import java.lang.reflect.Method;
 
-/**
- * Adds Puzzle's own entry points to vanilla screens. Screens are ordinary widgets here: no mixin
- * and no vanilla screen rewrite, so a screen that replaces the vanilla one simply keeps working.
- */
+/** Adds Puzzle's own entry points to vanilla screens. Screens are ordinary widgets here: no mixin and no vanilla screen rewrite, so a screen that replaces the vanilla one simply keeps working. */
 public final class PuzzleScreenHooks {
     private static String lastScreenName = "";
     private static Screen decorated;
@@ -71,9 +68,7 @@ public final class PuzzleScreenHooks {
             System.out.println("[Puzzle] client entrypoint dispatch failed: " + failure);
         }
         try {
-            // The EntityRenderers class-init hook normally runs postClientSetup inside Minecraft's
-            // constructor; when that hook was skipped, client setup (and every registration event
-            // hanging off it) would otherwise never run.
+            // The EntityRenderers class-init hook normally runs postClientSetup inside Minecraft's constructor; when that hook was skipped, client setup (and every registration event hanging off it) would…
             net.neoforged.fml.event.lifecycle.LifecycleEventDriver.postClientSetup();
         } catch (Throwable failure) {
             System.out.println("[Puzzle] client setup fallback failed: " + failure);
@@ -271,8 +266,7 @@ public final class PuzzleScreenHooks {
                 paged = screen;
                 int left = CreativeTabsPaging.panelLeft(creative);
                 int top = CreativeTabsPaging.panelTop(creative);
-                // Same placement and size as Fabric API's page buttons: two 10x12 widgets in the
-                // panel header, directly right of the tab strip.
+                // Same placement and size as Fabric API's page buttons: two 10x12 widgets in the panel header, directly right of the tab strip.
                 addWidget(screen, Button.builder(
                                 Component.literal("<"),
                                 button -> CreativeTabsPaging.previousPage(creative))
@@ -289,10 +283,7 @@ public final class PuzzleScreenHooks {
 
     private static int invTicks = -1;
 
-    /**
-     * Debug-only smoke test for the survival inventory: put a few stacks into the player inventory,
-     * open the inventory screen, then close. Any NPE in ItemStack/component handling shows up here.
-     */
+    /** Debug-only smoke test for the survival inventory: put a few stacks into the player inventory, open the inventory screen, then close. Any NPE in ItemStack/component handling shows up here. */
     private static void inventoryProbe(Minecraft minecraft) {
         if (minecraft.player == null) {
             return;
@@ -338,11 +329,7 @@ public final class PuzzleScreenHooks {
         }
     }
 
-    /**
-     * Debug-only smoke test: open the creative inventory once a world is loaded, flip through two
-     * pages, then close it. Used by {@code -Dpuzzle.debug.creative.open=true} to verify paging in a
-     * real client without a human clicking.
-     */
+    /** Debug-only smoke test: open the creative inventory once a world is loaded, flip through two pages, then close it. */
     private static void roundtripProbe(Minecraft minecraft, String itemId) {
         try {
             net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
@@ -668,12 +655,7 @@ public final class PuzzleScreenHooks {
         }
     }
 
-    /**
-     * Spawns the requested entities server-side next to the player and screenshots them, so entity
-     * model/texture/renderer compatibility can be verified without a human at the keyboard.
-     * Enabled by {@code -Dpuzzle.debug.entityprobe=true}; ids via {@code -Dpuzzle.debug.entities=},
-     * where {@code auto} picks a few ids from the named mods' namespaces.
-     */
+    /** Spawns the requested entities server-side next to the player and screenshots them, so entity model/texture/renderer compatibility can be verified without a human at the keyboard. */
     private static boolean geckoReloaded;
     private static boolean formApplied;
 

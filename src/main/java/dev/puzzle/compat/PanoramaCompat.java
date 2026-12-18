@@ -19,10 +19,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Guard for mixed clients: some render the panorama before the Minecraft field is set and crash
- * the loading overlay. The panorama is therefore skipped (cosmetic only).
- */
+/** Guard for mixed clients: some render the panorama before the Minecraft field is set and crash the loading overlay. The panorama is therefore skipped (cosmetic only). */
 public final class PanoramaCompat {
 
     private PanoramaCompat() {
@@ -52,8 +49,7 @@ public final class PanoramaCompat {
                 method.localVariables = null;
                 method.maxStack = 0;
             } else {
-                // Mods can force Screen to initialise before Minecraft.getInstance() exists, which
-                // leaves the cached field null. Refresh it and skip the frame when that fails too.
+                // Mods can force Screen to initialise before Minecraft.getInstance() exists, which leaves the cached field null. Refresh it and skip the frame when that fails too.
                 LabelNode keep = new LabelNode();
                 org.objectweb.asm.tree.InsnList head = new org.objectweb.asm.tree.InsnList();
                 head.add(new VarInsnNode(Opcodes.ALOAD, 0));

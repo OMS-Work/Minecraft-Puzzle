@@ -33,10 +33,7 @@ import net.neoforged.neoforge.client.gui.map.RegisterMapDecorationRenderersEvent
 import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import net.neoforged.neoforge.common.NeoForge;
 
-/**
- * Fires the NeoForge client registration events mods rely on for keys, colour handlers, particles,
- * tooltip factories, shaders, GUI layers, client extensions, reload listeners and extra models.
- */
+/** Fires the NeoForge client registration events mods rely on for keys, colour handlers, particles, tooltip factories, shaders, GUI layers, client extensions, reload listeners and extra models. */
 public final class ClientRegistrationDriver {
     private static boolean fired;
     private static boolean shadersFired;
@@ -85,8 +82,7 @@ public final class ClientRegistrationDriver {
         post(new RegisterParticleProvidersEvent(particleEngine));
         post(new net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent());
         post(new RegisterClientTooltipComponentFactoriesEvent());
-        // RegisterShadersEvent must run after the initial resource reload, once mod packs are
-        // visible to the ResourceManager; ClientReloadListeners fires it from a reload listener.
+        // RegisterShadersEvent must run after the initial resource reload, once mod packs are visible to the ResourceManager; ClientReloadListeners fires it from a reload listener.
         post(new RegisterClientReloadListenersEvent());
         post(new RegisterGuiLayersEvent());
         post(new ModelEvent.RegisterAdditional());

@@ -14,11 +14,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * NeoForge adds {@code VertexFormatElement.findNextId()} (used by Create Big Cannons and Lodestone
- * to allocate ids for custom vertex elements). Vanilla has no such method; add one that returns the
- * first free slot in the private {@code BY_ID} table.
- */
+/** NeoForge adds {@code VertexFormatElement.findNextId()} (used by Create Big Cannons and Lodestone to allocate ids for custom vertex elements). */
 public final class VertexFormatElementCompat {
 
     private static final String TARGET = "com.mojang.blaze3d.vertex.VertexFormatElement";

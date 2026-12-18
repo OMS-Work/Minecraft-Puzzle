@@ -14,11 +14,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Fabric mods call {@code Registry.register(...)} during their initialiser, before vanilla has
- * bootstrapped its registries (which makes the call throw). Puzzle queues those calls and replays
- * them in the same pre-freeze window the NeoForge deferred registers use.
- */
+/** Fabric mods call {@code Registry.register(...)} during their initialiser, before vanilla has bootstrapped its registries (which makes the call throw). */
 public final class EarlyRegistryQueue {
 
     private static final List<Entry> PENDING = new ArrayList<>();

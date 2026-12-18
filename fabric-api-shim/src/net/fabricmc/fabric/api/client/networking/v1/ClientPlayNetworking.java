@@ -33,11 +33,7 @@ public final class ClientPlayNetworking {
         net.fabricmc.fabric.api.networking.v1.PacketSender responseSender();
     }
 
-    /**
-     * Legacy (1.20.1) receiver signature: older mods still pass a channel id and a raw buffer
-     * handler. Kept so cross-version translated mods can initialise; delivery uses the modern
-     * payload path when the peer speaks it.
-     */
+    /** Legacy (1.20.1) receiver signature: older mods still pass a channel id and a raw buffer handler. */
     public interface PlayChannelHandler {
         void receive(Minecraft client, ClientPacketListener handler,
                      net.minecraft.network.FriendlyByteBuf buf,

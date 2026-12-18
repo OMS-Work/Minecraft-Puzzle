@@ -17,10 +17,7 @@ public class FMLDedicatedServerSetupEvent extends Event implements net.neoforged
     public FMLDedicatedServerSetupEvent() {
     }
 
-    /**
-     * NeoForge runs queued work on the server thread before the event returns; Puzzle already
-     * dispatches on the server thread, so run inline and hand back a completed future.
-     */
+    /** NeoForge runs queued work on the server thread before the event returns; Puzzle already dispatches on the server thread, so run inline and hand back a completed future. */
     public CompletableFuture<Void> enqueueWork(Runnable work) {
         CompletableFuture<Void> future = new CompletableFuture<>();
         try {

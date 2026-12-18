@@ -66,9 +66,7 @@ accessible method net/minecraft/world/level/levelgen/feature/rootplacers/RootPla
         java.util.Set<String> mixinConfigs = new java.util.LinkedHashSet<>(mods.stream()
                 .flatMap(mod -> mod.mixins().stream())
                 .toList());
-        // Fabric API modules are bundled as nested jars and skipped as top-level mod descriptors,
-        // but their classes (and therefore their mixins) are on the classpath. Register their mixin
-        // configs so APIs such as fabric-transfer's FluidVariantCache get their real implementation.
+        // Fabric API modules are bundled as nested jars and skipped as top-level mod descriptors, but their classes (and therefore their mixins) are on the classpath.
         String side = System.getProperty("puzzle.side", "server");
         for (Path nested : classpath.nested()) {
             try {

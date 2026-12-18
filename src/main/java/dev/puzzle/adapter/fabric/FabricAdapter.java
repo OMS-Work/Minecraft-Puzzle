@@ -25,11 +25,7 @@ public final class FabricAdapter implements ModAdapter {
         return Platform.FABRIC;
     }
 
-    /**
-     * A translated 1.20.1 mixin config is only auto-enabled when none of its classes injects
-     * callbacks: those handlers encode the old method layout and break verification. Redirect /
-     * ModifyConstant style configs do not reference local variables this way.
-     */
+    /** A translated 1.20.1 mixin config is only auto-enabled when none of its classes injects callbacks: those handlers encode the old method layout and break verification. */
     private static boolean isSafeTranslatedConfig(Path jar, String config) {
         try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
             String entryName = null;
@@ -86,9 +82,7 @@ public final class FabricAdapter implements ModAdapter {
     @Override
     public ModDescriptor read(Path jar, AdapterContext context) throws Exception {
         FabricMeta meta = FabricMeta.read(jar);
-        // Fabric API is a platform library: its mixins target Fabric Loader internals and 1.20.x
-        // classes, so loading a modpack copy into a 1.21.1 runtime breaks PlayerList verification.
-        // The loader already exposes the Fabric API surface through its shim.
+        // Fabric API is a platform library: its mixins target Fabric Loader internals and 1.20.x classes, so loading a modpack copy into a 1.21.1 runtime breaks PlayerList verification.
         String id = meta.id() == null ? "" : meta.id();
         String file = jar.getFileName().toString();
         if (id.equals("fabric-api") || id.equals("fabric") 
@@ -143,8 +137,7 @@ public final class FabricAdapter implements ModAdapter {
                             + kept.size() + " kept from allowlist");
                     mixins = kept;
                 } else {
-                    // Handlers with @Inject/@ModifyVariable were stripped during translation; the
-                    // remaining @Redirect/@ModifyArg injectors are layout independent.
+                    // Handlers with @Inject/@ModifyVariable were stripped during translation; the remaining @Redirect/@ModifyArg injectors are layout independent.
                     warnings.add(meta.mixins().size()
                             + " mixin config(s) for translated jar (incompatible injectors stripped)");
                 }

@@ -15,12 +15,7 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Polymorph installs its API singletons from mixins; with the mixin engine disabled
- * {@code PolymorphApi.getInstance()} and {@code PolymorphWidgets.getInstance()} throw
- * {@code "Missing Polymorph API implementation!"}. Point them at the bundled implementation
- * singletons instead (the same objects the mixins install).
- */
+/** Polymorph installs its API singletons from mixins; with the mixin engine disabled {@code PolymorphApi.getInstance()} and {@code PolymorphWidgets.getInstance()} throw {@code "Missing Polymorph API… */
 public final class PolymorphCompat {
 
     private static final String API = "com.illusivesoulworks.polymorph.api.PolymorphApi";

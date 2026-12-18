@@ -17,12 +17,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge lets mods register entity model layers through an event; the Java classes read the
- * vanilla {@code LayerDefinitions.createRoots()} map instead, and some NeoForge-patched lookups can
- * miss layers merged after the fact. This hook bakes a requested layer from
- * {@code RendererRegistry.LAYERS} when the vanilla map does not know it.
- */
+/** NeoForge lets mods register entity model layers through an event; the Java classes read the vanilla {@code LayerDefinitions.createRoots()} map instead, and some NeoForge-patched lookups can miss… */
 public final class EntityModelSetCompat {
 
     private static final String TARGET = "net.minecraft.client.model.geom.EntityModelSet";

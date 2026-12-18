@@ -36,11 +36,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Rebuilds missing LocalVariableTable entries by dataflow analysis. Minecraft's release jar
- * strips most local variable entries; MixinExtras sugar such as {@code @Local(ordinal = ...)}
- * relies on the table to locate locals.
- */
+/** Rebuilds missing LocalVariableTable entries by dataflow analysis. */
 public final class LocalTableSynthesis {
 
     private LocalTableSynthesis() {

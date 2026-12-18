@@ -14,15 +14,7 @@ import dev.puzzle.kernel.transform.PatchTransformer;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Single ordered list of runtime bytecode patches. Both the game class loader and the Mixin
- * service must apply exactly the same set, so the pipeline lives here instead of being duplicated
- * at every call site.
- *
- * <p>Each patch is now an ordinary {@link PatchTransformer} (name guard + patch body), so the order
- * is explicit data rather than a hard-coded sequence of statements. {@link #apply} remains a thin
- * convenience for callers that want a one-shot transform.</p>
- */
+/** Single ordered list of runtime bytecode patches. */
 public final class CompatPatches {
 
     private CompatPatches() {
@@ -172,8 +164,7 @@ public final class CompatPatches {
                 EntityRendererGuardCompat::appliesTo, EntityRendererGuardCompat::patch));
         stages.add(new PatchTransformer("CreativeTabCompat",
                 CreativeTabCompat::appliesTo, (n, b) -> CreativeTabCompat.patch(n, b, loader)));
-        // FoodPropertiesCompat is parked: its injected method triggers ClassFormatError on some JVMs.
-        // NeoForge's effect(Supplier, float) overload is instead covered by the shim when needed.
+        // FoodPropertiesCompat is parked: its injected method triggers ClassFormatError on some JVMs. NeoForge's effect(Supplier, float) overload is instead covered by the shim when needed.
         stages.add(new PatchTransformer("RecipeBookSettingsCompat",
                 RecipeBookSettingsCompat::appliesTo, (n, b) -> RecipeBookSettingsCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("VoiceChatCompat", VoiceChatCompat::appliesTo,

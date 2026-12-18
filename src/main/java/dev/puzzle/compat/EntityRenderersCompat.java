@@ -18,11 +18,7 @@ import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Same problem as {@link BlockEntityRenderersCompat}, one registry over: a mod can call
- * {@code EntityRenderers.register} with a null entity type when the type it looks up never got
- * registered. Vanilla stores the null key and the client dies while building the renderer map.
- */
+/** Same problem as {@link BlockEntityRenderersCompat}, one registry over: a mod can call {@code EntityRenderers.register} with a null entity type when the type it looks up never got registered. */
 public final class EntityRenderersCompat {
     private static final String TARGET = "net.minecraft.client.renderer.entity.EntityRenderers";
     private static final String DESC = "(Lnet/minecraft/world/entity/EntityType;"

@@ -25,12 +25,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * Loads NeoForge mods. NeoForge mods are compiled against Mojmap (the same namespace Puzzle runs),
- * so no bytecode remapping is needed - only metadata translation plus a {@code @Mod} class lookup.
- *
- * <p>The {@code net.neoforged.*} API surface is provided by Puzzle's shim package.</p>
- */
+/** Loads NeoForge mods. NeoForge mods are compiled against Mojmap (the same namespace Puzzle runs), so no bytecode remapping is needed - only metadata translation plus a {@code @Mod} class lookup. */
 public final class NeoForgeAdapter implements ModAdapter {
 
     public static final String METADATA = "META-INF/neoforge.mods.toml";
@@ -61,8 +56,7 @@ public final class NeoForgeAdapter implements ModAdapter {
             try (InputStream in = zip.getInputStream(zip.getEntry(METADATA))) {
                 toml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
-            // Connector-style jars ship fabric.mod.json next to neoforge.mods.toml; their mixin
-            // configs are only declared in the Fabric metadata.
+            // Connector-style jars ship fabric.mod.json next to neoforge.mods.toml; their mixin configs are only declared in the Fabric metadata.
             var fabricJson = zip.getEntry("fabric.mod.json");
             if (fabricJson != null) {
                 try (InputStream in = zip.getInputStream(fabricJson)) {
@@ -75,9 +69,6 @@ public final class NeoForgeAdapter implements ModAdapter {
             throw new UnsupportedPlatformException("neoforge.mods.toml has no modId");
         }
         // Connector-ported jars ship a placeholder neoforge.mods.toml and a real fabric.mod.json.
-        // Loading them through the NeoForge adapter would skip the intermediary->Mojmap remap the
-        // jar was built for (mixin targets, access wideners, entrypoints), so hand them back to the
-        // Fabric adapter even though the TOML technically matches.
         if (java.util.regex.Pattern.compile("\"connector:placeholder\"\\s*=\\s*true")
                 .matcher(toml).find()) {
             throw new UnsupportedPlatformException("connector placeholder metadata");
@@ -95,8 +86,7 @@ public final class NeoForgeAdapter implements ModAdapter {
         java.util.List<String> clientSubscribers = new java.util.ArrayList<>();
         String[] modClasses = findModClasses(jar, modId, subscribers, clientSubscribers);
         if (modClasses[0] == null && modClasses[1] == null) {
-            // Bundled jars (e.g. Create: Aeronautics) carry their mods in META-INF/jarjar;
-            // keep the container registered so nested jars are discovered, but without entrypoints.
+            // Bundled jars (e.g. Create: Aeronautics) carry their mods in META-INF/jarjar; keep the container registered so nested jars are discovered, but without entrypoints.
             System.out.println("[Puzzle] NeoForge bundle " + modId + " (nested jars only)");
             return new ModDescriptor(modId, version == null ? "1.0.0" : version,
                     name == null ? modId : name, Platform.NEOFORGE, jar,
@@ -222,8 +212,7 @@ public final class NeoForgeAdapter implements ModAdapter {
         return new String[] {main, client};
     }
 
-    /** Returns {@code [modId, "client"|null]} where the second element marks a client-only entrypoint
-     *  (either {@code @Mod(dist = {Dist.CLIENT})} or {@code @OnlyIn(Dist.CLIENT)}). */
+    /** Returns {@code [modId, "client"|null]} where the second element marks a client-only entrypoint (either {@code @Mod(dist = {Dist.CLIENT})} or {@code @OnlyIn(Dist.CLIENT)}). */
     private static String[] modAnnotationValue(ClassReader reader) {
         String[] value = {null, null, null};
         reader.accept(new ClassVisitor(Opcodes.ASM9) {

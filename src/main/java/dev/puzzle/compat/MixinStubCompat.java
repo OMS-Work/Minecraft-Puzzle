@@ -26,17 +26,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Multiloader libraries (GlichCore and friends) ship their common helper classes as stubs whose
- * static methods are literally {@code throw new UnsupportedOperationException()}; the loader specific
- * behaviour normally arrives through a mixin overwrite ({@code glitchcore/neoforge/mixin/impl/
- * MixinBlockHelper}). Puzzle does not run mixins, so those helpers stay dead and any mod calling them
- * (BOP's {@code BlockHelper.registerTillable}) aborts its registration row.
- *
- * <p>This patch rewrites such a stub to a plain {@code INVOKESTATIC} into the mixin implementation
- * when one exists on the game class path. Only methods whose whole body is the throw are touched, so
- * a real implementation is never replaced.</p>
- */
+/** Multiloader libraries (GlichCore and friends) ship their common helper classes as stubs whose static methods are literally {@code throw new UnsupportedOperationException()}; the loader specific… */
 public final class MixinStubCompat implements ClassTransformer {
 
     private static final Set<String> ROOTS = Set.of("glitchcore/", "glitchcore.");

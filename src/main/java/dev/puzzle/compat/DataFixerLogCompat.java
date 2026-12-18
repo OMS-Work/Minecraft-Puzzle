@@ -20,12 +20,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Vanilla logs one ERROR for every modded entity id that has no DataFixer entry
- * ({@code Util.doFetchChoiceType}). Create and HBMSNTM alone produce dozens of these on every
- * server start, drowning real errors. The missing fixer is harmless (the entity id is simply not
- * renamed by DFU), so the catch handler returns null quietly instead of spamming the log.
- */
+/** Vanilla logs one ERROR for every modded entity id that has no DataFixer entry ({@code Util.doFetchChoiceType}). */
 public final class DataFixerLogCompat {
 
     private static final String TARGET = "net.minecraft.Util";

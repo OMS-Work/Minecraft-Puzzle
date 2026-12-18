@@ -26,14 +26,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * NeoForge patches {@code com.mojang.blaze3d.pipeline.RenderTarget} with stencil support:
- * {@code enableStencil()}, {@code disableStencil()} and {@code isStencilEnabled()}, plus a
- * combined depth/stencil buffer when stencil is enabled. Mods such as Create's Catnip Ponder UI
- * and Lodestone call these methods directly; vanilla has neither the methods nor a stencil-capable
- * depth attachment, so we add the fields/methods and rewrite the depth texture format and
- * attachment used by {@code createBuffers} whenever stencil is enabled.
- */
+/** NeoForge patches {@code com.mojang.blaze3d.pipeline.RenderTarget} with stencil support: {@code enableStencil()}, {@code disableStencil()} and {@code isStencilEnabled()}, plus a combined… */
 public final class RenderTargetStencilCompat {
 
     private static final String TARGET = "com.mojang.blaze3d.pipeline.RenderTarget";

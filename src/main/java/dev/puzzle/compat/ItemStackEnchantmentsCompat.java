@@ -16,11 +16,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * NeoForge 21.1 still exposes {@code ItemStack.getTagEnchantments()} (pre-1.20.5 name); vanilla
- * 1.21.1 renamed it to {@code getEnchantments()}. Create 6/its addons call the old name from item
- * bar rendering, which crashed the client as soon as such an item entered the creative grid.
- */
+/** NeoForge 21.1 still exposes {@code ItemStack.getTagEnchantments()} (pre-1.20.5 name); vanilla 1.21.1 renamed it to {@code getEnchantments()}. */
 public final class ItemStackEnchantmentsCompat {
 
     private static final String ITEM_STACK = "net/minecraft/world/item/ItemStack";

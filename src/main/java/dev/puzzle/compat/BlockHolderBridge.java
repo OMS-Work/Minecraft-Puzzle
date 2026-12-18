@@ -13,14 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Registry-backed holder lookup for {@code Block.builtInRegistryHolder()}.
- *
- * <p>This sits on a hot path ({@code BlockStateBase.is}, used by entity movement and worldgen).
- * Reflective field resolution and failed lookups are cached: the previous implementation rebuilt
- * the field lookup (and threw {@link NoSuchFieldException}) on every call, which made world
- * generation take minutes.</p>
- */
+/** Registry-backed holder lookup for {@code Block.builtInRegistryHolder()}. This sits on a hot path ({@code BlockStateBase.is}, used by entity movement and worldgen). */
 public final class BlockHolderBridge {
 
     private static final Map<Class<?>, Field> FIELD_CACHE = new ConcurrentHashMap<>();

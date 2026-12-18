@@ -19,14 +19,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
-/**
- * Fabric API's {@code DefaultAttributesMixin} swaps the vanilla immutable
- * {@code DefaultAttributes.SUPPLIERS} map for a mutable {@code HashMap} so that
- * {@code FabricDefaultAttributeRegistry.register} can add entries at runtime. Upstream Mixin does
- * not apply here, so vanilla's {@code ImmutableMap} survives and {@code put} throws
- * {@link UnsupportedOperationException} (moonlight/dummmmmmy hit this on the client). This patch
- * un-finals the field and re-assigns it to a mutable copy at the end of {@code <clinit>}.
- */
+/** Fabric API's {@code DefaultAttributesMixin} swaps the vanilla immutable {@code DefaultAttributes.SUPPLIERS} map for a mutable {@code HashMap} so that {@code FabricDefaultAttributeRegistry.register}… */
 public final class DefaultAttributesCompat {
 
     private static final String TARGET = "net.minecraft.world.entity.ai.attributes.DefaultAttributes";
@@ -89,9 +82,7 @@ public final class DefaultAttributesCompat {
             break;
         }
 
-        // NeoForge removes the vanilla Bootstrap call to DefaultAttributes.validate(); it flags
-        // mod entity types registered under non-MISC categories without an attribute supplier even
-        // though the entity is not a LivingEntity (e.g. HBMSNTM's tnt_primed_base).
+        // NeoForge removes the vanilla Bootstrap call to DefaultAttributes.validate(); it flags mod entity types registered under non-MISC categories without an attribute supplier even though the entity is…
         for (MethodNode method : node.methods) {
             if ("validate".equals(method.name) && "()V".equals(method.desc)) {
                 method.instructions.clear();

@@ -16,13 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-/**
- * Minimal synchronous event bus with the NeoForge API shape.
- *
- * <p>The consumer-only {@code addListener} overloads are load-bearing: Registrate (and therefore the
- * entire Create ecosystem) registers its registration/tab callbacks that way, so the event type has to
- * be recovered from the lambda with {@code TypeResolver} — the overloads must not be silent no-ops.</p>
- */
+/** Minimal synchronous event bus with the NeoForge API shape. */
 public final class EventBus implements IEventBus {
 
     private final Map<Class<?>, List<Consumer<?>>> listeners = new ConcurrentHashMap<>();
@@ -151,9 +145,7 @@ public final class EventBus implements IEventBus {
     @Override
     @SuppressWarnings("unchecked")
     public Event post(Event event) {
-        // NeoForge dispatches to listeners registered for the concrete event type AND every
-        // superclass up the hierarchy (mods subscribe to the base e.g. TickEvent.ServerTickEvent,
-        // while Pre/Post subclasses are what gets posted).
+        // NeoForge dispatches to listeners registered for the concrete event type AND every superclass up the hierarchy (mods subscribe to the base e.g.
         for (Class<?> type = event.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             for (Consumer<?> listener : listeners.getOrDefault(type, List.of())) {
                 try {
