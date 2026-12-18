@@ -20,8 +20,10 @@ import java.util.List;
 
 /**
  * MixinExtras {@code @Local(name = ...)} expects local variable names from the development
- * mappings, but the release jar only carries synthetic names such as {@code $$0}. Drop the
- * name filter so the sugar resolves by the handler parameter type instead.
+ * mappings, but release jars do not agree on them: the vanilla jar only carries synthetic names
+ * such as {@code $$0}, and a mod jar built without parameter metadata names lambda parameters
+ * {@code arg0}, {@code arg1}, ... while the build the mixin was written against used real names.
+ * Drop the name filter so the sugar resolves by the handler parameter type (and ordinal) instead.
  */
 final class LocalSugarCompat {
 
@@ -37,13 +39,11 @@ final class LocalSugarCompat {
         try {
             ClassNode node = new ClassNode();
             new ClassReader(bytes).accept(node, 0);
-            if (!targetsVanilla(node)) {
-                return bytes;
-            }
+            boolean vanilla = targetsVanilla(node);
             boolean changed = false;
             for (MethodNode method : node.methods) {
-                changed |= strip(method.invisibleParameterAnnotations);
-                changed |= strip(method.visibleParameterAnnotations);
+                changed |= strip(method.invisibleParameterAnnotations, vanilla);
+                changed |= strip(method.visibleParameterAnnotations, vanilla);
             }
             if (!changed) {
                 return bytes;
@@ -99,7 +99,7 @@ final class LocalSugarCompat {
         return name != null && (name.startsWith("net/minecraft/") || name.startsWith("com/mojang/"));
     }
 
-    private static boolean strip(List<AnnotationNode>[] annotations) {
+    private static boolean strip(List<AnnotationNode>[] annotations, boolean vanilla) {
         if (annotations == null) {
             return false;
         }
@@ -113,21 +113,39 @@ final class LocalSugarCompat {
                     continue;
                 }
                 List<Object> kept = new ArrayList<>();
+                boolean stripped = false;
                 for (int i = 0; i + 1 < annotation.values.size(); i += 2) {
                     Object key = annotation.values.get(i);
                     Object value = annotation.values.get(i + 1);
-                    if ("name".equals(key)) {
-                        changed = true;
+                    if ("name".equals(key) && (vanilla || isGeneratedName(value))) {
+                        stripped = true;
                         continue;
                     }
                     kept.add(key);
                     kept.add(value);
                 }
-                if (kept.size() != annotation.values.size()) {
+                if (stripped) {
                     annotation.values = kept;
+                    changed = true;
                 }
             }
         }
         return changed;
+    }
+
+    /** True for the {@code arg0}/{@code arg1} parameter names javac emits without debug info. */
+    private static boolean isGeneratedName(Object value) {
+        if (value instanceof String name) {
+            return name.matches("arg\\d+");
+        }
+        if (value instanceof List<?> names) {
+            for (Object name : names) {
+                if (!(name instanceof String text) || !text.matches("arg\\d+")) {
+                    return false;
+                }
+            }
+            return !names.isEmpty();
+        }
+        return false;
     }
 }

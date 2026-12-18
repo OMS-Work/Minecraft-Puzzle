@@ -53,6 +53,15 @@ public final class CompatPatches {
                 (n, b) -> BlockEntityExtensionCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("CapabilityExtensionCompat",
                 CapabilityExtensionCompat::appliesTo, CapabilityExtensionCompat::patch));
+        stages.add(new PatchTransformer("LevelMarkAndNotifyCompat",
+                LevelMarkAndNotifyCompat::appliesTo,
+                (n, b) -> LevelMarkAndNotifyCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ContainerSetBlockStateCompat",
+                ContainerSetBlockStateCompat::appliesTo,
+                (n, b) -> ContainerSetBlockStateCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("LivingEntityFallSoundCompat",
+                LivingEntityFallSoundCompat::appliesTo,
+                (n, b) -> LivingEntityFallSoundCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("TickEventsCompat", TickEventsCompat::appliesTo,
                 (n, b) -> TickEventsCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ItemStackCapabilityCompat",
