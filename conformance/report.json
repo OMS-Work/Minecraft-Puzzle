@@ -1423,13 +1423,13 @@
   "run": {
     "status": "pass",
     "reason": "ok",
-    "seconds": 43.8,
+    "seconds": 43.3,
     "log": "conformance\\run.log",
     "probeLines": [
       "[probe-at] constructed",
       "[probe-capability] constructed",
       "[probe-lifecycle] constructed",
-      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@12be8c62",
+      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@2bd3aa8",
       "[probe-mixin] initialised",
       "[probe-network] roundtrip ok seq=1 greeting=puzzle-loopback direction=CLIENT_TO_SERVER origin=loopback",
       "[probe-network] constructed, channel=SimpleChannel[probe-network:main]",
@@ -1461,7 +1461,7 @@
         ],
         "missing": [],
         "lines": [
-          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@12be8c62"
+          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@2bd3aa8"
         ]
       },
       "probe-at": {
@@ -1482,7 +1482,7 @@
         "missing": [],
         "lines": [
           "[probe-mixin] initialised",
-          "[07:52:27] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=481278259000"
+          "[22:38:27] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=52448057270700"
         ]
       },
       "probe-lifecycle": {
@@ -1497,7 +1497,7 @@
           "[probe-lifecycle] constructed",
           "[probe-lifecycle] common setup",
           "[probe-lifecycle] load complete",
-          "[07:52:27] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
+          "[22:38:27] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
         ]
       },
       "probe-registry": {
@@ -1558,26 +1558,26 @@
           "[probe-capability] attached keys=[probe-capability:probe]",
           "[probe-capability] attachment snapshot keys=[probe-capability:probe]",
           "[probe-capability] resolve present=true instance=ProbeImpl[probe]",
-          "[07:52:21] [main/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ItemStack",
-          "[07:52:21] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
-          "[07:52:21] [main/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[07:52:21] [main/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@1e83d6b5 direction=CLI",
-          "[07:52:22] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ServerLevel",
-          "[07:52:22] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
-          "[07:52:22] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[07:52:22] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@2236dd23 dire",
-          "[07:52:26] [Worker-Main-14/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=MinecartChest",
-          "[07:52:26] [Worker-Main-14/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
-          "[07:52:26] [Worker-Main-14/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[07:52:26] [Worker-Main-14/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@5a2fe9e2 dir",
-          "[07:52:26] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=Chicken",
-          "[07:52:26] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=Chicken resolve present=true instance=ProbeImpl[probe]",
-          "[07:52:26] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[07:52:26] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@1b0c16bf dir",
-          "[07:52:26] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=Pig",
-          "[07:52:26] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=Pig resolve present=true instance=ProbeImpl[probe]",
-          "[07:52:26] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[07:52:26] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@14f87e37 dir"
+          "[22:38:21] [main/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ItemStack",
+          "[22:38:21] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
+          "[22:38:21] [main/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[22:38:21] [main/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@10c2c005 direction=CLI",
+          "[22:38:22] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ServerLevel",
+          "[22:38:22] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+          "[22:38:22] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[22:38:22] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@6a7d116d dire",
+          "[22:38:26] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=Horse",
+          "[22:38:26] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] real-attach type=Horse resolve present=true instance=ProbeImpl[probe]",
+          "[22:38:26] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[22:38:26] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@608ee01 direc",
+          "[22:38:26] [Worker-Main-1/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=Pig",
+          "[22:38:26] [Worker-Main-1/INFO]: [STDOUT]: [probe-capability] real-attach type=Pig resolve present=true instance=ProbeImpl[probe]",
+          "[22:38:26] [Worker-Main-1/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[22:38:26] [Worker-Main-1/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@65e6b19 direc",
+          "[22:38:27] [Worker-Main-1/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=SpawnerBlockEntity",
+          "[22:38:27] [Worker-Main-1/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[22:38:27] [Worker-Main-1/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[22:38:27] [Worker-Main-1/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@32e0139d dire"
         ]
       },
       "probe-network": {
@@ -1627,7 +1627,7 @@
           "[probe-resource] config roundtrip ticksPerSecond=21",
           "[probe-resource] config event=Reloading type=SERVER mod=probe-resource file=probe-resource-server.toml",
           "[probe-resource] config server reloadTriggered=true maxProbes=4",
-          "[07:52:27] [Server thread/INFO]: [STDOUT]: [probe-resource] manager reload #1 probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json"
+          "[22:38:27] [Server thread/INFO]: [STDOUT]: [probe-resource] manager reload #1 probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json"
         ]
       }
     },
