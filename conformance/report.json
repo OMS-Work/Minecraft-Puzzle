@@ -1423,13 +1423,13 @@
   "run": {
     "status": "pass",
     "reason": "ok",
-    "seconds": 23.7,
+    "seconds": 67.3,
     "log": "conformance\\run.log",
     "probeLines": [
       "[probe-at] constructed",
       "[probe-capability] constructed",
       "[probe-lifecycle] constructed",
-      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@53028916",
+      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@7a77a337",
       "[probe-mixin] initialised",
       "[probe-network] roundtrip ok seq=1 greeting=puzzle-loopback direction=CLIENT_TO_SERVER origin=loopback",
       "[probe-network] constructed, channel=SimpleChannel[probe-network:main]",
@@ -1461,7 +1461,7 @@
         ],
         "missing": [],
         "lines": [
-          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@53028916"
+          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@7a77a337"
         ]
       },
       "probe-at": {
@@ -1482,7 +1482,7 @@
         "missing": [],
         "lines": [
           "[probe-mixin] initialised",
-          "[11:51:41] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=13643880589100"
+          "[13:00:59] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=17801845230100"
         ]
       },
       "probe-lifecycle": {
@@ -1497,7 +1497,7 @@
           "[probe-lifecycle] constructed",
           "[probe-lifecycle] common setup",
           "[probe-lifecycle] load complete",
-          "[11:51:41] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
+          "[13:00:59] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
         ]
       },
       "probe-registry": {
@@ -1555,11 +1555,13 @@
           "[probe-capability] attached keys=[probe-capability:probe]",
           "[probe-capability] attachment snapshot keys=[probe-capability:probe]",
           "[probe-capability] resolve present=true instance=ProbeImpl[probe]",
-          "[11:51:34] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
-          "[11:51:35] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
-          "[11:51:38] [Worker-Main-11/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
-          "[11:51:40] [Worker-Main-15/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
-          "[11:51:40] [Worker-Main-15/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]"
+          "[13:00:51] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
+          "[13:00:52] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+          "[13:00:56] [Worker-Main-3/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
+          "[13:00:57] [Worker-Main-15/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[13:00:57] [Worker-Main-15/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[13:00:57] [Worker-Main-11/INFO]: [STDOUT]: [probe-capability] real-attach type=Pig resolve present=true instance=ProbeImpl[probe]",
+          "[13:00:58] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] real-attach type=Sheep resolve present=true instance=ProbeImpl[probe]"
         ]
       },
       "probe-network": {
@@ -1586,8 +1588,8 @@
         "lines": [
           "[probe-resource] loaded probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json",
           "[probe-resource] constructed",
-          "[probe-resource] config enabled=true ticksPerSecond=23",
-          "[probe-resource] config roundtrip ticksPerSecond=24"
+          "[probe-resource] config enabled=true ticksPerSecond=20",
+          "[probe-resource] config roundtrip ticksPerSecond=21"
         ]
       }
     },

@@ -21,6 +21,8 @@
  */
 package dev.puzzle.kernel.mixin;
 
+import dev.puzzle.kernel.mixin.self.SelfMixinRegistry;
+import dev.puzzle.kernel.mixin.self.SelfNativeInjector;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 
@@ -36,6 +38,11 @@ import java.lang.reflect.Method;
  * compile-time dependency on the legacy mixin package, which is scheduled to be migrated out of
  * the kernel-critical path.</p>
  *
+ * <p>Round 8 addition: the self-owned native injector ({@link SelfNativeInjector}) is routed
+ * first whenever the {@link SelfMixinRegistry} holds a descriptor for the target class; the
+ * reflective legacy transformer remains the fallback for everything else. The default production
+ * engine stays upstream; this adapter only activates under {@code -Dpuzzle.mixin.engine=self}.</p>
+ *
  * <p>Any reflection failure degrades to "unavailable" and the pipeline skips this engine.
  * Transform failures likewise return the original bytes.</p>
  */
@@ -45,6 +52,9 @@ public final class SelfMixinEngine implements IMixinEngine {
     private static final String LEGACY_ENGINE_CLASS = "dev.puzzle.mixin.MixinEngine";
     /** Legacy settings switch; referenced by name only. */
     private static final String LEGACY_SETTINGS_CLASS = "dev.puzzle.mixin.MixinSettings";
+
+    /** Native injector for descriptors registered through the self registry. */
+    private final SelfNativeInjector nativeInjector = new SelfNativeInjector();
 
     @Override
     public String name() {
@@ -62,7 +72,7 @@ public final class SelfMixinEngine implements IMixinEngine {
 
     @Override
     public boolean available() {
-        return legacyTransformer() != null;
+        return legacyTransformer() != null || SelfMixinRegistry.hasAnyDescriptor();
     }
 
     @Override
@@ -79,8 +89,16 @@ public final class SelfMixinEngine implements IMixinEngine {
 
     @Override
     public byte[] transformClassBytes(String name, byte[] bytes) {
+        if (bytes == null) {
+            return bytes;
+        }
+        // Native path: descriptors registered for this target are applied by the self-owned
+        // injector directly; no legacy transformer or upstream transformer is involved.
+        if (SelfMixinRegistry.hasDescriptorFor(name)) {
+            return nativeInjector.transformClassBytes(name, bytes);
+        }
         IMixinTransformer transformer = legacyTransformer();
-        if (transformer == null || bytes == null) {
+        if (transformer == null) {
             return bytes;
         }
         try {
@@ -99,6 +117,9 @@ public final class SelfMixinEngine implements IMixinEngine {
 
     @Override
     public byte[] generateClass(String name) {
+        if (SelfMixinRegistry.hasDescriptorFor(name)) {
+            return nativeInjector.generateClass(name);
+        }
         IMixinTransformer transformer = legacyTransformer();
         if (transformer == null) {
             return null;
