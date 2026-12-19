@@ -37,7 +37,8 @@ import net.minecraftforge.registries.RegistryObject;
  * Tier A probe: DeferredRegister / RegistryObject registration and registry freeze.
  *
  * <p>Registers a probe item through the Forge deferred register, then resolves it back from the
- * shared registry after the registration window, exercising the freeze/flush path.</p>
+ * shared registry after the registration window, exercising the family RegistryService
+ * STAGED→land→freeze path (the only path after the round8 P5 cleanup).</p>
  */
 @Mod("probe-registry")
 public final class ProbeRegistry {
@@ -51,10 +52,8 @@ public final class ProbeRegistry {
     public ProbeRegistry() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
-        if (ForgeRegistryBridge.enabled()) {
-            // Family delegation evidence: a duplicate key keeps the first staged entry.
-            ITEMS.register("probe_item", () -> new Item(new Item.Properties()));
-        }
+        // Family delegation evidence: a duplicate key keeps the first staged entry.
+        ITEMS.register("probe_item", () -> new Item(new Item.Properties()));
         modBus.addListener(this::onRegisterEvent);
         modBus.addListener(this::commonSetup);
         System.out.println("[probe-registry] constructed");
@@ -70,20 +69,17 @@ public final class ProbeRegistry {
         boolean present = PROBE_ITEM.isPresent();
         Item resolved = ForgeRegistries.ITEMS.getValue(PROBE_ITEM.getId());
         System.out.println("[probe-registry] item present=" + present + " resolved=" + resolved);
-        System.out.println("[probe-registry] family delegation="
-                + (ForgeRegistryBridge.enabled() ? "enabled" : "disabled")
+        System.out.println("[probe-registry] family delegation=enabled"
                 + " frozen=" + ForgeRegistryBridge.frozen()
                 + " staged=" + ForgeRegistryBridge.stagedCount()
                 + " landed=" + ForgeRegistryBridge.landedCount()
                 + " snapshot=" + ForgeRegistryBridge.snapshotSize());
-        if (ForgeRegistryBridge.enabled()) {
-            boolean rejected = false;
-            try {
-                ITEMS.register("late_item", () -> new Item(new Item.Properties()));
-            } catch (IllegalStateException expected) {
-                rejected = true;
-            }
-            System.out.println("[probe-registry] postFreezeRejected=" + rejected);
+        boolean rejected = false;
+        try {
+            ITEMS.register("late_item", () -> new Item(new Item.Properties()));
+        } catch (IllegalStateException expected) {
+            rejected = true;
         }
+        System.out.println("[probe-registry] postFreezeRejected=" + rejected);
     }
 }
