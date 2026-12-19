@@ -14,6 +14,8 @@
 
 **第六轮（P5 / Tier B）现状更新（2026-12-19）**：本轮未改平台默认行为、未删活跃旧代码。新增 [ADR-0005](adr/0005-platform-semantics-and-version-following.md)（平台语义差异表 + 版本跟随策略）、[兼容开关台账](COMPAT_SWITCHES.md)、[贡献指南](../CONTRIBUTING.md)、[P5 退役规划](P5_CLEANUP_PLAN.md)。Tier B 隔离服务端矩阵共 18 个样本（9 个 Modrinth 下载 + 9 个本地仓样本）：**9 个**构造/注册成功并随服务端进入世界，**4 个**构造失败（缺 MezzConfig API、Bookshelf 库、BoxLib GUI 类、Forge `PlayerXpEvent$PickupXp` 载荷），**5 个**客户端专属服务端跳过；原始 §8.3 目标中 7 个在 Modrinth 无 Forge 1.21.1 渠道（仅 neoforge/fabric/quilt 标签）。明细见 [docs/round6/tier-b-report.md](round6/tier-b-report.md)。
 
+**P5 清理第一批 / round8 更新（2026-12-19）**：删除阶段 D 旧注册表回退路径与 `puzzle.platform.family.registry` 开关，Forge `DeferredRegister`/`RegistryObject`/`RegisterEvent` 现只有 family `RegistryService` STAGED→land→freeze 一条路径；E/F/G 旧 shim 与其余 P5 候选项按门槛保留。详见 [round8/README.md](round8/README.md)、[P5_CLEANUP_PLAN.md](P5_CLEANUP_PLAN.md) §5。
+
 ## 1. 现状盘点（2026-12-18）
 
 ### 1.1 已有可复用基础设施

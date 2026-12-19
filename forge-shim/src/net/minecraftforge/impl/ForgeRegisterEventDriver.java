@@ -25,6 +25,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.ForgeRegistryBridge;
 import net.minecraftforge.registries.RegisterEvent;
 
 import java.util.ArrayList;
@@ -33,8 +34,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Fires Forge's {@link RegisterEvent} once per built-in registry on every Forge mod bus, the same
- * way the NeoForge {@code RegisterEventDriver} does for NeoForge mods.
+ * Fires Forge's {@link RegisterEvent} once per built-in registry on every Forge mod bus, then
+ * batch-lands staged entries through the family {@link ForgeRegistryBridge} (STAGED→land→freeze).
  */
 public final class ForgeRegisterEventDriver {
 
@@ -59,22 +60,13 @@ public final class ForgeRegisterEventDriver {
         };
     }
 
-    @SuppressWarnings("unchecked")
     public static void fire() {
         if (ForgeLoaderSupport.allEventBuses().isEmpty()) {
             return;
         }
         System.out.println("[Puzzle] forge register event driver: start");
-        if (net.minecraftforge.registries.ForgeRegistryBridge.enabled()) {
-            System.out.println("[Puzzle] platform-forge-family registry delegation enabled ("
-                    + net.minecraftforge.registries.ForgeRegistryBridge.ENABLED_PROPERTY
-                    + " default-on; =false falls back to legacy path);"
-                    + " staging through RegistryService (STAGED)");
-        } else {
-            System.out.println("[Puzzle] platform-forge-family registry delegation disabled ("
-                    + net.minecraftforge.registries.ForgeRegistryBridge.ENABLED_PROPERTY
-                    + "=false); legacy NeoForge Pending queue + direct registration");
-        }
+        System.out.println("[Puzzle] platform-forge-family registry delegation: staging through "
+                + "RegistryService (STAGED)");
         deliver(new ArrayList<>(ForgeLoaderSupport.allEventBuses()), "");
     }
 
@@ -117,26 +109,22 @@ public final class ForgeRegisterEventDriver {
                             + " failed: " + failure);
                 }
             }
-            if (net.minecraftforge.registries.ForgeRegistryBridge.enabled()) {
-                try {
-                    int landed = net.minecraftforge.registries.ForgeRegistryBridge.landRegistry(entry.getKey());
-                    if (landed > 0) {
-                        System.out.println("[Puzzle] family registry landed " + landed
-                                + " entr" + (landed == 1 ? "y" : "ies") + " for "
-                                + entry.getKey().location());
-                    }
-                } catch (Throwable failure) {
-                    System.err.println("[Puzzle] family registry landing failed for "
-                            + entry.getKey().location() + ": " + failure);
+            try {
+                int landed = ForgeRegistryBridge.landRegistry(entry.getKey());
+                if (landed > 0) {
+                    System.out.println("[Puzzle] family registry landed " + landed
+                            + " entr" + (landed == 1 ? "y" : "ies") + " for "
+                            + entry.getKey().location());
                 }
+            } catch (Throwable failure) {
+                System.err.println("[Puzzle] family registry landing failed for "
+                        + entry.getKey().location() + ": " + failure);
             }
         }
-        if (net.minecraftforge.registries.ForgeRegistryBridge.enabled()) {
-            try {
-                net.minecraftforge.registries.ForgeRegistryBridge.freeze();
-            } catch (Throwable failure) {
-                System.err.println("[Puzzle] family registry freeze failed: " + failure);
-            }
+        try {
+            ForgeRegistryBridge.freeze();
+        } catch (Throwable failure) {
+            System.err.println("[Puzzle] family registry freeze failed: " + failure);
         }
         for (IEventBus bus : buses) {
             DELIVERED.add(bus);
