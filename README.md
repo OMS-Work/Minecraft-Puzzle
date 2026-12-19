@@ -10,7 +10,8 @@ Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。目
 
 ## 目前做到哪了
 
-- **Fabric 模组**：已接入 intermediary 到 Mojmap 的运行时重映射、Access Widener、Mixin 与 MixinExtras。
+- **Fabric 模组**：已接入 intermediary 到 Mojmap 的运行时重映射、Access Widener / ClassTweaker（含 Quilt `access_widener`）、`preLaunch`、自定义入口点、`LanguageAdapter`、Mixin 与 MixinExtras。
+- **扩展与加载界面**：支持模组通过 `AsmTransformer` 服务接口或 NeoForge/Forge `ICoreMod` 注册字节码转换器，客户端桌面启动带早期加载界面（`-Dpuzzle.earlyScreen=false` 可关闭）。
 - **NeoForge 模组**：事件总线、DeferredRegister、注册事件、配置、网络和 Capability 等最小 shim 已可用，但还缺不少 API。
 - **Forge 模组**：目前只有最小闭环，包括 `mods.toml`、`@Mod`、每个模组的事件总线、`DeferredRegister` / `RegisterEvent` 以及 FML 生命周期和服务端事件；完整 Forge API 还在补。
 - **PulMod**：自有模组格式，后缀 `.PulMod`，元数据放在 `META-INF/puzzle.mod.json`。
