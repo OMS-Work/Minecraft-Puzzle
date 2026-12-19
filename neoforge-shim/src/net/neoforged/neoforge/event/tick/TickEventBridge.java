@@ -35,19 +35,40 @@ public final class TickEventBridge {
         }
     }
 
+    /** True unless the real NeoForge bus is installed and nobody listens for this event type. */
+    private static boolean needsPost(Class<?> eventType) {
+        net.neoforged.bus.api.IEventBus bus = NeoForge.EVENT_BUS;
+        if (bus instanceof net.neoforged.bus.api.EventBus concrete) {
+            return concrete.hasListeners(eventType);
+        }
+        return true;
+    }
+
     public static void preServerTick(Object server) {
+        if (!needsPost(ServerTickEvent.Pre.class)) {
+            return;
+        }
         NeoForge.EVENT_BUS.post(new ServerTickEvent.Pre((MinecraftServer) server));
     }
 
     public static void postServerTick(Object server) {
+        if (!needsPost(ServerTickEvent.Post.class)) {
+            return;
+        }
         NeoForge.EVENT_BUS.post(new ServerTickEvent.Post((MinecraftServer) server));
     }
 
     public static void preLevelTick(Level level) {
+        if (!needsPost(LevelTickEvent.Pre.class)) {
+            return;
+        }
         NeoForge.EVENT_BUS.post(new LevelTickEvent.Pre(level));
     }
 
     public static void postLevelTick(Level level) {
+        if (!needsPost(LevelTickEvent.Post.class)) {
+            return;
+        }
         boolean hasTime = true;
         if (HAS_SERVER_LEVEL_TICK_TIME && level instanceof ServerLevel) {
             try {
@@ -60,26 +81,44 @@ public final class TickEventBridge {
     }
 
     public static void prePlayerTick(Player player) {
+        if (!needsPost(PlayerTickEvent.Pre.class)) {
+            return;
+        }
         NeoForge.EVENT_BUS.post(new PlayerTickEvent.Pre(player));
     }
 
     public static void postPlayerTick(Player player) {
+        if (!needsPost(PlayerTickEvent.Post.class)) {
+            return;
+        }
         NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
     }
 
     public static void preEntityTick(Entity entity) {
+        if (!needsPost(EntityTickEvent.Pre.class)) {
+            return;
+        }
         NeoForge.EVENT_BUS.post(new EntityTickEvent.Pre(entity));
     }
 
     public static void postEntityTick(Entity entity) {
+        if (!needsPost(EntityTickEvent.Post.class)) {
+            return;
+        }
         NeoForge.EVENT_BUS.post(new EntityTickEvent.Post(entity));
     }
 
     public static void preClientTick() {
+        if (!needsPost(ClientTickEvent.Pre.class)) {
+            return;
+        }
         NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre());
     }
 
     public static void postClientTick() {
+        if (!needsPost(ClientTickEvent.Post.class)) {
+            return;
+        }
         NeoForge.EVENT_BUS.post(new ClientTickEvent.Post());
     }
 }

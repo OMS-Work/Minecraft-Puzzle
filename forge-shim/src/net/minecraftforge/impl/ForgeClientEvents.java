@@ -16,14 +16,17 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.EventBus;
 
 import java.util.ArrayList;
@@ -183,6 +186,38 @@ public final class ForgeClientEvents {
         if (graphics != null && Boolean.TRUE.equals(CHAT_POSED.get())) {
             graphics.pose().popPose();
             CHAT_POSED.remove();
+        }
+    }
+
+    // ---- empty-hand / air right click (PlayerInteractEvent.RightClickEmpty) ----
+
+    /**
+     * Posts the non-cancellable {@link PlayerInteractEvent.RightClickEmpty} from the client
+     * empty-hand / air-click path.
+     *
+     * <p>Mirroring Forge 52.x, the event fires per hand when the held stack is empty and the hit
+     * target is {@code null} or a {@code MISS} result. The event cannot be cancelled: the vanilla
+     * right-click body always runs. The headless / dedicated-server matrix never reaches this
+     * client-only {@code Minecraft#startUseItem} path, so the trigger is not exercised offline.</p>
+     */
+    public static void rightClickEmpty(Minecraft minecraft) {
+        if (minecraft == null || minecraft.player == null) {
+            return;
+        }
+        if (listenerCount(PlayerInteractEvent.RightClickEmpty.class) == 0) {
+            return;
+        }
+        Player player = minecraft.player;
+        HitResult hit = minecraft.hitResult;
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.isEmpty() && (hit == null || hit.getType() == HitResult.Type.MISS)) {
+                try {
+                    MinecraftForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickEmpty(player, hand));
+                } catch (Throwable failure) {
+                    report("PlayerInteractEvent.RightClickEmpty", failure);
+                }
+            }
         }
     }
 

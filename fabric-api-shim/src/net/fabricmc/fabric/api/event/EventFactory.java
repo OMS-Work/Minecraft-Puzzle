@@ -59,16 +59,31 @@ public final class EventFactory {
     public static <T> Event<T> createArrayBacked(Class<T> type, Function<T[], T> invokerFactory, T... listeners) {
         List<T> registered = new CopyOnWriteArrayList<>(Arrays.asList(listeners));
         return new Event<>() {
+            private volatile T cachedInvoker;
+
             @Override
             @SuppressWarnings("unchecked")
             public T invoker() {
-                T[] array = (T[]) Array.newInstance(type, registered.size());
-                return invokerFactory.apply(registered.toArray(array));
+                T invoker = cachedInvoker;
+                if (invoker == null) {
+                    synchronized (this) {
+                        invoker = cachedInvoker;
+                        if (invoker == null) {
+                            T[] array = (T[]) Array.newInstance(type, registered.size());
+                            invoker = invokerFactory.apply(registered.toArray(array));
+                            cachedInvoker = invoker;
+                        }
+                    }
+                }
+                return invoker;
             }
 
             @Override
             public void register(T listener) {
-                registered.add(listener);
+                synchronized (this) {
+                    registered.add(listener);
+                    cachedInvoker = null;
+                }
             }
         };
     }

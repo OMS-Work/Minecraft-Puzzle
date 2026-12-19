@@ -21,6 +21,7 @@ import java.util.stream.Stream;
 public final class ModList {
 
     private static final Map<String, ModContainer> MODS = new LinkedHashMap<>();
+    private static final Map<String, Metadata> METADATA = new LinkedHashMap<>();
 
     private ModList() {
     }
@@ -29,8 +30,32 @@ public final class ModList {
         return new ModList();
     }
 
+    /**
+     * Records plain metadata parsed from the mod descriptor ahead of container creation. The
+     * container is created lazily when a mod class is instantiated or a subscriber registered, so
+     * the metadata is held here and applied by {@link #register(String)}.
+     */
+    public static void primeMetadata(String modId, String displayName, String versionString,
+                                     String description) {
+        if (modId == null || modId.isEmpty()) {
+            return;
+        }
+        METADATA.put(modId, new Metadata(displayName, versionString, description));
+    }
+
     public static ModContainer register(String modId) {
-        return MODS.computeIfAbsent(modId, id -> new ModContainer(id, null));
+        ModContainer container = MODS.computeIfAbsent(modId, id -> new ModContainer(id, null));
+        Metadata metadata = METADATA.get(modId);
+        if (metadata != null) {
+            container.setDisplayName(metadata.displayName());
+            container.setVersionString(metadata.versionString());
+            container.setDescription(metadata.description());
+        }
+        return container;
+    }
+
+    /** Plain metadata snapshot recorded by {@link #primeMetadata(String, String, String, String)}. */
+    private record Metadata(String displayName, String versionString, String description) {
     }
 
     public Optional<ModContainer> getModContainerById(String modId) {
