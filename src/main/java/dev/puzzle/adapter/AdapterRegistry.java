@@ -35,6 +35,19 @@ public final class AdapterRegistry {
             new NeoForgeAdapter(),
             new ForgeAdapter());
 
+    /**
+     * Publish every adapter's kernel-facing {@link dev.puzzle.kernel.spi.PlatformAdapter} view so
+     * the kernel can query registry timing / pipeline stages without importing adapter/platform types.
+     */
+    static {
+        for (ModAdapter adapter : List.<ModAdapter>of(
+                new NativeAdapter(), new FabricAdapter(), new NeoForgeAdapter(), new ForgeAdapter())) {
+            if (adapter instanceof dev.puzzle.kernel.spi.PlatformAdapter platform) {
+                dev.puzzle.kernel.spi.PlatformAdapters.register(platform);
+            }
+        }
+    }
+
     public record Outcome(List<ModDescriptor> mods, List<String> notes, List<Path> mergedJars) {
     }
 

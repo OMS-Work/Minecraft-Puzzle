@@ -18,7 +18,18 @@ import java.util.List;
 import java.util.zip.ZipFile;
 
 /** Loads Fabric mods: remap intermediary -> Mojmap, then hand the jar to the shared loader core. */
-public final class FabricAdapter implements ModAdapter {
+public final class FabricAdapter implements ModAdapter, dev.puzzle.kernel.spi.PlatformAdapter {
+
+    @Override
+    public String id() {
+        return Platform.FABRIC.id();
+    }
+
+    @Override
+    public dev.puzzle.kernel.spi.RegistryMode registryMode() {
+        // Fabric registers immediately inside entrypoints while the registration window is open.
+        return dev.puzzle.kernel.spi.RegistryMode.EAGER;
+    }
 
     @Override
     public Platform platform() {
@@ -149,6 +160,6 @@ public final class FabricAdapter implements ModAdapter {
             warnings.add("depends on fabric-api; only the loader shim is implemented");
         }
         return new ModDescriptor(meta.id(), meta.version(), meta.name(), Platform.FABRIC, prepared,
-                entrypoints, meta.depends(), mixins, warnings);
+                entrypoints, meta.depends(), mixins, warnings, "");
     }
 }

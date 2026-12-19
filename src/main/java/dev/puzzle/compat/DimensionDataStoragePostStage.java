@@ -11,6 +11,17 @@ import dev.puzzle.kernel.ClassTransformer;
 
 /** Installs the SavedData null guard after Mixin has applied, so Fabric's {@code PersistentStateManagerMixin} still sees the original {@code DataFixTypes.update} call it wraps. */
 public final class DimensionDataStoragePostStage implements ClassTransformer {
+
+    @Override
+    public dev.puzzle.kernel.TransformStage stage() {
+        return dev.puzzle.kernel.TransformStage.POST;
+    }
+
+    @Override
+    public String owner() {
+        return "compat:dimension-data-storage-post";
+    }
+
     @Override
     public boolean appliesTo(String name) {
         return DimensionDataStorageCompat.appliesTo(name);

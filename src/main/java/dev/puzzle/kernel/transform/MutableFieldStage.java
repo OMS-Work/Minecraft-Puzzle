@@ -23,6 +23,16 @@ import java.util.Set;
 public final class MutableFieldStage implements ClassTransformer {
 
     @Override
+    public dev.puzzle.kernel.TransformStage stage() {
+        return dev.puzzle.kernel.TransformStage.POST;
+    }
+
+    @Override
+    public String owner() {
+        return "kernel:mutable-field";
+    }
+
+    @Override
     public boolean appliesTo(String name) {
         return dev.puzzle.mixin.MixinSettings.enabled()
                 && !Boolean.getBoolean("puzzle.mutablefield.off");

@@ -153,6 +153,16 @@ public final class Bootstrap {
         BootstrapContext ctx = new BootstrapContext(gameJar, modsDir, gameDir, mainClass, target,
                 mcVersion, gameArgs);
         LaunchPlan plan = LaunchPlanner.plan(ctx);
+        // Publish the active platform set for TransformContext / pipeline caching. Mixed packs load
+        // several ecosystems in one class loader, so the value is a '+' joined, stable id list.
+        java.util.LinkedHashSet<String> activePlatforms = new java.util.LinkedHashSet<>();
+        for (dev.puzzle.adapter.ModDescriptor descriptor : plan.mods()) {
+            if (descriptor.platform() != null) {
+                activePlatforms.add(descriptor.platform().id());
+            }
+        }
+        System.setProperty("puzzle.platform",
+                activePlatforms.isEmpty() ? "none" : String.join("+", activePlatforms));
         java.util.List<dev.puzzle.api.ModInfo> earlyInfos = new java.util.ArrayList<>();
         for (dev.puzzle.adapter.ModDescriptor descriptor : plan.mods()) {
             earlyInfos.add(new dev.puzzle.api.ModInfo(descriptor.id(), descriptor.version(),
