@@ -1,0 +1,25 @@
+{
+  "id": "probe-mixin",
+  "title": "Mixin + MixinExtras annotation coverage",
+  "loader": "puzzle",
+  "status": "skeleton",
+  "annotations": [
+    "org.spongepowered.asm.mixin.Mixin",
+    "org.spongepowered.asm.mixin.Shadow",
+    "org.spongepowered.asm.mixin.injection.Inject",
+    "org.spongepowered.asm.mixin.injection.Redirect",
+    "org.spongepowered.asm.mixin.injection.ModifyArg",
+    "org.spongepowered.asm.mixin.injection.ModifyVariable",
+    "org.spongepowered.asm.mixin.injection.ModifyConstant",
+    "org.spongepowered.asm.mixin.gen.Accessor",
+    "org.spongepowered.asm.mixin.gen.Invoker",
+    "org.spongepowered.asm.mixin.Overwrite",
+    "com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation",
+    "com.llamalad7.mixinextras.injector.ModifyExpressionValue",
+    "com.llamalad7.mixinextras.sugar.Local",
+    "com.llamalad7.mixinextras.sugar.Share"
+  ],
+  "assertion": "完整环境中，mixins.json 列出的混入类必须被 Mixin 引擎成功应用；@Inject 钩子在 tickServer 触发，日志出现 [probe-mixin] tickServer hook reached；无 Mixin apply 失败/验证错误。",
+  "contract": "编译期只校验注解与签名；运行期由 loader 的 Mixin 配置加载并转换目标类。",
+  "expectedRuntimeLog": "[probe-mixin] initialised"
+}
