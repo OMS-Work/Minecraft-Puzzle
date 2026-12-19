@@ -17,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Payload type/codec registry plus the client-side receiver table. */
 public final class PayloadChannel {
 
+    private static final boolean DEBUG = Boolean.getBoolean("puzzle.debug.payload");
     private static final Map<net.minecraft.resources.ResourceLocation, StreamCodec<net.minecraft.network.FriendlyByteBuf,
             CustomPacketPayload>> CODECS = new ConcurrentHashMap<>();
     private static final Map<CustomPacketPayload.Type<?>, ClientPlayNetworking.PlayPayloadHandler> HANDLERS =
@@ -86,7 +87,9 @@ public final class PayloadChannel {
     public static CustomPacketPayload.FallbackProvider fallback(CustomPacketPayload.FallbackProvider delegate) {
         return id -> {
             StreamCodec<net.minecraft.network.FriendlyByteBuf, CustomPacketPayload> known = CODECS.get(id);
-            System.out.println("[Puzzle] compat: payload fallback " + id + " known=" + (known != null) + " size=" + CODECS.size());
+            if (DEBUG) {
+                System.out.println("[Puzzle] compat: payload fallback " + id + " known=" + (known != null) + " size=" + CODECS.size());
+            }
             if (known != null) {
                 return known;
             }
@@ -115,7 +118,9 @@ public final class PayloadChannel {
                 if (codec != null) {
                     return codec.decode(buf);
                 }
-                System.out.println("[Puzzle] compat: payload decode " + id + " fell back");
+                if (DEBUG) {
+                    System.out.println("[Puzzle] compat: payload decode " + id + " fell back");
+                }
                 return (CustomPacketPayload) fallback.create(id).decode(buf);
             }
 
@@ -129,7 +134,9 @@ public final class PayloadChannel {
                     throw new io.netty.handler.codec.EncoderException("Unknown custom packet payload to encode: " + payload.type().id());
                 }
                 buf.writeResourceLocation(payload.type().id());
-                System.out.println("[Puzzle] compat: payload encode " + payload.type().id() + " via " + (CODECS.containsKey(payload.type().id()) ? "registry" : "list"));
+                if (DEBUG) {
+                    System.out.println("[Puzzle] compat: payload encode " + payload.type().id() + " via " + (CODECS.containsKey(payload.type().id()) ? "registry" : "list"));
+                }
                 codec.encode(buf, payload);
             }
         };
@@ -139,7 +146,9 @@ public final class PayloadChannel {
         if (CODECS.isEmpty()) {
             return list;
         }
-        System.out.println("[Puzzle] compat: payload list augmented with " + CODECS.keySet());
+        if (DEBUG) {
+            System.out.println("[Puzzle] compat: payload list augmented with " + CODECS.keySet());
+        }
         java.util.List<CustomPacketPayload.TypeAndCodec<?, ?>> merged = new java.util.ArrayList<>(list);
         for (java.util.Map.Entry<net.minecraft.resources.ResourceLocation, StreamCodec<net.minecraft.network.FriendlyByteBuf,
                 CustomPacketPayload>> entry : CODECS.entrySet()) {

@@ -337,3 +337,52 @@ python3 tools/reference_check.py             # 11/11 PASS
 ./pdt status                                 # server 357/0、client 357/0、issues 0
 ./pdt audit                                  # 0 problems
 ```
+
+## 9. Forge 块路线纠正 — P1/P2 内核原语与链接审计（2026-12-18）
+
+> 依据《Forge 块路线纠正与重构方案》（`C:\Users\Administrator\Doubao\chats\2026-12-18\new-chat-6\forge块重构方案.md`），
+> 按 Strangler 方式先落 P1（内核 Pipeline 原语 + 边界门禁）与 P2 的链接审计器。不变量与平台语义见
+> `docs/adr/0001-kernel-invariants.md`。
+
+### 9.1 已落地
+
+| 项 | 落点 | 说明 |
+|---|---|---|
+| 变换阶段契约 | `dev.puzzle.kernel.TransformStage` | `REMAP → PATCH → ACCESS → MIXIN → DIST → FRAMES → POST`，枚举序即契约 |
+| 上下文/侧/层级解析 | `TransformContext`、`TransformSide`、`HierarchyResolver` | `TransformContext` 携带类名、loader、逻辑侧、平台串、`commonSuperClass` 解析器 |
+| 归因异常 | `TransformException` | 失败时带 stage/owner/transformer 与归因报告文本 |
+| 流水线原语 | `TransformPipeline` | 按 `(stage, priority, 注册序)` 稳定排序；归因（仅记录发生字节变化的步骤，`-Dpuzzle.debug.transform=true` 记录全部）；`-Dpuzzle.dump.transform=<dir>` 落盘每步 before/after（含 `failed/`）；冲突检测（同阶段重名 / 非 0 同优先级跨 owner）；可选缓存 `-Dpuzzle.transform.cache=true`（键含类名/侧/平台/快照哈希/输入哈希） |
+| 扩展点 | `ClassTransformer` 默认方法 | 新增 `stage()/priority()/owner()/name()/transform(TransformContext,byte[])`，旧实现零改动兼容 |
+| 兼容补丁接入 | `PatchTransformer` | 默认 `PATCH/0/compat:<name>`，另有显式 stage/priority/owner 构造器 |
+| 类加载接线 | `GameClassLoader` | `compat`/`post` 两条管线带阶段元数据构造；`defineClass` 捕获 `VerifyError/ClassFormatError/IllegalAccessError/NoClassDefFoundError` 时打印归因报告并落盘最终字节。阶段归类后顺序与旧硬编码链逐项一致：compat 全 `PATCH`；post = `ACCESS(AW) → MIXIN → POST(BlockPostStage, BlockEntityTypePostStage, DimensionDataStoragePostStage, MixinInterfaceStage, MutableFieldStage, AbstractDefaultMethodCompat)` |
+| 平台 SPI（薄层） | `dev.puzzle.kernel.spi.{PlatformAdapter,PlatformAdapters,RegistryMode}` | 四个适配器同时实现 `PlatformAdapter`（Forge/NeoForge=`STAGED`，Fabric/Native=`EAGER`）；`AdapterRegistry` 静态注册；`Bootstrap` 把活跃平台集合写入 `puzzle.platform`（混合包用 `+` 连接） |
+| 链接审计器（kernel-diag） | `dev.puzzle.diag.{LinkageAuditor,LinkageReport,LinkageAuditMain}` + `tools/linkage_audit.sh` | ASM 扫描 mod jar 类/方法/字段/indy 引用，与运行时（game jar + build/classes + libs + libraries 目录递归）做差集，按 `patch-rule`（原版成员）/`shim`（平台 API）/`unsupported` 归类，输出 `linkage-report.json` |
+
+### 9.2 门禁（G1 / G2 / G5）
+
+```bash
+./build.sh                 # EXIT=0
+./tools/kernel_gate.sh     # I1/I2 边界扫描 + G2 pipeline 自测（36 项）
+python3 tools/check_boundaries.py --json
+# 链接审计（G5，只报告不阻断）：
+java -cp "build/classes;libs/*" dev.puzzle.diag.LinkageAuditMain \
+  --mods run-test/mods --runtime run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar \
+  --runtime build/classes --runtime libs --runtime "<PUZZLE_META>/libraries" \
+  --game-jar run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar --out linkage-report.json
+```
+
+- `check.sh` 在 `./build.sh` 后自动执行 `./tools/kernel_gate.sh`。
+- G1 结果：`dev.puzzle.kernel`（含 `kernel.transform`、`kernel.spi`）零平台/原版类型依赖（I1 PASS）；全仓 `defineClass(` 仅 `GameClassLoader` 一处（I2 PASS）；advisory：kernel 仍有 3 个文件引用 `dev.puzzle.{compat,mixin,aw}`（后续迁出）。
+- G2 结果：`KernelPipelineSelfTest` 36 项检查全过（阶段/优先级排序、冲突检测、归因、失败报告、dump、幂等、缓存、上下文与 null 语义）。
+- G5 实跑（`run-test/mods` 14 个 mod，含 6 个真实 Forge 模组）：缺失 25 项 = `patch-rule` 8 + `unsupported` 17 + `shim` 0。
+  - 8 项 patch-rule 全部是 Forge 打在原版类上的扩展成员：`KeyMapping` 的 `hasKeyModifierConflict/setKeyModifierAndCode/setToDefault` 与 Forge 构造器、`CommandSourceStack#getUnsidedLevel`、`EntityType#getTags`、`BucketItem#getFluid`、`GuiGraphics#drawString(Font,String,FFIZ)`；
+  - 17 项 unsupported 为可选联动/传递依赖或库版本差异（Searchables、ModMenu/ClothConfig 联动类、Guava `ImmutableList.toImmutableList`、DFU `DataResult.getOrThrow`）。
+
+### 9.3 尚未做（P2 尾/P3/P4/P5）
+
+- kernel-mapping 迁出（`FabricRemapper` 仍在 adapter）、invokedynamic/lambda 重写、refmap 读写；
+- kernel-patch 数据化：`CompatPatches` 仍为 207 类注册表，按审计清单逐条转为声明的 `PatchRuleSet`；
+- P3 Mixin 决策门（上游 Mixin 0.8.7 与 MixinExtras 0.4.1 已 vendored，`IMixinEngine` 抽象与差分测试未建）；
+- P4 `platform-forge-family` 重建：RegistrService 暂存/冻结、双总线、能力/网络、AT/AW 统一访问变更表、DistCleaner；
+- Tier A 探针 mod（`probe-linkage` 等 8 个）与 Tier B 8 个真实 mod 的 CI 矩阵；
+- HANDOVER / FORGE_COMPAT 中的批次 6 事项未动。

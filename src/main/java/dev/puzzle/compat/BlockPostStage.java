@@ -16,6 +16,16 @@ public final class BlockPostStage implements ClassTransformer {
     private static final String BLOCK_ITEM = "net/minecraft/world/item/BlockItem";
 
     @Override
+    public dev.puzzle.kernel.TransformStage stage() {
+        return dev.puzzle.kernel.TransformStage.POST;
+    }
+
+    @Override
+    public String owner() {
+        return "compat:block-post";
+    }
+
+    @Override
     public boolean appliesTo(String name) {
         String normalized = name.replace('.', '/');
         return BLOCK.equals(normalized) || BLOCK_ITEM.equals(normalized);

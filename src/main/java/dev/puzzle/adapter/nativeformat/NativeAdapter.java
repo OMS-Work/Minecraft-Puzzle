@@ -27,9 +27,20 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /** Puzzle's own format: {@code META-INF/puzzle.mod.json}. */
-public final class NativeAdapter implements ModAdapter {
+public final class NativeAdapter implements ModAdapter, dev.puzzle.kernel.spi.PlatformAdapter {
 
     public static final String METADATA = "META-INF/puzzle.mod.json";
+
+    @Override
+    public String id() {
+        return Platform.PUZZLE.id();
+    }
+
+    @Override
+    public dev.puzzle.kernel.spi.RegistryMode registryMode() {
+        // Puzzle's own format registers eagerly from entrypoints, like Fabric.
+        return dev.puzzle.kernel.spi.RegistryMode.EAGER;
+    }
 
     @Override
     public Platform platform() {
@@ -87,7 +98,7 @@ public final class NativeAdapter implements ModAdapter {
             }
         }
         return new ModDescriptor(id, version, name, Platform.PUZZLE, jar,
-                entrypoints, depends, mixins, List.of());
+                entrypoints, depends, mixins, List.of(), "");
     }
 
     private static boolean hasEntry(Path jar, String name) {

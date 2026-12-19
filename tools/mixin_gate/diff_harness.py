@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+# Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md).
+# WIP / incomplete: do not use for daily play.
+"""P3 G4 Mixin differential harness runner.
+
+Compiles and forks ``DiffHarness.java`` once per engine (default upstream, then the legacy
+``dev.puzzle.mixin`` self orchestration) against the vendored sponge-mixin 0.8.7 / MixinExtras
+0.4.1 jars on this machine's JDK 21, merges the two per-engine fragments into
+``tools/mixin_gate/g4-diff-report.json`` and prints a consistent / diff / skip / failed summary.
+
+Offline: only the vendored ``libs/`` jars are required. The probe never touches the shared
+``build/`` output; its private compile directory is ``build_verify_mixin2/`` and is removed before
+this script exits.
+
+Usage:
+    python tools/mixin_gate/diff_harness.py [--keep-verify]
+
+Exit code:
+    0  both probe JVMs ran to completion (a feature may still be SKIP/failed in the JSON — read
+       the report for the exact reason)
+    1  driver failed to compile or a probe JVM could not be launched
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+GATE_DIR = pathlib.Path(__file__).resolve().parent
+HARNESS_SRC = GATE_DIR / "DiffHarness.java"
+REPORT_JSON = GATE_DIR / "g4-diff-report.json"
+VERIFY_DIR = ROOT / "build_verify_mixin2"
+HARNESS_CLASSES = VERIFY_DIR / "classes"
+
+DEFAULT_JDK = r"D:\forge\runtime\jdk-21.0.9+10"
+SPONGE_JAR = ROOT / "libs" / "sponge-mixin-0.8.7.jar"
+EXTRAS_JAR = ROOT / "libs" / "mixinextras-fabric-0.4.1.jar"
+
+# Engine modes probed. The property value maps onto MixinEngines selection: upstream is the
+# default; self/legacy/experimental/puzzle all select the legacy dev.puzzle.mixin adapter.
+ENGINES = [
+    ("upstream", "upstream"),
+    ("self", "self"),
+]
+
+# Verdict precedence: a failure on either side outranks a skip, which outranks a byte diff.
+VERDICT_FAILED = "failed"
+VERDICT_SKIP = "skip"
+VERDICT_DIFF = "diff"
+VERDICT_CONSISTENT = "consistent"
+
+
+def jdk_home() -> pathlib.Path:
+    return pathlib.Path(os.environ.get("PUZZLE_JDK", DEFAULT_JDK))
+
+
+def classpath() -> str:
+    parts = [
+        str(ROOT / "build" / "classes"),
+        str(HARNESS_CLASSES),
+        str(ROOT / "libs" / "*"),
+        str(SPONGE_JAR),
+        str(EXTRAS_JAR),
+    ]
+    return os.pathsep.join(parts)
+
+
+def compile_harness(jdk: pathlib.Path) -> int:
+    HARNESS_CLASSES.mkdir(parents=True, exist_ok=True)
+    javac = jdk / "bin" / ("javac.exe" if os.name == "nt" else "javac")
+    cmd = [
+        str(javac), "-proc:none", "-encoding", "UTF-8",
+        "-cp", classpath(), "-d", str(HARNESS_CLASSES), str(HARNESS_SRC),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        sys.stderr.write("[g4] harness compile failed:\n")
+        sys.stderr.write(proc.stdout + "\n" + proc.stderr + "\n")
+    return proc.returncode
+
+
+def run_harness(jdk: pathlib.Path, engine_property: str) -> tuple[int, dict, str]:
+    java = jdk / "bin" / ("java.exe" if os.name == "nt" else "java")
+    cmd = [
+        str(java),
+        f"-Dpuzzle.mixin.engine={engine_property}",
+        "-cp", classpath(),
+        "dev.puzzle.mixin_gate.DiffHarness",
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    report: dict = {}
+    stdout = proc.stdout.strip()
+    if stdout:
+        first = stdout.find("{")
+        payload = stdout[first:] if first >= 0 else stdout
+        try:
+            report = json.loads(payload)
+        except json.JSONDecodeError as exc:
+            report = {"probe": "g4-diff", "parseError": str(exc), "rawStdout": stdout}
+    return proc.returncode, report, proc.stderr
+
+
+def transform_of(feature: dict) -> dict:
+    return feature.get("transform", {}) if isinstance(feature, dict) else {}
+
+
+def verdict_for(up: dict, self: dict) -> tuple[str, str]:
+    """Classify one feature from the two per-engine transform records."""
+    up_status = transform_of(up).get("status")
+    self_status = transform_of(self).get("status")
+    if up_status == "failed" or self_status == "failed":
+        return VERDICT_FAILED, f"upstream={up_status} self={self_status}"
+    if up_status == "skipped" or self_status == "skipped":
+        reasons = []
+        for side, rec in (("upstream", up), ("self", self)):
+            note = transform_of(rec).get("note")
+            if note:
+                reasons.append(f"{side}: {note}")
+        return VERDICT_SKIP, "; ".join(reasons) or f"upstream={up_status} self={self_status}"
+    up_hash = transform_of(up).get("outputSha256")
+    self_hash = transform_of(self).get("outputSha256")
+    if up_hash is not None and self_hash is not None and up_hash != self_hash:
+        return VERDICT_DIFF, "output bytes differ"
+    return VERDICT_CONSISTENT, f"upstream={up_status} self={self_status}"
+
+
+def merge(upstream: dict, self: dict) -> dict:
+    up_features = {f.get("id"): f for f in upstream.get("features", [])}
+    self_features = {f.get("id"): f for f in self.get("features", [])}
+    ids = list(up_features.keys() | self_features.keys())
+
+    comparison = []
+    counts = {VERDICT_CONSISTENT: 0, VERDICT_DIFF: 0, VERDICT_SKIP: 0, VERDICT_FAILED: 0}
+    for feature_id in sorted(ids):
+        up_feature = up_features.get(feature_id, {})
+        self_feature = self_features.get(feature_id, {})
+        verdict, note = verdict_for(up_feature, self_feature)
+        counts[verdict] += 1
+        comparison.append({
+            "id": feature_id,
+            "label": up_feature.get("label") or self_feature.get("label"),
+            "upstream": {
+                "status": transform_of(up_feature).get("status"),
+                "outputSha256": transform_of(up_feature).get("outputSha256"),
+                "changed": transform_of(up_feature).get("changed"),
+                "note": transform_of(up_feature).get("note"),
+            },
+            "self": {
+                "status": transform_of(self_feature).get("status"),
+                "outputSha256": transform_of(self_feature).get("outputSha256"),
+                "changed": transform_of(self_feature).get("changed"),
+                "note": transform_of(self_feature).get("note"),
+            },
+            "verdict": verdict,
+            "note": note,
+        })
+
+    return {
+        "schemaVersion": 1,
+        "gate": "g4-mixin-diff",
+        "generatedFor": "P3 G4 — 上游 Mixin 0.8.7 (+ MixinExtras 0.4.1) vs 自研 dev.puzzle.mixin 编排层",
+        "engines": {
+            "upstream": upstream,
+            "self": self,
+        },
+        "summary": {
+            "total": len(comparison),
+            **counts,
+        },
+        "comparison": comparison,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="P3 G4 Mixin differential harness")
+    parser.add_argument("--keep-verify", action="store_true",
+                        help="keep the private build_verify_mixin2/ directory (default: delete it)")
+    args = parser.parse_args()
+
+    jdk = jdk_home()
+    if not (jdk / "bin").exists():
+        sys.stderr.write(f"[g4] JDK not found at {jdk}\n")
+        return 1
+
+    if VERIFY_DIR.exists():
+        shutil.rmtree(VERIFY_DIR, ignore_errors=True)
+    try:
+        rc = compile_harness(jdk)
+        if rc != 0:
+            return 1
+
+        fragments: dict[str, dict] = {}
+        for engine_key, engine_property in ENGINES:
+            rc, fragment, stderr = run_harness(jdk, engine_property)
+            if rc != 0:
+                sys.stderr.write(f"[g4] probe JVM ({engine_key}) failed:\n{stderr}\n")
+                return 1
+            if not fragment:
+                sys.stderr.write(f"[g4] probe ({engine_key}) produced no JSON report\n")
+                return 1
+            fragments[engine_key] = fragment
+
+        report = merge(fragments["upstream"], fragments["self"])
+        report["root"] = str(ROOT)
+        report["jdk"] = str(jdk)
+        REPORT_JSON.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        summary = report["summary"]
+        print(f"[g4] G4 differential report -> {REPORT_JSON}")
+        print(f"[g4] features: total={summary['total']} consistent={summary[VERDICT_CONSISTENT]} "
+              f"diff={summary[VERDICT_DIFF]} skip={summary[VERDICT_SKIP]} failed={summary[VERDICT_FAILED]}")
+        for engine_key, fragment in fragments.items():
+            engine = fragment.get("engine", {})
+            bootstrap = fragment.get("bootstrap", {})
+            transformer = fragment.get("transformer", {})
+            print(f"[g4] {engine_key}: selected={engine.get('selected')} "
+                  f"available={engine.get('available')} enabled={engine.get('enabled')} "
+                  f"bootstrap={bootstrap.get('status')} transformerBound={transformer.get('bound')}")
+        for entry in report["comparison"]:
+            if entry["verdict"] != VERDICT_CONSISTENT:
+                print(f"[g4]   {entry['verdict'].upper():8} {entry['id']}: {entry['note']}")
+        return 0
+    finally:
+        if not args.keep_verify and VERIFY_DIR.exists():
+            shutil.rmtree(VERIFY_DIR, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

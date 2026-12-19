@@ -25,6 +25,8 @@ public final class GameEventCompat {
     private static final String GAME_MODE = "net/minecraft/server/level/ServerPlayerGameMode";
     private static final String LIVING = "net/minecraft/world/entity/LivingEntity";
     private static final String HOOKS = "net/neoforged/neoforge/event/EventHooks";
+    /** Forge fires its own hurt/death/break events from the same injection points. */
+    private static final String FORGE = "net/minecraftforge/impl/ForgeEvents";
 
     private GameEventCompat() {
     }
@@ -63,6 +65,7 @@ public final class GameEventCompat {
             }
             InsnList call = new InsnList();
             LabelNode cont = new LabelNode();
+            LabelNode forgeGate = new LabelNode();
             // level
             call.add(new VarInsnNode(Opcodes.ALOAD, 0));
             call.add(new FieldInsnNode(Opcodes.GETFIELD, GAME_MODE, "level",
@@ -86,6 +89,29 @@ public final class GameEventCompat {
                     "(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;"
                             + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
                     false));
+            call.add(new JumpInsnNode(Opcodes.IFEQ, forgeGate));
+            call.add(new InsnNode(Opcodes.ICONST_0));
+            call.add(new InsnNode(Opcodes.IRETURN));
+            // Forge BlockEvent.BreakEvent (cancelled -> break refused)
+            call.add(forgeGate);
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new FieldInsnNode(Opcodes.GETFIELD, GAME_MODE, "level",
+                    "Lnet/minecraft/server/level/ServerLevel;"));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new FieldInsnNode(Opcodes.GETFIELD, GAME_MODE, "player",
+                    "Lnet/minecraft/server/level/ServerPlayer;"));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new FieldInsnNode(Opcodes.GETFIELD, GAME_MODE, "level",
+                    "Lnet/minecraft/server/level/ServerLevel;"));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            call.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/Level",
+                    "getBlockState",
+                    "(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", false));
+            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FORGE, "onBlockBreak",
+                    "(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;"
+                            + "Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
+                    false));
             call.add(new JumpInsnNode(Opcodes.IFEQ, cont));
             call.add(new InsnNode(Opcodes.ICONST_0));
             call.add(new InsnNode(Opcodes.IRETURN));
@@ -106,6 +132,22 @@ public final class GameEventCompat {
             }
             InsnList call = new InsnList();
             LabelNode cont = new LabelNode();
+            // Forge LivingHurtEvent first: its float result replaces the damage local (cancelled -> 0).
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            call.add(new VarInsnNode(Opcodes.FLOAD, 2));
+            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FORGE, "onLivingHurt",
+                    "(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)F",
+                    false));
+            call.add(new VarInsnNode(Opcodes.FSTORE, 2));
+            // Forge LivingDamageEvent second: its float result replaces the same damage local.
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            call.add(new VarInsnNode(Opcodes.FLOAD, 2));
+            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FORGE, "onLivingDamage",
+                    "(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)F",
+                    false));
+            call.add(new VarInsnNode(Opcodes.FSTORE, 2));
             call.add(new VarInsnNode(Opcodes.ALOAD, 0));
             call.add(new VarInsnNode(Opcodes.ALOAD, 1));
             call.add(new VarInsnNode(Opcodes.FLOAD, 2));
@@ -134,6 +176,11 @@ public final class GameEventCompat {
             call.add(new VarInsnNode(Opcodes.ALOAD, 0));
             call.add(new VarInsnNode(Opcodes.ALOAD, 1));
             call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, "onLivingDeath",
+                    "(Lnet/minecraft/world/entity/LivingEntity;"
+                            + "Lnet/minecraft/world/damagesource/DamageSource;)V", false));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FORGE, "onLivingDeath",
                     "(Lnet/minecraft/world/entity/LivingEntity;"
                             + "Lnet/minecraft/world/damagesource/DamageSource;)V", false));
             method.instructions.insert(call);

@@ -10,6 +10,7 @@ package dev.puzzle.compat;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Reflection-only helper so the bridge can load outside the game class loader. */
 public final class LateRegistryBridge {
@@ -20,6 +21,20 @@ public final class LateRegistryBridge {
     @SuppressWarnings("unchecked")
     private static final Map<Object, Object> SAVED_INTRUSIVE =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static final ConcurrentHashMap<Class<?>, ConcurrentHashMap<String, Field>> FIELD_CACHE =
+            new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, ConcurrentHashMap<String, Field>> PUBLIC_FIELD_CACHE =
+            new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<ClassLoader, ConcurrentHashMap<String, Class<?>>> CLASS_CACHE =
+            new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<MethodKey, java.lang.reflect.Method> METHOD_CACHE =
+            new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<MethodKey, java.lang.reflect.Method> DECLARED_METHOD_CACHE =
+            new ConcurrentHashMap<>();
+
+    private record MethodKey(Class<?> owner, String name, java.util.List<Class<?>> params) {
+    }
 
     /** Called from {@link MappedRegistryFreezeCompat}: keep intrusive holders that the freeze drops. */
     public static void saveIntrusive(Object raw) {
@@ -42,7 +57,7 @@ public final class LateRegistryBridge {
             }
             Object intrusive = takeIntrusive(registry, type, value, key);
             if (intrusive != null) {
-                Object id = key.getClass().getMethod("location").invoke(key);
+                Object id = method(key.getClass(), "location").invoke(key);
                 ((Map<Object, Object>) field(type, "byLocation").get(registry)).put(id, intrusive);
                 ((Map<Object, Object>) byKey).put(key, intrusive);
                 Object byValue = field(type, "byValue").get(registry);
@@ -55,24 +70,24 @@ public final class LateRegistryBridge {
                 }
                 Object toId = field(type, "toId").get(registry);
                 try {
-                    toId.getClass().getMethod("put", Object.class, int.class)
+                    method(toId.getClass(), "put", Object.class, int.class)
                             .invoke(toId, value, ((java.util.List<?>) byId).size() - 1);
                 } catch (ReflectiveOperationException ignored) {
                 }
                 return intrusive;
             }
             ClassLoader loader = type.getClassLoader();
-            Class<?> referenceType = Class.forName("net.minecraft.core.Holder$Reference$Type", false, loader);
+            Class<?> referenceType = loadClass("net.minecraft.core.Holder$Reference$Type", false, loader);
             Object standAlone = Enum.valueOf((Class<Enum>) referenceType, "STAND_ALONE");
-            Class<?> reference = Class.forName("net.minecraft.core.Holder$Reference", false, loader);
+            Class<?> reference = loadClass("net.minecraft.core.Holder$Reference", false, loader);
             Constructor<?> ctor = reference.getDeclaredConstructor(referenceType,
-                    Class.forName("net.minecraft.core.HolderOwner", false, loader),
-                    Class.forName("net.minecraft.resources.ResourceKey", false, loader),
+                    loadClass("net.minecraft.core.HolderOwner", false, loader),
+                    loadClass("net.minecraft.resources.ResourceKey", false, loader),
                     Object.class);
             ctor.setAccessible(true);
-            Object owner = type.getMethod("asLookup").invoke(registry);
+            Object owner = method(type, "asLookup").invoke(registry);
             Object ref = ctor.newInstance(standAlone, owner, key, value);
-            Object id = key.getClass().getMethod("location").invoke(key);
+            Object id = method(key.getClass(), "location").invoke(key);
             ((Map<Object, Object>) field(type, "byLocation").get(registry)).put(id, ref);
             ((Map<Object, Object>) byKey).put(key, ref);
             Object byValue = field(type, "byValue").get(registry);
@@ -85,7 +100,7 @@ public final class LateRegistryBridge {
             }
             Object toId = field(type, "toId").get(registry);
             try {
-                toId.getClass().getMethod("put", Object.class, int.class)
+                method(toId.getClass(), "put", Object.class, int.class)
                         .invoke(toId, value, ((java.util.List<?>) byId).size() - 1);
             } catch (ReflectiveOperationException ignored) {
             }
@@ -113,11 +128,10 @@ public final class LateRegistryBridge {
             if (holder == null) {
                 return null;
             }
-            Class<?> reference = Class.forName("net.minecraft.core.Holder$Reference", false,
+            Class<?> reference = loadClass("net.minecraft.core.Holder$Reference", false,
                     type.getClassLoader());
-            java.lang.reflect.Method bindKey = reference.getDeclaredMethod("bindKey",
-                    Class.forName("net.minecraft.resources.ResourceKey", false, type.getClassLoader()));
-            bindKey.setAccessible(true);
+            java.lang.reflect.Method bindKey = declaredMethod(reference, "bindKey",
+                    loadClass("net.minecraft.resources.ResourceKey", false, type.getClassLoader()));
             bindKey.invoke(holder, key);
             return holder;
         } catch (Throwable ignored) {
@@ -143,10 +157,10 @@ public final class LateRegistryBridge {
                 return existing;
             }
             ClassLoader loader = type.getClassLoader();
-            Class<?> reference = Class.forName("net.minecraft.core.Holder$Reference", false, loader);
-            Object lookup = type.getMethod("asLookup").invoke(registry);
-            Object holder = reference.getMethod("createIntrusive",
-                            Class.forName("net.minecraft.core.HolderOwner", false, loader), Object.class)
+            Class<?> reference = loadClass("net.minecraft.core.Holder$Reference", false, loader);
+            Object lookup = method(type, "asLookup").invoke(registry);
+            Object holder = method(reference, "createIntrusive",
+                    loadClass("net.minecraft.core.HolderOwner", false, loader), Object.class)
                     .invoke(null, lookup, value);
             holders.put(value, holder);
             return holder;
@@ -164,14 +178,13 @@ public final class LateRegistryBridge {
             return;
         }
         try {
-            java.lang.reflect.Method isBound = holder.getClass().getMethod("isBound");
+            java.lang.reflect.Method isBound = method(holder.getClass(), "isBound");
             if (Boolean.TRUE.equals(isBound.invoke(holder))) {
                 return;
             }
-            Class<?> reference = Class.forName("net.minecraft.core.Holder$Reference", false,
+            Class<?> reference = loadClass("net.minecraft.core.Holder$Reference", false,
                     holder.getClass().getClassLoader());
-            java.lang.reflect.Method bind = reference.getDeclaredMethod("bindValue", Object.class);
-            bind.setAccessible(true);
+            java.lang.reflect.Method bind = declaredMethod(reference, "bindValue", Object.class);
             bind.invoke(holder, value);
         } catch (Throwable ignored) {
         }
@@ -181,29 +194,29 @@ public final class LateRegistryBridge {
     public static Object registerString(Object registry, String name, Object value) {
         try {
             ClassLoader loader = registry.getClass().getClassLoader();
-            Class<?> locationClass = Class.forName("net.minecraft.resources.ResourceLocation", false, loader);
+            Class<?> locationClass = loadClass("net.minecraft.resources.ResourceLocation", false, loader);
             Object id = value != null && locationClass.isInstance(value) ? value : null;
-            Object registryKey = registry.getClass().getMethod("key").invoke(registry);
+            Object registryKey = method(registry.getClass(), "key").invoke(registry);
             if (id == null) {
-                Object registryLocation = registryKey.getClass().getMethod("location").invoke(registryKey);
-                String namespace = (String) registryLocation.getClass().getMethod("getNamespace").invoke(registryLocation);
+                Object registryLocation = method(registryKey.getClass(), "location").invoke(registryKey);
+                String namespace = (String) method(registryLocation.getClass(), "getNamespace").invoke(registryLocation);
                 if (name.indexOf(':') >= 0) {
                     // Mods sometimes pass a fully qualified id here; NeoForge parses those as-is.
-                    id = locationClass.getMethod("parse", String.class).invoke(null, name);
+                    id = method(locationClass, "parse", String.class).invoke(null, name);
                 } else {
-                    id = locationClass.getMethod("fromNamespaceAndPath", String.class, String.class)
+                    id = method(locationClass, "fromNamespaceAndPath", String.class, String.class)
                             .invoke(null, namespace, name);
                 }
             }
-            Class<?> keyClass = Class.forName("net.minecraft.resources.ResourceKey", false, loader);
-            Object key = keyClass.getMethod("create", registryKey.getClass(), locationClass)
+            Class<?> keyClass = loadClass("net.minecraft.resources.ResourceKey", false, loader);
+            Object key = method(keyClass, "create", registryKey.getClass(), locationClass)
                     .invoke(null, registryKey, id);
             if (field(registry.getClass(), "frozen").getBoolean(registry)) {
                 late(registry, key, value);
             } else {
-                Class<?> infoClass = Class.forName("net.minecraft.core.RegistrationInfo", false, loader);
-                Object info = infoClass.getField("BUILT_IN").get(null);
-                registry.getClass().getMethod("register", keyClass, Object.class, infoClass)
+                Class<?> infoClass = loadClass("net.minecraft.core.RegistrationInfo", false, loader);
+                Object info = publicField(infoClass, "BUILT_IN").get(null);
+                method(registry.getClass(), "register", keyClass, Object.class, infoClass)
                         .invoke(registry, key, value, info);
             }
             return value;
@@ -220,12 +233,67 @@ public final class LateRegistryBridge {
         }
     }
 
+    private static Class<?> loadClass(String name, boolean initialize, ClassLoader loader) throws ClassNotFoundException {
+        if (loader == null || initialize) {
+            return Class.forName(name, initialize, loader);
+        }
+        ConcurrentHashMap<String, Class<?>> byName = CLASS_CACHE.computeIfAbsent(loader,
+                key -> new ConcurrentHashMap<>());
+        Class<?> found = byName.get(name);
+        if (found == null) {
+            found = Class.forName(name, false, loader);
+            byName.put(name, found);
+        }
+        return found;
+    }
+
+    private static java.lang.reflect.Method method(Class<?> type, String name, Class<?>... params)
+            throws NoSuchMethodException {
+        MethodKey key = new MethodKey(type, name, java.util.List.of(params));
+        java.lang.reflect.Method found = METHOD_CACHE.get(key);
+        if (found == null) {
+            found = type.getMethod(name, params);
+            METHOD_CACHE.put(key, found);
+        }
+        return found;
+    }
+
+    private static java.lang.reflect.Method declaredMethod(Class<?> type, String name, Class<?>... params)
+            throws NoSuchMethodException {
+        MethodKey key = new MethodKey(type, name, java.util.List.of(params));
+        java.lang.reflect.Method found = DECLARED_METHOD_CACHE.get(key);
+        if (found == null) {
+            found = type.getDeclaredMethod(name, params);
+            found.setAccessible(true);
+            DECLARED_METHOD_CACHE.put(key, found);
+        }
+        return found;
+    }
+
+    private static Field publicField(Class<?> type, String name) throws NoSuchFieldException {
+        ConcurrentHashMap<String, Field> byName = PUBLIC_FIELD_CACHE.computeIfAbsent(type,
+                key -> new ConcurrentHashMap<>());
+        Field found = byName.get(name);
+        if (found == null) {
+            found = type.getField(name);
+            byName.put(name, found);
+        }
+        return found;
+    }
+
     private static Field field(Class<?> type, String name) throws ReflectiveOperationException {
+        ConcurrentHashMap<String, Field> byName = FIELD_CACHE.computeIfAbsent(type,
+                key -> new ConcurrentHashMap<>());
+        Field cached = byName.get(name);
+        if (cached != null) {
+            return cached;
+        }
         Class<?> current = type;
         while (current != null) {
             try {
                 Field field = current.getDeclaredField(name);
                 field.setAccessible(true);
+                byName.put(name, field);
                 return field;
             } catch (NoSuchFieldException ignored) {
                 current = current.getSuperclass();

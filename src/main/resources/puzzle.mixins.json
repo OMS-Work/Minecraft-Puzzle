@@ -9,6 +9,18 @@
     "ClientPacketListenerMixin",
     "PayloadCodecMixin"
   ],
+  "client": [
+    "ForgeScreenInputMixin",
+    "ForgeContainerInputMixin",
+    "ForgeScreenKeyMixin",
+    "ForgeKeyboardHandlerMixin",
+    "ForgeMouseHandlerMixin",
+    "ForgeItemStackTooltipMixin",
+    "ForgeChatComponentMixin",
+    "ForgeScreenInitMixin",
+    "ForgeScreenRenderMixin",
+    "ForgeScreenOpenMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

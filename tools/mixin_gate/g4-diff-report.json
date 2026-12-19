@@ -1,0 +1,838 @@
+{
+  "schemaVersion": 1,
+  "gate": "g4-mixin-diff",
+  "generatedFor": "P3 G4 — 上游 Mixin 0.8.7 (+ MixinExtras 0.4.1) vs 自研 dev.puzzle.mixin 编排层",
+  "engines": {
+    "upstream": {
+      "probe": "g4-diff",
+      "jvm": {
+        "javaVersion": "21.0.9",
+        "javaVendor": "Eclipse Adoptium",
+        "specVersion": "21"
+      },
+      "requestedEngine": "upstream",
+      "bootstrap": {
+        "status": "ok",
+        "stage": "environmentVersion",
+        "environmentVersion": "0.8.7"
+      },
+      "transformer": {
+        "bound": true,
+        "source": "puzzle-mixin-service",
+        "className": "org.spongepowered.asm.mixin.transformer.MixinTransformer"
+      },
+      "extras": {
+        "status": "ok",
+        "version": "0.4.1"
+      },
+      "engine": {
+        "selected": "upstream",
+        "version": "0.8.7",
+        "available": true,
+        "enabled": true
+      },
+      "features": [
+        {
+          "id": "inject",
+          "label": "@Inject",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.Inject",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetInject",
+            "kind": "METHOD",
+            "bytes": 184,
+            "sha256": "e60319dab88aaa4227c77fd8427f30c88d6db37a004534b0d97c04c4da34f5b2"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "e60319dab88aaa4227c77fd8427f30c88d6db37a004534b0d97c04c4da34f5b2",
+            "outputSha256": "e60319dab88aaa4227c77fd8427f30c88d6db37a004534b0d97c04c4da34f5b2",
+            "bytesIn": 184,
+            "bytesOut": 184,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "redirect",
+          "label": "@Redirect",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.Redirect",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetRedirect",
+            "kind": "METHOD",
+            "bytes": 186,
+            "sha256": "dc2a352fd30a242c6d94a2b1250acf3ffbbb3611610c06cecebc7e3e94913ab6"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "dc2a352fd30a242c6d94a2b1250acf3ffbbb3611610c06cecebc7e3e94913ab6",
+            "outputSha256": "dc2a352fd30a242c6d94a2b1250acf3ffbbb3611610c06cecebc7e3e94913ab6",
+            "bytesIn": 186,
+            "bytesOut": 186,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "modifyArg",
+          "label": "@ModifyArg",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.ModifyArg",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetModifyArg",
+            "kind": "METHOD",
+            "bytes": 187,
+            "sha256": "3239803ad18f0c50dac9e8c339367e7cfabbac66e4e6bc8a34078d649ca9ad4d"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "3239803ad18f0c50dac9e8c339367e7cfabbac66e4e6bc8a34078d649ca9ad4d",
+            "outputSha256": "3239803ad18f0c50dac9e8c339367e7cfabbac66e4e6bc8a34078d649ca9ad4d",
+            "bytesIn": 187,
+            "bytesOut": 187,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "modifyVariable",
+          "label": "@ModifyVariable",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.ModifyVariable",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetModifyVariable",
+            "kind": "METHOD",
+            "bytes": 192,
+            "sha256": "e012ca941e77cdccd75ee82d50e301595014871fd266b2df580bb9a28e2f8e2f"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "e012ca941e77cdccd75ee82d50e301595014871fd266b2df580bb9a28e2f8e2f",
+            "outputSha256": "e012ca941e77cdccd75ee82d50e301595014871fd266b2df580bb9a28e2f8e2f",
+            "bytesIn": 192,
+            "bytesOut": 192,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "modifyConstant",
+          "label": "@ModifyConstant",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.ModifyConstant",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetModifyConstant",
+            "kind": "METHOD",
+            "bytes": 192,
+            "sha256": "0b2088ff0aaad70c0d81956b786b1c4e100321061a773c99c09ec11819fdb507"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "0b2088ff0aaad70c0d81956b786b1c4e100321061a773c99c09ec11819fdb507",
+            "outputSha256": "0b2088ff0aaad70c0d81956b786b1c4e100321061a773c99c09ec11819fdb507",
+            "bytesIn": 192,
+            "bytesOut": 192,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "overwrite",
+          "label": "@Overwrite",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.Overwrite",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetOverwrite",
+            "kind": "METHOD",
+            "bytes": 187,
+            "sha256": "ce2e0e3e101ace34cf655f06fa989a2e8713f7000a0329ab6b226320b90707f2"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "ce2e0e3e101ace34cf655f06fa989a2e8713f7000a0329ab6b226320b90707f2",
+            "outputSha256": "ce2e0e3e101ace34cf655f06fa989a2e8713f7000a0329ab6b226320b90707f2",
+            "bytesIn": 187,
+            "bytesOut": 187,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "shadow",
+          "label": "@Shadow",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.Shadow",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetShadow",
+            "kind": "FIELD",
+            "bytes": 161,
+            "sha256": "88403430880357dc566cef82a176b53f7069159a74b4d218e976615bdcb14be6"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "88403430880357dc566cef82a176b53f7069159a74b4d218e976615bdcb14be6",
+            "outputSha256": "88403430880357dc566cef82a176b53f7069159a74b4d218e976615bdcb14be6",
+            "bytesIn": 161,
+            "bytesOut": 161,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "accessor",
+          "label": "@Accessor",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.gen.Accessor",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetAccessor",
+            "kind": "FIELD",
+            "bytes": 163,
+            "sha256": "0b783b1191820bd5da23736a8fbdc6e8cbe7f75e0e53f84f873d87cf0462b357"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "0b783b1191820bd5da23736a8fbdc6e8cbe7f75e0e53f84f873d87cf0462b357",
+            "outputSha256": "0b783b1191820bd5da23736a8fbdc6e8cbe7f75e0e53f84f873d87cf0462b357",
+            "bytesIn": 163,
+            "bytesOut": 163,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "invoker",
+          "label": "@Invoker",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.gen.Invoker",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetInvoker",
+            "kind": "METHOD",
+            "bytes": 185,
+            "sha256": "605796adc630ed08ed0f513c435c3f8ce4d29d7f72f66a900a9a20b1e8f614d8"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "605796adc630ed08ed0f513c435c3f8ce4d29d7f72f66a900a9a20b1e8f614d8",
+            "outputSha256": "605796adc630ed08ed0f513c435c3f8ce4d29d7f72f66a900a9a20b1e8f614d8",
+            "bytesIn": 185,
+            "bytesOut": 185,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "wrapOperation",
+          "label": "@WrapOperation (MixinExtras)",
+          "upstreamAnnotation": "com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetWrapOperation",
+            "kind": "METHOD",
+            "bytes": 191,
+            "sha256": "36e148a8040af2e587a11f7d2dcea3d9cbea09b64896ea80c0574d4dccd8fd69"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "36e148a8040af2e587a11f7d2dcea3d9cbea09b64896ea80c0574d4dccd8fd69",
+            "outputSha256": "36e148a8040af2e587a11f7d2dcea3d9cbea09b64896ea80c0574d4dccd8fd69",
+            "bytesIn": 191,
+            "bytesOut": 191,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "modifyExpressionValue",
+          "label": "@ModifyExpressionValue (MixinExtras)",
+          "upstreamAnnotation": "com.llamalad7.mixinextras.injector.ModifyExpressionValue",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetModifyExpressionValue",
+            "kind": "METHOD",
+            "bytes": 199,
+            "sha256": "232cdd6092d5f02d0f28399979c33c6f2bd0c63f6044ab1474a3100a0ab08b39"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "232cdd6092d5f02d0f28399979c33c6f2bd0c63f6044ab1474a3100a0ab08b39",
+            "outputSha256": "232cdd6092d5f02d0f28399979c33c6f2bd0c63f6044ab1474a3100a0ab08b39",
+            "bytesIn": 199,
+            "bytesOut": 199,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        }
+      ],
+      "limitations": [
+        "The legacy dev.puzzle.mixin layer owns no own annotation types; its Inject/Redirect/ModifyArg/... semantics are delegated to the vendored upstream Mixin. self-owned coverage is recorded null rather than a second jar presence.",
+        "The offline probe does not bind a GameClassLoader, so synthetic mixin configs are not prepared and injection success cannot be exercised here. Per-feature bytes are the active transformer's passthrough; a real mod-set injection comparison belongs to the in-game kernel gate.",
+        "Where bootstrap or transformer creation fails, the feature is recorded SKIP with the exact throwable; no PASS is fabricated."
+      ]
+    },
+    "self": {
+      "probe": "g4-diff",
+      "jvm": {
+        "javaVersion": "21.0.9",
+        "javaVendor": "Eclipse Adoptium",
+        "specVersion": "21"
+      },
+      "requestedEngine": "self",
+      "bootstrap": {
+        "status": "ok",
+        "stage": "environmentVersion",
+        "environmentVersion": "0.8.7"
+      },
+      "transformer": {
+        "bound": true,
+        "source": "puzzle-mixin-service",
+        "className": "org.spongepowered.asm.mixin.transformer.MixinTransformer"
+      },
+      "extras": {
+        "status": "ok",
+        "version": "0.4.1"
+      },
+      "engine": {
+        "selected": "self",
+        "version": "0.8.7",
+        "available": true,
+        "enabled": true
+      },
+      "features": [
+        {
+          "id": "inject",
+          "label": "@Inject",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.Inject",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetInject",
+            "kind": "METHOD",
+            "bytes": 184,
+            "sha256": "e60319dab88aaa4227c77fd8427f30c88d6db37a004534b0d97c04c4da34f5b2"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "e60319dab88aaa4227c77fd8427f30c88d6db37a004534b0d97c04c4da34f5b2",
+            "outputSha256": "e60319dab88aaa4227c77fd8427f30c88d6db37a004534b0d97c04c4da34f5b2",
+            "bytesIn": 184,
+            "bytesOut": 184,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "redirect",
+          "label": "@Redirect",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.Redirect",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetRedirect",
+            "kind": "METHOD",
+            "bytes": 186,
+            "sha256": "dc2a352fd30a242c6d94a2b1250acf3ffbbb3611610c06cecebc7e3e94913ab6"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "dc2a352fd30a242c6d94a2b1250acf3ffbbb3611610c06cecebc7e3e94913ab6",
+            "outputSha256": "dc2a352fd30a242c6d94a2b1250acf3ffbbb3611610c06cecebc7e3e94913ab6",
+            "bytesIn": 186,
+            "bytesOut": 186,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "modifyArg",
+          "label": "@ModifyArg",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.ModifyArg",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetModifyArg",
+            "kind": "METHOD",
+            "bytes": 187,
+            "sha256": "3239803ad18f0c50dac9e8c339367e7cfabbac66e4e6bc8a34078d649ca9ad4d"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "3239803ad18f0c50dac9e8c339367e7cfabbac66e4e6bc8a34078d649ca9ad4d",
+            "outputSha256": "3239803ad18f0c50dac9e8c339367e7cfabbac66e4e6bc8a34078d649ca9ad4d",
+            "bytesIn": 187,
+            "bytesOut": 187,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "modifyVariable",
+          "label": "@ModifyVariable",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.ModifyVariable",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetModifyVariable",
+            "kind": "METHOD",
+            "bytes": 192,
+            "sha256": "e012ca941e77cdccd75ee82d50e301595014871fd266b2df580bb9a28e2f8e2f"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "e012ca941e77cdccd75ee82d50e301595014871fd266b2df580bb9a28e2f8e2f",
+            "outputSha256": "e012ca941e77cdccd75ee82d50e301595014871fd266b2df580bb9a28e2f8e2f",
+            "bytesIn": 192,
+            "bytesOut": 192,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "modifyConstant",
+          "label": "@ModifyConstant",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.injection.ModifyConstant",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetModifyConstant",
+            "kind": "METHOD",
+            "bytes": 192,
+            "sha256": "0b2088ff0aaad70c0d81956b786b1c4e100321061a773c99c09ec11819fdb507"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "0b2088ff0aaad70c0d81956b786b1c4e100321061a773c99c09ec11819fdb507",
+            "outputSha256": "0b2088ff0aaad70c0d81956b786b1c4e100321061a773c99c09ec11819fdb507",
+            "bytesIn": 192,
+            "bytesOut": 192,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "overwrite",
+          "label": "@Overwrite",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.Overwrite",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetOverwrite",
+            "kind": "METHOD",
+            "bytes": 187,
+            "sha256": "ce2e0e3e101ace34cf655f06fa989a2e8713f7000a0329ab6b226320b90707f2"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "ce2e0e3e101ace34cf655f06fa989a2e8713f7000a0329ab6b226320b90707f2",
+            "outputSha256": "ce2e0e3e101ace34cf655f06fa989a2e8713f7000a0329ab6b226320b90707f2",
+            "bytesIn": 187,
+            "bytesOut": 187,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "shadow",
+          "label": "@Shadow",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.Shadow",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetShadow",
+            "kind": "FIELD",
+            "bytes": 161,
+            "sha256": "88403430880357dc566cef82a176b53f7069159a74b4d218e976615bdcb14be6"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "88403430880357dc566cef82a176b53f7069159a74b4d218e976615bdcb14be6",
+            "outputSha256": "88403430880357dc566cef82a176b53f7069159a74b4d218e976615bdcb14be6",
+            "bytesIn": 161,
+            "bytesOut": 161,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "accessor",
+          "label": "@Accessor",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.gen.Accessor",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetAccessor",
+            "kind": "FIELD",
+            "bytes": 163,
+            "sha256": "0b783b1191820bd5da23736a8fbdc6e8cbe7f75e0e53f84f873d87cf0462b357"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "0b783b1191820bd5da23736a8fbdc6e8cbe7f75e0e53f84f873d87cf0462b357",
+            "outputSha256": "0b783b1191820bd5da23736a8fbdc6e8cbe7f75e0e53f84f873d87cf0462b357",
+            "bytesIn": 163,
+            "bytesOut": 163,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "invoker",
+          "label": "@Invoker",
+          "upstreamAnnotation": "org.spongepowered.asm.mixin.gen.Invoker",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetInvoker",
+            "kind": "METHOD",
+            "bytes": 185,
+            "sha256": "605796adc630ed08ed0f513c435c3f8ce4d29d7f72f66a900a9a20b1e8f614d8"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "605796adc630ed08ed0f513c435c3f8ce4d29d7f72f66a900a9a20b1e8f614d8",
+            "outputSha256": "605796adc630ed08ed0f513c435c3f8ce4d29d7f72f66a900a9a20b1e8f614d8",
+            "bytesIn": 185,
+            "bytesOut": 185,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "wrapOperation",
+          "label": "@WrapOperation (MixinExtras)",
+          "upstreamAnnotation": "com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetWrapOperation",
+            "kind": "METHOD",
+            "bytes": 191,
+            "sha256": "36e148a8040af2e587a11f7d2dcea3d9cbea09b64896ea80c0574d4dccd8fd69"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "36e148a8040af2e587a11f7d2dcea3d9cbea09b64896ea80c0574d4dccd8fd69",
+            "outputSha256": "36e148a8040af2e587a11f7d2dcea3d9cbea09b64896ea80c0574d4dccd8fd69",
+            "bytesIn": 191,
+            "bytesOut": 191,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        },
+        {
+          "id": "modifyExpressionValue",
+          "label": "@ModifyExpressionValue (MixinExtras)",
+          "upstreamAnnotation": "com.llamalad7.mixinextras.injector.ModifyExpressionValue",
+          "selfAnnotation": null,
+          "presence": {
+            "upstream": true,
+            "self": null
+          },
+          "target": {
+            "className": "diff.t0.TargetModifyExpressionValue",
+            "kind": "METHOD",
+            "bytes": 199,
+            "sha256": "232cdd6092d5f02d0f28399979c33c6f2bd0c63f6044ab1474a3100a0ab08b39"
+          },
+          "transform": {
+            "status": "passthrough",
+            "inputSha256": "232cdd6092d5f02d0f28399979c33c6f2bd0c63f6044ab1474a3100a0ab08b39",
+            "outputSha256": "232cdd6092d5f02d0f28399979c33c6f2bd0c63f6044ab1474a3100a0ab08b39",
+            "bytesIn": 199,
+            "bytesOut": 199,
+            "changed": false,
+            "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+          }
+        }
+      ],
+      "limitations": [
+        "The legacy dev.puzzle.mixin layer owns no own annotation types; its Inject/Redirect/ModifyArg/... semantics are delegated to the vendored upstream Mixin. self-owned coverage is recorded null rather than a second jar presence.",
+        "The offline probe does not bind a GameClassLoader, so synthetic mixin configs are not prepared and injection success cannot be exercised here. Per-feature bytes are the active transformer's passthrough; a real mod-set injection comparison belongs to the in-game kernel gate.",
+        "Where bootstrap or transformer creation fails, the feature is recorded SKIP with the exact throwable; no PASS is fabricated."
+      ]
+    }
+  },
+  "summary": {
+    "total": 11,
+    "consistent": 11,
+    "diff": 0,
+    "skip": 0,
+    "failed": 0
+  },
+  "comparison": [
+    {
+      "id": "accessor",
+      "label": "@Accessor",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "0b783b1191820bd5da23736a8fbdc6e8cbe7f75e0e53f84f873d87cf0462b357",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "0b783b1191820bd5da23736a8fbdc6e8cbe7f75e0e53f84f873d87cf0462b357",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "inject",
+      "label": "@Inject",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "e60319dab88aaa4227c77fd8427f30c88d6db37a004534b0d97c04c4da34f5b2",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "e60319dab88aaa4227c77fd8427f30c88d6db37a004534b0d97c04c4da34f5b2",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "invoker",
+      "label": "@Invoker",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "605796adc630ed08ed0f513c435c3f8ce4d29d7f72f66a900a9a20b1e8f614d8",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "605796adc630ed08ed0f513c435c3f8ce4d29d7f72f66a900a9a20b1e8f614d8",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "modifyArg",
+      "label": "@ModifyArg",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "3239803ad18f0c50dac9e8c339367e7cfabbac66e4e6bc8a34078d649ca9ad4d",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "3239803ad18f0c50dac9e8c339367e7cfabbac66e4e6bc8a34078d649ca9ad4d",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "modifyConstant",
+      "label": "@ModifyConstant",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "0b2088ff0aaad70c0d81956b786b1c4e100321061a773c99c09ec11819fdb507",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "0b2088ff0aaad70c0d81956b786b1c4e100321061a773c99c09ec11819fdb507",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "modifyExpressionValue",
+      "label": "@ModifyExpressionValue (MixinExtras)",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "232cdd6092d5f02d0f28399979c33c6f2bd0c63f6044ab1474a3100a0ab08b39",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "232cdd6092d5f02d0f28399979c33c6f2bd0c63f6044ab1474a3100a0ab08b39",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "modifyVariable",
+      "label": "@ModifyVariable",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "e012ca941e77cdccd75ee82d50e301595014871fd266b2df580bb9a28e2f8e2f",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "e012ca941e77cdccd75ee82d50e301595014871fd266b2df580bb9a28e2f8e2f",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "overwrite",
+      "label": "@Overwrite",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "ce2e0e3e101ace34cf655f06fa989a2e8713f7000a0329ab6b226320b90707f2",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "ce2e0e3e101ace34cf655f06fa989a2e8713f7000a0329ab6b226320b90707f2",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "redirect",
+      "label": "@Redirect",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "dc2a352fd30a242c6d94a2b1250acf3ffbbb3611610c06cecebc7e3e94913ab6",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "dc2a352fd30a242c6d94a2b1250acf3ffbbb3611610c06cecebc7e3e94913ab6",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "shadow",
+      "label": "@Shadow",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "88403430880357dc566cef82a176b53f7069159a74b4d218e976615bdcb14be6",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "88403430880357dc566cef82a176b53f7069159a74b4d218e976615bdcb14be6",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    },
+    {
+      "id": "wrapOperation",
+      "label": "@WrapOperation (MixinExtras)",
+      "upstream": {
+        "status": "passthrough",
+        "outputSha256": "36e148a8040af2e587a11f7d2dcea3d9cbea09b64896ea80c0574d4dccd8fd69",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "self": {
+        "status": "passthrough",
+        "outputSha256": "36e148a8040af2e587a11f7d2dcea3d9cbea09b64896ea80c0574d4dccd8fd69",
+        "changed": false,
+        "note": "offline probe: no bound game loader, synthetic mixin config not prepared; bytes are the active transformer's passthrough"
+      },
+      "verdict": "consistent",
+      "note": "upstream=passthrough self=passthrough"
+    }
+  ],
+  "root": "E:\\Minecraft-Puzzle",
+  "jdk": "D:\\forge\\runtime\\jdk-21.0.9+10"
+}

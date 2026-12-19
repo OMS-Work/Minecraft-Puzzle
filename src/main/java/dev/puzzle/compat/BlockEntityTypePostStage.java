@@ -30,6 +30,16 @@ public final class BlockEntityTypePostStage implements ClassTransformer {
     private static final String DESC = "(Lnet/minecraft/world/level/block/Block;)V";
 
     @Override
+    public dev.puzzle.kernel.TransformStage stage() {
+        return dev.puzzle.kernel.TransformStage.POST;
+    }
+
+    @Override
+    public String owner() {
+        return "compat:block-entity-type-post";
+    }
+
+    @Override
     public boolean appliesTo(String name) {
         return TARGET.equals(name.replace('.', '/'));
     }

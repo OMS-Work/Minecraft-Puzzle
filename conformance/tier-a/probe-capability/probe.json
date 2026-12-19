@@ -1,0 +1,13 @@
+{
+  "id": "probe-capability",
+  "title": "Forge capability attachment",
+  "loader": "forge",
+  "status": "skeleton",
+  "blockedBy": [
+    "net.minecraftforge.capability.Capability token / registry not bridged in this lane",
+    "ICapabilityProvider#getCapability(Capability, Direction) / LazyOptional backing store not bridged"
+  ],
+  "assertion": "完整环境中，实体构造时必须投递 AttachCapabilitiesEvent，探针挂载的 provider 必须进入该实体的能力调度表；按能力 token 查询应能取回挂载实例。",
+  "contract": "骨架当前只挂载 marker provider；能力注册表/令牌与后端存储落地后补全 getCapability 解析。",
+  "expectedRuntimeLog": "[probe-capability] constructed"
+}

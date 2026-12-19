@@ -20,7 +20,8 @@ public record ModDescriptor(String id,
                             Map<String, List<String>> entrypoints,
                             Map<String, String> depends,
                             List<String> mixins,
-                            List<String> warnings) {
+                            List<String> warnings,
+                            String description) {
 
     public List<String> entrypoints(String kind) {
         return entrypoints.getOrDefault(kind, List.of());

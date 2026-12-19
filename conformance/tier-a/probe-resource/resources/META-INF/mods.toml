@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "probe-resource"
+version = "1.0.0"
+displayName = "Conformance Probe: Resource/Data Pack"
+
+[[dependencies.probe-resource]]
+modId = "forge"
+mandatory = true
+versionRange = "[52,)"
+ordering = "NONE"
+side = "BOTH"

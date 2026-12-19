@@ -1,0 +1,15 @@
+{
+  "id": "probe-network",
+  "title": "Forge SimpleChannel send/receive",
+  "loader": "forge",
+  "status": "skeleton",
+  "shim": "net.minecraftforge.network.NetworkRegistry / SimpleChannel 骨架（forge-shim/src/net/minecraftforge/network/）",
+  "blockedBy": [],
+  "runtimeCheck": {
+    "status": "unverified",
+    "note": "网络 shim 为最小骨架：ChannelBuilder 的 named/networkProtocolVersion/simpleChannel 登记方法与 SimpleChannel 仅记录通道名/协议版本；消息编解码、收发订阅与负载往返尚未桥接，运行期未验证。"
+  },
+  "assertion": "完整环境中，通道必须按命名/协议版本构建并注册收发处理器；服务端→客户端自定义负载必须完成一次往返，处理器被回调且负载内容一致。",
+  "contract": "骨架引用 Forge 频道构建器；网络子系统桥接后补全消息编解码与收发订阅。",
+  "expectedRuntimeLog": "[probe-network] constructed"
+}
