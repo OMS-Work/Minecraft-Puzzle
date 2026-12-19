@@ -24,6 +24,7 @@ package net.minecraftforge.fml.event.lifecycle;
 import com.google.common.collect.ImmutableList;
 import java.lang.reflect.Field;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.client.particle.ParticleEngine;
@@ -53,6 +54,9 @@ public final class ForgeLifecycleDriver {
         // Capability tokens register on the mod bus before common setup (ADR-0003 阶段 E).
         postEach(container -> new RegisterCapabilitiesEvent(container));
         postEach(container -> new FMLCommonSetupEvent(container));
+        // Server data-pack reload listeners register on the mod bus right after common setup,
+        // mirroring Forge's AddReloadListenerEvent window (ADR-0009 阶段 G 遗留 1).
+        postEventEach(container -> new AddReloadListenerEvent());
         postEach(container -> new InterModEnqueueEvent(container));
         postEach(container -> new InterModProcessEvent(container));
         if (!client) {
@@ -76,6 +80,12 @@ public final class ForgeLifecycleDriver {
         loadConfigs(container);
         postOne(container, RegisterCapabilitiesEvent::new);
         postOne(container, FMLCommonSetupEvent::new);
+        try {
+            container.getEventBus().post(new AddReloadListenerEvent());
+        } catch (Throwable failure) {
+            System.err.println("[Puzzle] forge AddReloadListenerEvent failed for "
+                    + container.getModId() + ": " + failure);
+        }
         postOne(container, InterModEnqueueEvent::new);
         postOne(container, InterModProcessEvent::new);
         System.out.println("[Puzzle] fired late forge lifecycle events for " + container.getModId());

@@ -1,14 +1,18 @@
 {
   "id": "probe-resource",
-  "title": "Resource pack / data pack loading + Forge config spec",
+  "title": "Resource pack / data pack loading through ResourceManager + Forge config spec (COMMON/CLIENT/SERVER)",
   "loader": "forge",
-  "status": "skeleton",
-  "assertion": "完整环境中，探针自带的数据包内容必须在服务器资源重载后可被定位；SERVER_DATA 类型数据包与资源包内容加载路径不得遗漏探针命名空间的条目；注册的 ForgeConfigSpec 必须在专用服务端真实加载/读写 TOML 并打印值。",
-  "contract": "数据包条目按 data/<namespace>/<path> 布局打进探针 jar；当前 lane 经探针自身类加载器资源流回读打包路径上的条目（ResourceManager/重载监听桥接尚未落地）。配置侧注册 COMMON ForgeConfigSpec，由 ForgeConfigRegistry 在 FMLCommonSetupEvent 前加载 TOML、校验纠偏并落盘，setup 监听器读值并做一次写-存-回读往返。",
+  "status": "active",
+  "assertion": "完整环境中，探针自带的 SERVER_DATA 数据包条目必须在服务器资源重载后经真实 ResourceManager 按 ResourceLocation 定位；AddReloadListenerEvent 注册的服务端重载监听器至少在启动重载时回调一次并打印证据。注册的 ForgeConfigSpec 必须在专用服务端真实加载/读写 TOML：COMMON 与 SERVER 档加载并打印值，CLIENT 档按档位隔离在专用服务端跳过；ModConfigEvent.Loading / Reloading 按档位与 mod 触发并打印证据。",
+  "contract": "数据包条目按 data/<namespace>/<path> 布局打进探针 jar；服务端重载监听器经 AddReloadListenerEvent 注册，重载完成后由挂载的 ResourceManager 按 probe-resource:probe.json 定位读取（管理器未命中时回退类加载器条目并显式标注 source=classloader-fallback）；客户端资源包监听器经 RegisterClientReloadListenersEvent 注册，专用服务端不触发。配置侧注册 COMMON/CLIENT/SERVER 三份 ForgeConfigSpec，分别落盘 config/probe-resource-{common,client,server}.toml；ForgeConfigRegistry 在 FMLCommonSetupEvent 前加载、纠偏、落盘并投递 ModConfigEvent.Loading；setup 监听器读值、做一次 COMMON 写-存-回读往返，并触发一次 SERVER 档 reload 证明 Reloading 回调。专用服务端 CLIENT 档被档位隔离跳过，不参与断言。",
   "expectedRuntimeLog": "[probe-resource] constructed",
   "expectedLines": [
-    "[probe-resource] loaded probe=probe-resource",
-    "[probe-resource] config enabled=",
+    "[probe-resource] manager reload #",
+    "[probe-resource] config event=Loading type=COMMON",
+    "[probe-resource] config event=Loading type=SERVER",
+    "[probe-resource] config common ",
+    "[probe-resource] config server ",
+    "[probe-resource] config event=Reloading type=SERVER",
     "[probe-resource] config roundtrip ticksPerSecond="
   ]
 }
