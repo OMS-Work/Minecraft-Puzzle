@@ -46,6 +46,11 @@ package dev.puzzle.mixin_gate;
 
 import dev.puzzle.kernel.mixin.IMixinEngine;
 import dev.puzzle.kernel.mixin.MixinEngines;
+import dev.puzzle.kernel.mixin.self.SelfHookHits;
+import dev.puzzle.kernel.mixin.self.SelfInjectEntry;
+import dev.puzzle.kernel.mixin.self.SelfMixinDescriptor;
+import dev.puzzle.kernel.mixin.self.SelfMixinRegistry;
+import dev.puzzle.kernel.mixin.self.SelfNativeInjector;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldNode;
@@ -112,6 +117,32 @@ public final class DiffHarness {
                     "net.minecraft.util.Mth", "METHOD")
     );
 
+    /** Per-target transform cache so a real target is transformed at most once per probe run. */
+    private static final Map<String, byte[]> TRANSFORM_CACHE = new LinkedHashMap<>();
+
+    /**
+     * Real-target bound feature ids per target class. A feature listed here actually registered a
+     * native descriptor against the real vanilla target; everything else records passthrough even
+     * when its family is marked supported by the synthetic self-test probe.
+     */
+    private static final Map<String, List<String>> BOUND_FEATURES = new LinkedHashMap<>();
+
+    /** Native injector family support matrix (self-owned injector, round 8). */
+    private static final Map<String, String[]> NATIVE_SUPPORT = Map.ofEntries(
+            Map.entry("inject", new String[]{"supported", "@Inject HEAD/RETURN/TAIL/INVOKE",
+                    "head/return/tail/invoke injection points wired in SelfNativeInjector"}),
+            Map.entry("redirect", new String[]{"unsupported", "@Redirect", "not implemented by the self injector"}),
+            Map.entry("modifyArg", new String[]{"unsupported", "@ModifyArg", "not implemented by the self injector"}),
+            Map.entry("modifyVariable", new String[]{"unsupported", "@ModifyVariable", "not implemented by the self injector"}),
+            Map.entry("modifyConstant", new String[]{"unsupported", "@ModifyConstant", "not implemented by the self injector"}),
+            Map.entry("overwrite", new String[]{"unsupported", "@Overwrite", "not implemented by the self injector"}),
+            Map.entry("shadow", new String[]{"supported", "@Shadow", "shadow member resolved against the target; verified in self-test"}),
+            Map.entry("accessor", new String[]{"supported", "@Accessor", "getter/setter emitted onto target; verified in self-test"}),
+            Map.entry("invoker", new String[]{"supported", "@Invoker", "wrapper emitted onto target; verified in self-test"}),
+            Map.entry("wrapOperation", new String[]{"unsupported", "@WrapOperation (MixinExtras)", "extras sugar not handled by the self injector"}),
+            Map.entry("modifyExpressionValue", new String[]{"unsupported", "@ModifyExpressionValue (MixinExtras)", "extras sugar not handled by the self injector"})
+    );
+
     public static void main(String[] args) {
         Map<String, Object> report = new LinkedHashMap<>();
         report.put("probe", "g4-diff");
@@ -137,6 +168,9 @@ public final class DiffHarness {
 
         Map<String, byte[]> realTargets = loadRealTargets();
         report.put("realTargets", describeTargets(realTargets));
+
+        Map<String, Object> nativeProbe = probeNative(engine, realTargets);
+        report.put("nativeInjector", nativeProbe);
 
         report.put("features", runFeatures(engine, transformer, realTargets));
         report.put("limitations", limitations());
@@ -264,6 +298,71 @@ public final class DiffHarness {
         }
     }
 
+    /**
+     * Registers the built-in self-owned native probe descriptors against the real vanilla
+     * targets and transforms them once. Only active when the selected engine is the self
+     * adapter; the upstream probe keeps its original passthrough behaviour unchanged.
+     */
+    private static Map<String, Object> probeNative(IMixinEngine engine,
+                                                   Map<String, byte[]> realTargets) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (!"self".equals(engine.name())) {
+            out.put("active", false);
+            out.put("reason", "selected engine is not the self adapter");
+            return out;
+        }
+
+        SelfHookHits.reset();
+        SelfMixinRegistry.clear();
+        SelfNativeInjector.clearReport();
+
+        // Mth: HEAD hook on the real public static method clamp(III)I.
+        SelfInjectEntry mthInject = new SelfInjectEntry(
+                "clamp", "(III)I", SelfInjectEntry.AT_HEAD,
+                null, null, null,
+                "dev/puzzle/kernel/mixin/self/SelfHookHits", "onClampHead", "(III)V");
+        // BlockState: HEAD hook on the real instance method asState().
+        SelfInjectEntry stateInject = new SelfInjectEntry(
+                "asState", "()Lnet/minecraft/world/level/block/state/BlockState;",
+                SelfInjectEntry.AT_HEAD,
+                null, null, null,
+                "dev/puzzle/kernel/mixin/self/SelfHookHits", "onAsStateHead",
+                "(Ljava/lang/Object;)V");
+
+        SelfMixinRegistry.register(new SelfMixinDescriptor(
+                "net.minecraft.util.Mth", List.of(mthInject), List.of(), List.of(), List.of()));
+        SelfMixinRegistry.register(new SelfMixinDescriptor(
+                "net.minecraft.world.level.block.state.BlockState", List.of(stateInject),
+                List.of(), List.of(), List.of()));
+
+        BOUND_FEATURES.put("net.minecraft.util.Mth", List.of("inject"));
+        BOUND_FEATURES.put("net.minecraft.world.level.block.state.BlockState", List.of("inject"));
+
+        List<Map<String, Object>> evidence = new ArrayList<>();
+        for (Map.Entry<String, byte[]> entry : realTargets.entrySet()) {
+            String name = entry.getKey();
+            byte[] input = entry.getValue();
+            byte[] result = engine.transformClassBytes(name, input);
+            TRANSFORM_CACHE.put(name, result);
+            Map<String, Object> ev = new LinkedHashMap<>();
+            ev.put("target", name);
+            ev.put("changed", !java.util.Arrays.equals(input, result));
+            ev.put("inputSha256", sha256(input));
+            ev.put("outputSha256", sha256(result));
+            ev.put("bytesIn", input.length);
+            ev.put("bytesOut", result.length);
+            ev.put("structuralDiff", structuralDiff(summarize(input), summarize(result)));
+            evidence.add(ev);
+        }
+        out.put("active", true);
+        out.put("registeredDescriptors", SelfMixinRegistry.size());
+        out.put("boundFeatures", BOUND_FEATURES);
+        out.put("realTargetEvidence", evidence);
+        out.put("supportedFamilies", NATIVE_SUPPORT);
+        out.put("unresolved", SelfNativeInjector.unresolvedReport());
+        return out;
+    }
+
     // --- real target loading -------------------------------------------------
 
     /** Resolves the deobfuscated game jar: -Dpuzzle.gameJar, then PUZZLE_GAME_JAR, then the worktree copy. */
@@ -367,8 +466,20 @@ public final class DiffHarness {
         }
         out.put("target", target);
 
+        Map<String, Object> nativeSupport = new LinkedHashMap<>();
+        String[] support = NATIVE_SUPPORT.get(feature.id());
+        if (support != null) {
+            nativeSupport.put("status", support[0]);
+            nativeSupport.put("family", support[1]);
+            nativeSupport.put("note", support[2]);
+        }
+        out.put("nativeSupport", nativeSupport);
+
         Map<String, Object> transform = new LinkedHashMap<>();
         boolean transformerBound = Boolean.TRUE.equals(transformer.get("bound"));
+        boolean selfEngine = "self".equals(engine.name());
+        boolean bound = selfEngine
+                && BOUND_FEATURES.getOrDefault(feature.target(), List.of()).contains(feature.id());
         byte[] result = null;
         Throwable error = null;
         if (!engine.available() || !transformerBound) {
@@ -379,9 +490,30 @@ public final class DiffHarness {
         } else if (input == null) {
             transform.put("status", "skipped");
             transform.put("note", "real target bytes unavailable; nothing to transform offline");
+        } else if (selfEngine && !bound) {
+            // Self engine, but this family has no real-target descriptor registered this round.
+            // Its support status comes from the synthetic self-test probe; the offline real-target
+            // bytes stay untouched (passthrough) instead of carrying another family's injection.
+            result = input;
+            transform.put("status", "passthrough");
+            transform.put("inputSha256", sha256(input));
+            transform.put("outputSha256", sha256(input));
+            transform.put("bytesIn", input.length);
+            transform.put("bytesOut", input.length);
+            transform.put("changed", false);
+            transform.put("structuralDiff", structuralDiff(summarize(input), summarize(input)));
+            transform.put("note", "family has no real-target descriptor registered this round; "
+                    + "support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes "
+                    + "are left unchanged.");
         } else {
             try {
-                result = engine.transformClassBytes(feature.target(), input);
+                byte[] cached = TRANSFORM_CACHE.get(feature.target());
+                if (cached != null) {
+                    result = cached;
+                } else {
+                    result = engine.transformClassBytes(feature.target(), input);
+                    TRANSFORM_CACHE.put(feature.target(), result);
+                }
             } catch (Throwable t) {
                 error = t;
             }
@@ -403,9 +535,9 @@ public final class DiffHarness {
                 transform.put("changed", changed);
                 transform.put("structuralDiff", structuralDiff(inSummary, outSummary));
                 transform.put("note", "offline probe registers no mod mixin config against the real "
-                        + "vanilla target; injector binding is not exercised here. Passthrough bytes are "
-                        + "the unmodified real class; real mod-set injection coverage is exercised by "
-                        + "the in-game conformance probe (probe-mixin).");
+                        + "vanilla target; injector binding is not exercised here. Real mod-set "
+                        + "injection coverage is exercised by the in-game conformance probe "
+                        + "(probe-mixin). Native injector family support is recorded in nativeSupport.");
             }
         }
         out.put("transform", transform);
@@ -514,10 +646,14 @@ public final class DiffHarness {
                         + "and injector matching against a mod target cannot be exercised here. Per-"
                         + "feature bytes are the active transformer's passthrough on real vanilla class "
                         + "bytes; real mod-set injection comparison belongs to the in-game kernel gate.",
-                "The self adapter resolves the legacy dev.puzzle.mixin transformer slot. In this "
-                        + "offline probe that slot holds the same vendored upstream transformer instance, "
-                        + "so self-side bytes mirror upstream; a self-owned native injector is not "
-                        + "implemented and is recorded unsupported rather than passed.",
+                "Round 8: the self adapter routes registered descriptors through the self-owned "
+                        + "native injector (SelfNativeInjector). @Inject HEAD/RETURN/TAIL/INVOKE, "
+                        + "@Shadow, @Accessor and @Invoker are implemented; @Redirect, @ModifyArg, "
+                        + "@ModifyVariable, @ModifyConstant, @Overwrite and MixinExtras wrappers "
+                        + "remain unsupported and are recorded as such, never passed through as a "
+                        + "successful injection. Real-target injection is exercised offline against "
+                        + "vanilla bytes; behavioral callback firing is asserted by the separate "
+                        + "SelfInjectorSelfTest JVM probe.",
                 "Where bootstrap or transformer creation fails, the feature is recorded SKIP with the "
                         + "exact throwable; no PASS is fabricated."
         );
