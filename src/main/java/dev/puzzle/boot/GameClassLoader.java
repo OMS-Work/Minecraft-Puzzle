@@ -40,7 +40,8 @@ public final class GameClassLoader extends URLClassLoader {
     private final Set<String> loadedClasses = ConcurrentHashMap.newKeySet();
     private final java.util.Map<String, byte[]> compatOutput = new java.util.concurrent.ConcurrentHashMap<>();
     private final TransformPipeline compatTransformer;
-    private final TransformPipeline postGenerate;
+    private volatile TransformPipeline postGenerate;
+    private final java.util.List<dev.puzzle.kernel.ClassTransformer> basePostStages;
     private volatile IMixinTransformer transformer;
     private volatile Boolean architecturyInMods;
 
@@ -70,11 +71,24 @@ public final class GameClassLoader extends URLClassLoader {
             System.out.println("[Puzzle] platform-forge-family ACCESS transformer enabled (-D"
                     + dev.puzzle.platform.forge.family.FamilyRuntime.ACCESS_PROPERTY + "=true)");
         }
+        this.basePostStages = java.util.List.copyOf(postStages);
         this.postGenerate = new TransformPipeline("post", postStages, this, side, platform);
         if (dev.puzzle.kernel.Diag.enabled("transform")) {
             reportPipelineConflicts(compatTransformer);
             reportPipelineConflicts(postGenerate);
         }
+    }
+
+    public synchronized void registerExternalTransformers(java.util.List<dev.puzzle.kernel.ClassTransformer> extra) {
+        if (extra == null || extra.isEmpty()) {
+            return;
+        }
+        java.util.List<dev.puzzle.kernel.ClassTransformer> combined = new java.util.ArrayList<>(basePostStages);
+        combined.addAll(extra);
+        this.postGenerate = new TransformPipeline("post", combined, this,
+                dev.puzzle.kernel.TransformSide.current(), System.getProperty("puzzle.platform", "unknown"));
+        System.out.println("[Puzzle] registered " + extra.size() + " mod ASM transformer(s): "
+                + extra.stream().map(t -> t.owner() + ":" + t.name()).toList());
     }
 
     private static void reportPipelineConflicts(TransformPipeline pipeline) {

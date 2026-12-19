@@ -27,6 +27,16 @@ public final class Entrypoints {
     private Entrypoints() {
     }
 
+    public static Object instantiate(String value, ClassLoader loader, Object modContainer, String adapter)
+            throws Exception {
+        if (adapter == null || adapter.isBlank() || "default".equals(adapter)) {
+            return instantiate(value, loader);
+        }
+        net.fabricmc.loader.api.ModContainer container = modContainer instanceof net.fabricmc.loader.api.ModContainer c
+                ? c : null;
+        return dev.puzzle.adapter.fabric.LanguageAdapters.create(adapter, container, value, loader);
+    }
+
     public static Object instantiate(String value, ClassLoader loader) throws Exception {
         int separator = value.indexOf("::");
         if (separator <= 0) {

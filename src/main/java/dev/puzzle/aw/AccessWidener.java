@@ -76,6 +76,24 @@ public final class AccessWidener {
                         }
                     }
                 }
+                var quiltEntry = zip.getEntry("quilt.mod.json");
+                if (quiltEntry != null) {
+                    String json = new String(zip.getInputStream(quiltEntry).readAllBytes(),
+                            java.nio.charset.StandardCharsets.UTF_8);
+                    var root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+                    var loader = root.has("quilt_loader") && root.get("quilt_loader").isJsonObject()
+                            ? root.getAsJsonObject("quilt_loader") : root;
+                    String key = loader.has("access_widener") ? "access_widener"
+                            : loader.has("accessWidener") ? "accessWidener" : null;
+                    if (key != null && loader.get(key).isJsonPrimitive()) {
+                        String path = loader.get(key).getAsString();
+                        var entry = zip.getEntry(path);
+                        if (entry != null) {
+                            register(new String(zip.getInputStream(entry).readAllBytes(),
+                                    java.nio.charset.StandardCharsets.UTF_8));
+                        }
+                    }
+                }
             } catch (Throwable ignored) {
                 // a single broken mod must not abort the scan
             }
@@ -127,7 +145,8 @@ public final class AccessWidener {
                 if (entry.isDirectory()) {
                     continue;
                 }
-                if (name.endsWith(".accesswidener")) {
+                String lowerName = name.toLowerCase(java.util.Locale.ROOT);
+                if (lowerName.endsWith(".accesswidener") || lowerName.endsWith(".classtweaker")) {
                     // Fabric-style metadata sometimes points at a root-level widener; widening it is harmless and matches what Fabric Loader would apply.
                     try (var stream = zip.getInputStream(entry)) {
                         register(new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
@@ -200,17 +219,17 @@ public final class AccessWidener {
             if (line.isEmpty() || line.startsWith("#")) {
                 continue;
             }
-            if (line.startsWith("accessWidener")) {
+            if (line.startsWith("accessWidener") || line.startsWith("classTweaker")) {
                 String[] header = line.split("\\s+");
                 if (header.length >= 3) {
-                    namespace = header[2];
+                    namespace = header[2].toLowerCase(java.util.Locale.ROOT);
                 }
                 continue;
             }
             String[] parts = line.split("\\s+");
             String action = parts[0];
-            while (action.endsWith("-")) {
-                action = action.substring(0, action.length() - 1);
+            if (action.startsWith("transitive-")) {
+                action = action.substring("transitive-".length());
             }
             if (parts.length < 3) {
                 continue;

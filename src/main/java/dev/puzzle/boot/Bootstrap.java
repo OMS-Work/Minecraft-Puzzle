@@ -182,7 +182,7 @@ public final class Bootstrap {
         for (dev.puzzle.adapter.ModDescriptor descriptor : plan.mods()) {
             earlyInfos.add(new dev.puzzle.api.ModInfo(descriptor.id(), descriptor.version(),
                     descriptor.name(), descriptor.platform().id(), descriptor.jar(),
-                    descriptor.entrypoints(), descriptor.depends()));
+                    descriptor.entrypoints(), descriptor.depends(), descriptor.entrypointAdapters()));
         }
         dev.puzzle.shim.FabricLoaderShim.registerModJars(earlyInfos);
         // ModernFix's bootstrap conflicts with its own mixins when the engine is active; skip only its configs so other mods keep theirs.
@@ -203,6 +203,12 @@ public final class Bootstrap {
 
         GameClassLoader classLoader = new GameClassLoader(plan.urls().toArray(URL[]::new),
                 Bootstrap.class.getClassLoader(), plan.localClasses());
+        try {
+            classLoader.registerExternalTransformers(dev.puzzle.kernel.transform.ModAsmTransformers.discover(
+                    plan.mods(), plan.nested(), classLoader));
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] mod ASM transformer discovery failed: " + failure);
+        }
         // The NeoForge shim (FMLLoader/LoadingModList) is child-first, so the game loader defines its own copy: publish the mod list against that copy as well or getModFileById() is empty.
         publishModList(classLoader, plan, "game");
 
@@ -284,6 +290,7 @@ public final class Bootstrap {
 
         ModLoaderImpl loader = new ModLoaderImpl("0.1.0", gameDir, plan.mods(), classLoader, target);
         Puzzle.setLoader(loader);
+        loader.dispatchPreLaunch();
         // Registry-safe window: run mod initialisers inside BuiltInRegistries.bootStrap (see mixin).
         ModBootstrap.scheduleEnumExtensions(() -> EnumExtensionLoader.apply(plan.mods(), classLoader, target));
         ModBootstrap.schedule(() -> {

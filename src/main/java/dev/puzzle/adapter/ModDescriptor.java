@@ -32,9 +32,20 @@ public record ModDescriptor(String id,
                             Map<String, String> depends,
                             List<String> mixins,
                             List<String> warnings,
-                            String description) {
+                            String description,
+                            Map<String, String> entrypointAdapters) {
+
+    public ModDescriptor(String id, String version, String name, Platform platform, Path jar,
+                         Map<String, List<String>> entrypoints, Map<String, String> depends,
+                         List<String> mixins, List<String> warnings, String description) {
+        this(id, version, name, platform, jar, entrypoints, depends, mixins, warnings, description, Map.of());
+    }
 
     public List<String> entrypoints(String kind) {
         return entrypoints.getOrDefault(kind, List.of());
+    }
+
+    public String entrypointAdapter(String kind, String value) {
+        return entrypointAdapters.get(kind + "\u0000" + value);
     }
 }

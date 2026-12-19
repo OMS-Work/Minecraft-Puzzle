@@ -441,13 +441,15 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
         for (ModInfo mod : loader().mods()) {
             for (String value : mod.entrypoints(key)) {
                 try {
-                    Object instance = Entrypoints.instantiate(value, loader().gameClassLoader());
+                    ModContainer container = new SimpleModContainer(canonicalId(mod.id()));
+                    Object instance = Entrypoints.instantiate(value, loader().gameClassLoader(),
+                            container, mod.entrypointAdapter(key, value));
                     if (type.isInstance(instance)) {
                         if (Boolean.getBoolean("puzzle.debug.yumi")) {
                             System.out.println("[Puzzle] yumi entrypoint " + key + " provider="
                                     + canonicalId(mod.id()) + " class=" + value);
                         }
-                        containers.add(new SimpleContainer<>((T) instance, new SimpleModContainer(canonicalId(mod.id()))));
+                        containers.add(new SimpleContainer<>((T) instance, container));
                     }
                 } catch (Throwable t) {
                     System.out.println("[Puzzle] entrypoint " + value + " of " + mod.id() + " failed: " + t);
