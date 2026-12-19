@@ -21,6 +21,7 @@
  */
 package net.minecraftforge.registries;
 
+import dev.puzzle.platform.forge.family.registry.RegistryService;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -32,39 +33,27 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-/** Forge's {@code RegistryObject}: a lazy handle to an entry queued in a {@link DeferredRegister}. */
+/** Forge's {@code RegistryObject}: a lazy handle to an entry staged in a {@link DeferredRegister}. */
 public final class RegistryObject<T> implements Supplier<T> {
 
     private final ResourceLocation id;
     private final ResourceKey<T> key;
-    private final Supplier<? extends T> supplier;
-    // Family delegation: when non-null the object resolves value/presence through the family RegistryService.
-    private final dev.puzzle.platform.forge.family.registry.RegistryService<Object> familyService;
+    // Family delegation: resolves value/presence through the shared family RegistryService.
+    private final RegistryService<Object> familyService;
     private final String familyRegistryKey;
     private final String familyId;
-    // Bound NeoForge holder for API/holder parity (family path only); resolved lazily from the
-    // vanilla registry by consumers. Not mirrored into the NeoForge Pending queue.
+    // Bound NeoForge holder for API/holder parity; resolved lazily from the vanilla registry by
+    // consumers. Not mirrored into the NeoForge Pending queue.
     @SuppressWarnings("rawtypes")
     private final net.neoforged.neoforge.registries.DeferredHolder holder;
 
-    RegistryObject(ResourceLocation id, ResourceKey<T> key, Supplier<? extends T> supplier) {
-        this.id = id;
-        this.key = key;
-        this.supplier = supplier;
-        this.familyService = null;
-        this.familyRegistryKey = null;
-        this.familyId = null;
-        this.holder = null;
-    }
-
     @SuppressWarnings("rawtypes")
     RegistryObject(ResourceLocation id, ResourceKey<T> key,
-                   dev.puzzle.platform.forge.family.registry.RegistryService<Object> familyService,
+                   RegistryService<Object> familyService,
                    String familyRegistryKey, String familyId,
                    net.neoforged.neoforge.registries.DeferredHolder holder) {
         this.id = id;
         this.key = key;
-        this.supplier = null;
         this.familyService = familyService;
         this.familyRegistryKey = familyRegistryKey;
         this.familyId = familyId;
@@ -74,10 +63,7 @@ public final class RegistryObject<T> implements Supplier<T> {
     @Override
     @SuppressWarnings("unchecked")
     public T get() {
-        if (familyService != null) {
-            return (T) familyService.value(familyRegistryKey, familyId).orElse(null);
-        }
-        return supplier.get();
+        return (T) familyService.value(familyRegistryKey, familyId).orElse(null);
     }
 
     public ResourceLocation getId() {
@@ -89,10 +75,7 @@ public final class RegistryObject<T> implements Supplier<T> {
     }
 
     public boolean isPresent() {
-        if (familyService != null) {
-            return familyService.isPresent(familyRegistryKey, familyId);
-        }
-        return get() != null;
+        return familyService.isPresent(familyRegistryKey, familyId);
     }
 
     public Stream<T> stream() {
