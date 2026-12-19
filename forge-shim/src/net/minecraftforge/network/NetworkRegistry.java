@@ -10,12 +10,15 @@ package net.minecraftforge.network;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Forge {@code NetworkRegistry} stub (1.21.1 shape).
+ * Forge {@code NetworkRegistry}（1.21.1 形状）。
  *
- * <p>Conformance skeleton: {@link ChannelBuilder} reproduces the
+ * <p>{@link ChannelBuilder} 复现
  * {@code NetworkRegistry.ChannelBuilder.named(rl).networkProtocolVersion("1").simpleChannel()}
- * entry point used by Tier A probes. The builder's accepted-version guards are no-ops; the produced
- * {@link SimpleChannel} does not encode/decode payloads yet. Runtime behavior is unverified.</p>
+ * 入口；产出的 {@link SimpleChannel} 委托家族内核 {@code ChannelService} 完成消息编解码与
+ * loopback 往返。</p>
+ *
+ * <p>版本协商（{@code clientAcceptedVersions}/{@code serverAcceptedVersions}）当前仍是 no-op：
+ * 跨端协议版本比对在后续波次接入平台连接后补全。</p>
  */
 public final class NetworkRegistry {
 
