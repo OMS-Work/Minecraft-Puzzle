@@ -180,6 +180,8 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("PlayerInteractEventCompat",
                 PlayerInteractEventCompat::appliesTo, PlayerInteractEventCompat::patch));
         stages.add(new PatchTransformer("ReloadManagerCompat", ReloadManagerCompat::appliesTo, ReloadManagerCompat::patch));
+        stages.add(new PatchTransformer("ForgeReloadManagerCompat", ForgeReloadManagerCompat::appliesTo,
+                ForgeReloadManagerCompat::patch));
         stages.add(new PatchTransformer("ResourceFallbackCompat", ResourceFallbackCompat::appliesTo, ResourceFallbackCompat::patch));
         stages.add(new PatchTransformer("FileUtilCompat", FileUtilCompat::appliesTo, FileUtilCompat::patch));
         stages.add(new PatchTransformer("EntityPersistentDataCompat", EntityPersistentDataCompat::appliesTo, EntityPersistentDataCompat::patch));
