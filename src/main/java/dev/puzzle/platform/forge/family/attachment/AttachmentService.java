@@ -69,6 +69,9 @@ public final class AttachmentService {
 
     /** owner → (key → stored). Weak keys so detached objects are collected with their attachments. */
     private final Map<Object, Map<String, Stored>> data = new WeakHashMap<>();
+
+    /** key → neutral serializer; attachment keys without a serializer are passed through as-is. */
+    private final Map<String, AttachmentSerializer<?>> serializers = new LinkedHashMap<>();
     private final Object lock = new Object();
 
     /** Shared global service backing the Forge capability lane. */
@@ -214,6 +217,99 @@ public final class AttachmentService {
             if (map != null) {
                 for (Stored stored : map.values()) {
                     fireRemove(stored);
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ serialization
+
+    /**
+     * Register the neutral serializer for an attachment key. Replacing an existing serializer
+     * does not touch already attached values. A null serializer is rejected.
+     */
+    public void registerSerializer(String key, AttachmentSerializer<?> serializer) {
+        if (key == null || key.isBlank()) {
+            throw new IllegalArgumentException("attachment key must not be blank");
+        }
+        Objects.requireNonNull(serializer, "serializer");
+        synchronized (lock) {
+            serializers.put(key, serializer);
+        }
+    }
+
+    /** The serializer registered for {@code key}, or {@code null} when none is registered. */
+    public AttachmentSerializer<?> serializer(String key) {
+        synchronized (lock) {
+            return key == null ? null : serializers.get(key);
+        }
+    }
+
+    /** Number of registered serializers (diagnostics / self-test helper). */
+    public int serializerCount() {
+        synchronized (lock) {
+            return serializers.size();
+        }
+    }
+
+    /**
+     * Export every attachment on {@code owner} as a neutral serializable snapshot. Entries with a
+     * registered serializer are passed through {@link AttachmentSerializer#write(Object)}; entries
+     * without one are copied raw (they are not persisted beyond process memory). A serializer that
+     * throws is isolated: its entry is skipped and the failure printed, the rest of the snapshot
+     * survives.
+     */
+    public Map<String, Object> export(Object owner) {
+        Objects.requireNonNull(owner, "owner");
+        synchronized (lock) {
+            Map<String, Stored> map = data.get(owner);
+            if (map == null) {
+                return Map.of();
+            }
+            Map<String, Object> out = new LinkedHashMap<>();
+            for (Stored stored : map.values()) {
+                AttachmentSerializer<Object> serializer =
+                        (AttachmentSerializer<Object>) serializers.get(stored.key());
+                Object value = stored.value();
+                if (serializer != null) {
+                    try {
+                        value = serializer.write(value);
+                    } catch (Throwable failure) {
+                        System.out.println("[Puzzle] family attachment serializer write failed: "
+                                + failure);
+                        continue;
+                    }
+                }
+                out.put(stored.key(), value);
+            }
+            return Collections.unmodifiableMap(out);
+        }
+    }
+
+    /**
+     * Restore attachments on {@code owner} from a neutral snapshot produced by
+     * {@link #export(Object)}. Entries with a registered serializer are restored through
+     * {@link AttachmentSerializer#read(Object)}; others are attached raw. Restored entries carry
+     * no remove callback (the original lifecycle belongs to the source owner).
+     */
+    @SuppressWarnings("unchecked")
+    public void importExport(Object owner, Map<String, Object> snapshot) {
+        Objects.requireNonNull(owner, "owner");
+        if (snapshot == null) {
+            return;
+        }
+        synchronized (lock) {
+            for (Map.Entry<String, Object> entry : snapshot.entrySet()) {
+                String key = entry.getKey();
+                Object payload = entry.getValue();
+                AttachmentSerializer<Object> serializer =
+                        (AttachmentSerializer<Object>) serializers.get(key);
+                Object restored = serializer == null ? payload : serializer.read(payload);
+                Map<String, Stored> map =
+                        data.computeIfAbsent(owner, k -> new LinkedHashMap<>());
+                Stored previous = map.put(key, new Stored(key, restored, null));
+                if (previous != null) {
+                    fireRemove(previous);
                 }
             }
         }
