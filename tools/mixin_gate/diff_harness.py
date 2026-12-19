@@ -51,12 +51,16 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 GATE_DIR = pathlib.Path(__file__).resolve().parent
 HARNESS_SRC = GATE_DIR / "DiffHarness.java"
 REPORT_JSON = GATE_DIR / "g4-diff-report.json"
+LOG_JSON = GATE_DIR / "g4-diff.log"
 VERIFY_DIR = ROOT / "build_verify_mixin2"
 HARNESS_CLASSES = VERIFY_DIR / "classes"
 
 DEFAULT_JDK = r"D:\forge\runtime\jdk-21.0.9+10"
 SPONGE_JAR = ROOT / "libs" / "sponge-mixin-0.8.7.jar"
 EXTRAS_JAR = ROOT / "libs" / "mixinextras-fabric-0.4.1.jar"
+GAME_JAR_CANDIDATES = [
+    ROOT / "run-test" / ".puzzle" / "game" / "minecraft-1.21.1-mojmap.jar",
+]
 
 # Engine modes probed. The property value maps onto MixinEngines selection: upstream is the
 # default; self/legacy/experimental/puzzle all select the legacy dev.puzzle.mixin adapter.
@@ -101,14 +105,27 @@ def compile_harness(jdk: pathlib.Path) -> int:
     return proc.returncode
 
 
-def run_harness(jdk: pathlib.Path, engine_property: str) -> tuple[int, dict, str]:
+def resolve_game_jar() -> pathlib.Path | None:
+    """Locate the deobfuscated game jar the real-target stage reads bytes from."""
+    env = os.environ.get("PUZZLE_GAME_JAR")
+    if env and pathlib.Path(env).exists():
+        return pathlib.Path(env)
+    for candidate in GAME_JAR_CANDIDATES:
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def run_harness(jdk: pathlib.Path, engine_property: str,
+                game_jar: pathlib.Path | None) -> tuple[int, dict, str, str]:
     java = jdk / "bin" / ("java.exe" if os.name == "nt" else "java")
     cmd = [
         str(java),
         f"-Dpuzzle.mixin.engine={engine_property}",
-        "-cp", classpath(),
-        "dev.puzzle.mixin_gate.DiffHarness",
     ]
+    if game_jar is not None:
+        cmd.append(f"-Dpuzzle.gameJar={game_jar}")
+    cmd += ["-cp", classpath(), "dev.puzzle.mixin_gate.DiffHarness"]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     report: dict = {}
     stdout = proc.stdout.strip()
@@ -119,7 +136,7 @@ def run_harness(jdk: pathlib.Path, engine_property: str) -> tuple[int, dict, str
             report = json.loads(payload)
         except json.JSONDecodeError as exc:
             report = {"probe": "g4-diff", "parseError": str(exc), "rawStdout": stdout}
-    return proc.returncode, report, proc.stderr
+    return proc.returncode, report, proc.stdout, proc.stderr
 
 
 def transform_of(feature: dict) -> dict:
@@ -158,6 +175,17 @@ def merge(upstream: dict, self: dict) -> dict:
         self_feature = self_features.get(feature_id, {})
         verdict, note = verdict_for(up_feature, self_feature)
         counts[verdict] += 1
+
+        up_diff = transform_of(up_feature).get("structuralDiff") or {}
+        self_diff = transform_of(self_feature).get("structuralDiff") or {}
+        structural = {
+            "methodsEqual": up_diff.get("methodsEqual") if up_diff else None,
+            "fieldsEqual": up_diff.get("fieldsEqual") if up_diff else None,
+            "instructionsUpstream": up_diff.get("instructionsOut") if up_diff else None,
+            "instructionsSelf": self_diff.get("instructionsOut") if self_diff else None,
+            "instructionDeltaUpstream": up_diff.get("instructionDelta") if up_diff else None,
+            "instructionDeltaSelf": self_diff.get("instructionDelta") if self_diff else None,
+        }
         comparison.append({
             "id": feature_id,
             "label": up_feature.get("label") or self_feature.get("label"),
@@ -173,6 +201,7 @@ def merge(upstream: dict, self: dict) -> dict:
                 "changed": transform_of(self_feature).get("changed"),
                 "note": transform_of(self_feature).get("note"),
             },
+            "structural": structural,
             "verdict": verdict,
             "note": note,
         })
@@ -211,9 +240,16 @@ def main() -> int:
         if rc != 0:
             return 1
 
+        game_jar = resolve_game_jar()
         fragments: dict[str, dict] = {}
+        log_lines: list[str] = []
         for engine_key, engine_property in ENGINES:
-            rc, fragment, stderr = run_harness(jdk, engine_property)
+            rc, fragment, stdout, stderr = run_harness(jdk, engine_property, game_jar)
+            log_lines.append(f"===== engine={engine_key} rc={rc} =====")
+            log_lines.append(stdout.strip())
+            if stderr.strip():
+                log_lines.append("-- stderr --")
+                log_lines.append(stderr.strip())
             if rc != 0:
                 sys.stderr.write(f"[g4] probe JVM ({engine_key}) failed:\n{stderr}\n")
                 return 1
@@ -225,7 +261,9 @@ def main() -> int:
         report = merge(fragments["upstream"], fragments["self"])
         report["root"] = str(ROOT)
         report["jdk"] = str(jdk)
+        report["gameJar"] = str(game_jar) if game_jar else None
         REPORT_JSON.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        LOG_JSON.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
 
         summary = report["summary"]
         print(f"[g4] G4 differential report -> {REPORT_JSON}")
