@@ -49,14 +49,14 @@
 | `puzzle.transform.cache` | false | 变换结果缓存（键含类名/侧/平台/管线快照/输入哈希） | `kernel/TransformPipeline.java` | 默认关闭以保证行为零变化；性能验证通过后可评估默认开启 |
 | `puzzle.dump.transform` | 未设置 | 把每步 before/after 字节码落盘到指定目录（归因/差分） | `kernel/TransformPipeline.java` | 诊断用途；差分测试建立后按需保留 |
 
-## 3. Forge-family（P4；registry 已默认启用，其余 opt-in）
+## 3. Forge-family（P4；registry 委托为唯一路径、无开关，其余 opt-in）
 
 | 属性 | 默认值 | 作用 | 涉及类 | 退役条件 |
 |---|---|---|---|---|
 | `puzzle.platform.family.access` | false | opt-in 把家族 ACCESS 阶段 `AccessChangeTransformer` 挂进类加载流水线（AW 之后、Mixin 之前） | `platform/forge/family/FamilyRuntime.java` | 家族 AT 成为平台默认装配后，移除 opt-in 属性 |
 | `puzzle.platform.family.at.file` | `""` | 额外加载的 Forge 语法 AT 文件（平台路径分隔符分隔） | `platform/forge/family/FamilyRuntime.java` | 同上 |
 | `puzzle.platform.family.profiles` | false | opt-in 把 Forge / NeoForge profile 注册进 `PlatformAdapters`；缺省不改变既有启动链路 | `platform/PlatformProfiles.java` | 平台 profile 默认注册后移除 |
-| `puzzle.platform.family.registry` | **true（默认启用）** | 缺省/未识别值：Forge `DeferredRegister`/`RegistryObject`/`RegisterEvent` 委托家族 STAGED `RegistryService`（暂存→事件落地→freeze 快照）；显式 `-Dpuzzle.platform.family.registry=false` 为临时退回旧路径（NeoForge Pending 队列 + 直写原版注册表）的口子 | `forge-shim/.../registries/ForgeRegistryBridge.java`、`forge-shim/.../registries/DeferredRegister.java`、`forge-shim/.../registries/RegistryObject.java`、`forge-shim/.../registries/RegisterEvent.java`、`forge-shim/.../impl/ForgeRegisterEventDriver.java` | 家族注册表委托在真实模组矩阵 / Tier B 回归稳定后，移除 `=false` 退回口子与旧直写路径 |
+> 说明：`puzzle.platform.family.registry` 在 round6/7 曾作为 opt-in/默认开启的退回开关存在；round8 P5 清理已删除该属性读取点及旧注册表回退路径，按本文口径不再列入上表。Forge `DeferredRegister`/`RegistryObject`/`RegisterEvent` 现只有 family `RegistryService` STAGED→land→freeze 一条路径（见 `docs/round8/README.md`）。
 
 ## 4. 诊断/调试开关（`puzzle.debug.*`，开发期）
 
