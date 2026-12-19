@@ -338,6 +338,9 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("ForgePlayRightClickEmptyCompat",
                 ForgePlayRightClickEmptyCompat::appliesTo,
                 (n, b) -> ForgePlayRightClickEmptyCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ForgePlayBlockPlaceCompat",
+                ForgePlayBlockPlaceCompat::appliesTo,
+                (n, b) -> ForgePlayBlockPlaceCompat.patch(n, b, loader)));
         return stages;
     }
 
