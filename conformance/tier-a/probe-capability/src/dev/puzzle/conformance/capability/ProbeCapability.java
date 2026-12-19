@@ -25,6 +25,7 @@ import dev.puzzle.platform.forge.family.attachment.AttachmentService;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraftforge.impl.CapabilityAttachBridge;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -41,10 +42,10 @@ import java.util.Map;
  * Tier A probe: Forge capability registration, attachment and token resolution.
  *
  * <p>On the mod-bus {@link RegisterCapabilitiesEvent} the probe registers its capability token;
- * on the game-bus {@link AttachCapabilitiesEvent} it attaches a provider resolving that token.
- * Because this lane does not yet patch any object-creation path to post the attach event, the probe
- * also drives the contract against a synthetic owner (attach → {@link AttachmentService} storage →
- * token resolution) and prints the resulting evidence.</p>
+ * on the game-bus {@link AttachCapabilitiesEvent} it attaches a provider resolving that token. The
+ * real Entity / BlockEntity / ItemStack / Level constructors post the attach event through the
+ * round7 creation hook; the probe also drives the same contract against a synthetic owner
+ * (attach → {@link AttachmentService} storage → token resolution) and prints the resulting evidence.</p>
  */
 @Mod("probe-capability")
 public final class ProbeCapability {
@@ -72,6 +73,9 @@ public final class ProbeCapability {
 
     private Capability<ProbeImpl> capability;
 
+    /** Object types already reported through the real creation hook (bounded, one line each). */
+    private final java.util.Set<String> reportedRealTypes = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public ProbeCapability() {
         var modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener(this::registerCapabilities);
@@ -88,16 +92,34 @@ public final class ProbeCapability {
         exerciseContract();
     }
 
-    /** Game-bus attachment hook (future real creation path): attaches the probe provider. */
+    /**
+     * Game-bus attachment hook fired from the real Entity / BlockEntity / ItemStack / Level
+     * constructors (round7 阶段 E 创建钩子). Attaches the probe provider to the freshly created
+     * object, then resolves the token through the object-level {@link CapabilityAttachBridge}
+     * backed by the family {@link AttachmentService}. One evidence line per object type is logged
+     * so the frequent ItemStack creation path does not flood the run log.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void attach(AttachCapabilitiesEvent<Entity> event) {
+        Object obj = event.getObject();
         event.addCapability(CAP_KEY, new ProbeProvider());
+        if (capability == null || obj == null) {
+            return;
+        }
+        LazyOptional<ProbeImpl> resolved = CapabilityAttachBridge.resolve(obj, capability, null);
+        String type = obj.getClass().getSimpleName();
+        if (reportedRealTypes.add(type)) {
+            System.out.println("[probe-capability] real-attach type=" + type
+                    + " resolve present=" + resolved.isPresent()
+                    + " instance=" + resolved.orElse(null));
+        }
     }
 
     /**
-     * The entity / block-entity / item-stack creation hooks do not post {@link AttachCapabilitiesEvent}
-     * yet (see ADR-0003 阶段 E 遗留). The probe therefore walks the contract against a synthetic owner:
-     * attach → {@link AttachmentService} mirror → resolve by token, and prints the evidence.
+     * Synthetic-owner contract walk that complements the real creation hook: attach →
+     * {@link AttachmentService} mirror → resolve by token, printed as stable baseline evidence. The
+     * real object creation path is exercised through the {@link #attach(AttachCapabilitiesEvent)}
+     * game-bus listener.
      */
     private void exerciseContract() {
         Object owner = new Object();
