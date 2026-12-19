@@ -1,7 +1,7 @@
 # Round8：P5 清理第一批 + P4 阶段 E/F/G 遗留缺口 + Tier B 缺口与工具链 + FORGE_COMPAT §7 事件/形状桩 + P3 自研注入器
 
 > 基线：`1922352`（round7 整合 `p4/round7-tierb`，`forge-compat-p4-round6` 上一 HEAD）。
-> 本轮由两批工作合成：**P5 清理第一批**（`p5/round8-cleanup`，提交 `e33d2e2`，删除阶段 D 旧注册表回退路径）与 **缺口补齐六工作流**（从 `1922352` 各开独立 worktree/分支并行推进，整合于 `p4/round8-integration` `b299933`），最终合并为 PR #7 当前 head。
+> 本轮由两批工作合成：**P5 清理第一批**（`p5/round8-cleanup`，提交 `e33d2e2`，删除阶段 D 旧注册表回退路径）与 **缺口补齐六工作流**（从 `1922352` 各开独立 worktree/分支并行推进，整合于 `p4/round8-integration` `b299933`），最终合并为 round8 整合 head（本 PR）。
 > 各工作流细节见：`e-capability.md`、`f-network.md`、`g-config.md`、`forge-events.md`、`tier-b.md`、`p5-p3.md`；上一轮见 [round7/README.md](../round7/README.md)，P5 门槛见 [P5_CLEANUP_PLAN.md](../P5_CLEANUP_PLAN.md) §5。
 
 ---
@@ -49,13 +49,13 @@ round7 已把 `platform-forge-family` `RegistryService` 委托切为**默认启�
 - 合并 `e33d2e2` 与 `b299933`：冲突 3 个文件——`conformance/report.json`（生成物，最终重跑覆盖）、`docs/FORGE_COMPAT.md`（合成一段 round8 更新）、`docs/round8/README.md`（add/add，合成本篇）。
 - 语义清理（以 P5 删除为准）：`puzzle.platform.family.registry` 开关及 `=false` 回退路径已不存在；`conformance/matrix-report.json` 移除 `tier_b_round8_legacy`（仅保留 `tier_b_round8`）；`docs/round8/tier-b.md` §4 改为「历史对照记录」，去掉 `--legacy` 复现命令；`COMPAT_SWITCHES.md`、`HANDOVER.md`、`FORGE_COMPAT.md`、`P5_CLEANUP_PLAN.md` §2.6/§5 同步为 P5 删除后的现状（registry 自测 108，round8 开发期 `=false` 对照仅作历史说明）。
 - 冲突处理：`CompatPatches.java` 并存 `ForgePlayBlockPlaceCompat` 与 `ForgeXpEventCompat`；`PlatformForgeFamilyConfigSelfTest` 接入 `tools/kernel_gate.sh`。
-- 新提交作者身份按协作者要求改为 `Xmfjuejing-1145 <361875636+Xmfjuejing-1145@users.noreply.github.com>`（不改写既有历史）。
+- 新提交作者身份按协作者要求统一：本轮 PR 范围 40 个提交的 author/committer 全部为 `Xmfjuejing-1145 <361875636+Xmfjuejing-1145@users.noreply.github.com>`（保留提交信息、时间与合并拓扑，tree 不变）。
 
 ---
 
 ## 第三部分：最终验证数据（合并树，2026-12-19）
 
-环境：Windows + Git Bash (`E:\Git\bin\bash.exe`)；`PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`；`PUZZLE_META` / `PUZZLE_VERSION_JSON` 指向本机 1.21.1-NeoForge 21.1.268；`unset _JAVA_OPTIONS`；conformance 用 `py -3`。
+环境：Windows + Git Bash（路径按本机 Git 安装；门禁脚本为 bash）；`PUZZLE_JAVA_HOME` 指向本机 JDK 21；`PUZZLE_META` / `PUZZLE_VERSION_JSON` 指向本机 1.21.1-NeoForge 21.1.268；`unset _JAVA_OPTIONS`；conformance 用 `py -3`。
 
 | 项 | 结果 |
 |---|---|
@@ -71,7 +71,7 @@ round7 已把 `platform-forge-family` `RegistryService` 委托切为**默认启�
 | Tier B 默认参数（合并树重跑，`conformance/build/tier-b-run-r8-final/_results.json`） | 进世界 18/18；**ok 10 / 客户端跳过 5 / 失败 3**（与分支实测一致）；较 round7（9/5/4）唯一净变化为 clumps 修复（`PlayerXpEvent$PickupXp`）；失败项：jei（缺 MezzConfig `Configs`）、enchdesc（缺 Bookshelf `Services`）、coordinatesdisplay（缺 BoxLib `BOptionScreen`）；跳过项：entityculling、Controlling、DayCount、MouseTweaks、tagtooltips。`=false` 回退路径已随 P5 清理删除（round8 开发期对照为历史记录，见 `tier-b.md` §4） |
 | 6 模组 + BoxLib 服务端烟测（合并树） | `ERROR` 0、`Done (5.079s)!`、日志含 `registry delegation: staging through RegistryService (STAGED)`（`smoke_final_r8.log`；`CoordinatesDisplay` 既有客户端专属无头 NPE 不计 ERROR） |
 | 离屏客户端回归（WS-TB 分支实测） | entityculling / Controlling / DayCount / MouseTweaks / tagtooltips / dynamic-fps：生命周期与 Forge late 事件到达，DayCount / tagtooltips KeyMapping 注册成功；隔离全新目录超时窗口内未命中 TitleScreen tick（预热复用目录二次启动可达 tick 41）；dynamic-fps 缺 `LoadingModList` shim、Controlling 4 个 mixin accessor `IllegalClassLoadError` |
-| `pdt` / Go（合并树重建并实测） | 便携 Go 1.27.5（`E:\_puzzle-scratch\go\go`，未入库）重建 `build/pdt/pdt-windows-amd64.exe`；`pdt audit` 86 tools / 1102 Java / 218 compat / 77 未用 import / **0 problems**；`pdt issues --fail-on P0` P0=0（默认 `logs/latest.log` 1 行），exit 0（`build/pdt` 不入库，复现需重建） |
+| `pdt` / Go（合并树重建并实测） | 便携 Go 1.27.5（worktree 外，未入库）重建 `build/pdt/pdt-windows-amd64.exe`；`pdt audit` 86 tools / 1102 Java / 218 compat / 77 未用 import / **0 problems**；`pdt issues --fail-on P0` P0=0（默认 `logs/latest.log` 1 行），exit 0（`build/pdt` 不入库，复现需重建） |
 | 第二批模组抽样 | Controlling 本地 Forge 1.21.1-19.0.7；AppleSkin / Jade / Patchouli / FerriteCore 在 Modrinth 1.21.1 仅 fabric/neoforge/quilt，无 Forge 渠道 → 未取包未运行 |
 
 ### 关键探针证据行（合并树 `conformance/run.log`）
@@ -109,13 +109,13 @@ round7 已把 `platform-forge-family` `RegistryService` 委托切为**默认启�
 ## 第五部分：复现命令（Git Bash）
 
 ```bash
-export PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10
-export PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"
+export PUZZLE_JAVA_HOME="<本机 JDK 21 安装目录>"
+export PUZZLE_META="<本机 .minecraft 目录>"
 export PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"
 unset _JAVA_OPTIONS
 ./build.sh && ./tools/kernel_gate.sh
-py -3 tools/conformance.py build && py -3 tools/conformance.py run --timeout 150 --port 27191 && py -3 tools/conformance.py verify
-bash tools/network_transport_check.sh 27197
+py -3 tools/conformance.py build && py -3 tools/conformance.py run --timeout 150 --port 27192 && py -3 tools/conformance.py verify
+bash tools/network_transport_check.sh 27198
 py -3 tools/mixin_gate/run_gate.py && py -3 tools/mixin_gate/diff_harness.py && py -3 tools/mixin_gate/self_injector_test.py
-# pdt（Go 在 worktree 外）：GOROOT=E:\_puzzle-scratch\go\go go build -o build/pdt/pdt-windows-amd64.exe .（在 tools/pdt-go 下）
+# pdt（Go 在 worktree 外）：在 tools/pdt-go 下用本机 Go 构建 go build -o ../../build/pdt/pdt-windows-amd64.exe .
 ```

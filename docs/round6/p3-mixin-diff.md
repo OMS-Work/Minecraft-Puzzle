@@ -1,7 +1,7 @@
 # Round 6 · P3 Mixin 真实注入差分与 probe-mixin 修复
 
 - 分支：`p3/mixin-diff`（基于 `forge-compat-p4-stage-bch` `440e676`）
-- 工作目录：`E:\Minecraft-Puzzle-wt\p3-mixin`
+- 工作目录：仓库根目录 / 独立 worktree
 - 日期：2026-12-19
 - 范围：任务 A（修复 `probe-mixin` 注入失败）+ 任务 B（G4 从合成目标 passthrough 推进到真实目标字节码双引擎结构差分）
 
