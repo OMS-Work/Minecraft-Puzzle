@@ -2,7 +2,7 @@
   "id": "probe-mixin",
   "version": "1.0.0",
   "name": "Conformance Probe: Mixin + MixinExtras",
-  "entrypoints": { "main": ["dev.puzzle.conformance.mixin.ProbeMixinMod"] },
+  "entrypoints": { "main": ["dev.puzzle.conformance.mixinmod.ProbeMixinMod"] },
   "mixins": ["probe-mixin.mixins.json"],
   "depends": { "puzzle": ">=0.1.0" }
 }

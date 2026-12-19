@@ -28,7 +28,9 @@ public abstract class MinecraftServerProbeMixin {
     @Inject(method = "tickServer", at = @At("HEAD"))
     private void conformance$tickServer(BooleanSupplier supplier, CallbackInfo ci) {
         int ticks = PROBE_TICKS.incrementAndGet();
-        if (ticks % 100 == 0) {
+        // Emit runtime evidence on the first tick and every 100th tick afterwards, so a short
+        // conformance boot still observes the @Inject hook firing.
+        if (ticks == 1 || ticks % 100 == 0) {
             System.out.println("[probe-mixin] tickServer hook reached " + ticks
                     + ", nextTickTimeNanos=" + this.nextTickTimeNanos);
         }

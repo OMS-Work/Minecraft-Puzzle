@@ -5,20 +5,25 @@
  * WIP / experimental: this project is incomplete; do not use for daily play.
  * Commercial license: see COMMERCIAL.md.
  *
- * G4 Mixin differential harness — offline probe.
+ * G4 Mixin differential harness — offline probe (real-target stage).
  *
- * Runs one selected engine (default upstream; -Dpuzzle.mixin.engine=self/legacy/experimental/
- * puzzle selects the legacy dev.puzzle.mixin orchestration) against a set of synthetic target
- * classes, one per Mixin annotation family, and records per-feature:
- *   - annotation class presence in the vendored upstream / MixinExtras jars;
+ * One selected engine (default upstream; -Dpuzzle.mixin.engine=self/legacy/experimental/
+ * puzzle selects the legacy dev.puzzle.mixin orchestration adapter) is applied to real
+ * vanilla class bytes read from the deobfuscated game jar. Per annotation family the probe
+ * records:
+ *   - annotation class presence in the vendored upstream / MixinExtras jars (real class load);
  *   - engine bootstrap and active transformer availability;
- *   - transformer passthrough result: input/output SHA-256, byte lengths, changed flag, any
- *     throwable; the exact failure is preserved instead of being dropped.
+ *   - real target class structural summary (access, superclass, interfaces, method signature
+ *     set, field signature set, instruction count) parsed from the actual game jar bytes;
+ *   - transformer result: input/output SHA-256, byte lengths, changed flag, and a structural
+ *     diff against the input (method/field signature-set equality, instruction-count delta).
  *
- * The Python runner (diff_harness.py) forks this driver once per engine, merges the two fragments,
- * and classifies each feature as consistent / diff / skip / failed. Anything the bare offline
- * probe cannot reach (bound game loader, synthetic mixin config preparation) is recorded SKIP
- * with its reason — no pass is fabricated.
+ * Honesty rules: anything the bare offline probe cannot reach (a bound GameClassLoader, a
+ * registered mod mixin config, real injector matching against a mod target) is recorded
+ * SKIP/unsupported with its exact reason — no injection success is fabricated. The self
+ * adapter currently resolves the legacy transformer slot; in this offline probe that slot
+ * holds the same vendored upstream transformer instance, so self-side bytes mirror upstream.
+ * A self-owned native injector is not implemented and is recorded as such.
  *
  * Output: one JSON object on stdout. Exit code 0 when the probe ran to completion (an engine
  * stage may still report error in the JSON), non-zero only on an unrecoverable driver failure.
@@ -27,65 +32,70 @@ package dev.puzzle.mixin_gate;
 
 import dev.puzzle.kernel.mixin.IMixinEngine;
 import dev.puzzle.kernel.mixin.MixinEngines;
-import org.objectweb.asm.ClassWriter;
-import org.objectweb.asm.MethodVisitor;
-import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 
-import java.lang.reflect.Field;
-import java.nio.charset.StandardCharsets;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 
 public final class DiffHarness {
 
-    /** Synthetic target shape the feature's injector would bind to. */
-    private enum TargetKind {
-        METHOD,
-        FIELD
-    }
+    /** Real vanilla targets read from the deobfuscated game jar. */
+    private static final List<String> REAL_TARGETS = List.of(
+            "net.minecraft.util.Mth",
+            "net.minecraft.world.level.block.state.BlockState"
+    );
 
     private record Feature(String id, String label, String upstreamAnnotation,
-                           String selfAnnotation, String target, TargetKind kind) {
+                           String target, String kind) {
     }
 
     private static final List<Feature> FEATURES = List.of(
             new Feature("inject", "@Inject",
-                    "org.spongepowered.asm.mixin.injection.Inject", null,
-                    "diff.t0.TargetInject", TargetKind.METHOD),
+                    "org.spongepowered.asm.mixin.injection.Inject",
+                    "net.minecraft.util.Mth", "METHOD"),
             new Feature("redirect", "@Redirect",
-                    "org.spongepowered.asm.mixin.injection.Redirect", null,
-                    "diff.t0.TargetRedirect", TargetKind.METHOD),
+                    "org.spongepowered.asm.mixin.injection.Redirect",
+                    "net.minecraft.util.Mth", "METHOD"),
             new Feature("modifyArg", "@ModifyArg",
-                    "org.spongepowered.asm.mixin.injection.ModifyArg", null,
-                    "diff.t0.TargetModifyArg", TargetKind.METHOD),
+                    "org.spongepowered.asm.mixin.injection.ModifyArg",
+                    "net.minecraft.util.Mth", "METHOD"),
             new Feature("modifyVariable", "@ModifyVariable",
-                    "org.spongepowered.asm.mixin.injection.ModifyVariable", null,
-                    "diff.t0.TargetModifyVariable", TargetKind.METHOD),
+                    "org.spongepowered.asm.mixin.injection.ModifyVariable",
+                    "net.minecraft.util.Mth", "METHOD"),
             new Feature("modifyConstant", "@ModifyConstant",
-                    "org.spongepowered.asm.mixin.injection.ModifyConstant", null,
-                    "diff.t0.TargetModifyConstant", TargetKind.METHOD),
+                    "org.spongepowered.asm.mixin.injection.ModifyConstant",
+                    "net.minecraft.util.Mth", "METHOD"),
             new Feature("overwrite", "@Overwrite",
-                    "org.spongepowered.asm.mixin.Overwrite", null,
-                    "diff.t0.TargetOverwrite", TargetKind.METHOD),
+                    "org.spongepowered.asm.mixin.Overwrite",
+                    "net.minecraft.util.Mth", "METHOD"),
             new Feature("shadow", "@Shadow",
-                    "org.spongepowered.asm.mixin.Shadow", null,
-                    "diff.t0.TargetShadow", TargetKind.FIELD),
+                    "org.spongepowered.asm.mixin.Shadow",
+                    "net.minecraft.world.level.block.state.BlockState", "FIELD"),
             new Feature("accessor", "@Accessor",
-                    "org.spongepowered.asm.mixin.gen.Accessor", null,
-                    "diff.t0.TargetAccessor", TargetKind.FIELD),
+                    "org.spongepowered.asm.mixin.gen.Accessor",
+                    "net.minecraft.world.level.block.state.BlockState", "FIELD"),
             new Feature("invoker", "@Invoker",
-                    "org.spongepowered.asm.mixin.gen.Invoker", null,
-                    "diff.t0.TargetInvoker", TargetKind.METHOD),
+                    "org.spongepowered.asm.mixin.gen.Invoker",
+                    "net.minecraft.util.Mth", "METHOD"),
             new Feature("wrapOperation", "@WrapOperation (MixinExtras)",
-                    "com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation", null,
-                    "diff.t0.TargetWrapOperation", TargetKind.METHOD),
+                    "com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation",
+                    "net.minecraft.util.Mth", "METHOD"),
             new Feature("modifyExpressionValue", "@ModifyExpressionValue (MixinExtras)",
-                    "com.llamalad7.mixinextras.injector.ModifyExpressionValue", null,
-                    "diff.t0.TargetModifyExpressionValue", TargetKind.METHOD)
+                    "com.llamalad7.mixinextras.injector.ModifyExpressionValue",
+                    "net.minecraft.util.Mth", "METHOD")
     );
 
     public static void main(String[] args) {
@@ -111,7 +121,10 @@ public final class DiffHarness {
         engineInfo.put("enabled", engine.isEnabled());
         report.put("engine", engineInfo);
 
-        report.put("features", runFeatures(engine, transformer));
+        Map<String, byte[]> realTargets = loadRealTargets();
+        report.put("realTargets", describeTargets(realTargets));
+
+        report.put("features", runFeatures(engine, transformer, realTargets));
         report.put("limitations", limitations());
         System.out.println(toJson(report));
     }
@@ -217,7 +230,7 @@ public final class DiffHarness {
             Class<?> service = Class.forName("dev.puzzle.mixin.PuzzleMixinService");
             for (java.lang.reflect.Method method : service.getMethods()) {
                 if (method.getName().equals("bind")) {
-                    method.invoke(null, null, java.net.URI.create("memory://g4-probe"), "CLIENT");
+                    method.invoke(null, null, java.net.URI.create("memory://g4-probe"), "SERVER");
                 }
             }
         } catch (Throwable ignored) {
@@ -229,7 +242,7 @@ public final class DiffHarness {
     private static void installLegacyTransformer(Object transformer) {
         try {
             Class<?> engine = Class.forName("dev.puzzle.mixin.MixinEngine");
-            Field current = engine.getDeclaredField("current");
+            java.lang.reflect.Field current = engine.getDeclaredField("current");
             current.setAccessible(true);
             current.set(null, transformer);
         } catch (Throwable ignored) {
@@ -237,37 +250,107 @@ public final class DiffHarness {
         }
     }
 
+    // --- real target loading -------------------------------------------------
+
+    /** Resolves the deobfuscated game jar: -Dpuzzle.gameJar, then PUZZLE_GAME_JAR, then the worktree copy. */
+    private static Path gameJar() {
+        String prop = System.getProperty("puzzle.gameJar");
+        if (prop != null && !prop.isBlank()) {
+            return Paths.get(prop);
+        }
+        String env = System.getenv("PUZZLE_GAME_JAR");
+        if (env != null && !env.isBlank()) {
+            return Paths.get(env);
+        }
+        Path candidate = Paths.get("run-test", ".puzzle", "game", "minecraft-1.21.1-mojmap.jar");
+        if (Files.exists(candidate)) {
+            return candidate;
+        }
+        return null;
+    }
+
+    private static Map<String, byte[]> loadRealTargets() {
+        Map<String, byte[]> targets = new LinkedHashMap<>();
+        Path jar = gameJar();
+        if (jar == null || !Files.exists(jar)) {
+            return targets;
+        }
+        try (JarFile jarFile = new JarFile(jar.toFile())) {
+            for (String binaryName : REAL_TARGETS) {
+                String entry = binaryName.replace('.', '/') + ".class";
+                JarEntry e = jarFile.getJarEntry(entry);
+                if (e == null) {
+                    continue;
+                }
+                try (InputStream in = jarFile.getInputStream(e)) {
+                    targets.put(binaryName, in.readAllBytes());
+                }
+            }
+        } catch (Throwable ignored) {
+            // Missing/unreadable jar degrades to empty target map; features record SKIP.
+        }
+        return targets;
+    }
+
+    private static List<Map<String, Object>> describeTargets(Map<String, byte[]> targets) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        Path jar = gameJar();
+        for (Map.Entry<String, byte[]> entry : targets.entrySet()) {
+            Map<String, Object> info = new LinkedHashMap<>();
+            info.put("className", entry.getKey());
+            info.put("jar", jar == null ? null : jar.toString());
+            info.put("bytes", entry.getValue().length);
+            info.put("sha256", sha256(entry.getValue()));
+            info.put("summary", summarize(entry.getValue()));
+            out.add(info);
+        }
+        if (targets.isEmpty()) {
+            Map<String, Object> missing = new LinkedHashMap<>();
+            missing.put("className", null);
+            missing.put("note", "deobfuscated game jar not resolved; real target bytes unavailable offline");
+            out.add(missing);
+        }
+        return out;
+    }
+
     // --- feature evaluation -------------------------------------------------
 
     private static List<Map<String, Object>> runFeatures(IMixinEngine engine,
-                                                         Map<String, Object> transformer) {
+                                                          Map<String, Object> transformer,
+                                                          Map<String, byte[]> realTargets) {
         List<Map<String, Object>> features = new ArrayList<>();
         for (Feature feature : FEATURES) {
-            features.add(evaluateFeature(engine, transformer, feature));
+            features.add(evaluateFeature(engine, transformer, feature, realTargets));
         }
         return features;
     }
 
     private static Map<String, Object> evaluateFeature(IMixinEngine engine,
                                                       Map<String, Object> transformer,
-                                                      Feature feature) {
+                                                      Feature feature,
+                                                      Map<String, byte[]> realTargets) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("id", feature.id());
         out.put("label", feature.label());
         out.put("upstreamAnnotation", feature.upstreamAnnotation());
-        out.put("selfAnnotation", feature.selfAnnotation());
 
         Map<String, Object> presence = new LinkedHashMap<>();
         presence.put("upstream", classPresent(feature.upstreamAnnotation()));
-        presence.put("self", feature.selfAnnotation() == null ? null : classPresent(feature.selfAnnotation()));
         out.put("presence", presence);
 
+        byte[] input = realTargets.get(feature.target());
         Map<String, Object> target = new LinkedHashMap<>();
         target.put("className", feature.target());
-        target.put("kind", feature.kind().name());
-        byte[] input = syntheticTarget(feature.target(), feature.kind());
-        target.put("bytes", input.length);
-        target.put("sha256", sha256(input));
+        target.put("kind", feature.kind());
+        if (input == null) {
+            target.put("available", false);
+            target.put("note", "real target class not found in resolved game jar");
+        } else {
+            target.put("available", true);
+            target.put("bytes", input.length);
+            target.put("sha256", sha256(input));
+            target.put("summary", summarize(input));
+        }
         out.put("target", target);
 
         Map<String, Object> transform = new LinkedHashMap<>();
@@ -279,6 +362,9 @@ public final class DiffHarness {
             transform.put("note", engine.available()
                     ? "active transformer unavailable in offline probe"
                     : "engine unavailable in offline probe");
+        } else if (input == null) {
+            transform.put("status", "skipped");
+            transform.put("note", "real target bytes unavailable; nothing to transform offline");
         } else {
             try {
                 result = engine.transformClassBytes(feature.target(), input);
@@ -293,46 +379,97 @@ public final class DiffHarness {
                 transform.put("note", "engine produced no generated class for target");
             } else {
                 boolean changed = !java.util.Arrays.equals(input, result);
+                Map<String, Object> inSummary = summarize(input);
+                Map<String, Object> outSummary = summarize(result);
                 transform.put("status", changed ? "applied" : "passthrough");
                 transform.put("inputSha256", sha256(input));
                 transform.put("outputSha256", sha256(result));
                 transform.put("bytesIn", input.length);
                 transform.put("bytesOut", result.length);
                 transform.put("changed", changed);
-                transform.put("note", "offline probe: no bound game loader, synthetic mixin config "
-                        + "not prepared; bytes are the active transformer's passthrough");
+                transform.put("structuralDiff", structuralDiff(inSummary, outSummary));
+                transform.put("note", "offline probe registers no mod mixin config against the real "
+                        + "vanilla target; injector binding is not exercised here. Passthrough bytes are "
+                        + "the unmodified real class; real mod-set injection coverage is exercised by "
+                        + "the in-game conformance probe (probe-mixin).");
             }
         }
         out.put("transform", transform);
         return out;
     }
 
-    /** Builds a minimal ASM class matching the feature's target shape in memory. */
-    private static byte[] syntheticTarget(String className, TargetKind kind) {
-        ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
-        String internal = className.replace('.', '/');
-        cw.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, internal, null, "java/lang/Object", null);
+    // --- structural analysis -------------------------------------------------
 
-        MethodVisitor ctor = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
-        ctor.visitCode();
-        ctor.visitVarInsn(Opcodes.ALOAD, 0);
-        ctor.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
-        ctor.visitInsn(Opcodes.RETURN);
-        ctor.visitMaxs(0, 0);
-        ctor.visitEnd();
-
-        switch (kind) {
-            case METHOD -> {
-                MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "targetMethod", "()I", null, null);
-                mv.visitCode();
-                mv.visitInsn(Opcodes.ICONST_1);
-                mv.visitInsn(Opcodes.IRETURN);
-                mv.visitMaxs(0, 0);
-                mv.visitEnd();
-            }
-            case FIELD -> cw.visitField(Opcodes.ACC_PUBLIC, "targetField", "I", null, null);
+    /** Parses a class' real bytecode into a structural signature summary. */
+    private static Map<String, Object> summarize(byte[] bytes) {
+        Map<String, Object> s = new LinkedHashMap<>();
+        if (bytes == null) {
+            s.put("present", false);
+            return s;
         }
-        return cw.toByteArray();
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+        s.put("present", true);
+        s.put("access", node.access);
+        s.put("superName", node.superName);
+        s.put("interfaces", node.interfaces == null ? List.of() : node.interfaces);
+
+        List<String> methods = new ArrayList<>();
+        int instructions = 0;
+        for (MethodNode method : node.methods) {
+            methods.add(method.access + " " + method.name + method.desc);
+            instructions += method.instructions.size();
+        }
+        List<String> fields = new ArrayList<>();
+        for (FieldNode field : node.fields) {
+            fields.add(field.access + " " + field.name + " " + field.desc);
+        }
+        s.put("methods", methods);
+        s.put("fields", fields);
+        s.put("methodCount", methods.size());
+        s.put("fieldCount", fields.size());
+        s.put("instructionCount", instructions);
+        return s;
+    }
+
+    /** Compares two structural summaries: signature-set equality and instruction-count delta. */
+    private static Map<String, Object> structuralDiff(Map<String, Object> input, Map<String, Object> output) {
+        Map<String, Object> diff = new LinkedHashMap<>();
+        if (!Boolean.TRUE.equals(input.get("present")) || !Boolean.TRUE.equals(output.get("present"))) {
+            diff.put("available", false);
+            return diff;
+        }
+        @SuppressWarnings("unchecked")
+        List<String> inMethods = (List<String>) input.get("methods");
+        @SuppressWarnings("unchecked")
+        List<String> outMethods = (List<String>) output.get("methods");
+        @SuppressWarnings("unchecked")
+        List<String> inFields = (List<String>) input.get("fields");
+        @SuppressWarnings("unchecked")
+        List<String> outFields = (List<String>) output.get("fields");
+
+        List<String> methodsAdded = new ArrayList<>(outMethods);
+        methodsAdded.removeAll(inMethods);
+        List<String> methodsRemoved = new ArrayList<>(inMethods);
+        methodsRemoved.removeAll(outMethods);
+        List<String> fieldsAdded = new ArrayList<>(outFields);
+        fieldsAdded.removeAll(inFields);
+        List<String> fieldsRemoved = new ArrayList<>(inFields);
+        fieldsRemoved.removeAll(outFields);
+
+        diff.put("available", true);
+        diff.put("methodsEqual", methodsAdded.isEmpty() && methodsRemoved.isEmpty());
+        diff.put("fieldsEqual", fieldsAdded.isEmpty() && fieldsRemoved.isEmpty());
+        diff.put("methodsAdded", methodsAdded);
+        diff.put("methodsRemoved", methodsRemoved);
+        diff.put("fieldsAdded", fieldsAdded);
+        diff.put("fieldsRemoved", fieldsRemoved);
+        int inInsns = (int) input.get("instructionCount");
+        int outInsns = (int) output.get("instructionCount");
+        diff.put("instructionsIn", inInsns);
+        diff.put("instructionsOut", outInsns);
+        diff.put("instructionDelta", outInsns - inInsns);
+        return diff;
     }
 
     // --- helpers ------------------------------------------------------------
@@ -359,12 +496,16 @@ public final class DiffHarness {
                 "The legacy dev.puzzle.mixin layer owns no own annotation types; its Inject/Redirect/"
                         + "ModifyArg/... semantics are delegated to the vendored upstream Mixin. "
                         + "self-owned coverage is recorded null rather than a second jar presence.",
-                "The offline probe does not bind a GameClassLoader, so synthetic mixin configs are "
-                        + "not prepared and injection success cannot be exercised here. Per-feature "
-                        + "bytes are the active transformer's passthrough; a real mod-set injection "
-                        + "comparison belongs to the in-game kernel gate.",
-                "Where bootstrap or transformer creation fails, the feature is recorded SKIP with "
-                        + "the exact throwable; no PASS is fabricated."
+                "The offline probe does not bind a GameClassLoader, so no mod mixin config is prepared "
+                        + "and injector matching against a mod target cannot be exercised here. Per-"
+                        + "feature bytes are the active transformer's passthrough on real vanilla class "
+                        + "bytes; real mod-set injection comparison belongs to the in-game kernel gate.",
+                "The self adapter resolves the legacy dev.puzzle.mixin transformer slot. In this "
+                        + "offline probe that slot holds the same vendored upstream transformer instance, "
+                        + "so self-side bytes mirror upstream; a self-owned native injector is not "
+                        + "implemented and is recorded unsupported rather than passed.",
+                "Where bootstrap or transformer creation fails, the feature is recorded SKIP with the "
+                        + "exact throwable; no PASS is fabricated."
         );
     }
 
