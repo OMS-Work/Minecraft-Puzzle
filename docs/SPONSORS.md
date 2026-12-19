@@ -41,7 +41,7 @@ A：不是。这是自愿赞助，不构成购买或服务合同，也不承诺�
 A：不会。Minecraft Puzzle 不打包、不分发任何模组文件与 Minecraft 本体/资源；你需要自备正版游戏和自己的模组目录。
 
 **Q：Minecraft Puzzle 是什么许可？**
-A：Minecraft Puzzle 采用 **AGPL-3.0-or-later + 商业双许可**（Copyright (C) 2026 OMS Work!），详见 README「许可」、`LICENSE` 与 `COMMERCIAL.md`。赞助只是自愿支持，与许可无关，不会改变开源许可，也不是商业许可。
+A：Minecraft Puzzle 当前采用 **Apache License 2.0**（Copyright (C) 2026 OMS Work!），详见 README「许可」、`LICENSE` 与 `NOTICE.md`；2026-12-19 前发布的旧版本仍按原 AGPL-3.0-or-later + 商业双许可，详见 `COMMERCIAL.md`。赞助只是自愿支持，与许可无关，不会改变许可，也不是商业许可。
 
 **Q：可以退款 / 开发票吗？**
 A：按爱发电平台规则处理；如需发票请以平台支持为准。

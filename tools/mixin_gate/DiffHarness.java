@@ -2,45 +2,19 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
- *
- * G4 Mixin differential harness — offline probe (real-target stage).
- *
- * One selected engine (default upstream; -Dpuzzle.mixin.engine=self/legacy/experimental/
- * puzzle selects the legacy dev.puzzle.mixin orchestration adapter) is applied to real
- * vanilla class bytes read from the deobfuscated game jar. Per annotation family the probe
- * records:
- *   - annotation class presence in the vendored upstream / MixinExtras jars (real class load);
- *   - engine bootstrap and active transformer availability;
- *   - real target class structural summary (access, superclass, interfaces, method signature
- *     set, field signature set, instruction count) parsed from the actual game jar bytes;
- *   - transformer result: input/output SHA-256, byte lengths, changed flag, and a structural
- *     diff against the input (method/field signature-set equality, instruction-count delta).
- *
- * Honesty rules: anything the bare offline probe cannot reach (a bound GameClassLoader, a
- * registered mod mixin config, real injector matching against a mod target) is recorded
- * SKIP/unsupported with its exact reason — no injection success is fabricated. The self
- * adapter currently resolves the legacy transformer slot; in this offline probe that slot
- * holds the same vendored upstream transformer instance, so self-side bytes mirror upstream.
- * A self-owned native injector is not implemented and is recorded as such.
- *
- * Output: one JSON object on stdout. Exit code 0 when the probe ran to completion (an engine
- * stage may still report error in the JSON), non-zero only on an unrecoverable driver failure.
  */
 package dev.puzzle.mixin_gate;
 

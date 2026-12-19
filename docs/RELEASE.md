@@ -76,5 +76,5 @@ RIR 目前 11/11 场景通过（含服务端/客户端矩阵、单机进世界�
 - `libs/`：运行时依赖；
 - `docs/`：架构、兼容性、矩阵、RIR 文档；
 - `demo-mod/`：示例模组（demo / mixin / Fabric / NeoForge）。
-- `LICENSE` / `COMMERCIAL.md` / `NOTICE.md`：AGPL-3.0-or-later + 商业双许可与第三方声明（Copyright (C) 2026 OMS Work!）。
+- `LICENSE` / `NOTICE.md`：Apache-2.0 与第三方声明（Copyright (C) 2026 OMS Work!）；旧版本 AGPL + 商业许可说明见 `COMMERCIAL.md`。
 

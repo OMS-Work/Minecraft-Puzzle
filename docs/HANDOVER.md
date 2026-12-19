@@ -1,4 +1,4 @@
-<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete. -->
+<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — Apache-2.0 (see LICENSE). WIP / incomplete. -->
 
 # Minecraft Puzzle 交接文档
 
@@ -19,7 +19,7 @@
 ## 0. 一句话现状
 
 - **项目**：Minecraft Puzzle —— 从零实现的 Minecraft 1.21.1 独立模组加载器，原生承载 Fabric / Forge / NeoForge 与自有格式 **PulMod（`.PulMod`）**；**不修改模组文件**（mods 字节级只读，靠运行时 ASM/AT/AW/compat 适配）。
-- **许可/版权**：AGPL-3.0-or-later + 商业双许可（`LICENSE` / `COMMERCIAL.md` / `NOTICE.md`），版权 **OMS Work!**；所有源码文件头带 AGPL + WIP 标注，请保持。
+- **许可/版权**：Apache License 2.0（`LICENSE`），版权 **OMS Work!**；2026-12-19 前发布的旧版本仍为 AGPL-3.0-or-later + 商业许可（见 `COMMERCIAL.md` / `NOTICE.md`）；所有源码文件头带 Apache-2.0 + WIP 标注，请保持。
 - **仓库**：fork `origin https://github.com/Xmfjuejing-1145/Minecraft-Puzzle.git`；`upstream https://github.com/SodiumMC/Minecraft-Puzzle.git`（push DISABLED）。当前分支 `forge-compat-1.21.1`（跟踪 `origin/forge-compat-1.21.1`）；对外贡献 draft PR `SodiumMC/Minecraft-Puzzle#4`。
   - 本轮全部改动已本地提交；**fork 推送此前 `github.com:443` 不可达**（TLS 握手失败 / 空回复 / 超时），本地提交安全保留，待网络恢复后补推。
 - **当前阶段**：Forge 1.21.1 兼容层开发，批次 1–5 已落地（见 §15–§21）。主线在 `forge-shim/` 提供 `net.minecraftforge.*` 最小 API，`compat/` 做运行时字节码补丁；依赖方向只能 forge-shim → neoforge-shim。
@@ -171,7 +171,7 @@
 ## 6. 已知限制 / 硬约束（必须遵守）
 
 - **禁止修改任何 mod jar**；也不要为了让测试通过去改用户实例里的 mods（只读）。兼容必须落在 `compat/`、shim、AW/AT、运行时桥接。
-- 禁止删除/改掉 AGPL + WIP 头与 `LICENSE`/`COMMERCIAL.md`/`NOTICE.md` 版权（OMS Work!）。
+- 禁止删除/改掉 Apache-2.0 + WIP 头与 `LICENSE`/`NOTICE.md` 版权（OMS Work!）；历史版本许可说明见 `COMMERCIAL.md`。
 - 不要并发跑 devkit（共享 `/tmp/puzzle-devkit` 与 `session.log`，并发会互相覆盖日志/抢存档锁 → 看似“卡标题/无输出”）。先清理残留进程再启动。
 - 不要把 `build/`、`run-test/`、`logs/`、`dist/`、`matrix/` 提交进 git（`.gitignore` 已覆盖大部分；`puzzle.jar`/`plus-shim.jar` 也在 gitignore）。
 - `matrix/`、`run-*/logs/` 等为生成物不入库；临时测试文件在 `/tmp`（如 `/tmp/patch-test`、`/tmp/logo/`、`/tmp/puzzle-devkit/session.log`），不在仓库内。

@@ -20,7 +20,7 @@ Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。
 
 它不在 Fabric / NeoForge / Forge 之上打补丁，而是在内核里直接承载 Fabric、NeoForge 两种模组生态，并支持自己的模组格式——因此可以在同一个实例里同时运行 Fabric 与 NeoForge 模组，且不修改任何模组文件。
 
-> 开源仓库（GitHub）：<https://github.com/SodiumMC/Puzzle>（**未完成 WIP / 实验性**；AGPL-3.0-or-later + 商业双许可，Copyright (C) 2026 OMS Work!）。
+> 开源仓库（GitHub）：<https://github.com/SodiumMC/Puzzle>（**未完成 WIP / 实验性**；Apache License 2.0，Copyright (C) 2026 OMS Work!；旧版本许可说明见仓库 `COMMERCIAL.md`）。
 
 > ⚠️ **注意：Minecraft Puzzle 目前尚未完成（WIP），仅供学习、研究与测试，请勿用于日常游玩。** 真实整合包仍存在多项已知失败（详见仓库 README 的「已知问题 / 未完成」）。
 
@@ -92,7 +92,7 @@ A：不是。这是自愿赞助，用于支持开发与算力开销；不构成�
 A：不会。Minecraft Puzzle 不打包、不分发任何模组文件与 Minecraft 本体/资源；你需要自备正版游戏和自己的模组目录。
 
 **Q：Minecraft Puzzle 是什么许可？**
-A：GNU AGPL-3.0 + 商业双许可（Copyright (C) 2026 OMS Work!）：开源/社区使用按 AGPL-3.0，闭源/专有/商业场景需另行取得商业授权（见仓库 `COMMERCIAL.md`）；赞助与许可无关，不会改变开源许可，也不代表购买所有权。
+A：Apache License 2.0（Copyright (C) 2026 OMS Work!）：允许自由使用、修改、分发和商业使用，遵守 `LICENSE` 与 `NOTICE.md` 即可；2026-12-19 前发布的旧版本仍按原 AGPL-3.0 + 商业双许可，详见仓库 `COMMERCIAL.md`。赞助与许可无关，不会改变许可，也不代表购买所有权。
 
 **Q：现在能用吗？**
 A：**尚未完成（WIP），请勿用于日常游玩。** 已经有可运行的 0.1.0 开发快照（361 模组混装双端可启动、RIR 11/11、真机放置与渲染），但真实整合包仍有多项已知失败（4 个模组初始化失败、21 项事件监听失败等），不保证任何整合包能稳定运行。旧版“双端 0 失败”的统计把发现模组数当成了成功初始化数，现已改为读取日志 `mod-summary` 的真实计数。
@@ -140,4 +140,4 @@ Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内
 - 页面当前状态：`[未认证]SODIUM 雷雳`；显示「TA发电了 / 去管理」；作品集为空；动态需认证后发布。
 - 平台提供「自选金额 / 月（可反复发电）」入口，已覆盖单次随缘赞助。
 - B站认证（2026-12-15 13:28）：用户 B站账号 `Sodium_MC`（UID 3546602662791726，`https://space.bilibili.com/3546602662791726`）；已在 B站发布动态 <https://www.bilibili.com/opus/1281936386561146903>（标题「Puzzle 模组加载器上线爱发电」，正文含 `https://ifdian.net/a/PuzzleMC` 与免责声明）；随后在爱发电认证页（<https://ifdian.net/apply/certify>）填写该 B站主页网址并提交，返回「已提交认证申请 / 预计 2 个工作日内处理」。
-- 已知待办：`LICENSE` 已改为 GNU AGPL-3.0 + 商业双许可（Copyright (C) 2026 OMS Work!，见仓库 `LICENSE` / `COMMERCIAL.md` / `NOTICE.md`，2026-12-15）；README 与文档已统一标注「未完成（WIP）/ 实验性，请勿用于日常游玩」；第一条「开发日志 #1」动态待认证通过后发布。
+- 已知待办：`LICENSE` 现为 Apache License 2.0（Copyright (C) 2026 OMS Work!，见仓库 `LICENSE` / `NOTICE.md`；旧版本许可说明见 `COMMERCIAL.md`）；README 与文档已统一标注「未完成（WIP）/ 实验性，请勿用于日常游玩」；第一条「开发日志 #1」动态待认证通过后发布。
