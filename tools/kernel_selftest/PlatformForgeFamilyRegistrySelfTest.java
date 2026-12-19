@@ -67,9 +67,40 @@ public final class PlatformForgeFamilyRegistrySelfTest {
         verifyHandlerAcceptedValueAndListener();
         verifyNullArguments();
         verifyConcurrency();
+        verifySwitchSemantics();
         System.out.println("[platform-forge-family-registry] " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
             System.exit(1);
+        }
+    }
+
+    // ===================== H. bridge switch semantics (default-on) =====================
+
+    private static void verifySwitchSemantics() {
+        String property = net.minecraftforge.registries.ForgeRegistryBridge.ENABLED_PROPERTY;
+        String previous = System.getProperty(property);
+        try {
+            System.clearProperty(property);
+            check("delegation enabled by default (property unset)",
+                    net.minecraftforge.registries.ForgeRegistryBridge.enabled());
+            System.setProperty(property, "false");
+            check("delegation disabled on explicit =false",
+                    !net.minecraftforge.registries.ForgeRegistryBridge.enabled());
+            System.setProperty(property, "true");
+            check("delegation enabled on explicit =true",
+                    net.minecraftforge.registries.ForgeRegistryBridge.enabled());
+            System.setProperty(property, "0");
+            check("unrecognised value treated as enabled",
+                    net.minecraftforge.registries.ForgeRegistryBridge.enabled());
+            System.setProperty(property, "");
+            check("empty value treated as enabled",
+                    net.minecraftforge.registries.ForgeRegistryBridge.enabled());
+        } finally {
+            if (previous == null) {
+                System.clearProperty(property);
+            } else {
+                System.setProperty(property, previous);
+            }
         }
     }
 

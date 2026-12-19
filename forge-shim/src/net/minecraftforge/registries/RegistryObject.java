@@ -38,10 +38,14 @@ public final class RegistryObject<T> implements Supplier<T> {
     private final ResourceLocation id;
     private final ResourceKey<T> key;
     private final Supplier<? extends T> supplier;
-    // P4 阶段 D opt-in: when non-null the object resolves value/presence through the family RegistryService.
+    // Family delegation: when non-null the object resolves value/presence through the family RegistryService.
     private final dev.puzzle.platform.forge.family.registry.RegistryService<Object> familyService;
     private final String familyRegistryKey;
     private final String familyId;
+    // Bound NeoForge holder for API/holder parity (family path only); resolved lazily from the
+    // vanilla registry by consumers. Not mirrored into the NeoForge Pending queue.
+    @SuppressWarnings("rawtypes")
+    private final net.neoforged.neoforge.registries.DeferredHolder holder;
 
     RegistryObject(ResourceLocation id, ResourceKey<T> key, Supplier<? extends T> supplier) {
         this.id = id;
@@ -50,17 +54,21 @@ public final class RegistryObject<T> implements Supplier<T> {
         this.familyService = null;
         this.familyRegistryKey = null;
         this.familyId = null;
+        this.holder = null;
     }
 
+    @SuppressWarnings("rawtypes")
     RegistryObject(ResourceLocation id, ResourceKey<T> key,
                    dev.puzzle.platform.forge.family.registry.RegistryService<Object> familyService,
-                   String familyRegistryKey, String familyId) {
+                   String familyRegistryKey, String familyId,
+                   net.neoforged.neoforge.registries.DeferredHolder holder) {
         this.id = id;
         this.key = key;
         this.supplier = null;
         this.familyService = familyService;
         this.familyRegistryKey = familyRegistryKey;
         this.familyId = familyId;
+        this.holder = holder;
     }
 
     @Override
@@ -134,7 +142,7 @@ public final class RegistryObject<T> implements Supplier<T> {
     }
 
     public Optional<Holder<T>> getHolder() {
-        return Optional.empty();
+        return Optional.ofNullable(holder).map(h -> (Holder<T>) h);
     }
 
     @Override

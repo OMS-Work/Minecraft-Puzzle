@@ -40,14 +40,17 @@ import java.util.function.Supplier;
  *
  * <p>When {@link #register(IEventBus)} is called, this register subscribes to the mod bus and
  * registers its queued entries inside the matching {@link RegisterEvent}, the same way real Forge
- * 1.21.1 does. Entries are still mirrored into the shared NeoForge deferred queue, so the central
- * {@code flushAll()} startup-window path remains as a fallback: anything the RegisterEvent path
- * missed is flushed there, and a repeated registry key keeps the first value.</p>
+ * 1.21.1 does.</p>
  *
- * <p>P4 阶段 D（opt-in，{@code -Dpuzzle.platform.family.registry=true}）：条目改为暂存进
- * {@code platform-forge-family} 的 {@code RegistryService}（STAGED），
- * {@code ForgeRegisterEventDriver} 在每个注册表事件派发后批量落地，并在全部事件结束后
- * freeze；窗口关闭/冻结后写入直接抛 {@link IllegalStateException}。默认关闭时行为与旧路径一致。</p>
+ * <p>Family delegation (default-on; {@code -Dpuzzle.platform.family.registry=false} falls back to
+ * the legacy NeoForge Pending queue + direct registration path): entries are staged into the
+ * {@code platform-forge-family} {@code RegistryService} (STAGED), the {@code ForgeRegisterEventDriver}
+ * batch-lands each registry after its event has been posted to every mod bus, and the service freezes
+ * once the whole pass ends. Writes after the window closes / after freeze throw
+ * {@link IllegalStateException}. A bound NeoForge {@code DeferredHolder} is kept for holder parity,
+ * but entries are deliberately NOT mirrored into the NeoForge Pending queue: the central
+ * {@code flushAll()} fallback intentionally does not cover family-staged entries, so the deferred
+ * supplier is evaluated exactly once at family landing.</p>
  */
 public class DeferredRegister<T> {
 
@@ -88,8 +91,12 @@ public class DeferredRegister<T> {
             String entryId = id.toString();
             // STAGED: only queues a factory; the supplier runs once when the registry is landed.
             ForgeRegistryBridge.service().stage(registryKeyString, entryId, () -> (Object) supplier.get());
+            // Bound holder for holder/API parity; NOT added to the NeoForge Pending queue.
+            @SuppressWarnings("rawtypes")
+            net.neoforged.neoforge.registries.DeferredHolder holder =
+                    net.neoforged.neoforge.registries.DeferredHolder.create(key, id);
             RegistryObject<I> object = new RegistryObject<I>(id, key,
-                    ForgeRegistryBridge.service(), registryKeyString, entryId);
+                    ForgeRegistryBridge.service(), registryKeyString, entryId, holder);
             @SuppressWarnings("unchecked")
             RegistryObject<T> widened = (RegistryObject<T>) object;
             objects.add(widened);
