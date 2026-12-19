@@ -157,10 +157,10 @@ javaCheck:
 	}
 
 	// 5. Shell + git.
-	if bashBin, err := exec.LookPath("bash"); err == nil {
+	if bashBin := findBash(); bashBin != "" {
 		add("bash", "PASS", bashBin, "")
 	} else {
-		add("bash", "FAIL", "bash not found in PATH", "install Git Bash (Windows) or bash; build.sh/puzzle/pdt wrappers depend on it")
+		add("bash", "FAIL", "bash not found in PATH or next to git", "install Git Bash (Windows) or bash; build.sh/puzzle/pdt wrappers depend on it")
 	}
 	if gitBin, err := exec.LookPath("git"); err == nil {
 		out, _ := exec.Command(gitBin, "--version").CombinedOutput()
@@ -189,9 +189,11 @@ javaCheck:
 		add("mojmap-jar", "PASS", rel(mojmap), "")
 	}
 	if matches, _ := filepath.Glob(filepath.Join(root, "libs", "*.jar")); len(matches) > 0 {
-		add("vendored-libs", "PASS", fmt.Sprintf("%d jars in libs/", len(matches)), "")
+		add("libs", "PASS", fmt.Sprintf("%d jars in libs/", len(matches)), "")
+	} else if fileExists(filepath.Join(root, "tools", "fetch_libs.py")) {
+		add("libs", "WARN", "libs/*.jar is empty (fetched on demand, not tracked)", "run tools/fetch_libs.py or ./build.sh (auto-fetches missing jars)")
 	} else {
-		add("vendored-libs", "FAIL", "libs/*.jar is empty", "restore vendored libs/ (build cannot compile without ASM/Gson/Mixin)")
+		add("libs", "FAIL", "libs/*.jar is empty and tools/fetch_libs.py is missing", "restore libs/ or the fetch script (build cannot compile without ASM/Gson/Mixin)")
 	}
 
 	// 7. Modpacks / logs already on disk.
@@ -237,27 +239,134 @@ func fromShellPath(v string) string {
 	return v
 }
 
-func findJava21() (bin, home string) {
-	for _, env := range []string{"PUZZLE_JAVA_HOME", "JAVA_HOME"} {
-		if h := fromShellPath(os.Getenv(env)); h != "" {
-			cand := filepath.Join(h, "bin", "java")
-			if osKind() == "windows" {
-				cand = filepath.Join(h, "bin", "java.exe")
-			}
+// findBash locates bash on PATH or next to git (Git Bash on Windows).
+func findBash() string {
+	if p, err := exec.LookPath("bash"); err == nil {
+		return p
+	}
+	if gitBin, err := exec.LookPath("git"); err == nil {
+		home := filepath.Dir(filepath.Dir(gitBin))
+		for _, rel := range []string{"bin/bash.exe", "bin/bash", "usr/bin/bash.exe", "usr/bin/bash"} {
+			cand := filepath.Join(home, filepath.FromSlash(rel))
 			if fileExists(cand) {
-				return cand, h
-			}
-			// also try as-is on PATH-like values
-			if fileExists(filepath.Join(h, "java")) {
-				return filepath.Join(h, "java"), h
+				return cand
 			}
 		}
 	}
-	if j, err := exec.LookPath("java"); err == nil {
-		home := filepath.Dir(filepath.Dir(j))
-		return j, home
+	return ""
+}
+
+func javaMajor(javaBin string) int {
+	out, err := exec.Command(javaBin, "-version").CombinedOutput()
+	if err != nil {
+		return 0
 	}
-	return "", ""
+	m := reJavaVersion.FindSubmatch(out)
+	if m == nil {
+		return 0
+	}
+	ver := string(m[1])
+	major := ver
+	if idx := strings.IndexByte(ver, '.'); idx > 0 {
+		major = ver[:idx]
+	}
+	n := 0
+	for _, c := range major {
+		if c < '0' || c > '9' {
+			return 0
+		}
+		n = n*10 + int(c-'0')
+	}
+	return n
+}
+
+func javaBinIn(home string) string {
+	name := "java"
+	if osKind() == "windows" {
+		name = "java.exe"
+	}
+	cand := filepath.Join(home, "bin", name)
+	if fileExists(cand) {
+		return cand
+	}
+	return ""
+}
+
+func findJava21() (bin, home string) {
+	// Explicit PUZZLE_JAVA_HOME always wins so doctor reports its actual version.
+	if h := fromShellPath(os.Getenv("PUZZLE_JAVA_HOME")); h != "" {
+		if cand := javaBinIn(h); cand != "" {
+			return cand, h
+		}
+		if fileExists(filepath.Join(h, "java")) {
+			return filepath.Join(h, "java"), h
+		}
+	}
+	fallbackBin, fallbackHome := "", ""
+	consider := func(cand, h string) {
+		if cand == "" {
+			return
+		}
+		if fallbackBin == "" {
+			fallbackBin, fallbackHome = cand, h
+		}
+	}
+	if h := fromShellPath(os.Getenv("JAVA_HOME")); h != "" {
+		cand := javaBinIn(h)
+		if cand != "" && javaMajor(cand) == 21 {
+			return cand, h
+		}
+		consider(cand, h)
+	}
+	if j, err := exec.LookPath("java"); err == nil {
+		h := filepath.Dir(filepath.Dir(j))
+		if javaMajor(j) == 21 {
+			return j, h
+		}
+		consider(j, h)
+	}
+	// Scan PUZZLE_JDK_ROOTS (colon/semicolon separated) up to 3 levels deep for a JDK 21.
+	if env := os.Getenv("PUZZLE_JDK_ROOTS"); env != "" {
+		var roots []string
+		normalized := env
+		if osKind() == "windows" {
+			// Protect drive letters ("D:\...") before splitting on ':'.
+			reDrive := regexp.MustCompile(`([A-Za-z]):([\\/])`)
+			normalized = reDrive.ReplaceAllString(normalized, "$1\x00$2")
+		}
+		for _, part := range strings.FieldsFunc(normalized, func(r rune) bool { return r == ':' || r == ';' }) {
+			part = strings.ReplaceAll(part, "\x00", ":")
+			if p := fromShellPath(strings.TrimSpace(part)); p != "" {
+				roots = append(roots, filepath.FromSlash(p))
+			}
+		}
+		for _, rt := range roots {
+			_ = filepath.WalkDir(rt, func(path string, d os.DirEntry, err error) error {
+				if err != nil || d == nil || bin != "" {
+					return nil
+				}
+				if !d.IsDir() {
+					return nil
+				}
+				rel, rerr := filepath.Rel(rt, path)
+				if rerr == nil && rel != "." && strings.Count(rel, string(filepath.Separator)) >= 3 {
+					return filepath.SkipDir
+				}
+				if cand := javaBinIn(path); cand != "" && javaMajor(cand) == 21 {
+					bin, home = cand, path
+					return filepath.SkipAll
+				}
+				return nil
+			})
+			if bin != "" {
+				break
+			}
+		}
+	}
+	if bin == "" {
+		return fallbackBin, fallbackHome
+	}
+	return bin, home
 }
 
 func findPython() string {
