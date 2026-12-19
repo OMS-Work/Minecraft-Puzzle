@@ -36,15 +36,19 @@ import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TagsUpdatedEvent;
@@ -54,6 +58,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerXpEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -252,6 +257,62 @@ public final class ForgeEvents {
         }
     }
 
+    /**
+     * Posts {@link BlockEvent.EntityPlaceEvent} at the block-item placement entry point.
+     *
+     * @return {@code true} when a mod canceled the placement and the vanilla body must be vetoed
+     *         with {@code InteractionResult.FAIL}.
+     */
+    public static boolean onBlockPlace(UseOnContext context) {
+        if (context == null) {
+            return false;
+        }
+        try {
+            Level level = context.getLevel();
+            BlockPos pos = context.getClickedPos();
+            BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, pos);
+            BlockState placedAgainst = level.getBlockState(pos.relative(context.getClickedFace()));
+            BlockEvent.EntityPlaceEvent event =
+                    new BlockEvent.EntityPlaceEvent(snapshot, placedAgainst, context.getPlayer());
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.isCanceled();
+        } catch (Throwable failure) {
+            report("BlockEvent.EntityPlaceEvent", failure);
+            return false;
+        }
+    }
+
+    /**
+     * Posts {@link BlockEvent.EntityMultiPlaceEvent} at the multi-block placement path
+     * ({@code BlockItem#place}, e.g. beds / doors / double plants).
+     *
+     * <p>Shape limitation: Puzzle's vanilla {@code Level} has no snapshot capture state, so the
+     * multi-block snapshot list is a single-entry placeholder built from the clicked position; the
+     * real second-half snapshot capture and revert are not modeled here. Cancellation still vetoes
+     * the placement with {@code InteractionResult.FAIL}.</p>
+     *
+     * @return {@code true} when a mod canceled the placement.
+     */
+    public static boolean onMultiPlace(BlockPlaceContext context) {
+        if (context == null) {
+            return false;
+        }
+        try {
+            Level level = context.getLevel();
+            BlockPos pos = context.getClickedPos();
+            BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, pos);
+            BlockState placedAgainst = level.getBlockState(pos.relative(context.getClickedFace()));
+            java.util.List<BlockSnapshot> snapshots = java.util.List.of(snapshot);
+            BlockEvent.EntityMultiPlaceEvent event =
+                    new BlockEvent.EntityMultiPlaceEvent(snapshots, placedAgainst, context.getPlayer());
+            MinecraftForge.EVENT_BUS.post(event);
+            return event.isCanceled();
+        } catch (Throwable failure) {
+            report("BlockEvent.EntityMultiPlaceEvent", failure);
+            return false;
+        }
+    }
+
     /** Returns {@code true} when a mod vetoed the right click on an item. */
     public static boolean rightClickItem(ItemStack stack, Player player, InteractionHand hand) {
         try {
@@ -386,6 +447,21 @@ public final class ForgeEvents {
             MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
         } catch (Throwable failure) {
             report("PlayerLoggedOutEvent", failure);
+        }
+    }
+
+    /**
+     * Posts {@link PlayerXpEvent.PickupXp} from the {@code ExperienceOrb#playerTouch} injection.
+     * A canceled event is not honored by the vanilla XP application yet (see {@code ForgeXpEventCompat}).
+     */
+    public static void playerPickupXp(ExperienceOrb orb, Player player) {
+        if (orb == null || player == null) {
+            return;
+        }
+        try {
+            MinecraftForge.EVENT_BUS.post(new PlayerXpEvent.PickupXp(player, orb));
+        } catch (Throwable failure) {
+            report("PlayerXpEvent.PickupXp", failure);
         }
     }
 

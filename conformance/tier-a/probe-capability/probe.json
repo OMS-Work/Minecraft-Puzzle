@@ -1,13 +1,14 @@
 {
   "id": "probe-capability",
-  "title": "Forge capability registration / attachment / token resolution",
+  "title": "Forge capability registration / attachment / token resolution / serialization round-trip / loopback sync",
   "loader": "forge",
   "status": "partial",
   "blockedBy": [
-    "对象失效时的能力 dispatcher 摘除与附件回调生命周期未接（LazyOptional.invalidate 与真实摘除时序待后续波次）",
-    "能力存储/序列化/网络同步未实现：附件只在运行期存在于 AttachmentService，存档与多人一致性未验证"
+    "真实跨进程网络连接与客户端/服务端分侧派发未接：附件同步消息仅走同 JVM loopback 队列（跨端连接由并行 WS-F2 负责）",
+    "真实 Forge CapabilityDispatcher 统一失效其持有的全部 LazyOptional 的追溯失效未实现；桥接只负责附件摘除与回调时序",
+    "附件 NBT 持久化仅落地 INBTSerializable / ICapabilitySerializable 类型契约，未接存档读写与注册表回填"
   ],
-  "assertion": "完整环境中，实体/方块实体/物品栈/关卡构造时由创建钩子投递 AttachCapabilitiesEvent；mod bus RegisterCapabilitiesEvent 注册能力 token；挂载 provider 进入附件存储，按 token 查询取回挂载实例。",
-  "contract": "阶段 E 落地：Capability/CapabilityToken/CapabilityManager 注册表、ICapabilityProvider#getCapability(Capability, Direction)、RegisterCapabilitiesEvent 接 mod bus FML 生命周期、AttachCapabilitiesEvent 镜像 AttachmentService；round7 阶段 E 补 Entity/BlockEntity/ItemStack/Level 构造钩子，桥接投递事件并提供对象级 resolver。探针用真实创建对象与合成 owner 两条路径走通 挂载→存储→解析 链路并打印证据。",
-  "expectedRuntimeLog": "[probe-capability] constructed / capability registered: probe-capability:probe / attached keys=[probe-capability:probe] / attachment snapshot keys=[probe-capability:probe] / resolve present=true instance=ProbeImpl[probe] / real-attach type= / resolve present=true instance=ProbeImpl[probe]"
+  "assertion": "完整环境中，实体/方块实体/物品栈/关卡构造时由创建钩子投递 AttachCapabilitiesEvent；mod bus RegisterCapabilitiesEvent 注册能力 token；挂载 provider 进入附件存储，按 token 查询取回挂载实例；附件可经中性序列化契约完成 挂载→序列化→反序列化→解析 往返；附件数据经 loopback 消息编码→解码→接收端应用一次。",
+  "contract": "阶段 E 落地：Capability/CapabilityToken/CapabilityManager 注册表、ICapabilityProvider#getCapability(Capability, Direction)、RegisterCapabilitiesEvent 接 mod bus FML 生命周期、AttachCapabilitiesEvent 镜像 AttachmentService；round7 阶段 E 补 Entity/BlockEntity/ItemStack/Level 构造钩子，桥接投递事件并提供对象级 resolver；round8 补齐中性附件序列化契约（AttachmentSerializer/export/importExport）、LazyOptional 失效监听器、bridge detach 摘除时序、事件总线泛型类型过滤、根类 getCapability graft 与 loopback 附件同步消息。探针用真实创建对象与合成 owner 两条路径走通 挂载→存储→解析→序列化往返→loopback 同步 链路并打印证据。",
+  "expectedRuntimeLog": "[probe-capability] constructed / [probe-capability] capability registered: probe-capability:probe / [probe-capability] attached keys=[probe-capability:probe] / [probe-capability] attachment snapshot keys=[probe-capability:probe] / [probe-capability] resolve present=true instance=ProbeImpl[probe] / [probe-capability] real-attach type= / [probe-capability] graft getCapability present=true / [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe] / [probe-capability] attachment-sync roundtrip key=probe-capability:probe"
 }

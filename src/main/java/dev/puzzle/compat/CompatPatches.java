@@ -75,6 +75,12 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("AttachCreationHookCompat",
                 AttachCreationHookCompat::appliesTo,
                 (n, b) -> AttachCreationHookCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("CapabilityMethodCompat",
+                CapabilityMethodCompat::appliesTo,
+                (n, b) -> CapabilityMethodCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("CapabilityDetachHookCompat",
+                CapabilityDetachHookCompat::appliesTo,
+                (n, b) -> CapabilityDetachHookCompat.patch(n, b, loader)));
         // Declarative, versioned patch rules (kernel-patch): keymapping-forge-api, bucketitem-get-fluid,
         // entitytype-get-tags, commandsourcestack-get-unsided-level, guigraphics-drawstring-float.
         // See dev.puzzle.kernel.patch.PatchRules (id@version attribution on every rule).
@@ -180,6 +186,8 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("PlayerInteractEventCompat",
                 PlayerInteractEventCompat::appliesTo, PlayerInteractEventCompat::patch));
         stages.add(new PatchTransformer("ReloadManagerCompat", ReloadManagerCompat::appliesTo, ReloadManagerCompat::patch));
+        stages.add(new PatchTransformer("ForgeReloadManagerCompat", ForgeReloadManagerCompat::appliesTo,
+                ForgeReloadManagerCompat::patch));
         stages.add(new PatchTransformer("ResourceFallbackCompat", ResourceFallbackCompat::appliesTo, ResourceFallbackCompat::patch));
         stages.add(new PatchTransformer("FileUtilCompat", FileUtilCompat::appliesTo, FileUtilCompat::patch));
         stages.add(new PatchTransformer("EntityPersistentDataCompat", EntityPersistentDataCompat::appliesTo, EntityPersistentDataCompat::patch));
@@ -330,6 +338,11 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("ForgePlayRightClickEmptyCompat",
                 ForgePlayRightClickEmptyCompat::appliesTo,
                 (n, b) -> ForgePlayRightClickEmptyCompat.patch(n, b, loader)));
+stages.add(new PatchTransformer("ForgePlayBlockPlaceCompat",
+                ForgePlayBlockPlaceCompat::appliesTo,
+                (n, b) -> ForgePlayBlockPlaceCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ForgeXpEventCompat", ForgeXpEventCompat::appliesTo,
+                (n, b) -> ForgeXpEventCompat.patch(n, b, loader)));
         return stages;
     }
 

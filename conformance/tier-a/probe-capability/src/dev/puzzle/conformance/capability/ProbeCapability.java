@@ -22,9 +22,14 @@
 package dev.puzzle.conformance.capability;
 
 import dev.puzzle.platform.forge.family.attachment.AttachmentService;
+import dev.puzzle.platform.forge.family.attachment.AttachmentSyncService;
+import dev.puzzle.platform.forge.family.network.NetworkDirection;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.impl.CapabilityAttachBridge;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
@@ -32,20 +37,25 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.eventbus.EventBus;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
+import java.lang.reflect.Method;
 import java.util.Map;
+import java.util.Optional;
 
 /**
- * Tier A probe: Forge capability registration, attachment and token resolution.
+ * Tier A probe: Forge capability registration, attachment, token resolution, serialization
+ * round-trip and loopback attachment sync.
  *
  * <p>On the mod-bus {@link RegisterCapabilitiesEvent} the probe registers its capability token;
  * on the game-bus {@link AttachCapabilitiesEvent} it attaches a provider resolving that token. The
  * real Entity / BlockEntity / ItemStack / Level constructors post the attach event through the
- * round7 creation hook; the probe also drives the same contract against a synthetic owner
- * (attach → {@link AttachmentService} storage → token resolution) and prints the resulting evidence.</p>
+ * round7 creation hook; each listener is filtered by the generic event type. The probe also drives
+ * the same contract against a synthetic owner (attach → {@link AttachmentService} storage → token
+ * resolution) and prints the resulting evidence.</p>
  */
 @Mod("probe-capability")
 public final class ProbeCapability {
@@ -79,8 +89,15 @@ public final class ProbeCapability {
     public ProbeCapability() {
         var modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener(this::registerCapabilities);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
-                AttachCapabilitiesEvent.class, this::attach);
+        EventBus bus = (EventBus) MinecraftForge.EVENT_BUS;
+        bus.addGenericListenerRaw(Entity.class, EventPriority.NORMAL, false,
+                AttachCapabilitiesEvent.class, (AttachCapabilitiesEvent<?> event) -> attach(event));
+        bus.addGenericListenerRaw(BlockEntity.class, EventPriority.NORMAL, false,
+                AttachCapabilitiesEvent.class, (AttachCapabilitiesEvent<?> event) -> attach(event));
+        bus.addGenericListenerRaw(ItemStack.class, EventPriority.NORMAL, false,
+                AttachCapabilitiesEvent.class, (AttachCapabilitiesEvent<?> event) -> attach(event));
+        bus.addGenericListenerRaw(Level.class, EventPriority.NORMAL, false,
+                AttachCapabilitiesEvent.class, (AttachCapabilitiesEvent<?> event) -> attach(event));
         System.out.println("[probe-capability] constructed");
     }
 
@@ -95,24 +112,81 @@ public final class ProbeCapability {
     /**
      * Game-bus attachment hook fired from the real Entity / BlockEntity / ItemStack / Level
      * constructors (round7 阶段 E 创建钩子). Attaches the probe provider to the freshly created
-     * object, then resolves the token through the object-level {@link CapabilityAttachBridge}
-     * backed by the family {@link AttachmentService}. One evidence line per object type is logged
+     * object, resolves the token through the object-level {@link CapabilityAttachBridge} backed by
+     * the family {@link AttachmentService}, exercises the serialize → deserialize → resolve round-trip
+     * and pushes a loopback attachment sync message. One evidence line per object type is logged
      * so the frequent ItemStack creation path does not flood the run log.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private void attach(AttachCapabilitiesEvent<Entity> event) {
+    private void attach(AttachCapabilitiesEvent<?> event) {
         Object obj = event.getObject();
         event.addCapability(CAP_KEY, new ProbeProvider());
         if (capability == null || obj == null) {
             return;
         }
-        LazyOptional<ProbeImpl> resolved = CapabilityAttachBridge.resolve(obj, capability, null);
+
+        // Grafted Forge-style root-class method: getCapability(Capability, Direction), resolved
+        // through the bridge. Reflective invocation keeps the probe compiling against the plain
+        // mojmap game jar; the method is installed by the runtime compat patch.
         String type = obj.getClass().getSimpleName();
-        if (reportedRealTypes.add(type)) {
-            System.out.println("[probe-capability] real-attach type=" + type
-                    + " resolve present=" + resolved.isPresent()
-                    + " instance=" + resolved.orElse(null));
+        boolean first = reportedRealTypes.add(type);
+
+        Method graft = graftMethod(obj);
+        LazyOptional<ProbeImpl> direct = null;
+        if (graft != null) {
+            try {
+                direct = (LazyOptional<ProbeImpl>) graft.invoke(obj, capability, null);
+            } catch (Throwable failure) {
+                System.out.println("[probe-capability] graft getCapability invoke failed: " + failure);
+            }
         }
+        LazyOptional<ProbeImpl> resolved = direct != null
+                ? direct
+                : CapabilityAttachBridge.resolve(obj, capability, null);
+
+        // Heavy round-trips and evidence lines are emitted once per object type: the frequent
+        // ItemStack / BlockEntity worldgen path must not flood the log or churn the snapshot.
+        if (!first) {
+            return;
+        }
+        System.out.println("[probe-capability] graft getCapability present=" + (graft != null)
+                + " type=" + type);
+        System.out.println("[probe-capability] real-attach type=" + type
+                + " resolve present=" + resolved.isPresent()
+                + " instance=" + resolved.orElse(null));
+
+        serializationRoundTrip(obj);
+        attachmentSyncRoundTrip(obj);
+    }
+
+    /**
+     * Attach → serialize → deserialize → resolve round-trip: export the source owner's snapshot,
+     * restore it onto a synthetic owner, then resolve the capability through the bridge.
+     */
+    private void serializationRoundTrip(Object source) {
+        Map<String, Object> snapshot = AttachmentService.global().export(source);
+        Object restoreOwner = new Object();
+        AttachmentService.global().importExport(restoreOwner, snapshot);
+        LazyOptional<ProbeImpl> restored =
+                CapabilityAttachBridge.resolve(restoreOwner, capability, null);
+        System.out.println("[probe-capability] serialization roundtrip present="
+                + restored.isPresent() + " instance=" + restored.orElse(null));
+    }
+
+    /**
+     * Loopback attachment sync: send the serialized payload over the family attachment channel;
+     * the receive-side handler restores it on the registered source owner.
+     */
+    private void attachmentSyncRoundTrip(Object owner) {
+        AttachmentSyncService.registerOwner(owner);
+        Map<String, Object> snapshot = AttachmentService.global().export(owner);
+        Object payload = snapshot.get(CAP_KEY.toString());
+        int before = AttachmentSyncService.appliedCount();
+        AttachmentSyncService.sendAttach(owner, CAP_KEY.toString(), payload);
+        System.out.println("[probe-capability] attachment-sync roundtrip key=" + CAP_KEY
+                + " payload=" + payload
+                + " direction=" + NetworkDirection.CLIENT_TO_SERVER
+                + " applied=" + (AttachmentSyncService.appliedCount() > before));
     }
 
     /**
@@ -133,6 +207,14 @@ public final class ProbeCapability {
         LazyOptional<ProbeImpl> resolved = attachEvent.getCapability(capability, null);
         System.out.println("[probe-capability] resolve present=" + resolved.isPresent()
                 + " instance=" + resolved.orElse(null));
+    }
+
+    private static Method graftMethod(Object obj) {
+        try {
+            return obj.getClass().getMethod("getCapability", Capability.class, Direction.class);
+        } catch (NoSuchMethodException notFound) {
+            return null;
+        }
     }
 
     /** Provider resolving the probe capability token. */

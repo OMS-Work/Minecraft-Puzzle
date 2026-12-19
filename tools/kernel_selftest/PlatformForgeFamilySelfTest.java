@@ -317,6 +317,7 @@ public final class PlatformForgeFamilySelfTest {
 
         // --- F. event dispatch semantics (P4 phase C) ---
         verifyEventDispatch();
+        verifyForgeBusResultSemantics();
 
         // --- G. AT access-change table + ACCESS-stage transformer (P4 phase B) ---
         verifyAccessTransformer();
@@ -498,6 +499,85 @@ public final class PlatformForgeFamilySelfTest {
         check("lifecycle phase events never reach the game bus", gamePhases.isEmpty());
         check("phase events are not cancelable",
                 new LifecyclePhaseEvent(LifecyclePhase.CONSTRUCT, LifecyclePhase.REGISTRY).isCancelable() == false);
+    }
+
+    // ===================== F2. forge-shim bus result/cancel semantics =====================
+
+    @net.minecraftforge.eventbus.api.Event.HasResult
+    static final class ForgeResultEvent extends net.minecraftforge.eventbus.api.Event {
+    }
+
+    @net.minecraftforge.eventbus.api.Cancelable
+    static final class ForgeCancelableEvent extends net.minecraftforge.eventbus.api.Event {
+    }
+
+    static final class ForgePlainEvent extends net.minecraftforge.eventbus.api.Event {
+    }
+
+    /**
+     * Forge eventbus 6.2.x semantics (verified against eventbus-6.2.33.jar: {@code EventBusEngine}
+     * holds no {@code Result} reference). The bus never merges DENY/ALLOW across listeners; each
+     * listener reads and writes the mutable result field, and the consumer's {@code getResult()}
+     * reads whatever the last listener wrote.
+     */
+    private static void verifyForgeBusResultSemantics() {
+        net.minecraftforge.eventbus.EventBus bus = new net.minecraftforge.eventbus.EventBus();
+        List<net.minecraftforge.eventbus.api.Event.Result> writes = new ArrayList<>();
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGH, false, ForgeResultEvent.class,
+                e -> {
+                    e.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+                    writes.add(net.minecraftforge.eventbus.api.Event.Result.DENY);
+                });
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, ForgeResultEvent.class,
+                e -> {
+                    e.setResult(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+                    writes.add(net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+                });
+        ForgeResultEvent event = new ForgeResultEvent();
+        check("forge bus: post returns false for non-cancelable", !bus.post(event));
+        check("forge bus: listeners run HIGH then NORMAL",
+                writes.equals(List.of(net.minecraftforge.eventbus.api.Event.Result.DENY,
+                        net.minecraftforge.eventbus.api.Event.Result.ALLOW)));
+        check("forge bus: result is last-written (no cross-listener merge)",
+                event.getResult() == net.minecraftforge.eventbus.api.Event.Result.ALLOW);
+        check("forge bus: consumer reads stored result via isAllowed", event.getResult().isAllowed());
+
+        net.minecraftforge.eventbus.EventBus cancelBus = new net.minecraftforge.eventbus.EventBus();
+        List<String> calls = new ArrayList<>();
+        cancelBus.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGHEST, true,
+                ForgeCancelableEvent.class, e -> { e.setCanceled(true); calls.add("canceler"); });
+        cancelBus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
+                ForgeCancelableEvent.class, e -> calls.add("skipped"));
+        cancelBus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, true,
+                ForgeCancelableEvent.class, e -> calls.add("receiving"));
+        boolean canceled = cancelBus.post(new ForgeCancelableEvent());
+        check("forge bus: post returns canceled", canceled);
+        check("forge bus: canceled non-receiving listener skipped",
+                List.of("canceler", "receiving").equals(calls));
+
+        boolean rejected = false;
+        try {
+            new ForgePlainEvent().setCanceled(true);
+        } catch (UnsupportedOperationException e) {
+            rejected = true;
+        }
+        check("forge bus: non-cancelable event rejects setCanceled", rejected);
+
+        // FMLClientSetupEvent.enqueueWork: in the headless self-test there is no Minecraft
+        // instance, so the supplier runs inline and the future is already completed; a failing
+        // supplier must complete exceptionally rather than throw out of enqueueWork.
+        net.minecraftforge.fml.ModContainer container =
+                new net.minecraftforge.fml.ModContainer("probe",
+                        new net.minecraftforge.eventbus.EventBus());
+        net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent setup =
+                new net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent(container);
+        java.util.concurrent.CompletableFuture<Integer> ok = setup.enqueueWork(() -> 42);
+        check("enqueueWork inline completes with value",
+                ok.isDone() && !ok.isCompletedExceptionally() && ok.join() == 42);
+        java.util.concurrent.CompletableFuture<Void> bad = setup.enqueueWork(
+                () -> { throw new IllegalStateException("boom"); });
+        check("enqueueWork exceptional completes exceptionally",
+                bad.isDone() && bad.isCompletedExceptionally());
     }
 
     // ===================== G. AT access-change table + transformer =====================

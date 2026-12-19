@@ -21,6 +21,7 @@
  */
 package net.minecraftforge.network;
 
+import dev.puzzle.platform.forge.family.network.LogicalSide;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -28,11 +29,12 @@ import net.minecraft.resources.ResourceLocation;
  *
  * <p>{@link ChannelBuilder} 复现
  * {@code NetworkRegistry.ChannelBuilder.named(rl).networkProtocolVersion("1").simpleChannel()}
- * 入口；产出的 {@link SimpleChannel} 委托家族内核 {@code ChannelService} 完成消息编解码与
- * loopback 往返。</p>
+ * 入口；产出的 {@link SimpleChannel} 委托家族内核 {@code ChannelService} 完成消息编解码与派发。
+ * 未指定侧别时保留既有同 JVM loopback 行为；指定侧别后按客户端/服务端分侧派发，并记录
+ * {@code clientAcceptedVersions} / {@code serverAcceptedVersions} 供握手比对。</p>
  *
- * <p>版本协商（{@code clientAcceptedVersions}/{@code serverAcceptedVersions}）当前仍是 no-op：
- * 跨端协议版本比对在后续波次接入平台连接后补全。</p>
+ * <p>版本范围表达式（如 {@code "[1,2)"}）待接入真实平台协商后补全；当前最小实现为精确相等匹配，
+ * 通配符 {@code "*"} 接受任意版本。</p>
  */
 public final class NetworkRegistry {
 
@@ -44,6 +46,9 @@ public final class NetworkRegistry {
 
         private final ResourceLocation name;
         private String protocolVersion = "1";
+        private LogicalSide side;
+        private String clientAccepted;
+        private String serverAccepted;
 
         private ChannelBuilder(ResourceLocation name) {
             this.name = name;
@@ -58,16 +63,31 @@ public final class NetworkRegistry {
             return this;
         }
 
+        /** Record the versions this client accepts (Forge {@code clientAcceptedVersions}). */
         public ChannelBuilder clientAcceptedVersions(String version) {
+            this.clientAccepted = version;
             return this;
         }
 
+        /** Record the versions this server accepts (Forge {@code serverAcceptedVersions}). */
         public ChannelBuilder serverAcceptedVersions(String version) {
+            this.serverAccepted = version;
+            return this;
+        }
+
+        /** Mark the channel endpoint as running on the given logical side. */
+        public ChannelBuilder side(LogicalSide endpointSide) {
+            this.side = endpointSide;
             return this;
         }
 
         public SimpleChannel simpleChannel() {
-            return new SimpleChannel(name, protocolVersion);
+            if (side == null) {
+                return new SimpleChannel(name, protocolVersion);
+            }
+            return new SimpleChannel(name, protocolVersion, side,
+                    clientAccepted == null ? protocolVersion : clientAccepted,
+                    serverAccepted == null ? protocolVersion : serverAccepted);
         }
     }
 }

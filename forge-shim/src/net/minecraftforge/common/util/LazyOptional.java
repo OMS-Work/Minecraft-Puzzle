@@ -21,7 +21,9 @@
  */
 package net.minecraftforge.common.util;
 
+import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -42,6 +44,7 @@ public final class LazyOptional<T> {
     private static final LazyOptional<?> EMPTY = new LazyOptional<>(() -> null);
 
     private final Supplier<T> supplier;
+    private final CopyOnWriteArrayList<Consumer<LazyOptional<T>>> listeners = new CopyOnWriteArrayList<>();
     private T cached;
     private boolean resolved;
 
@@ -106,10 +109,41 @@ public final class LazyOptional<T> {
         return (LazyOptional<U>) this;
     }
 
-    /** Drop the cached instance; the supplier is re-resolved on next access. */
+    /**
+     * Drop the cached instance and notify every registered listener with this (now invalid)
+     * optional. The supplier is re-resolved on next access.
+     */
     public void invalidate() {
         resolved = false;
         cached = null;
+        for (Consumer<LazyOptional<T>> listener : listeners) {
+            try {
+                listener.accept(this);
+            } catch (Throwable failure) {
+                System.out.println("[Puzzle] LazyOptional invalidate listener failed: " + failure);
+            }
+        }
+    }
+
+    /**
+     * Register a listener fired when this optional is invalidated. The listener receives the
+     * optional itself; duplicates are not tracked.
+     */
+    public void addListener(Consumer<LazyOptional<T>> listener) {
+        Objects.requireNonNull(listener, "listener");
+        listeners.addIfAbsent(listener);
+    }
+
+    /** Remove a previously registered invalidate listener. */
+    public void removeListener(Consumer<LazyOptional<T>> listener) {
+        if (listener != null) {
+            listeners.remove(listener);
+        }
+    }
+
+    /** Number of registered invalidate listeners (diagnostics / self-test helper). */
+    public int listenerCount() {
+        return listeners.size();
     }
 
     @Override
