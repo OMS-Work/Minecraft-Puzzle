@@ -14,6 +14,9 @@ logs/
 matrix/
 .puzzle-cache/
 
+# conformance private verification compile scratch (rebuilt by tools/conformance.py)
+build_verify_conf/
+
 # local mixed-loader test instance
 run-mixed/
 

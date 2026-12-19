@@ -1,0 +1,6 @@
+{
+  "id": "probe-resource",
+  "packType": "SERVER_DATA",
+  "marker": "puzzle-stage-g",
+  "description": "Tier A probe-resource bundled data-pack entry, loaded from the probe jar's data path."
+}
