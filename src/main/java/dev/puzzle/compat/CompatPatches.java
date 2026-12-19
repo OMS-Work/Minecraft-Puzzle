@@ -58,10 +58,10 @@ public final class CompatPatches {
                 (n, b) -> TickEventsCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ItemStackCapabilityCompat",
                 ItemStackCapabilityCompat::appliesTo, ItemStackCapabilityCompat::patch));
-        stages.add(new PatchTransformer("BucketItemFluidCompat",
-                BucketItemFluidCompat::appliesTo, BucketItemFluidCompat::patch));
-        stages.add(new PatchTransformer("EntityTypeGetTagsCompat",
-                EntityTypeGetTagsCompat::appliesTo, EntityTypeGetTagsCompat::patch));
+        // Declarative, versioned patch rules (kernel-patch): keymapping-forge-api, bucketitem-get-fluid,
+        // entitytype-get-tags, commandsourcestack-get-unsided-level, guigraphics-drawstring-float.
+        // See dev.puzzle.kernel.patch.PatchRules (id@version attribution on every rule).
+        stages.addAll(dev.puzzle.kernel.patch.PatchRules.transformers());
         stages.add(new PatchTransformer("RegistryBootstrapCompat", RegistryBootstrapCompat::appliesTo,
                 (n, b) -> RegistryBootstrapCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ArgumentTypeInfosCompat", ArgumentTypeInfosCompat::appliesTo, ArgumentTypeInfosCompat::patch));
@@ -204,7 +204,7 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("VeilCompat", VeilCompat::appliesTo, VeilCompat::patch));
         stages.add(new PatchTransformer("VeilCodecReloadCompat",
                 VeilCodecReloadCompat::appliesTo, VeilCodecReloadCompat::patch));
-        stages.add(new PatchTransformer("KeyMappingCompat", KeyMappingCompat::appliesTo, KeyMappingCompat::patch));
+        // KeyMappingCompat is registered through dev.puzzle.kernel.patch.PatchRules (rule keymapping-forge-api).
         stages.add(new PatchTransformer("KotlinContextCompat", KotlinContextCompat::appliesTo, KotlinContextCompat::patch));
         stages.add(new PatchTransformer("EmptyLoadContextCompat", EmptyLoadContextCompat::appliesTo, EmptyLoadContextCompat::patch));
         stages.add(new PatchTransformer("EntityTypeBuilderCompat", EntityTypeBuilderCompat::appliesTo, EntityTypeBuilderCompat::patch));
@@ -310,6 +310,9 @@ public final class CompatPatches {
                 (n, b) -> ForgePlayLeftClickCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ForgePlayLootTableCompat", ForgePlayLootTableCompat::appliesTo,
                 (n, b) -> ForgePlayLootTableCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ForgePlayRightClickEmptyCompat",
+                ForgePlayRightClickEmptyCompat::appliesTo,
+                (n, b) -> ForgePlayRightClickEmptyCompat.patch(n, b, loader)));
         return stages;
     }
 
