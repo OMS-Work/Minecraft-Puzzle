@@ -4,10 +4,10 @@
   "loader": "forge",
   "status": "partial",
   "blockedBy": [
-    "实体/方块实体/物品栈/关卡构造钩子尚未补丁，AttachCapabilitiesEvent 不由真实对象创建路径投递",
-    "对象失效时的能力 dispatcher 摘除与附件回调生命周期未接"
+    "对象失效时的能力 dispatcher 摘除与附件回调生命周期未接（LazyOptional.invalidate 与真实摘除时序待后续波次）",
+    "能力存储/序列化/网络同步未实现：附件只在运行期存在于 AttachmentService，存档与多人一致性未验证"
   ],
-  "assertion": "完整环境中，实体/方块实体/物品栈构造时投递 AttachCapabilitiesEvent；mod bus RegisterCapabilitiesEvent 注册能力 token；挂载 provider 进入能力调度表，按 token 查询取回挂载实例。",
-  "contract": "阶段 E 落地：Capability/CapabilityToken/CapabilityManager 注册表、ICapabilityProvider#getCapability(Capability, Direction)、RegisterCapabilitiesEvent 接 mod bus FML 生命周期、AttachCapabilitiesEvent 镜像 AttachmentService；探针用合成 owner 走通 挂载→存储→解析 链路并打印证据。",
-  "expectedRuntimeLog": "[probe-capability] constructed / capability registered: probe-capability:probe / attached keys=[probe-capability:probe] / attachment snapshot keys=[probe-capability:probe] / resolve present=true instance=ProbeImpl[probe]"
+  "assertion": "完整环境中，实体/方块实体/物品栈/关卡构造时由创建钩子投递 AttachCapabilitiesEvent；mod bus RegisterCapabilitiesEvent 注册能力 token；挂载 provider 进入附件存储，按 token 查询取回挂载实例。",
+  "contract": "阶段 E 落地：Capability/CapabilityToken/CapabilityManager 注册表、ICapabilityProvider#getCapability(Capability, Direction)、RegisterCapabilitiesEvent 接 mod bus FML 生命周期、AttachCapabilitiesEvent 镜像 AttachmentService；round7 阶段 E 补 Entity/BlockEntity/ItemStack/Level 构造钩子，桥接投递事件并提供对象级 resolver。探针用真实创建对象与合成 owner 两条路径走通 挂载→存储→解析 链路并打印证据。",
+  "expectedRuntimeLog": "[probe-capability] constructed / capability registered: probe-capability:probe / attached keys=[probe-capability:probe] / attachment snapshot keys=[probe-capability:probe] / resolve present=true instance=ProbeImpl[probe] / real-attach type= / resolve present=true instance=ProbeImpl[probe]"
 }

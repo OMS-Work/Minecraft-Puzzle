@@ -30,6 +30,7 @@
  */
 import dev.puzzle.platform.forge.family.attachment.AttachmentService;
 import dev.puzzle.platform.forge.family.attachment.AttachmentService.Entry;
+import net.minecraftforge.impl.CapabilityAttachBridge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -79,6 +80,7 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         verifyAttachmentService();
         verifyLazyOptional();
         verifyCapabilityShim();
+        verifyCreationHookBridge();
 
         System.out.println("[platform-forge-family-attachment] " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -282,6 +284,49 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         } catch (ClassNotFoundException notFound) {
             check("AttachCapabilitiesEvent class loadable", false);
         }
+    }
+
+    // ===================== D. Creation-hook object-level bridge =====================
+
+    private static void verifyCreationHookBridge() {
+        // The bridge exposes the four creation entry points plus the object-level resolver.
+        java.util.Set<String> expected = java.util.Set.of(
+                "onEntity", "onBlockEntity", "onItemStack", "onLevel", "resolve");
+        java.util.Set<String> actual = new java.util.HashSet<>();
+        for (Method m : CapabilityAttachBridge.class.getMethods()) {
+            actual.add(m.getName());
+        }
+        check("bridge exposes creation entry points + resolver", actual.containsAll(expected));
+
+        ICapabilityProvider probeProvider = new ICapabilityProvider() {
+            @Override
+            public <T> LazyOptional<T> getCapability(Capability<T> capability, net.minecraft.core.Direction side) {
+                if (capability != null && ProbeImpl.class.equals(capability.token().type())) {
+                    return LazyOptional.of(new ProbeImpl("probe")).cast();
+                }
+                return LazyOptional.empty();
+            }
+        };
+        Capability<ProbeImpl> capability = CapabilityManager.register(
+                ProbeImpl.class, "probe-capability:bridge", probeProvider);
+
+        // Attach the provider straight onto the family service under a string key (this mirrors the
+        // AttachCapabilitiesEvent#addCapability mirror), then resolve against the owner. The event
+        // / ResourceLocation path is covered by the probe-capability conformance build.
+        Object owner = new Object();
+        AttachmentService.global().attach(owner, "probe-capability:bridge", probeProvider);
+
+        LazyOptional<ProbeImpl> resolved = CapabilityAttachBridge.resolve(owner, capability, null);
+        check("object-level resolver resolves attached provider",
+                resolved.isPresent() && resolved.resolve() instanceof ProbeImpl);
+
+        // A token with a different instance type resolves empty; the explicit attachment is still
+        // recorded on the owner.
+        Capability<String> other = CapabilityManager.register(
+                String.class, "probe-capability:other-bridge", probeProvider);
+        check("object-level resolver empty for unknown token",
+                !CapabilityAttachBridge.resolve(owner, other, null).isPresent());
+        check("owner records the attached provider", AttachmentService.global().size(owner) == 1);
     }
 
     private static boolean rejectsMutation(Runnable mutation) {
