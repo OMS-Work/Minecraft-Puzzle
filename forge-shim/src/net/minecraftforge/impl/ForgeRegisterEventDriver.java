@@ -67,8 +67,13 @@ public final class ForgeRegisterEventDriver {
         System.out.println("[Puzzle] forge register event driver: start");
         if (net.minecraftforge.registries.ForgeRegistryBridge.enabled()) {
             System.out.println("[Puzzle] platform-forge-family registry delegation enabled ("
-                    + net.minecraftforge.registries.ForgeRegistryBridge.ENABLED_PROPERTY + "=true);"
+                    + net.minecraftforge.registries.ForgeRegistryBridge.ENABLED_PROPERTY
+                    + " default-on; =false falls back to legacy path);"
                     + " staging through RegistryService (STAGED)");
+        } else {
+            System.out.println("[Puzzle] platform-forge-family registry delegation disabled ("
+                    + net.minecraftforge.registries.ForgeRegistryBridge.ENABLED_PROPERTY
+                    + "=false); legacy NeoForge Pending queue + direct registration");
         }
         deliver(new ArrayList<>(ForgeLoaderSupport.allEventBuses()), "");
     }
