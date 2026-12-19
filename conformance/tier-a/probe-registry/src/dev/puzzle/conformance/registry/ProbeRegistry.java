@@ -29,6 +29,8 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.ForgeRegistryBridge;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegisterEvent;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
@@ -50,11 +52,18 @@ public final class ProbeRegistry {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
         if (ForgeRegistryBridge.enabled()) {
-            // P4 阶段 D delegation evidence: a duplicate key keeps the first staged entry.
+            // Family delegation evidence: a duplicate key keeps the first staged entry.
             ITEMS.register("probe_item", () -> new Item(new Item.Properties()));
         }
+        modBus.addListener(this::onRegisterEvent);
         modBus.addListener(this::commonSetup);
         System.out.println("[probe-registry] constructed");
+    }
+
+    private void onRegisterEvent(RegisterEvent event) {
+        IForgeRegistry<Item> registry = event.getForgeRegistry();
+        System.out.println("[probe-registry] forgeRegistry="
+                + (registry != null ? "non-null" : "null"));
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
