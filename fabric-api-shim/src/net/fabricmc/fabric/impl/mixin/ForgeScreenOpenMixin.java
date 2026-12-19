@@ -28,34 +28,42 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fires Forge's {@code ScreenEvent.Opening} at the head of {@link Minecraft#setScreen(Screen)}.
- *
- * <p>When the event is cancelled the vanilla body is skipped so the previous screen stays open.
- * The helper returns the (possibly listener-swapped) screen to open; the HEAD injector cannot
- * rewrite the incoming argument, so a listener's {@code setNewScreen} replacement is currently
- * not written back (see {@link ForgeClientEvents#screenOpening}). With no listener registered the
- * helper returns the original screen untouched and vanilla behaves exactly as before.</p>
- */
+/** Fires Forge's {@code ScreenEvent.Opening} and applies a listener replacement screen. */
 @Mixin(Minecraft.class)
 public abstract class ForgeScreenOpenMixin {
 
     @Shadow
     public Screen screen;
 
-    @Inject(method = "setScreen(Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("HEAD"),
-            cancellable = true)
+    /**
+     * Posts the opening event. When it is canceled the vanilla {@code setScreen} body is
+     * prevented; when a listener swapped the screen, the replacement is stashed on the bridge and
+     * applied by the companion {@link #puzzle$replaceOpening(Screen)} argument rewrite.
+     */
+    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
     private void puzzle$screenOpening(Screen newScreen, CallbackInfo ci) {
-        // Vanilla fires Opening only for a non-null target; a null target closes the current screen
-        // and must go through the vanilla body untouched.
+        // A null target closes the current screen; it goes through the vanilla body untouched,
+        // exactly like vanilla. The bridge also returns null for a canceled opening, so the null
+        // guard must run before the bridge call.
         if (newScreen == null) {
             return;
         }
-        Screen result = ForgeClientEvents.screenOpening(this.screen, newScreen);
-        if (result == null) {
+        Screen replacement = ForgeClientEvents.screenOpening(this.screen, newScreen);
+        if (replacement == null) {
             ci.cancel();
         }
+    }
+
+    /**
+     * Rewrites the {@code newScreen} argument with the event's replacement when a listener called
+     * {@code setNewScreen}. A plain HEAD inject cannot mutate the incoming argument, so the
+     * replacement is applied here through the bridge's stashed result.
+     */
+    @ModifyVariable(method = "setScreen", at = @At("HEAD"), index = 1)
+    private Screen puzzle$replaceOpening(Screen original) {
+        return ForgeClientEvents.openingReplacement(original);
     }
 }

@@ -64,6 +64,23 @@ public final class ForgeClientEvents {
     /** Kept open across the HEAD/RETURN injects of {@code ChatComponent.render}. */
     private static final ThreadLocal<Boolean> CHAT_POSED = new ThreadLocal<>();
 
+    /**
+     * Replacement screen stashed by {@link #screenOpening(Screen, Screen)} for the
+     * {@code @ModifyVariable} on {@code Minecraft#setScreen}; cleared after the argument is
+     * rewritten. Holds {@code null} when the event was canceled (the open must be prevented).
+     */
+    private static final ThreadLocal<Screen> OPENING_REPLACEMENT = new ThreadLocal<>();
+
+    /**
+     * Right-side {@link TooltipComponent} entries retained from the latest
+     * {@link RenderTooltipEvent.GatherComponents} event, for the probe/bridge to read back. The
+     * vanilla {@code Component} tooltip list cannot represent a custom {@code TooltipComponent}; a
+     * render-pipeline hook on {@code GuiGraphics} would be required to append the matching
+     * {@code ClientTooltipComponent} to the rendered list (see docs/round8/forge-events.md).
+     */
+    private static final ThreadLocal<java.util.List<TooltipComponent>> RIGHT_RETAINED =
+            ThreadLocal.withInitial(ArrayList::new);
+
     private ForgeClientEvents() {
     }
 
@@ -144,14 +161,22 @@ public final class ForgeClientEvents {
         }
 
         List<Component> writeBack = new ArrayList<>(elements.size());
+        RIGHT_RETAINED.get().clear();
         for (Either<FormattedText, TooltipComponent> element : elements) {
             Optional<FormattedText> left = element.left();
             if (left.isPresent() && left.get() instanceof Component component) {
                 writeBack.add(component);
             }
-            // Either.right (TooltipComponent): skipped — see method comment.
+            element.right().ifPresent(RIGHT_RETAINED.get()::add);
         }
         return writeBack;
+    }
+
+    /** Snapshot of the right-side {@link TooltipComponent} entries retained by the latest event. */
+    public static List<TooltipComponent> retainedRightComponents() {
+        List<TooltipComponent> out = new ArrayList<>(RIGHT_RETAINED.get());
+        RIGHT_RETAINED.get().clear();
+        return out;
     }
 
     // ---- chat overlay (CustomizeGuiOverlayEvent.Chat) ----
@@ -280,16 +305,18 @@ public final class ForgeClientEvents {
      *         the (possibly listener-swapped) screen to open. With no listener registered the
      *         original {@code newScreen} is returned untouched.
      *
-     *         <p>Limitation: the HEAD injector cannot rewrite the incoming {@code newScreen}
-     *         argument; when a listener calls {@code setNewScreen}, the replacement is returned to
-     *         the mixin but the vanilla body still opens the original screen. The cancel path and
-     *         all accessors work; the replacement swap is a remaining gap.</p>
+     *         <p>The listener-swapped replacement is stashed in {@link #OPENING_REPLACEMENT} so the
+     *         matching {@code @ModifyVariable} on the {@code setScreen} argument can rewrite it
+     *         (a plain HEAD injector cannot change the incoming argument). The cancel path and all
+     *         accessors work through this bridge.</p>
      */
     public static Screen screenOpening(Screen currentScreen, Screen newScreen) {
         if (newScreen == null) {
+            OPENING_REPLACEMENT.remove();
             return null;
         }
         if (listenerCount(ScreenEvent.Opening.class) == 0) {
+            OPENING_REPLACEMENT.set(newScreen);
             return newScreen;
         }
         ScreenEvent.Opening event = new ScreenEvent.Opening(currentScreen, newScreen);
@@ -298,12 +325,28 @@ public final class ForgeClientEvents {
             canceled = MinecraftForge.EVENT_BUS.post(event);
         } catch (Throwable failure) {
             report("ScreenEvent.Opening", failure);
+            OPENING_REPLACEMENT.set(newScreen);
             return newScreen;
         }
         if (canceled) {
+            OPENING_REPLACEMENT.set(null);
             return null;
         }
-        return event.getNewScreen();
+        Screen replacement = event.getNewScreen();
+        OPENING_REPLACEMENT.set(replacement);
+        return replacement;
+    }
+
+    /**
+     * {@code @ModifyVariable} companion for {@code Minecraft#setScreen}: returns the screen
+     * stashed by {@link #screenOpening(Screen, Screen)} when a listener swapped it, otherwise the
+     * original argument. A {@code null} stashed value means the event was canceled; the HEAD
+     * inject already canceled the vanilla body, so the rewritten argument is irrelevant there.
+     */
+    public static Screen openingReplacement(Screen original) {
+        Screen replacement = OPENING_REPLACEMENT.get();
+        OPENING_REPLACEMENT.remove();
+        return replacement != null ? replacement : original;
     }
 
     // ---- screen render (ScreenEvent.Render.Pre / Post) ----
