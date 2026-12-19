@@ -126,8 +126,8 @@
         "missing": [],
         "metaStatus": "partial",
         "blockedBy": [
-          "\u5b9e\u4f53/\u65b9\u5757\u5b9e\u4f53/\u7269\u54c1\u6808/\u5173\u5361\u6784\u9020\u94a9\u5b50\u5c1a\u672a\u8865\u4e01\uff0cAttachCapabilitiesEvent \u4e0d\u7531\u771f\u5b9e\u5bf9\u8c61\u521b\u5efa\u8def\u5f84\u6295\u9012",
-          "\u5bf9\u8c61\u5931\u6548\u65f6\u7684\u80fd\u529b dispatcher \u6458\u9664\u4e0e\u9644\u4ef6\u56de\u8c03\u751f\u547d\u5468\u671f\u672a\u63a5"
+          "\u5bf9\u8c61\u5931\u6548\u65f6\u7684\u80fd\u529b dispatcher \u6458\u9664\u4e0e\u9644\u4ef6\u56de\u8c03\u751f\u547d\u5468\u671f\u672a\u63a5\uff08LazyOptional.invalidate \u4e0e\u771f\u5b9e\u6458\u9664\u65f6\u5e8f\u5f85\u540e\u7eed\u6ce2\u6b21\uff09",
+          "\u80fd\u529b\u5b58\u50a8/\u5e8f\u5217\u5316/\u7f51\u7edc\u540c\u6b65\u672a\u5b9e\u73b0\uff1a\u9644\u4ef6\u53ea\u5728\u8fd0\u884c\u671f\u5b58\u5728\u4e8e AttachmentService\uff0c\u5b58\u6863\u4e0e\u591a\u4eba\u4e00\u81f4\u6027\u672a\u9a8c\u8bc1"
         ],
         "jar": "conformance\\build\\mods\\probe-capability.jar"
       },
@@ -156,7 +156,7 @@
         ],
         "missing": [],
         "lines": [
-          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@45779ed0"
+          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@19688722"
         ]
       },
       "probe-at": {
@@ -177,7 +177,7 @@
         "missing": [],
         "lines": [
           "[probe-mixin] initialised",
-          "[11:11:18] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=11221545277000"
+          "[11:46:09] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=13312426832900"
         ]
       },
       "probe-lifecycle": {
@@ -192,7 +192,7 @@
           "[probe-lifecycle] constructed",
           "[probe-lifecycle] common setup",
           "[probe-lifecycle] load complete",
-          "[11:11:18] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
+          "[11:46:09] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
         ]
       },
       "probe-registry": {
@@ -215,7 +215,8 @@
           "capability registered: probe-capability:probe",
           "attached keys=[probe-capability:probe]",
           "attachment snapshot keys=[probe-capability:probe]",
-          "resolve present=true instance=ProbeImpl[probe]"
+          "resolve present=true instance=ProbeImpl[probe]",
+          "real-attach type="
         ],
         "missing": [],
         "lines": [
@@ -223,7 +224,12 @@
           "[probe-capability] capability registered: probe-capability:probe token=CapabilityToken[dev.puzzle.conformance.capability.ProbeCapability$ProbeImpl]",
           "[probe-capability] attached keys=[probe-capability:probe]",
           "[probe-capability] attachment snapshot keys=[probe-capability:probe]",
-          "[probe-capability] resolve present=true instance=ProbeImpl[probe]"
+          "[probe-capability] resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:03] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:04] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:07] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]"
         ]
       },
       "probe-network": {
@@ -250,8 +256,8 @@
         "lines": [
           "[probe-resource] loaded probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json",
           "[probe-resource] constructed",
-          "[probe-resource] config enabled=true ticksPerSecond=22",
-          "[probe-resource] config roundtrip ticksPerSecond=23"
+          "[probe-resource] config enabled=true ticksPerSecond=25",
+          "[probe-resource] config roundtrip ticksPerSecond=26"
         ]
       }
     }
@@ -1417,13 +1423,13 @@
   "run": {
     "status": "pass",
     "reason": "ok",
-    "seconds": 22.4,
+    "seconds": 21.9,
     "log": "conformance\\run.log",
     "probeLines": [
       "[probe-at] constructed",
       "[probe-capability] constructed",
       "[probe-lifecycle] constructed",
-      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@45779ed0",
+      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@19688722",
       "[probe-mixin] initialised",
       "[probe-network] roundtrip ok seq=1 greeting=puzzle-loopback direction=CLIENT_TO_SERVER origin=loopback",
       "[probe-network] constructed, channel=SimpleChannel[probe-network:main]",
@@ -1437,11 +1443,14 @@
       "[probe-lifecycle] common setup",
       "[probe-registry] item present=true resolved=probe-registry:probe_item",
       "[probe-registry] family delegation=disabled frozen=false staged=0 landed=0 snapshot=0",
-      "[probe-resource] config enabled=true ticksPerSecond=22",
-      "[probe-resource] config roundtrip ticksPerSecond=23",
+      "[probe-resource] config enabled=true ticksPerSecond=25",
+      "[probe-resource] config roundtrip ticksPerSecond=26",
       "[probe-lifecycle] load complete",
-      "[11:11:18] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started",
-      "[11:11:18] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=11221545277000"
+      "[11:46:03] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
+      "[11:46:04] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+      "[11:46:07] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
+      "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
+      "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]"
     ],
     "failureLines": [],
     "probeContracts": {
@@ -1452,7 +1461,7 @@
         ],
         "missing": [],
         "lines": [
-          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@45779ed0"
+          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@19688722"
         ]
       },
       "probe-at": {
@@ -1473,7 +1482,7 @@
         "missing": [],
         "lines": [
           "[probe-mixin] initialised",
-          "[11:11:18] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=11221545277000"
+          "[11:46:09] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=13312426832900"
         ]
       },
       "probe-lifecycle": {
@@ -1488,7 +1497,7 @@
           "[probe-lifecycle] constructed",
           "[probe-lifecycle] common setup",
           "[probe-lifecycle] load complete",
-          "[11:11:18] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
+          "[11:46:09] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
         ]
       },
       "probe-registry": {
@@ -1511,7 +1520,8 @@
           "capability registered: probe-capability:probe",
           "attached keys=[probe-capability:probe]",
           "attachment snapshot keys=[probe-capability:probe]",
-          "resolve present=true instance=ProbeImpl[probe]"
+          "resolve present=true instance=ProbeImpl[probe]",
+          "real-attach type="
         ],
         "missing": [],
         "lines": [
@@ -1519,7 +1529,12 @@
           "[probe-capability] capability registered: probe-capability:probe token=CapabilityToken[dev.puzzle.conformance.capability.ProbeCapability$ProbeImpl]",
           "[probe-capability] attached keys=[probe-capability:probe]",
           "[probe-capability] attachment snapshot keys=[probe-capability:probe]",
-          "[probe-capability] resolve present=true instance=ProbeImpl[probe]"
+          "[probe-capability] resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:03] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:04] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:07] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]"
         ]
       },
       "probe-network": {
@@ -1546,8 +1561,8 @@
         "lines": [
           "[probe-resource] loaded probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json",
           "[probe-resource] constructed",
-          "[probe-resource] config enabled=true ticksPerSecond=22",
-          "[probe-resource] config roundtrip ticksPerSecond=23"
+          "[probe-resource] config enabled=true ticksPerSecond=25",
+          "[probe-resource] config roundtrip ticksPerSecond=26"
         ]
       }
     },

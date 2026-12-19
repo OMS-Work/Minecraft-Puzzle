@@ -5,6 +5,8 @@
 - 范围：family 层附件底层抽象；forge-shim 最小真实能力契约；`probe-capability` 探针；独立自测
 - 依据：《Forge 块路线纠正与重构方案》§3.5 / §4.1；[ADR-0003](../adr/0003-platform-forge-family.md) 阶段 E；[ADR-0007](../adr/0007-forge-family-attachment.md)
 
+> **round7 注记（2026-12-19，WS-2）**：本文件 §4 诚实限制第 1 条所述「对象创建钩子未补丁」已在 round7 阶段 E 补齐——Entity / BlockEntity / ItemStack / Level 构造尾部经 `CapabilityAttachBridge` 投递 `AttachCapabilitiesEvent`，并提供对象级 resolver；详见 [../round7/e-creation-hooks.md](../round7/e-creation-hooks.md) 与 ADR-0007 §6。失效摘除、序列化/网络同步、泛型事件过滤等限制仍未解除，沿用本文件 §4 与 round7 文档 §4。
+
 ## 1. 设计
 
 ### 1.1 分层
