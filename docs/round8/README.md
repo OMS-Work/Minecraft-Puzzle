@@ -1,7 +1,7 @@
 # Round8：P5 清理第一批 —— 删除阶段 D 旧注册表直写回退路径
 
 > 基线：`forge-compat-p4-round6` HEAD `1922352`（已含 round7：D 切默认 + E 对象创建钩子 + 默认参数 Tier B 18 样本无回归；PR #7）。
-> 分支：`p5/round8-cleanup`（`E:\Minecraft-Puzzle` 主检出；不改旧 worktree、不触碰 `stash@{0}`）。
+> 分支：`p5/round8-cleanup`（主检出；不触碰其他 worktree / stash）。
 > 依据：[ADR-0006](../adr/0006-forge-family-registry.md) 的退役条件、[P5_CLEANUP_PLAN.md](../P5_CLEANUP_PLAN.md) §3 门槛、[round7 README](../round7/README.md)、[COMPAT_SWITCHES.md](../COMPAT_SWITCHES.md)。
 
 ## 1. 为什么现在可以删
@@ -27,7 +27,7 @@ round7 已把 `platform-forge-family` `RegistryService` 委托切为**默认启�
 
 ## 3. 验证结果（本机整合树实测）
 
-环境同 round7（Windows + Git Bash；`PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`；`PUZZLE_META`/`PUZZLE_VERSION_JSON` 指向本机 1.21.1-NeoForge 21.1.268；`unset _JAVA_OPTIONS`）。
+环境同 round7（Windows + Git Bash；`PUZZLE_JAVA_HOME` 指向本机 JDK 21；`PUZZLE_META`/`PUZZLE_VERSION_JSON` 指向本机 1.21.1-NeoForge 21.1.268；`unset _JAVA_OPTIONS`）。
 
 | 命令 | EXIT | 结果 / 关键证据 |
 |---|---|---|

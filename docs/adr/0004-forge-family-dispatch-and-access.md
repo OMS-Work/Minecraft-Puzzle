@@ -98,7 +98,7 @@ ADR-0003 交付了 `platform-forge-family` 骨架并列出阶段 A–H 迁移清
 ### 2.4 conformance 运行期解锁（`tools/conformance.py`）
 
 - `_find_git_bash()`：Windows 上依次探测 `PUZZLE_BASH` → `which bash`（排除 `System32\bash.exe` WSL 桩）→
-  `C:\Program Files\Git\bin\bash.exe` / `...\usr\bin\bash.exe` / `D:\Git\bin\bash.exe` / `E:\Git\bin\bash.exe`；
+  `C:\Program Files\Git\bin\bash.exe` / `...\usr\bin\bash.exe`，以及从 `PATH` 中 `git` 推导出的同级 `bin/bash.exe`；
 - `cmd_run` 支持环境变量 `PUZZLE_VERSION_JSON` / `PUZZLE_META` → 追加 `--version-json` / `--libraries-dir`；
   bash 命令用 `shlex.quote` 且路径正斜杠化（兼容中文/空格路径）；
 - 结束（成功或超时）时 `_kill_windows_tree()`：`taskkill /PID <pid> /T /F` + PowerShell 兜底按
