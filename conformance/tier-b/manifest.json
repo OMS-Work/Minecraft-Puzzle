@@ -1,0 +1,238 @@
+{
+  "network": {
+    "reachable": true,
+    "targets": {
+      "https://api.modrinth.com": {
+        "reachable": true,
+        "status": "301",
+        "error": null
+      },
+      "https://modrinth.com": {
+        "reachable": true,
+        "status": "200",
+        "error": null
+      }
+    }
+  },
+  "targets": [
+    {
+      "slug": "jei",
+      "name": "Just Enough Items",
+      "contract": "\u5ba2\u6237\u7aef\u7269\u54c1\u5217\u8868/\u914d\u65b9\u67e5\u770b\u6865\u63a5"
+    },
+    {
+      "slug": "create",
+      "name": "Create",
+      "contract": "Create \u81ea\u5b9a\u4e49\u6ce8\u518c\u8868/\u673a\u5236\u94fe\u8def"
+    },
+    {
+      "slug": "architectury-api",
+      "name": "Architectury API",
+      "contract": "\u8de8\u52a0\u8f7d\u5668 API \u62bd\u8c61\u5c42"
+    },
+    {
+      "slug": "curios",
+      "name": "Curios API",
+      "contract": "\u9970\u54c1\u80fd\u529b\u69fd\u4f4d\u6302\u8f7d"
+    },
+    {
+      "slug": "jade",
+      "name": "Jade",
+      "contract": "Waila \u5f0f\u9ad8\u4eae\u4fe1\u606f\u63d0\u4f9b\u8005"
+    },
+    {
+      "slug": "appleskin",
+      "name": "AppleSkin",
+      "contract": "\u9965\u997f/\u9971\u548c\u5ea6\u663e\u793a\u8054\u52a8"
+    },
+    {
+      "slug": "patchouli",
+      "name": "Patchouli",
+      "contract": "\u4e66\u5178\u6570\u636e\u5305\u52a0\u8f7d"
+    },
+    {
+      "slug": "farmers-delight",
+      "name": "Farmer's Delight",
+      "contract": "\u519c\u8015\u6269\u5c55\u5185\u5bb9\u6ce8\u518c"
+    }
+  ],
+  "entries": [
+    {
+      "slug": "jei",
+      "name": "Just Enough Items",
+      "contract": "\u5ba2\u6237\u7aef\u7269\u54c1\u5217\u8868/\u914d\u65b9\u67e5\u770b\u6865\u63a5",
+      "source": "downloaded",
+      "status": "failed",
+      "file": "jei-1.21.1-forge-19.76.1.484.jar",
+      "reason": "curl: (28) Operation timed out after 20002 milliseconds with 698176 out of 7100286 bytes received"
+    },
+    {
+      "slug": "create",
+      "name": "Create",
+      "contract": "Create \u81ea\u5b9a\u4e49\u6ce8\u518c\u8868/\u673a\u5236\u94fe\u8def",
+      "source": "downloaded",
+      "status": "missing",
+      "reason": "no 1.21.1 Forge version"
+    },
+    {
+      "slug": "architectury-api",
+      "name": "Architectury API",
+      "contract": "\u8de8\u52a0\u8f7d\u5668 API \u62bd\u8c61\u5c42",
+      "source": "downloaded",
+      "status": "missing",
+      "reason": "no 1.21.1 Forge version"
+    },
+    {
+      "slug": "curios",
+      "name": "Curios API",
+      "contract": "\u9970\u54c1\u80fd\u529b\u69fd\u4f4d\u6302\u8f7d",
+      "source": "downloaded",
+      "status": "missing",
+      "reason": "no 1.21.1 Forge version"
+    },
+    {
+      "slug": "jade",
+      "name": "Jade",
+      "contract": "Waila \u5f0f\u9ad8\u4eae\u4fe1\u606f\u63d0\u4f9b\u8005",
+      "source": "downloaded",
+      "status": "missing",
+      "reason": "no 1.21.1 Forge version"
+    },
+    {
+      "slug": "appleskin",
+      "name": "AppleSkin",
+      "contract": "\u9965\u997f/\u9971\u548c\u5ea6\u663e\u793a\u8054\u52a8",
+      "source": "downloaded",
+      "status": "missing",
+      "reason": "no 1.21.1 Forge version"
+    },
+    {
+      "slug": "patchouli",
+      "name": "Patchouli",
+      "contract": "\u4e66\u5178\u6570\u636e\u5305\u52a0\u8f7d",
+      "source": "downloaded",
+      "status": "missing",
+      "reason": "no 1.21.1 Forge version"
+    },
+    {
+      "slug": "farmers-delight",
+      "name": "Farmer's Delight",
+      "contract": "\u519c\u8015\u6269\u5c55\u5185\u5bb9\u6ce8\u518c",
+      "source": "downloaded",
+      "status": "missing",
+      "reason": "no 1.21.1 Forge version"
+    },
+    {
+      "file": "1.21.1-macrokeybinds-1.3.1.jar",
+      "path": "run-test\\mods\\1.21.1-macrokeybinds-1.3.1.jar",
+      "name": "Macro Keybinds",
+      "contract": "\u6309\u952e\u5b8f\u7ed1\u5b9a\u6ce8\u518c\u4e0e\u6309\u952e\u4e8b\u4ef6",
+      "source": "local",
+      "demo": false
+    },
+    {
+      "file": "Boxlib-forge-14.4.2.jar",
+      "path": "run-test\\mods\\Boxlib-forge-14.4.2.jar",
+      "name": "Boxlib",
+      "contract": "Box \u7cfb\u5217\u57fa\u7840\u5e93/\u80fd\u529b\u6ce8\u518c",
+      "source": "local",
+      "demo": false
+    },
+    {
+      "file": "Controlling-forge-1.21.1-19.0.7.jar",
+      "path": "run-test\\mods\\Controlling-forge-1.21.1-19.0.7.jar",
+      "name": "Controlling",
+      "contract": "\u6309\u952e\u63a7\u5236\u5217\u8868\u68c0\u7d22\u6865\u63a5",
+      "source": "local",
+      "demo": false
+    },
+    {
+      "file": "CoordinatesDisplay-forge-13.2.0.jar",
+      "path": "run-test\\mods\\CoordinatesDisplay-forge-13.2.0.jar",
+      "name": "Coordinates Display",
+      "contract": "\u5750\u6807\u663e\u793a HUD \u5ba2\u6237\u7aef\u6302\u8f7d",
+      "source": "local",
+      "demo": false
+    },
+    {
+      "file": "DayCount-1.6.2-Forge-mc1.21.jar",
+      "path": "run-test\\mods\\DayCount-1.6.2-Forge-mc1.21.jar",
+      "name": "DayCount",
+      "contract": "\u5929\u6570\u8ba1\u6570\u751f\u547d\u5468\u671f\u8ba2\u9605",
+      "source": "local",
+      "demo": false
+    },
+    {
+      "file": "demo.PulMod",
+      "path": "run-test\\mods\\demo.PulMod",
+      "name": "demo",
+      "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+      "source": "local",
+      "demo": true
+    },
+    {
+      "file": "fabdemo.jar",
+      "path": "run-test\\mods\\fabdemo.jar",
+      "name": "fabdemo",
+      "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+      "source": "local",
+      "demo": true
+    },
+    {
+      "file": "forgedemo.jar",
+      "path": "run-test\\mods\\forgedemo.jar",
+      "name": "forgedemo",
+      "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+      "source": "local",
+      "demo": true
+    },
+    {
+      "file": "guiscalekeys-forge-1.21.1-1.0.0.1.jar",
+      "path": "run-test\\mods\\guiscalekeys-forge-1.21.1-1.0.0.1.jar",
+      "name": "GuiScaleKeys",
+      "contract": "\u6309\u952e\u8bbe\u7f6e\u754c\u9762\u6302\u8f7d",
+      "source": "local",
+      "demo": false
+    },
+    {
+      "file": "mixindemo.PulMod",
+      "path": "run-test\\mods\\mixindemo.PulMod",
+      "name": "mixindemo",
+      "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+      "source": "local",
+      "demo": true
+    },
+    {
+      "file": "MouseTweaks-forge-mc1.21-2.26.jar",
+      "path": "run-test\\mods\\MouseTweaks-forge-mc1.21-2.26.jar",
+      "name": "MouseTweaks",
+      "contract": "\u9f20\u6807\u4ea4\u4e92 mixin \u94a9\u5b50",
+      "source": "local",
+      "demo": false
+    },
+    {
+      "file": "neodemo.jar",
+      "path": "run-test\\mods\\neodemo.jar",
+      "name": "neodemo",
+      "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+      "source": "local",
+      "demo": true
+    },
+    {
+      "file": "NoChatReports-FORGE-1.21.1-v2.9.1.jar",
+      "path": "run-test\\mods\\NoChatReports-FORGE-1.21.1-v2.9.1.jar",
+      "name": "NoChatReports",
+      "contract": "\u804a\u5929\u7b7e\u540d\u5173\u95ed\u94fe\u8def",
+      "source": "local",
+      "demo": false
+    },
+    {
+      "file": "tagtooltips-forge-1.21.1-1.2.0.jar",
+      "path": "run-test\\mods\\tagtooltips-forge-1.21.1-1.2.0.jar",
+      "name": "TagTooltips",
+      "contract": "\u7269\u54c1\u6807\u7b7e tooltip \u6302\u8f7d",
+      "source": "local",
+      "demo": false
+    }
+  ]
+}
