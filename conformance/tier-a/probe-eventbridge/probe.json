@@ -1,0 +1,12 @@
+{
+  "id": "probe-eventbridge",
+  "title": "Declarative EventBridgeRule coverage: XP pickup, right-click empty, left-click block, entity interact / interact-specific",
+  "loader": "forge",
+  "status": "active",
+  "assertion": "编译期：五个事件类型（PickupXp、RightClickEmpty、LeftClickBlock、EntityInteract、EntityInteractSpecific）的形状（构造器/getter/取消语义）必须对打包 shim 可解析。运行期：探针在 Forge 事件总线为每个事件注册一个监听器并打印注册标记；桥接触发后各监听器打印命中标记，harness 在运行日志中断言注册与命中证据。",
+  "contract": "探针不依赖手写 compat 类；注入点由 EventBridgeRules 声明式注册（内核门禁自测 EventBridgeRuleSelfTest 覆盖字节码/取消/参数映射/幂等）。运行期若环境未完整启动，探针按 skipped 记录，不计失败。",
+  "expectedRuntimeLog": "[probe-eventbridge] constructed",
+  "expectedLines": [
+    "listeners registered for"
+  ]
+}

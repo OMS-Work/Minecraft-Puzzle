@@ -82,9 +82,19 @@ puzzle_native_path() {
 }
 
 # POSIX classpath 列表（':' 分隔）→ 本机 classpath（Windows 为 ';' 分隔 + 正斜杠路径）
+# 注意：cygpath -p 一次性接收整串 classpath 时，长 classpath（>~32KB）会触发其内部
+# 缓冲区上限并返回 error -1；这里逐条目转换，每条 argv 都很短，绕开该限制。
 puzzle_path_list() {
     if [ "$PUZZLE_OS" = windows ] && command -v cygpath >/dev/null 2>&1; then
-        cygpath -m -p "${1:-}"
+        local _oldifs="$IFS" _entry _win _list=""
+        IFS=':'
+        for _entry in ${1:-}; do
+            [ -n "$_entry" ] || continue
+            _win="$(cygpath -m "$_entry")"
+            _list="${_list:+$_list;}$_win"
+        done
+        IFS="$_oldifs"
+        printf '%s' "$_list"
     else
         printf '%s' "${1:-}"
     fi

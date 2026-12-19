@@ -44,7 +44,7 @@ import org.objectweb.asm.tree.VarInsnNode;
  * plants). A canceled event vetoes the vanilla placement with {@code InteractionResult.FAIL}; when
  * no mod cancels, the original method body runs unchanged.</p>
  *
- * <p>Bytecode note: this follows the proven {@link ForgePlayInteractCompat} envelope — a HEAD
+ * <p>Bytecode note: this follows the proven event-bridge envelope (see EventBridgeEngine) — a HEAD
  * injected boolean cancel hook, a fixed {@code FAIL} return, an explicit {@code F_SAME} frame at
  * the continuation, and {@code ClassWriter(0)} (no {@code COMPUTE_FRAMES}). No fresh local is
  * allocated. The event's finer {@code cancellationResult} / snapshot revert are not honored in
