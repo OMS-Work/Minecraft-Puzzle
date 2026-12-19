@@ -386,7 +386,7 @@ func runPackTrial(packName string, jars []struct {
 	go func() { waitCh <- cmd.Wait() }()
 	marker := "Done ("
 	if client {
-		marker = "Sound engine started"
+		marker = "[Puzzle] client-ready"
 	}
 	ok := false
 	exited := false
@@ -395,8 +395,18 @@ func runPackTrial(packName string, jars []struct {
 		if data, err := os.ReadFile(logPath); err == nil {
 			text := string(data)
 			if strings.Contains(text, marker) {
-				if !client || (strings.Contains(text, "Sound engine started") && strings.Contains(text, "Puzzle 0.1.0 |")) {
-					ok = true
+				if !client || (strings.Contains(text, marker) && strings.Contains(text, "Puzzle 0.1.0 |")) {
+					if client {
+						time.Sleep(4 * time.Second)
+						select {
+						case <-waitCh:
+							exited = true
+						default:
+							ok = true
+						}
+					} else {
+						ok = true
+					}
 					break
 				}
 			}

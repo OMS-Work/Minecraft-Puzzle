@@ -42,11 +42,8 @@ python3 tools/mod_matrix.py pack --loader mixed --client   # 客户端
 隔离清单在 `matrix/quarantine*.txt`。
 
 当前矩阵结果（2026-12-15 开发快照；`matrix/` 测试数据不随仓库分发，需用 `tools/mod_matrix.py` 自行生成）：
-
-| | loaded | failed | booted |
-|---|---|---|---|
-| 服务端 | 361 | 0 | ✅ |
-| 客户端 | 361 | 0 | ✅ |
+- 旧版报告把 `descriptors.size()`（发现模组数）记成 loaded，因而出现“361 loaded / 0 failed”的误导统计；
+- 现在以日志 `[Puzzle] mod-summary discovered=X initialized=Y failed=Z` 为准，matrix 工具会在启动结束后读取真实 initialized / failed。
 
 > ⚠️ 这些数字只说明"抽样矩阵能启动"，**不代表 Minecraft Puzzle 已经做好**。真实整合包（197 模组）真机冒烟仍存在
 > 4 个模组初始化失败、21 项事件监听失败、2 项订阅失败（详见 README「已知问题 / 未完成」）。

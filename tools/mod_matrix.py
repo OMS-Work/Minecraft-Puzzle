@@ -434,8 +434,10 @@ def run_pack_trial(jars, pack_name, timeout, port):
     while _time.time() < deadline:
         text = log.read_text(errors="ignore") if log.exists() else ""
         if "target=CLIENT" in text:
-            if "Sound engine started" in text and "Puzzle 0.1.0 |" in text:
-                ok = True
+            if "[Puzzle] client-ready" in text and "Puzzle 0.1.0 |" in text:
+                _time.sleep(4)
+                if process.poll() is None and "[Puzzle] client-ready" in log.read_text(errors="ignore"):
+                    ok = True
                 break
         elif "Done (" in text:
             ok = True
@@ -532,14 +534,18 @@ def pack(args):
         with open(log, "w") as out:
             process = subprocess.Popen(cmd, cwd=str(ROOT), stdout=out, stderr=subprocess.STDOUT,
                                        env=dev_env(), preexec_fn=os.setsid)
-        marker = "Sound engine started" if args.client else "Done ("
+        marker = "[Puzzle] client-ready" if args.client else "Done ("
         ok = False
         try:
             deadline = time.time() + args.timeout
             while time.time() < deadline:
                 text = log.read_text(errors="ignore") if log.exists() else ""
                 if marker in text:
-                    ok = True
+                    if args.client:
+                        time.sleep(4)
+                        ok = process.poll() is None and marker in log.read_text(errors="ignore")
+                    else:
+                        ok = True
                     break
                 if process.poll() is not None:
                     break

@@ -87,7 +87,7 @@
 ### 兼容性（模组矩阵，mixed 包）
 
 - PulMod 原生模组格式：`.PulMod` 归档后缀（兼容旧 `.jar`），元数据 `META-INF/puzzle.mod.json`。
-- 服务端 / 客户端：361 个模组加载，**0 失败**，`booted=True`。
+- 服务端 / 客户端：361 个模组混装可启动；准确 initialized / failed 以日志 `mod-summary` 为准（旧版把发现数 361 误报为 loaded=361、0 失败）。
 - 参考镜像回归（RIR）：11/11 场景通过（含 `matrix-server` / `matrix-client` / `mod-integrity` / `world`）。
 - 单机进入世界验证通过；模组文件只读（SHA-256 校验）。
 
