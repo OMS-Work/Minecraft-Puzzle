@@ -34,7 +34,7 @@
       "realTargets": [
         {
           "className": "net.minecraft.util.Mth",
-          "jar": "E:\\Minecraft-Puzzle-wt\\p3-mixin\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 21860,
           "sha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
           "summary": {
@@ -178,7 +178,7 @@
         },
         {
           "className": "net.minecraft.world.level.block.state.BlockState",
-          "jar": "E:\\Minecraft-Puzzle-wt\\p3-mixin\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 2843,
           "sha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
           "summary": {
@@ -1912,7 +1912,7 @@
       "realTargets": [
         {
           "className": "net.minecraft.util.Mth",
-          "jar": "E:\\Minecraft-Puzzle-wt\\p3-mixin\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 21860,
           "sha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
           "summary": {
@@ -2056,7 +2056,7 @@
         },
         {
           "className": "net.minecraft.world.level.block.state.BlockState",
-          "jar": "E:\\Minecraft-Puzzle-wt\\p3-mixin\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 2843,
           "sha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
           "summary": {
@@ -4055,7 +4055,7 @@
       "note": "upstream=passthrough self=passthrough"
     }
   ],
-  "root": "E:\\Minecraft-Puzzle-wt\\p3-mixin",
+  "root": "E:\\Minecraft-Puzzle",
   "jdk": "D:\\forge\\runtime\\jdk-21.0.9+10",
-  "gameJar": "E:\\Minecraft-Puzzle-wt\\p3-mixin\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar"
+  "gameJar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar"
 }

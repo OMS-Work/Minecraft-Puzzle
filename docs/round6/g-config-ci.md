@@ -89,3 +89,9 @@
 - `probe-mixin/probe.json`：本波次未改；其期望串前缀与实际日志前缀的对齐、hook 标记断言建议由 P3 一并调整。
 - `conformance/build/`、`build_verify_conf/` 为生成物，不入库；`report.json` 中留存的探针行与契约结果以本波次最后一次实跑为准。
 - 未触碰：`tools/kernel_gate.sh`、kernel/selftest 源码、HANDOVER、重构落地报告及其他共享文档。
+
+## 5. 整合后复核（round6 集成分支，2026-12-19）
+
+- 与 WS-F（netty 类路径/@argfile）、WS-P3（probe-mixin 修复 + [probe-mixin] 运行期证据）合并后修了 _probe_expected_lines：xpectedRuntimeLog 支持字符串、列表或  /  拼接摘要（probe-capability / probe-network 的元数据形态）。
+- 重跑 python tools/conformance.py build → un --timeout 120 --port 25931 → erify → eport：compiled=8 skipped=0，un: pass (ok)、Done (4.828s)、ailureLines=[]，**erify: pass=8 skip=0 fail=0 total=8**（上文 §2.4 的 7 PASS / 1 FAIL 为 WS-G 分支当时状态，probe-mixin 已由 WS-P3 修复）。
+- 	ools/tier_a_gate.sh 在整合树复跑 **EXIT=0**，全链路通过且无残留进程。
