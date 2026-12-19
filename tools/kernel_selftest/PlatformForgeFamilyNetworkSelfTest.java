@@ -36,6 +36,8 @@ import dev.puzzle.platform.forge.family.network.ChannelService;
 import dev.puzzle.platform.forge.family.network.LogicalSide;
 import dev.puzzle.platform.forge.family.network.MessageContext;
 import dev.puzzle.platform.forge.family.network.NetworkDirection;
+import dev.puzzle.platform.forge.family.network.ProtocolVersion;
+import dev.puzzle.platform.forge.family.network.QueueInboundDispatcher;
 import dev.puzzle.platform.forge.family.network.SocketTransport;
 
 import java.util.ArrayList;
@@ -310,6 +312,45 @@ public final class PlatformForgeFamilyNetworkSelfTest {
         ChannelService hsWild = ChannelService.endpoint(
                 "selftest:handshake-wild", "1", LogicalSide.CLIENT, "*", "1");
         check("wildcard accepted version matches any remote", hsWild.acceptsVersion("99"));
+
+        // --- H2. Maven-style interval / list version expressions ---
+        check("interval [1,2) accepts 1, rejects 2",
+                ProtocolVersion.matches("[1,2)", "1") && !ProtocolVersion.matches("[1,2)", "2"));
+        check("interval (,2] accepts 1, rejects 3",
+                ProtocolVersion.matches("(,2]", "1") && !ProtocolVersion.matches("(,2]", "3"));
+        check("interval (1,) accepts 2, rejects 1",
+                ProtocolVersion.matches("(1,)", "2") && !ProtocolVersion.matches("(1,)", "1"));
+        check("interval [1,) accepts 1", ProtocolVersion.matches("[1,)", "1"));
+        check("interval [1,2] accepts 1 and 2",
+                ProtocolVersion.matches("[1,2]", "1") && ProtocolVersion.matches("[1,2]", "2"));
+        check("comma exact list matches one entry",
+                ProtocolVersion.matches("1.21,1.22", "1.22")
+                        && !ProtocolVersion.matches("1.21,1.22", "1.23"));
+        check("dotted segment comparison is numeric",
+                ProtocolVersion.compare("1.21.10", "1.21.9") > 0);
+
+        // --- K. main-thread queue dispatcher: deferred until drain, runs on drain thread ---
+        ChannelService queued = ChannelService.endpoint("selftest:queue", "1", LogicalSide.SERVER);
+        QueueInboundDispatcher queueDispatcher = new QueueInboundDispatcher();
+        queued.setInboundDispatcher(queueDispatcher);
+        List<Echo> queuedReceived = Collections.synchronizedList(new ArrayList<>());
+        queued.registerMessage(0, Echo.class,
+                (msg, buf) -> {
+                    buf.writeVarInt(msg.value());
+                    buf.writeString(msg.text());
+                },
+                buf -> new Echo(buf.readVarInt(), buf.readString()),
+                (msg, ctx) -> queuedReceived.add(msg));
+        queued.sendToServer(new Echo(31, "deferred"));
+        check("handler does not run before the queue drains",
+                queueDispatcher.hasPending() && queuedReceived.isEmpty());
+        queueDispatcher.drain();
+        check("handler runs once after the queue drains",
+                !queueDispatcher.hasPending() && queuedReceived.size() == 1
+                        && queuedReceived.get(0).value() == 31
+                        && "deferred".equals(queuedReceived.get(0).text()));
+        check("handler ran on the drain thread",
+                Thread.currentThread().getName().equals(queueDispatcher.executingThread()));
 
         // --- I. real TCP socket transport: two endpoints round-trip both directions ---
         ChannelService tcpServer = ChannelService.endpoint("selftest:tcp", "1", LogicalSide.SERVER);

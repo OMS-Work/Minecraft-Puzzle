@@ -30,7 +30,10 @@ public final class FabDemoClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(DemoPayload.TYPE, (payload, context) -> {
             if (payload instanceof DemoPayload demo) {
-                System.out.println("[FabDemo] received payload: " + demo.text());
+                System.out.println("[FabDemo] received payload: " + demo.text()
+                        + " mainThread=" + Thread.currentThread().getName());
+                // Reply C2S so the full C2S -> S2C round trip is exercised over the live connection.
+                ClientPlayNetworking.send(new DemoPayload("client-hello"));
             } else {
                 System.out.println("[FabDemo] received payload of unexpected type: " + payload.getClass().getName());
             }

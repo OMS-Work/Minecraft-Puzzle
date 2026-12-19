@@ -33,7 +33,10 @@
         "auto-connecting to 127\\.0\\.0\\.1:",
         "joined the game",
         "sent payload to",
-        "received payload: hello from the server"
+        "received payload: hello from the server",
+        "\\[FabDemo\\] got C2S: .* mainThread=",
+        "\\[NeoDemo\\] received S2C: .* mainThread=",
+        "\\[NeoDemo\\] got C2S: .* mainThread="
       ],
       "forbid": [
         "Not bootstrapped"
