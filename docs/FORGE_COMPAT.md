@@ -12,6 +12,8 @@
 - **策略**：不一次性复刻整个 Forge。**事件总线 + 注册表 + 生命周期 + 事件桥**四件套先行；shim 只提供 API 形状，不重复实现游戏逻辑，一律委托给已有的 NeoForge shim / compat / Fabric API shim。
 - **当前进度**：F0/F1 基本完成，F2 核心（配置 + 客户端输入/网络事件）与 F3 首批（键盘/鼠标/Tick/按键注册）已落地；第四批补齐服务端玩法事件形状、客户端 `ScreenEvent.Opening/Render` 接桥、总线结果语义与 `enqueueWork`/`DeferredRegister` 注册语义；第五批把颜色/粒子/菜单屏/实体渲染器/重载监听事件 post 到各 Forge mod bus，并接 `EntityInteract`/`EntityInteractSpecific`/`LeftClickBlock`/`LootTableLoadEvent` 触发点，补齐总线取消语义。六个真实 1.21.1 Forge 模组（Mouse Tweaks 2.26、GuiScaleKeys、TagTooltips、MacroKeybinds、DayCount、CoordinatesDisplay + BoxLib）在离屏客户端矩阵中全部加载并注册 13 个按键到标题界面（`title screen reached at tick 41`，0 ERROR）；服务端 `clientSideOnly` 模组安全跳过（`Done (1.361s)!`）；详见 §1.3。
 
+**第六轮（P5 / Tier B）现状更新（2026-12-19）**：本轮未改平台默认行为、未删活跃旧代码。新增 [ADR-0005](adr/0005-platform-semantics-and-version-following.md)（平台语义差异表 + 版本跟随策略）、[兼容开关台账](COMPAT_SWITCHES.md)、[贡献指南](../CONTRIBUTING.md)、[P5 退役规划](P5_CLEANUP_PLAN.md)。Tier B 隔离服务端矩阵共 18 个样本（9 个 Modrinth 下载 + 9 个本地仓样本）：**9 个**构造/注册成功并随服务端进入世界，**4 个**构造失败（缺 MezzConfig API、Bookshelf 库、BoxLib GUI 类、Forge `PlayerXpEvent$PickupXp` 载荷），**5 个**客户端专属服务端跳过；原始 §8.3 目标中 7 个在 Modrinth 无 Forge 1.21.1 渠道（仅 neoforge/fabric/quilt 标签）。明细见 [docs/round6/tier-b-report.md](round6/tier-b-report.md)。
+
 ## 1. 现状盘点（2026-12-18）
 
 ### 1.1 已有可复用基础设施
