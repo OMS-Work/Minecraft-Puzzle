@@ -1423,34 +1423,34 @@
   "run": {
     "status": "pass",
     "reason": "ok",
-    "seconds": 21.9,
+    "seconds": 23.7,
     "log": "conformance\\run.log",
     "probeLines": [
       "[probe-at] constructed",
       "[probe-capability] constructed",
       "[probe-lifecycle] constructed",
-      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@19688722",
+      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@53028916",
       "[probe-mixin] initialised",
       "[probe-network] roundtrip ok seq=1 greeting=puzzle-loopback direction=CLIENT_TO_SERVER origin=loopback",
       "[probe-network] constructed, channel=SimpleChannel[probe-network:main]",
       "[probe-registry] constructed",
       "[probe-resource] loaded probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json",
       "[probe-resource] constructed",
-      "[probe-capability] capability registered: probe-capability:probe token=CapabilityToken[dev.puzzle.conformance.capability.ProbeCapability$ProbeImpl]",
-      "[probe-capability] attached keys=[probe-capability:probe]",
-      "[probe-capability] attachment snapshot keys=[probe-capability:probe]",
-      "[probe-capability] resolve present=true instance=ProbeImpl[probe]",
-      "[probe-lifecycle] common setup",
-      "[probe-registry] item present=true resolved=probe-registry:probe_item",
-      "[probe-registry] family delegation=disabled frozen=false staged=0 landed=0 snapshot=0",
-      "[probe-resource] config enabled=true ticksPerSecond=25",
-      "[probe-resource] config roundtrip ticksPerSecond=26",
-      "[probe-lifecycle] load complete",
-      "[11:46:03] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
-      "[11:46:04] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
-      "[11:46:07] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
-      "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
-      "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]"
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null"
     ],
     "failureLines": [],
     "probeContracts": {
@@ -1461,7 +1461,7 @@
         ],
         "missing": [],
         "lines": [
-          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@19688722"
+          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@53028916"
         ]
       },
       "probe-at": {
@@ -1482,7 +1482,7 @@
         "missing": [],
         "lines": [
           "[probe-mixin] initialised",
-          "[11:46:09] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=13312426832900"
+          "[11:51:41] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=13643880589100"
         ]
       },
       "probe-lifecycle": {
@@ -1497,20 +1497,45 @@
           "[probe-lifecycle] constructed",
           "[probe-lifecycle] common setup",
           "[probe-lifecycle] load complete",
-          "[11:46:09] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
+          "[11:51:41] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
         ]
       },
       "probe-registry": {
         "status": "pass",
         "expected": [
           "[probe-registry] constructed",
-          "[probe-registry] item present=true"
+          "[probe-registry] item present=true",
+          "[probe-registry] family delegation=enabled",
+          "[probe-registry] postFreezeRejected=true",
+          "[probe-registry] forgeRegistry=non-null"
         ],
         "missing": [],
         "lines": [
           "[probe-registry] constructed",
-          "[probe-registry] item present=true resolved=probe-registry:probe_item",
-          "[probe-registry] family delegation=disabled frozen=false staged=0 landed=0 snapshot=0"
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null"
         ]
       },
       "probe-capability": {
@@ -1530,11 +1555,11 @@
           "[probe-capability] attached keys=[probe-capability:probe]",
           "[probe-capability] attachment snapshot keys=[probe-capability:probe]",
           "[probe-capability] resolve present=true instance=ProbeImpl[probe]",
-          "[11:46:03] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
-          "[11:46:04] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
-          "[11:46:07] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
-          "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
-          "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]"
+          "[11:51:34] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
+          "[11:51:35] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+          "[11:51:38] [Worker-Main-11/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
+          "[11:51:40] [Worker-Main-15/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[11:51:40] [Worker-Main-15/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]"
         ]
       },
       "probe-network": {
@@ -1561,8 +1586,8 @@
         "lines": [
           "[probe-resource] loaded probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json",
           "[probe-resource] constructed",
-          "[probe-resource] config enabled=true ticksPerSecond=25",
-          "[probe-resource] config roundtrip ticksPerSecond=26"
+          "[probe-resource] config enabled=true ticksPerSecond=23",
+          "[probe-resource] config roundtrip ticksPerSecond=24"
         ]
       }
     },

@@ -1,5 +1,7 @@
 # Round6：P4 阶段 D/E/F/G + P3 差分 + P5 文档（round6 集成分支）
 
+> **后续进展见 [round7/README.md](../round7/README.md)**：阶段 D 注册表委托已切为默认启用（`-Dpuzzle.platform.family.registry=false` 为退回口子）、阶段 E 补齐 Entity/BlockEntity/ItemStack/Level 对象创建钩子、默认参数重跑 Tier B 18 样本结果与 round6 一致（无回归）。
+
 > 基线：上游 `main` `afba371`（含 `de93700` 合并的 PR #4 与本轮 `afba371` 许可证头统一）之上合并
 > `forge-compat-p4-stage-bch`（第五轮 B/C/H）与 6 条并行工作流分支。
 > 各工作流原始设计/限制见对应文件：`d-registry.md`、`e-capability.md`、`f-network.md`、
