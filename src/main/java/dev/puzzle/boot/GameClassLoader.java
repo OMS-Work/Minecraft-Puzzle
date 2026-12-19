@@ -37,8 +37,13 @@ public final class GameClassLoader extends URLClassLoader {
         super("puzzle-game", urls, parent);
         this.localClasses = localClasses;
         AbstractDefaultMethodCompat.classBytes = this::rawClassBytes;
-        this.compatTransformer = new TransformPipeline(CompatPatches.stages(this));
-        this.postGenerate = TransformPipeline.of(
+        // Stage metadata is declared by the transformers themselves; the pipeline sorts by
+        // (stage, priority, registration order), which reproduces the legacy list order exactly
+        // (compat patches are PATCH, AW is ACCESS, Mixin is MIXIN, structural fixups are POST).
+        dev.puzzle.kernel.TransformSide side = dev.puzzle.kernel.TransformSide.current();
+        String platform = System.getProperty("puzzle.platform", "unknown");
+        this.compatTransformer = new TransformPipeline("compat", CompatPatches.stages(this), this, side, platform);
+        this.postGenerate = new TransformPipeline("post", java.util.List.of(
                 new AccessWidenerTransformer(),
                 new MixinTransformer(this::getTransformer, this),
                 new dev.puzzle.compat.BlockPostStage(),
@@ -47,7 +52,34 @@ public final class GameClassLoader extends URLClassLoader {
                 // Run the interface graft once more after Mixin: some mixins copy their members into the target but never add the interface they declare (observed with FerriteCore's FastMapStateHolderMixin on…
                 new dev.puzzle.kernel.transform.MixinInterfaceStage(this),
                 new dev.puzzle.kernel.transform.MutableFieldStage(),
-                new AbstractDefaultMethodCompat());
+                new AbstractDefaultMethodCompat()), this, side, platform);
+        if (dev.puzzle.kernel.Diag.enabled("transform")) {
+            reportPipelineConflicts(compatTransformer);
+            reportPipelineConflicts(postGenerate);
+        }
+    }
+
+    private static void reportPipelineConflicts(TransformPipeline pipeline) {
+        System.out.println("[Puzzle] pipeline " + pipeline.id() + " snapshot=" + pipeline.snapshot()
+                + " entries=" + pipeline.entries().size() + " conflicts=" + pipeline.conflicts().size());
+        for (TransformPipeline.Conflict conflict : pipeline.conflicts()) {
+            System.out.println("[Puzzle]   conflict " + conflict.stage() + " p=" + conflict.priority()
+                    + " " + conflict.reason() + " " + conflict.transformers());
+        }
+    }
+
+    /** Emits the transform attribution report(s) for a class that failed verification/linkage. */
+    private void reportTransformFailure(String name, byte[] bytes, Throwable failure) {
+        try {
+            System.out.println(compatTransformer.report(name, failure));
+            System.out.println(postGenerate.report(name, failure));
+            compatTransformer.dumpFailed(name, bytes);
+            System.out.println("[Puzzle] final bytes for " + name + ": "
+                    + (bytes == null ? 0 : bytes.length) + " bytes (sha256="
+                    + (bytes == null ? "-" : dev.puzzle.kernel.TransformPipeline.sha256(bytes)) + ")");
+        } catch (Throwable ignored) {
+            // diagnostics must never mask the original linkage error
+        }
     }
 
     /** Fabric API shims live in Puzzle's own jar but reference Minecraft types, so they must be defined by this loader (which can see the game jar). */
@@ -466,6 +498,10 @@ public final class GameClassLoader extends URLClassLoader {
         } catch (UnsupportedClassVersionError tooNew) {
             reportJdkMismatch(name, tooNew);
             throw tooNew;
+        } catch (VerifyError | ClassFormatError | IllegalAccessError | NoClassDefFoundError linkage) {
+            // Attribution on failure: which transformer/stage produced the bytes that broke.
+            reportTransformFailure(name, bytes, linkage);
+            throw linkage;
         }
         loadedClasses.add(name);
         return type;

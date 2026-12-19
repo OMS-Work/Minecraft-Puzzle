@@ -44,7 +44,18 @@ import java.util.zip.ZipFile;
  * {@code main:<modId>}, {@code client:<modId>}, {@code subscriber:<modId>},
  * {@code subscriberClient:<modId>} so entrypoints can be split per mod later.</p>
  */
-public final class ForgeAdapter implements ModAdapter {
+public final class ForgeAdapter implements ModAdapter, dev.puzzle.kernel.spi.PlatformAdapter {
+
+    @Override
+    public String id() {
+        return Platform.FORGE.id();
+    }
+
+    @Override
+    public dev.puzzle.kernel.spi.RegistryMode registryMode() {
+        // Forge collects DeferredRegister/RegistryObject registrations and flushes them on registry events.
+        return dev.puzzle.kernel.spi.RegistryMode.STAGED;
+    }
 
     public static final String METADATA = "META-INF/mods.toml";
     private static final String MOD_ANNOTATION = "Lnet/minecraftforge/fml/common/Mod;";
@@ -116,6 +127,7 @@ public final class ForgeAdapter implements ModAdapter {
         String modId = primary.modId;
         String version = primary.version;
         String name = primary.displayName;
+        String description = primary.description == null ? "" : primary.description;
 
         Map<String, String> depends = new LinkedHashMap<>();
         List<String> mixinConfigs = new ArrayList<>();
@@ -162,7 +174,8 @@ public final class ForgeAdapter implements ModAdapter {
             System.out.println("[Puzzle] Forge mod " + modId + " is clientSideOnly -> skipped on " + side);
             return new ModDescriptor(modId, version == null ? "1.0.0" : version,
                     name == null ? modId : name, Platform.FORGE, jar,
-                    Map.of(), depends, List.of(), List.of("clientSideOnly -> skipped on " + side));
+                    Map.of(), depends, List.of(), List.of("clientSideOnly -> skipped on " + side),
+                    description);
         }
         if (main.isEmpty() && client.isEmpty()) {
             // Bundled jars (JarJar containers) carry their mods under META-INF/jarjar;
@@ -170,7 +183,7 @@ public final class ForgeAdapter implements ModAdapter {
             System.out.println("[Puzzle] Forge bundle " + modId + " (nested jars only)");
             return new ModDescriptor(modId, version == null ? "1.0.0" : version,
                     name == null ? modId : name, Platform.FORGE, jar,
-                    Map.of(), depends, mixinConfigs, List.of());
+                    Map.of(), depends, mixinConfigs, List.of(), description);
         }
         Map<String, List<String>> entrypoints = new LinkedHashMap<>();
         if (clientSideOnly) {
@@ -212,7 +225,7 @@ public final class ForgeAdapter implements ModAdapter {
         }
         return new ModDescriptor(modId, version == null ? "1.0.0" : version,
                 name == null ? modId : name, Platform.FORGE, jar,
-                entrypoints, depends, mixinConfigs, List.of());
+                entrypoints, depends, mixinConfigs, List.of(), description);
     }
 
     /** One {@code [[mods]]} table from mods.toml. */

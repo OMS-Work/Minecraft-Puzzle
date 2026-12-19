@@ -13,6 +13,16 @@ import dev.puzzle.kernel.ClassTransformer;
 public final class AccessWidenerTransformer implements ClassTransformer {
 
     @Override
+    public dev.puzzle.kernel.TransformStage stage() {
+        return dev.puzzle.kernel.TransformStage.ACCESS;
+    }
+
+    @Override
+    public String owner() {
+        return "kernel:access-widener";
+    }
+
+    @Override
     public boolean appliesTo(String name) {
         return true;
     }
