@@ -20,6 +20,27 @@ public final class FabricWorldChangeBridge {
     private static volatile Method afterPlayer;
     private static volatile Method afterEntity;
 
+    private static final Method NONE = sentinel();
+
+    private static Method sentinel() {
+        try {
+            return Object.class.getMethod("hashCode");
+        } catch (NoSuchMethodException impossible) {
+            throw new ExceptionInInitializerError(impossible);
+        }
+    }
+
+    private static final ClassValue<Method> LEVEL_METHOD = new ClassValue<>() {
+        @Override
+        protected Method computeValue(Class<?> type) {
+            try {
+                return type.getMethod("level");
+            } catch (Throwable ignored) {
+                return NONE;
+            }
+        }
+    };
+
     private FabricWorldChangeBridge() {
     }
 
@@ -86,7 +107,11 @@ public final class FabricWorldChangeBridge {
             return null;
         }
         try {
-            Object level = entity.getClass().getMethod("level").invoke(entity);
+            Method method = LEVEL_METHOD.get(entity.getClass());
+            if (method == NONE) {
+                return null;
+            }
+            Object level = method.invoke(entity);
             if (level != null && level.getClass().getName().equals("net.minecraft.server.level.ServerLevel")) {
                 return level;
             }

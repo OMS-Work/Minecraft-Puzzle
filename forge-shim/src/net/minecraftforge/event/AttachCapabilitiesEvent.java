@@ -20,10 +20,24 @@ import java.util.Map;
 /**
  * Shape stub of Forge's {@code AttachCapabilitiesEvent<T>}.
  *
- * <p>Fired in real Forge when an entity, block entity, item or level is created, so mods can attach
- * capability providers. This lane does not patch any object-creation path to post the event, and
- * the registered providers are not dispatched to a backing store (see the
- * {@link ICapabilityProvider} stub note). NeoForge's attachment-data compat
+ * <p>In Forge 52.x this event fires at object creation for the following types, gathered through
+ * {@code ForgeEventFactory.gatherCapabilities}:
+ * <ul>
+ *   <li>{@link net.minecraft.world.entity.Entity} — the {@code Entity} constructor, after
+ *       {@code onEntityConstructing};</li>
+ *   <li>{@link net.minecraft.world.level.block.entity.BlockEntity} — the {@code BlockEntity}
+ *       constructor;</li>
+ *   <li>{@link net.minecraft.world.item.ItemStack} — the {@code ItemStack} constructor (generic
+ *       {@code ItemStack.class});</li>
+ *   <li>{@link net.minecraft.world.level.Level} — {@code gatherCapabilities()} on
+ *       {@code ClientLevel} / {@code ServerLevel}.</li>
+ * </ul>
+ *
+ * <p>This lane does not patch any object-creation path to post the event, and the registered
+ * providers are not dispatched to a backing store (see the {@link ICapabilityProvider} stub note).
+ * Real Forge wraps the attached providers in a {@code CapabilityDispatcher} that resolves them on
+ * demand; Puzzle has no equivalent backing store, so even a posted event would be a pure
+ * notification with no functional effect. NeoForge's attachment-data compat
  * ({@code AttachmentInterfaceCompat} / {@code CapabilityExtensionCompat} /
  * {@code ItemStackCapabilityCompat}) serves the NeoForge attachment API, which is structurally
  * different from Forge's capability-provider registry; a thin bridge is not attempted here.</p>

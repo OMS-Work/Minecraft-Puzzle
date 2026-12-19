@@ -59,11 +59,22 @@ public final class ModLoaderImpl implements Loader {
                     .invoke(null, descriptor.id(), descriptor.platform().display());
             modList.getMethod("setVersion", String.class, String.class)
                     .invoke(null, descriptor.id(), descriptor.version());
-            return true;
         } catch (Throwable ignored) {
             // no shim on the class path (bare kernel run) - the list simply shows "?"
-            return false;
         }
+        try {
+            if (descriptor.platform() == dev.puzzle.adapter.Platform.FORGE) {
+                Class<?> forgeModList = Class.forName("net.minecraftforge.fml.ModList", false,
+                        classLoader);
+                forgeModList.getMethod("primeMetadata", String.class, String.class, String.class,
+                        String.class)
+                        .invoke(null, descriptor.id(), descriptor.name(), descriptor.version(),
+                                descriptor.description());
+            }
+        } catch (Throwable ignored) {
+            // no Forge shim on the class path; the container falls back to its default metadata
+        }
+        return true;
     }
 
     public void initialize() {

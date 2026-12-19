@@ -76,10 +76,16 @@ public class BlockEvent extends Event {
     /**
      * Fired when an entity (usually a player) places a block. Cancelling prevents the placement.
      *
-     * <p>Shape only in this lane: no vanilla placement path is patched to post the event yet.
-     * Real Forge fires this from the placement snapshot after {@code BlockItem#place} commits the
-     * block; the bridge would need a post-placement snapshot hook to honour {@code placedBlock} /
-     * {@code placedAgainst} faithfully.</p>
+     * <p>Shape only in this lane: no placement path is patched to post the event yet. In Forge
+     * 52.x the hook is {@code ForgeHooks.onPlaceItemIntoWorld(UseOnContext)}: vanilla {@code setBlock}
+     * calls are captured through the Level snapshot machinery ({@code captureBlockSnapshots} /
+     * {@code capturedBlockSnapshots} / {@code BlockSnapshot.create}) around the {@code Item#useOn}
+     * call, and those snapshots feed this event's {@code placedBlock} / {@code placedAgainst}.
+     * Puzzle's vanilla {@code Level} has none of that capture state, so a faithful trigger needs a
+     * Level-level snapshot instrument; a cancelled placement must also revert the captured
+     * snapshots. The cancel/revert path cannot be reproduced with the two proven ASM envelopes
+     * without fresh locals (which throw {@code NegativeArraySizeException} under COMPUTE_FRAMES), so
+     * this remains a documented gap. Note 1.21.1 has no {@code BlockEvent.PlaceEvent}.</p>
      */
     @Cancelable
     public static class EntityPlaceEvent extends BlockEvent {
@@ -120,6 +126,9 @@ public class BlockEvent extends Event {
     /**
      * Fired when one placement replaces several blocks at once (e.g. a bed, door or double
      * plant). The state exposed is where the placed block would sit if placement were single.
+     *
+     * <p>Same snapshot-capture gap as {@link EntityPlaceEvent}: the multi-block snapshot list is
+     * not produced on any patched path yet.</p>
      */
     @Cancelable
     public static class EntityMultiPlaceEvent extends EntityPlaceEvent {
