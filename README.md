@@ -3,7 +3,7 @@
 Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。目标是在同一个实例里直接跑 Fabric、NeoForge、Forge 模组和自有 PulMod 格式，不改模组文件。
 
 仓库：<https://github.com/SodiumMC/Minecraft-Puzzle>
-许可：AGPL-3.0-or-later + 商业双许可（Copyright (C) 2026 OMS Work!）
+许可：Apache-2.0（Copyright (C) 2026 OMS Work!）
 状态：未完成（WIP）/ 实验性
 
 > 项目还在开发中，当前只是 0.1.0 开发快照。功能不完整，真实整合包仍有已知失败项，请不要拿它日常游玩。详细限制见 [发布说明](docs/RELEASE.md) 和 [兼容性报告](docs/COMPATIBILITY.md)。
@@ -122,11 +122,11 @@ Fabric 和 NeoForge 模组可以直接放进 `mods/`。Forge 模组目前能加�
 
 Copyright (C) 2026 OMS Work!
 
-Minecraft Puzzle 采用 AGPL-3.0-or-later + 商业双许可：
+Minecraft Puzzle 采用 Apache License 2.0：
 
-- 开源许可：[GNU Affero General Public License v3.0](LICENSE)。分发或通过网络提供服务时，需要按 AGPL-3.0 公开对应源码并保留版权和许可声明。
-- 商业许可：闭源、专有或商业场景需要另行取得授权，条款见 [COMMERCIAL.md](COMMERCIAL.md)。
-- `libs/` 下的第三方库遵循各自许可，见 [NOTICE.md](NOTICE.md)。
+- 许可文本见 [LICENSE](LICENSE)，允许自由使用、修改、分发和商业使用。
+- 第三方依赖遵循各自许可，见 [NOTICE.md](NOTICE.md)。
+- 2026-12-19 之前发布的旧版本（包括 `v0.1.0`）仍按当时的 AGPL-3.0-or-later + 商业许可分发，说明见 [COMMERCIAL.md](COMMERCIAL.md)。
 - 项目与 Mojang / Microsoft 没有关联，使用前需要自备正版 Minecraft 1.21.1。
 
 支持开发（自愿赞助，不改变许可）：<https://ifdian.net/a/PuzzleMC>

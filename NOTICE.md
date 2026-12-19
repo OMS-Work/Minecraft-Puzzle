@@ -1,10 +1,12 @@
-# NOTICE — 版权与第三方声明
+# NOTICE — 版权、许可与第三方声明
 
 **Minecraft Puzzle** — 从零实现的 Minecraft 1.21.1 模组加载器
 **Copyright (C) 2026 OMS Work!**
 
-- 项目许可：**GNU AGPL-3.0-or-later**（见 [LICENSE](LICENSE)）+ **商业许可**（见 [COMMERCIAL.md](COMMERCIAL.md)）的双许可。
+- 项目许可：**Apache License 2.0**（见 [LICENSE](LICENSE)）。
+- 许可变更：自 2026-12-19 起，新版本按 Apache-2.0 分发。此前发布的版本（包括 `v0.1.0` 及此前提交）仍按发布时的 **GNU AGPL-3.0-or-later + 商业许可** 分发，已经授予的权利与已经签署的协议不受影响；详见 [COMMERCIAL.md](COMMERCIAL.md)。
 - 项目状态：**未完成（WIP）/ 实验性**，功能不完整、已知问题较多，**请勿用于日常游玩**。
+- 贡献者名单与贡献授权声明见 [CONTRIBUTORS.md](CONTRIBUTORS.md)。
 - 第三方依赖（`libs/`）遵循各自许可：
   - ASM 9.8 系列（asm、asm-analysis、asm-commons、asm-tree、asm-util）— BSD-3-Clause
   - Gson 2.10.1 — Apache-2.0

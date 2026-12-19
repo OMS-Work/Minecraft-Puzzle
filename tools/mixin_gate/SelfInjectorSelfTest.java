@@ -2,39 +2,19 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
- *
- * Self-owned native injector self-test.
- *
- * Loads the compiled synthetic {@code demo.Target} / {@code demo.TargetMixin} classes from the
- * directory passed via {@code -Dselftest.classes}, parses the mixin through
- * {@code SelfMixinScanner}, applies the {@code SelfNativeInjector} to the target bytes, defines
- * the transformed class in a child class loader, invokes the injected method and asserts the
- * callback actually fired, then exercises the generated accessor and invoker via reflection.
- *
- * Evidence recorded:
- *   - transformed bytes differ from input bytes (real bytecode change, not passthrough);
- *   - the HEAD hook counter increments when the injected method runs;
- *   - the generated accessor returns the shadowed field;
- *   - the generated invoker calls the target private method and returns its result;
- *   - structural diff: method / field / instruction counts before and after.
- *
- * Output: one JSON object on stdout. Exit 0 when every assertion passed, 1 otherwise.
  */
 package dev.puzzle.mixin_gate;
 
