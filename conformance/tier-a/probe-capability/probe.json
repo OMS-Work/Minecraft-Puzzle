@@ -1,13 +1,13 @@
 {
   "id": "probe-capability",
-  "title": "Forge capability attachment",
+  "title": "Forge capability registration / attachment / token resolution",
   "loader": "forge",
-  "status": "skeleton",
+  "status": "partial",
   "blockedBy": [
-    "net.minecraftforge.capability.Capability token / registry not bridged in this lane",
-    "ICapabilityProvider#getCapability(Capability, Direction) / LazyOptional backing store not bridged"
+    "实体/方块实体/物品栈/关卡构造钩子尚未补丁，AttachCapabilitiesEvent 不由真实对象创建路径投递",
+    "对象失效时的能力 dispatcher 摘除与附件回调生命周期未接"
   ],
-  "assertion": "完整环境中，实体构造时必须投递 AttachCapabilitiesEvent，探针挂载的 provider 必须进入该实体的能力调度表；按能力 token 查询应能取回挂载实例。",
-  "contract": "骨架当前只挂载 marker provider；能力注册表/令牌与后端存储落地后补全 getCapability 解析。",
-  "expectedRuntimeLog": "[probe-capability] constructed"
+  "assertion": "完整环境中，实体/方块实体/物品栈构造时投递 AttachCapabilitiesEvent；mod bus RegisterCapabilitiesEvent 注册能力 token；挂载 provider 进入能力调度表，按 token 查询取回挂载实例。",
+  "contract": "阶段 E 落地：Capability/CapabilityToken/CapabilityManager 注册表、ICapabilityProvider#getCapability(Capability, Direction)、RegisterCapabilitiesEvent 接 mod bus FML 生命周期、AttachCapabilitiesEvent 镜像 AttachmentService；探针用合成 owner 走通 挂载→存储→解析 链路并打印证据。",
+  "expectedRuntimeLog": "[probe-capability] constructed / capability registered: probe-capability:probe / attached keys=[probe-capability:probe] / attachment snapshot keys=[probe-capability:probe] / resolve present=true instance=ProbeImpl[probe]"
 }

@@ -7,8 +7,13 @@
  */
 package net.minecraftforge.event;
 
+import dev.puzzle.platform.forge.family.attachment.AttachmentService;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.eventbus.api.GenericEvent;
 
 import java.util.ArrayList;
@@ -18,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Shape stub of Forge's {@code AttachCapabilitiesEvent<T>}.
+ * Forge's {@code AttachCapabilitiesEvent<T>} (Forge 1.21.1 shape; ADR-0003 阶段 E).
  *
  * <p>In Forge 52.x this event fires at object creation for the following types, gathered through
  * {@code ForgeEventFactory.gatherCapabilities}:
@@ -33,14 +38,16 @@ import java.util.Map;
  *       {@code ClientLevel} / {@code ServerLevel}.</li>
  * </ul>
  *
- * <p>This lane does not patch any object-creation path to post the event, and the registered
- * providers are not dispatched to a backing store (see the {@link ICapabilityProvider} stub note).
- * Real Forge wraps the attached providers in a {@code CapabilityDispatcher} that resolves them on
- * demand; Puzzle has no equivalent backing store, so even a posted event would be a pure
- * notification with no functional effect. NeoForge's attachment-data compat
- * ({@code AttachmentInterfaceCompat} / {@code CapabilityExtensionCompat} /
- * {@code ItemStackCapabilityCompat}) serves the NeoForge attachment API, which is structurally
- * different from Forge's capability-provider registry; a thin bridge is not attempted here.</p>
+ * <p><b>本波次接线（阶段 E）：</b>通过 {@link #addCapability(ResourceLocation, ICapabilityProvider)}
+ * 挂载的 provider 会镜像进入 family {@link AttachmentService}（owner = 被构造对象，
+ * key = 能力命名标识），作为附件实例的底层存储；{@link #getCapability(Capability, Direction)}
+ * 在已挂载的 provider 链上按 token 解析实例。本 lane 尚未补丁任何对象创建路径来投递事件
+ * （实体/方块实体/物品栈构造钩子未接，见 ADR 遗留清单）；事件当前由探针/驱动按契约直接投递，
+ * 附件生命周期（对象失效时的回调与摘除）在真实补丁路径接入前仅部分建模。</p>
+ *
+ * <p>NeoForge 的 attachment-data 兼容（{@code AttachmentInterfaceCompat} /
+ * {@code CapabilityExtensionCompat} / {@code ItemStackCapabilityCompat}）服务 NeoForge 附件 API，
+ * 结构与 Forge capability-provider 注册表不同，本轮不做薄桥。</p>
  */
 public class AttachCapabilitiesEvent<T> extends GenericEvent<T> {
 
@@ -62,17 +69,34 @@ public class AttachCapabilitiesEvent<T> extends GenericEvent<T> {
 
     /**
      * Attach a capability provider. Keys must be unique; the domain is conventionally the mod id.
+     * The provider is mirrored onto the family {@link AttachmentService} under
+     * {@code owner = object, key = ResourceLocation}.
      */
     public void addCapability(ResourceLocation key, ICapabilityProvider cap) {
         if (caps.containsKey(key)) {
             throw new IllegalStateException("Duplicate Capability Key: " + key + " " + cap);
         }
         caps.put(key, cap);
+        AttachmentService.global().attach(obj, key.toString(), cap);
     }
 
     /** Unmodifiable view of the capabilities attached to this object. */
     public Map<ResourceLocation, ICapabilityProvider> getCapabilities() {
         return view;
+    }
+
+    /**
+     * Resolve {@code capability} from every provider attached to this object; the first present
+     * optional wins. Empty when no attached provider supplies the capability.
+     */
+    public <V> LazyOptional<V> getCapability(Capability<V> capability, Direction side) {
+        for (ICapabilityProvider provider : caps.values()) {
+            LazyOptional<V> resolved = CapabilityManager.resolve(provider, capability, side);
+            if (resolved != null && resolved.isPresent()) {
+                return resolved;
+            }
+        }
+        return LazyOptional.empty();
     }
 
     /** Register a callback fired when the attached object is invalidated (entity/TE removal). */
