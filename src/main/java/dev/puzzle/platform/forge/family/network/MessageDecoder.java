@@ -19,16 +19,16 @@
  * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
-package dev.puzzle.conformance.mixin;
+package dev.puzzle.platform.forge.family.network;
 
-import dev.puzzle.api.ModInitializer;
-import dev.puzzle.api.Puzzle;
+/**
+ * 消息解码器：从中性 {@link PacketBuffer} 读出消息。
+ *
+ * @param <MSG> 消息类型
+ */
+@FunctionalInterface
+public interface MessageDecoder<MSG> {
 
-/** Tier A probe: Mixin + MixinExtras annotation coverage. */
-public final class ProbeMixinMod implements ModInitializer {
-
-    @Override
-    public void onInitialize() {
-        Puzzle.getLoader().log("probe-mixin initialised");
-    }
+    /** Decode a message from {@code buffer}. */
+    MSG decode(PacketBuffer buffer);
 }

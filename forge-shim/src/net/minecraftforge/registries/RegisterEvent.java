@@ -21,12 +21,20 @@
  */
 package net.minecraftforge.registries;
 
+import dev.puzzle.platform.forge.family.registry.RegistryService;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.event.IModBusEvent;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -51,25 +59,23 @@ public class RegisterEvent extends Event implements IModBusEvent {
     }
 
     /**
-     * Shim parity with real Forge: there is no per-event {@code ForgeRegistry} wrapper in this
-     * loader; forge registries are exposed through {@link ForgeRegistries}. Returns {@code null},
-     * exactly as real Forge does for vanilla-only registries.
+     * Shim parity with real Forge: a minimal {@link IForgeRegistry} view over this event's registry.
      *
-     * <p>Blocker to a non-null stub: the real {@code ForgeRegistry} owns entry lifecycle, add/bake/
-     * clear/validate/create callbacks, registry snapshots, delegated holders and the tag manager;
-     * none of that is modelled here. The existing {@link ForgeRegistries} views are vanilla-backed
-     * read/write wrappers whose writes go straight through {@code Registry.register}; they expose
-     * none of the Forge-side registry bookkeeping, so handing one back here would silently advertise
-     * a Forge registry surface whose Forge-specific semantics are absent, and any mod registering
-     * through it would bypass the bookkeeping the real {@code ForgeRegistry} owns. The shim exposes
-     * vanilla-backed views from {@link ForgeRegistries}, and {@link #register(ResourceKey,
-     * ResourceLocation, Supplier)} writes into the vanilla registry directly. The null placeholder
-     * is kept until a real mod exercises {@code getForgeRegistry()} (the batch-5 matrix's seven
-     * Forge jars reference this method zero times).</p>
+     * <p>Reads go through the vanilla registry, unioning entries staged (and landed) in the family
+     * {@link RegistryService}. Writes stage into the family service; the driver batch-lands this
+     * registry after its buses, and the window closes at freeze (post-freeze staging throws
+     * {@link IllegalStateException}). The legacy direct-write fallback was removed in the P5
+     * cleanup (round8).</p>
+     *
+     * <p>Honest limits: this view covers the read/write/iteration subset of {@code IForgeRegistry}.
+     * The real Forge {@code ForgeRegistry} still owns entry lifecycle, add/bake/clear/validate/create
+     * callbacks, registry snapshots, delegated holders and the tag manager; none of that is modelled
+     * here. Mods depending on those Forge-specific bookkeeping surfaces are not covered by this view.</p>
      */
     @SuppressWarnings("unchecked")
     public <T> IForgeRegistry<T> getForgeRegistry() {
-        return null;
+        return (IForgeRegistry<T>) new BridgeRegistry<>(registryKey, vanillaRegistry,
+                ForgeRegistryBridge.service());
     }
 
     public <T> void register(ResourceKey<? extends Registry<T>> key, ResourceLocation id,
@@ -107,10 +113,101 @@ public class RegisterEvent extends Event implements IModBusEvent {
 
         @Override
         public void register(ResourceLocation id, T value) {
-            if (Boolean.getBoolean("puzzle.debug.registry")) {
-                System.out.println("[Puzzle] forge reg " + registry.key().location() + " <- " + id);
+            // Family delegation: stage into the RegistryService; the driver batch-lands this
+            // registry after its RegisterEvent has been posted to every mod bus, and freeze closes
+            // the window at the end of the pass.
+            ForgeRegistryBridge.service().register(
+                    registry.key().location().toString(), id.toString(), value);
+        }
+    }
+
+    /**
+     * Minimal {@link IForgeRegistry} view returned by {@link #getForgeRegistry()}. Reads are backed
+     * by the vanilla registry (unioning family-staged/landed entries); writes go through the family
+     * service, which rejects post-freeze writes.
+     */
+    private static final class BridgeRegistry<V> implements IForgeRegistry<V> {
+
+        private final ResourceKey<Registry<V>> key;
+        private final Registry<V> vanilla;
+        private final RegistryService<Object> service;
+
+        @SuppressWarnings("unchecked")
+        BridgeRegistry(ResourceKey<?> key, Registry<?> vanilla, RegistryService<Object> service) {
+            this.key = (ResourceKey<Registry<V>>) (ResourceKey<?>) key;
+            this.vanilla = (Registry<V>) vanilla;
+            this.service = service;
+        }
+
+        @Override
+        public ResourceKey<Registry<V>> getRegistryKey() {
+            return key;
+        }
+
+        @Override
+        public ResourceLocation getRegistryName() {
+            return key.location();
+        }
+
+        @Override
+        public void register(String k, V value) {
+            register(ResourceLocation.parse(k), value);
+        }
+
+        @Override
+        public void register(ResourceLocation id, V value) {
+            // STAGED: the driver batch-lands this registry after the RegisterEvent buses;
+            // post-freeze staging throws IllegalStateException via the service.
+            service.register(key.location().toString(), id.toString(), value);
+        }
+
+        @Override
+        public boolean containsKey(ResourceLocation id) {
+            if (vanilla.containsKey(id)) {
+                return true;
             }
-            Registry.register(registry, id, value);
+            return service.isPresent(key.location().toString(), id.toString());
+        }
+
+        @Override
+        public boolean containsValue(V value) {
+            return vanilla.getKey(value) != null;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public V getValue(ResourceLocation id) {
+            V fromVanilla = vanilla.get(id);
+            if (fromVanilla != null) {
+                return fromVanilla;
+            }
+            Optional<Object> staged = service.value(key.location().toString(), id.toString());
+            return staged.map(v -> (V) v).orElse(null);
+        }
+
+        @Override
+        public ResourceLocation getKey(V value) {
+            return vanilla.getKey(value);
+        }
+
+        @Override
+        public Set<ResourceLocation> getKeys() {
+            return new LinkedHashSet<>(vanilla.keySet());
+        }
+
+        @Override
+        public Collection<V> getValues() {
+            List<V> values = new ArrayList<>();
+            for (V value : vanilla) {
+                values.add(value);
+            }
+            return values;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public Set<Map.Entry<ResourceKey<V>, V>> getEntries() {
+            return (Set<Map.Entry<ResourceKey<V>, V>>) (Set<?>) vanilla.entrySet();
         }
     }
 }
