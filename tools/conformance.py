@@ -482,8 +482,11 @@ def _find_git_bash() -> str | None:
         r"C:\Program Files\Git\bin\bash.exe",
         r"C:\Program Files\Git\usr\bin\bash.exe",
         r"D:\Git\bin\bash.exe",
-        r"E:\Git\bin\bash.exe",
     ])
+    git = shutil.which("git")
+    if git:
+        git_root = Path(git).resolve().parent.parent
+        candidates.extend([str(git_root / "bin" / "bash.exe"), str(git_root / "usr" / "bin" / "bash.exe")])
     for candidate in candidates:
         if not candidate or not os.path.isfile(candidate):
             continue

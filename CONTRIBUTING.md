@@ -5,10 +5,10 @@
 
 ## 1. 环境要求
 
-- JDK 21（本机 `PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`）。
+- JDK 21（用 `PUZZLE_JAVA_HOME` 指向本机 JDK 21 安装目录）。
 - Python 3（`tools/conformance.py`、`tools/reference_check.py`、`tools/mod_matrix.py` 等）。
-- Git Bash（Windows 上 `E:\Git\bin\bash.exe`，门禁脚本为 bash）。
-- 运行期元数据：`PUZZLE_META` 指向本机 `.minecraft`，`PUZZLE_VERSION_JSON` 指向 1.21.1 版本 JSON；librearies 从 `$PUZZLE_META/libraries` 解析。
+- Git Bash（Windows 上通常为 `C:\Program Files\Git\bin\bash.exe`，门禁脚本为 bash）。
+- 运行期元数据：`PUZZLE_META` 指向本机 `.minecraft`，`PUZZLE_VERSION_JSON` 指向 1.21.1 版本 JSON；libraries 从 `$PUZZLE_META/libraries` 解析。
 
 ## 2. 代码布局
 
