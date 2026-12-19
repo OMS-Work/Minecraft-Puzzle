@@ -1,0 +1,9 @@
+{
+  "id": "probe-resource",
+  "title": "Resource pack / data pack loading",
+  "loader": "forge",
+  "status": "skeleton",
+  "assertion": "完整环境中，探针自带的数据包内容必须在服务器资源重载后可被定位；SERVER_DATA 类型数据包与资源包内容加载路径不得遗漏探针命名空间的条目。",
+  "contract": "骨架引用 vanilla PackType / ResourceLocation 形状；重载监听与内容回读在完整环境中补全。",
+  "expectedRuntimeLog": "[probe-resource] constructed"
+}

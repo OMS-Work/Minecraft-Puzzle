@@ -1,0 +1,747 @@
+{
+  "tierA": {
+    "compiled": 8,
+    "skipped": 0,
+    "probes": {
+      "probe-linkage": {
+        "status": "compiled",
+        "reason": "",
+        "missing": [],
+        "metaStatus": "skeleton",
+        "blockedBy": [
+          "net.minecraft.client.KeyMapping#hasKeyModifierConflict",
+          "net.minecraft.client.KeyMapping#setKeyModifierAndCode",
+          "net.minecraft.client.KeyMapping#setToDefault",
+          "net.minecraft.commands.CommandSourceStack#getUnsidedLevel",
+          "net.minecraft.world.entity.EntityType#getTags",
+          "net.minecraft.world.item.BucketItem#getFluid"
+        ],
+        "jar": "conformance\\build\\mods\\probe-linkage.jar",
+        "runtimeCheck": {
+          "status": "fail",
+          "note": "\u79bb\u7ebf\u9694\u79bb\u7c7b\u52a0\u8f7d + \u53cd\u5c04\u89e3\u6790\uff1a5 \u4e2a\u76ee\u6807\u7c7b\u7684\u6ce8\u5165\u6210\u5458\u5728\u5df2\u52a0\u8f7d\u7c7b\u4e0a\u89e3\u6790\u6210\u529f\uff1b\u5b9e\u4f8b\u8c03\u7528\u56e0\u79bb\u7ebf\u4f9d\u8d56\u7248\u672c\u9519\u914d\uff08authlib/fastutil \u4e0e 1.21.1 game jar \u4e0d\u5339\u914d\uff09\u53ca\u65e0\u5ec9\u4ef7\u6784\u9020\u5668\u53d7\u963b\uff0c\u672c\u6b21\u672a\u901a\u8fc7\u8c03\u7528\u65ad\u8a00\u3002\u672a\u8d70 GameClassLoader \u7ba1\u7ebf\uff0c\u672a\u542f\u52a8\u670d\u52a1\u7aef\uff1b\u4e0d\u8ba1\u4e3a PASS\u3002",
+          "checks": [
+            {
+              "cls": "net.minecraft.client.KeyMapping",
+              "resolved": [
+                "getKey()",
+                "setToDefault()",
+                "setKeyModifierAndCode(KeyModifier, Key)",
+                "hasKeyModifierConflict(KeyMapping)",
+                "getKeyModifier()"
+              ],
+              "invoked": [],
+              "failedCalls": [
+                "constructor: java.lang.reflect.InvocationTargetException -> java.lang.NoSuchMethodError: 'java.lang.Object it.unimi.dsi.fastutil.ints.Int2ObjectMap.computeIfAbsent(int, it.unimi.dsi.fastutil.ints.Int2ObjectFunction)' @ java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:74)"
+              ],
+              "skipped": [],
+              "error": null
+            },
+            {
+              "cls": "net.minecraft.world.item.BucketItem",
+              "resolved": [
+                "getFluid()"
+              ],
+              "invoked": [],
+              "failedCalls": [],
+              "skipped": [],
+              "error": "java.lang.NoSuchMethodError: 'com.mojang.serialization.Codec com.mojang.serialization.Codec.withAlternative(com.mojang.serialization.Codec, com.mojang.serialization.Codec)' @ net.minecraft.util.ExtraCodecs.<clinit>(SourceFile:95)"
+            },
+            {
+              "cls": "net.minecraft.world.entity.EntityType",
+              "resolved": [
+                "getTags()"
+              ],
+              "invoked": [],
+              "failedCalls": [
+                "static-instance: java.lang.NoClassDefFoundError: Could not initialize class net.minecraft.core.registries.Registries -> java.lang.ExceptionInInitializerError: Exception java.lang.NoSuchMethodError: 'com.mojang.serialization.Codec com.mojang.serialization.Codec.withAlternative(com.mojang.serialization.Codec, com.mojang.serialization.Codec)' [in thread \"main\"] @ net.minecraft.world.flag.FeatureElement.<clinit>(SourceFile:18)"
+              ],
+              "skipped": [],
+              "error": null
+            },
+            {
+              "cls": "net.minecraft.commands.CommandSourceStack",
+              "resolved": [
+                "getUnsidedLevel()"
+              ],
+              "invoked": [],
+              "failedCalls": [],
+              "skipped": [
+                "\u65e0\u516c\u5f00\u6784\u9020\u5668\uff1b\u79bb\u7ebf\u68c0\u67e5\u4ec5\u53cd\u5c04\u89e3\u6790\uff0c\u4e0d\u5b9e\u4f8b\u5316 CommandSourceStack\u3002"
+              ],
+              "error": null
+            },
+            {
+              "cls": "net.minecraft.client.gui.GuiGraphics",
+              "resolved": [
+                "drawString(Font,String,float,float,int,boolean)",
+                "drawString(Font,String,float,float,int)"
+              ],
+              "invoked": [],
+              "failedCalls": [],
+              "skipped": [
+                "\u6784\u9020\u5668\u4f9d\u8d56 Minecraft/\u6e32\u67d3\u72b6\u6001\uff1b\u79bb\u7ebf\u68c0\u67e5\u4ec5\u53cd\u5c04\u89e3\u6790\uff0c\u4e0d\u5b9e\u4f8b\u5316 GuiGraphics\u3002"
+              ],
+              "error": null
+            }
+          ],
+          "exitCode": 1
+        }
+      },
+      "probe-at": {
+        "status": "compiled",
+        "reason": "",
+        "missing": [],
+        "metaStatus": "skeleton",
+        "blockedBy": [],
+        "jar": "conformance\\build\\mods\\probe-at.jar"
+      },
+      "probe-mixin": {
+        "status": "compiled",
+        "reason": "",
+        "missing": [],
+        "metaStatus": "skeleton",
+        "blockedBy": [],
+        "jar": "conformance\\build\\mods\\probe-mixin.jar"
+      },
+      "probe-lifecycle": {
+        "status": "compiled",
+        "reason": "",
+        "missing": [],
+        "metaStatus": "skeleton",
+        "blockedBy": [],
+        "jar": "conformance\\build\\mods\\probe-lifecycle.jar"
+      },
+      "probe-registry": {
+        "status": "compiled",
+        "reason": "",
+        "missing": [],
+        "metaStatus": "skeleton",
+        "blockedBy": [],
+        "jar": "conformance\\build\\mods\\probe-registry.jar"
+      },
+      "probe-capability": {
+        "status": "compiled",
+        "reason": "",
+        "missing": [],
+        "metaStatus": "skeleton",
+        "blockedBy": [
+          "net.minecraftforge.capability.Capability token / registry not bridged in this lane",
+          "ICapabilityProvider#getCapability(Capability, Direction) / LazyOptional backing store not bridged"
+        ],
+        "jar": "conformance\\build\\mods\\probe-capability.jar"
+      },
+      "probe-network": {
+        "status": "compiled",
+        "reason": "",
+        "missing": [],
+        "metaStatus": "skeleton",
+        "blockedBy": [],
+        "jar": "conformance\\build\\mods\\probe-network.jar"
+      },
+      "probe-resource": {
+        "status": "compiled",
+        "reason": "",
+        "missing": [],
+        "metaStatus": "skeleton",
+        "blockedBy": [],
+        "jar": "conformance\\build\\mods\\probe-resource.jar"
+      }
+    }
+  },
+  "tierB": {
+    "entries": [
+      {
+        "slug": "jei",
+        "name": "Just Enough Items",
+        "contract": "\u5ba2\u6237\u7aef\u7269\u54c1\u5217\u8868/\u914d\u65b9\u67e5\u770b\u6865\u63a5",
+        "source": "downloaded",
+        "status": "failed",
+        "file": "jei-1.21.1-forge-19.76.1.484.jar",
+        "reason": "curl: (28) Operation timed out after 20002 milliseconds with 698176 out of 7100286 bytes received"
+      },
+      {
+        "slug": "create",
+        "name": "Create",
+        "contract": "Create \u81ea\u5b9a\u4e49\u6ce8\u518c\u8868/\u673a\u5236\u94fe\u8def",
+        "source": "downloaded",
+        "status": "missing",
+        "reason": "no 1.21.1 Forge version"
+      },
+      {
+        "slug": "architectury-api",
+        "name": "Architectury API",
+        "contract": "\u8de8\u52a0\u8f7d\u5668 API \u62bd\u8c61\u5c42",
+        "source": "downloaded",
+        "status": "missing",
+        "reason": "no 1.21.1 Forge version"
+      },
+      {
+        "slug": "curios",
+        "name": "Curios API",
+        "contract": "\u9970\u54c1\u80fd\u529b\u69fd\u4f4d\u6302\u8f7d",
+        "source": "downloaded",
+        "status": "missing",
+        "reason": "no 1.21.1 Forge version"
+      },
+      {
+        "slug": "jade",
+        "name": "Jade",
+        "contract": "Waila \u5f0f\u9ad8\u4eae\u4fe1\u606f\u63d0\u4f9b\u8005",
+        "source": "downloaded",
+        "status": "missing",
+        "reason": "no 1.21.1 Forge version"
+      },
+      {
+        "slug": "appleskin",
+        "name": "AppleSkin",
+        "contract": "\u9965\u997f/\u9971\u548c\u5ea6\u663e\u793a\u8054\u52a8",
+        "source": "downloaded",
+        "status": "missing",
+        "reason": "no 1.21.1 Forge version"
+      },
+      {
+        "slug": "patchouli",
+        "name": "Patchouli",
+        "contract": "\u4e66\u5178\u6570\u636e\u5305\u52a0\u8f7d",
+        "source": "downloaded",
+        "status": "missing",
+        "reason": "no 1.21.1 Forge version"
+      },
+      {
+        "slug": "farmers-delight",
+        "name": "Farmer's Delight",
+        "contract": "\u519c\u8015\u6269\u5c55\u5185\u5bb9\u6ce8\u518c",
+        "source": "downloaded",
+        "status": "missing",
+        "reason": "no 1.21.1 Forge version"
+      },
+      {
+        "file": "1.21.1-macrokeybinds-1.3.1.jar",
+        "path": "run-test\\mods\\1.21.1-macrokeybinds-1.3.1.jar",
+        "name": "Macro Keybinds",
+        "contract": "\u6309\u952e\u5b8f\u7ed1\u5b9a\u6ce8\u518c\u4e0e\u6309\u952e\u4e8b\u4ef6",
+        "source": "local",
+        "demo": false
+      },
+      {
+        "file": "Boxlib-forge-14.4.2.jar",
+        "path": "run-test\\mods\\Boxlib-forge-14.4.2.jar",
+        "name": "Boxlib",
+        "contract": "Box \u7cfb\u5217\u57fa\u7840\u5e93/\u80fd\u529b\u6ce8\u518c",
+        "source": "local",
+        "demo": false
+      },
+      {
+        "file": "Controlling-forge-1.21.1-19.0.7.jar",
+        "path": "run-test\\mods\\Controlling-forge-1.21.1-19.0.7.jar",
+        "name": "Controlling",
+        "contract": "\u6309\u952e\u63a7\u5236\u5217\u8868\u68c0\u7d22\u6865\u63a5",
+        "source": "local",
+        "demo": false
+      },
+      {
+        "file": "CoordinatesDisplay-forge-13.2.0.jar",
+        "path": "run-test\\mods\\CoordinatesDisplay-forge-13.2.0.jar",
+        "name": "Coordinates Display",
+        "contract": "\u5750\u6807\u663e\u793a HUD \u5ba2\u6237\u7aef\u6302\u8f7d",
+        "source": "local",
+        "demo": false
+      },
+      {
+        "file": "DayCount-1.6.2-Forge-mc1.21.jar",
+        "path": "run-test\\mods\\DayCount-1.6.2-Forge-mc1.21.jar",
+        "name": "DayCount",
+        "contract": "\u5929\u6570\u8ba1\u6570\u751f\u547d\u5468\u671f\u8ba2\u9605",
+        "source": "local",
+        "demo": false
+      },
+      {
+        "file": "demo.PulMod",
+        "path": "run-test\\mods\\demo.PulMod",
+        "name": "demo",
+        "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+        "source": "local",
+        "demo": true
+      },
+      {
+        "file": "fabdemo.jar",
+        "path": "run-test\\mods\\fabdemo.jar",
+        "name": "fabdemo",
+        "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+        "source": "local",
+        "demo": true
+      },
+      {
+        "file": "forgedemo.jar",
+        "path": "run-test\\mods\\forgedemo.jar",
+        "name": "forgedemo",
+        "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+        "source": "local",
+        "demo": true
+      },
+      {
+        "file": "guiscalekeys-forge-1.21.1-1.0.0.1.jar",
+        "path": "run-test\\mods\\guiscalekeys-forge-1.21.1-1.0.0.1.jar",
+        "name": "GuiScaleKeys",
+        "contract": "\u6309\u952e\u8bbe\u7f6e\u754c\u9762\u6302\u8f7d",
+        "source": "local",
+        "demo": false
+      },
+      {
+        "file": "mixindemo.PulMod",
+        "path": "run-test\\mods\\mixindemo.PulMod",
+        "name": "mixindemo",
+        "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+        "source": "local",
+        "demo": true
+      },
+      {
+        "file": "MouseTweaks-forge-mc1.21-2.26.jar",
+        "path": "run-test\\mods\\MouseTweaks-forge-mc1.21-2.26.jar",
+        "name": "MouseTweaks",
+        "contract": "\u9f20\u6807\u4ea4\u4e92 mixin \u94a9\u5b50",
+        "source": "local",
+        "demo": false
+      },
+      {
+        "file": "neodemo.jar",
+        "path": "run-test\\mods\\neodemo.jar",
+        "name": "neodemo",
+        "contract": "\u672c\u5730\u771f\u5b9e\u6a21\u7ec4\u56de\u5f52",
+        "source": "local",
+        "demo": true
+      },
+      {
+        "file": "NoChatReports-FORGE-1.21.1-v2.9.1.jar",
+        "path": "run-test\\mods\\NoChatReports-FORGE-1.21.1-v2.9.1.jar",
+        "name": "NoChatReports",
+        "contract": "\u804a\u5929\u7b7e\u540d\u5173\u95ed\u94fe\u8def",
+        "source": "local",
+        "demo": false
+      },
+      {
+        "file": "tagtooltips-forge-1.21.1-1.2.0.jar",
+        "path": "run-test\\mods\\tagtooltips-forge-1.21.1-1.2.0.jar",
+        "name": "TagTooltips",
+        "contract": "\u7269\u54c1\u6807\u7b7e tooltip \u6302\u8f7d",
+        "source": "local",
+        "demo": false
+      }
+    ],
+    "network": {
+      "reachable": true,
+      "targets": {
+        "https://api.modrinth.com": {
+          "reachable": true,
+          "status": "301",
+          "error": null
+        },
+        "https://modrinth.com": {
+          "reachable": true,
+          "status": "200",
+          "error": null
+        }
+      }
+    }
+  },
+  "matrix": {
+    "network": {
+      "reachable": true,
+      "targets": {
+        "https://api.modrinth.com": {
+          "reachable": true,
+          "status": "301",
+          "error": null
+        },
+        "https://modrinth.com": {
+          "reachable": true,
+          "status": "200",
+          "error": null
+        }
+      }
+    },
+    "entries": [
+      {
+        "mod": "jei-1.21.1-forge-19.76.1.484.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "create",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "architectury-api",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "curios",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "jade",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "appleskin",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "patchouli",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "farmers-delight",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "1.21.1-macrokeybinds-1.3.1.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "Boxlib-forge-14.4.2.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "Controlling-forge-1.21.1-19.0.7.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "CoordinatesDisplay-forge-13.2.0.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "DayCount-1.6.2-Forge-mc1.21.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "demo.PulMod",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "fabdemo.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "forgedemo.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "guiscalekeys-forge-1.21.1-1.0.0.1.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "mixindemo.PulMod",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "MouseTweaks-forge-mc1.21-2.26.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "neodemo.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "NoChatReports-FORGE-1.21.1-v2.9.1.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      },
+      {
+        "mod": "tagtooltips-forge-1.21.1-1.2.0.jar",
+        "status": "skip",
+        "reason": "\u73af\u5883\u672a\u8981\u6c42\u542f\u52a8\uff1b\u8fd0\u884c\u671f\u542f\u52a8\u9700\u5b8c\u6574\u73af\u5883\uff08\u670d\u52a1\u7aef JVM/\u8d44\u6e90/\u4f9d\u8d56\uff09\u3002",
+        "command": [
+          "E:\\Minecraft-Puzzle\\puzzle",
+          "--game-dir",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix",
+          "--mods",
+          "E:\\Minecraft-Puzzle\\conformance\\build\\matrix\\mods",
+          "--accept-eula",
+          "--",
+          "--nogui",
+          "--port",
+          "25832"
+        ]
+      }
+    ]
+  },
+  "run": {
+    "status": "skip",
+    "reason": "\u4ec5\u68c0\u6d4b\u5230 WSL bash.exe\uff08system32\uff09\uff0c\u65e0\u6cd5\u6302\u8f7d Windows \u4ed3\u5e93\uff1b./puzzle \u542f\u52a8\u9700\u8981 Git Bash/MSYS2 \u6216\u5b8c\u6574\u670d\u52a1\u7aef\u73af\u5883\u3002",
+    "log": "conformance\\run.log",
+    "note": "\u8fd0\u884c\u671f\u6267\u884c\u9700\u5b8c\u6574\u73af\u5883\uff1b\u672a\u5728\u53ef\u7528\u73af\u5883\u4e2d\u542f\u52a8\u65f6\u4e0d\u8ba1\u4e3a PASS\u3002"
+  }
+}

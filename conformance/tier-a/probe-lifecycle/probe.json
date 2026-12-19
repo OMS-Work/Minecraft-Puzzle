@@ -1,0 +1,9 @@
+{
+  "id": "probe-lifecycle",
+  "title": "Mod-bus lifecycle event order",
+  "loader": "forge",
+  "status": "skeleton",
+  "assertion": "完整环境中，mod bus 必须按注册/生命周期顺序投递：construct → FMLCommonSetupEvent → FMLLoadCompleteEvent → ServerStartedEvent；eventOrder() 记录的序列应与之一致，且每个事件只投递一次。",
+  "contract": "监听者挂在 mod bus（生命周期事件）与共享 game bus（ServerStartedEvent）；顺序由 loader 的事件派发保证。",
+  "expectedRuntimeLog": "[probe-lifecycle] constructed"
+}
