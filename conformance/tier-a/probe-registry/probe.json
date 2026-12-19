@@ -5,5 +5,11 @@
   "status": "skeleton",
   "assertion": "完整环境中，探针物品必须在注册窗口内入表并在注册表冻结后可由 ForgeRegistries.ITEMS 按 id 解析；RegistryObject.isPresent() 为 true，解析结果非 null。",
   "contract": "条目经 DeferredRegister 订阅 mod bus，在 RegisterEvent 中注册；冻结/flush 由 loader 注册表路径保证。",
-  "expectedRuntimeLog": "[probe-registry] constructed"
+  "expectedRuntimeLog": "[probe-registry] constructed",
+  "expectedLines": [
+    "[probe-registry] item present=true",
+    "[probe-registry] family delegation=enabled",
+    "[probe-registry] postFreezeRejected=true",
+    "[probe-registry] forgeRegistry=non-null"
+  ]
 }

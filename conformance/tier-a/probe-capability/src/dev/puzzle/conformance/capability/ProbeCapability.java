@@ -21,38 +21,130 @@
  */
 package dev.puzzle.conformance.capability;
 
+import dev.puzzle.platform.forge.family.attachment.AttachmentService;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraftforge.impl.CapabilityAttachBridge;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+import java.util.Map;
 
 /**
- * Tier A probe: Forge capability attachment.
+ * Tier A probe: Forge capability registration, attachment and token resolution.
  *
- * <p>Attaches a marker capability provider to entities through the attach-capabilities event.
- * Note: in this lane the capability registry / {@code Capability} tokens and the backing dispatcher
- * are not bridged (see the {@code ICapabilityProvider} shim note); this probe pins the attachment
- * contract the loader must expose once the capability subsystem lands.</p>
+ * <p>On the mod-bus {@link RegisterCapabilitiesEvent} the probe registers its capability token;
+ * on the game-bus {@link AttachCapabilitiesEvent} it attaches a provider resolving that token. The
+ * real Entity / BlockEntity / ItemStack / Level constructors post the attach event through the
+ * round7 creation hook; the probe also drives the same contract against a synthetic owner
+ * (attach → {@link AttachmentService} storage → token resolution) and prints the resulting evidence.</p>
  */
 @Mod("probe-capability")
 public final class ProbeCapability {
 
+    /** Probe capability instance exposed through the attached provider. */
+    public static final class ProbeImpl {
+        private final String label;
+
+        ProbeImpl(String label) {
+            this.label = label;
+        }
+
+        public String label() {
+            return label;
+        }
+
+        @Override
+        public String toString() {
+            return "ProbeImpl[" + label + "]";
+        }
+    }
+
+    private static final ResourceLocation CAP_KEY =
+            ResourceLocation.fromNamespaceAndPath("probe-capability", "probe");
+
+    private Capability<ProbeImpl> capability;
+
+    /** Object types already reported through the real creation hook (bounded, one line each). */
+    private final java.util.Set<String> reportedRealTypes = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public ProbeCapability() {
+        var modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        modBus.addListener(this::registerCapabilities);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
                 AttachCapabilitiesEvent.class, this::attach);
         System.out.println("[probe-capability] constructed");
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private void attach(AttachCapabilitiesEvent<Entity> event) {
-        ResourceLocation key = ResourceLocation.fromNamespaceAndPath("probe-capability", "probe");
-        event.addCapability(key, new ProbeProvider());
+    /** Mod-bus lifecycle: register the probe capability token before common setup. */
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        this.capability = event.register(ProbeImpl.class, CAP_KEY.toString(), new ProbeProvider());
+        System.out.println("[probe-capability] capability registered: " + capability.name()
+                + " token=" + capability.token());
+        exerciseContract();
     }
 
-    /** Marker provider; the real lane would expose a capability instance through getCapability. */
+    /**
+     * Game-bus attachment hook fired from the real Entity / BlockEntity / ItemStack / Level
+     * constructors (round7 阶段 E 创建钩子). Attaches the probe provider to the freshly created
+     * object, then resolves the token through the object-level {@link CapabilityAttachBridge}
+     * backed by the family {@link AttachmentService}. One evidence line per object type is logged
+     * so the frequent ItemStack creation path does not flood the run log.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void attach(AttachCapabilitiesEvent<Entity> event) {
+        Object obj = event.getObject();
+        event.addCapability(CAP_KEY, new ProbeProvider());
+        if (capability == null || obj == null) {
+            return;
+        }
+        LazyOptional<ProbeImpl> resolved = CapabilityAttachBridge.resolve(obj, capability, null);
+        String type = obj.getClass().getSimpleName();
+        if (reportedRealTypes.add(type)) {
+            System.out.println("[probe-capability] real-attach type=" + type
+                    + " resolve present=" + resolved.isPresent()
+                    + " instance=" + resolved.orElse(null));
+        }
+    }
+
+    /**
+     * Synthetic-owner contract walk that complements the real creation hook: attach →
+     * {@link AttachmentService} mirror → resolve by token, printed as stable baseline evidence. The
+     * real object creation path is exercised through the {@link #attach(AttachCapabilitiesEvent)}
+     * game-bus listener.
+     */
+    private void exerciseContract() {
+        Object owner = new Object();
+        AttachCapabilitiesEvent<Object> attachEvent = new AttachCapabilitiesEvent<>(Object.class, owner);
+        attachEvent.addCapability(CAP_KEY, new ProbeProvider());
+
+        Map<String, Object> snapshot = AttachmentService.global().snapshot(owner);
+        System.out.println("[probe-capability] attached keys=" + attachEvent.getCapabilities().keySet());
+        System.out.println("[probe-capability] attachment snapshot keys=" + snapshot.keySet());
+
+        LazyOptional<ProbeImpl> resolved = attachEvent.getCapability(capability, null);
+        System.out.println("[probe-capability] resolve present=" + resolved.isPresent()
+                + " instance=" + resolved.orElse(null));
+    }
+
+    /** Provider resolving the probe capability token. */
     static final class ProbeProvider implements ICapabilityProvider {
+        private final ProbeImpl instance = new ProbeImpl("probe");
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
+            if (capability != null && ProbeImpl.class.equals(capability.token().type())) {
+                return LazyOptional.of(instance).cast();
+            }
+            return LazyOptional.empty();
+        }
     }
 }

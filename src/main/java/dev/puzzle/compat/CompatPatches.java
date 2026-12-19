@@ -72,6 +72,9 @@ public final class CompatPatches {
                 (n, b) -> TickEventsCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ItemStackCapabilityCompat",
                 ItemStackCapabilityCompat::appliesTo, ItemStackCapabilityCompat::patch));
+        stages.add(new PatchTransformer("AttachCreationHookCompat",
+                AttachCreationHookCompat::appliesTo,
+                (n, b) -> AttachCreationHookCompat.patch(n, b, loader)));
         // Declarative, versioned patch rules (kernel-patch): keymapping-forge-api, bucketitem-get-fluid,
         // entitytype-get-tags, commandsourcestack-get-unsided-level, guigraphics-drawstring-float.
         // See dev.puzzle.kernel.patch.PatchRules (id@version attribution on every rule).

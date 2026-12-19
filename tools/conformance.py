@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -58,6 +59,15 @@ BUILD_MODS = BUILD / "mods"
 BUILD_STATUS = BUILD / "build-status.json"
 REPORT = CONF / "report.json"
 MATRIX_REPORT = CONF / "matrix-report.json"
+
+
+def _load_build_status() -> dict:
+    if BUILD_STATUS.is_file():
+        try:
+            return json.loads(BUILD_STATUS.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return {}
+    return {}
 
 # Offline-patched game jar (PatchRules applied to the plain mojmap jar), kept out of the shared
 # main build and out of VCS. The private verify dir holds privately compiled shim/tool classes; it
@@ -251,6 +261,72 @@ def _read_probe_meta(probe_id: str) -> dict:
     return {"id": probe_id, "status": "unknown"}
 
 
+def _flatten_expected(value) -> list[str]:
+    """Normalise a probe.json expectation (string, list, or '/'-joined summary) to substrings."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        parts = [part.strip() for part in value.split(" / ") if part.strip()]
+        return parts or ([value] if value else [])
+    if isinstance(value, (list, tuple)):
+        merged: list[str] = []
+        for item in value:
+            merged.extend(_flatten_expected(item))
+        return merged
+    return [str(value)]
+
+
+def _probe_expected_lines(meta: dict) -> list[str]:
+    """Contract substrings a probe must emit in the run log, from probe.json.
+
+    `expectedRuntimeLog` is the baseline line (string, list, or a '/'-joined summary);
+    `expectedLines` lists additional substrings (resource read-back markers, config round-trip
+    evidence, ...). When neither is declared the probe's own `[<id>]` prefix is used as a bare
+    presence check.
+    """
+    expected: list[str] = []
+    for line in _flatten_expected(meta.get("expectedRuntimeLog")) + _flatten_expected(meta.get("expectedLines")):
+        if line and line not in expected:
+            expected.append(line)
+    if not expected:
+        expected.append(f"[{meta.get('id', 'probe')}]")
+    return expected
+
+
+def evaluate_probe_contracts(run_text: str, build_status: dict) -> dict[str, dict]:
+    """Per-probe contract evaluation against the captured run log.
+
+    Status:
+      - `pass`: every expected substring appears in the run log.
+      - `missing`: the probe compiled but at least one expected substring is absent.
+      - `skipped`: the probe did not compile (missing symbols / no sources); its contract is not
+        counted as a failure.
+    The returned structure is additive over the existing report.json layout; `probeLines` /
+    `failureLines` on the run record stay untouched.
+    """
+    probes = build_status.get("probes", {})
+    contracts: dict[str, dict] = {}
+    for probe_id in PROBE_IDS:
+        meta = _read_probe_meta(probe_id)
+        expected = _probe_expected_lines(meta)
+        build = probes.get(probe_id, {})
+        lines = [ln.strip()[:200] for ln in run_text.splitlines() if f"[{probe_id}]" in ln]
+        missing = [entry for entry in expected if entry not in run_text]
+        if build.get("status") == "skipped":
+            status = "skipped"
+        elif missing:
+            status = "missing"
+        else:
+            status = "pass"
+        contracts[probe_id] = {
+            "status": status,
+            "expected": expected,
+            "missing": missing,
+            "lines": lines[:25],
+        }
+    return contracts
+
+
 def _extract_missing(stderr: str) -> list[str]:
     """Pull unresolved symbol descriptors out of javac 'cannot find symbol' diagnostics."""
     missing: list[str] = []
@@ -327,11 +403,21 @@ def cmd_build(args: argparse.Namespace) -> int:
         return 2
     base_cp = classpath(game)
 
+    # Stage MC dependency jars (netty buffer/common/...) so the privately compiled network shim can
+    # resolve platform buffer types at compile time. Private compilation goes through an @argfile,
+    # so explicit jar paths are used instead of relying on wildcard expansion there.
+    _stage_runtime_libs()
+    runtime_jars = [str(p) for p in sorted(RUNTIME_LIBS.glob("*.jar"))]
+    private_shim_cp = base_cp + runtime_jars
+    # The probe references FriendlyByteBuf, whose netty supertype ByteBuf must be resolvable at
+    # compile time; a dir wildcard expands on the probe command line (javac launcher wildcard support).
+    runtime_wildcard = [str(RUNTIME_LIBS) + "/*"]
+
     # Privately compile the new Forge network shims into the verify dir; they do not enter the
     # shared main build/classes. A compile failure degrades to the usual missing-symbol record.
     try:
         network_sources = sorted(NETWORK_SHIM_SRC.rglob("*.java")) if NETWORK_SHIM_SRC.is_dir() else []
-        _compile_private(jdk, base_cp, network_sources, "network shim")
+        _compile_private(jdk, private_shim_cp, network_sources, "network shim")
     except RuntimeError as exc:
         print(f"[conformance] warning: private network shim compile failed: {exc}")
 
@@ -342,7 +428,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         print(f"[conformance] warning: patched jar unavailable, using plain game jar: {exc}")
 
     # Swap the plain game jar for the offline-patched jar on the probe compile classpath.
-    cp = [str(patched) if entry == str(game) else entry for entry in base_cp]
+    cp = [str(patched) if entry == str(game) else entry for entry in base_cp] + runtime_wildcard
 
     selected = PROBE_IDS if not args.probe else [args.probe]
     results: dict[str, dict] = {}
@@ -382,6 +468,35 @@ def _puzzle_launcher() -> Path:
     return ROOT / "puzzle"
 
 
+def _find_git_bash() -> str | None:
+    """Locate an MSYS/Git-Bash shell that can mount the Windows repository.
+
+    `shutil.which("bash")` on Windows often resolves to the WSL stub in System32, which cannot
+    see the Windows drive; prefer PUZZLE_BASH and the usual Git for Windows install paths.
+    """
+    candidates: list[str] = []
+    if os.environ.get("PUZZLE_BASH"):
+        candidates.append(os.environ["PUZZLE_BASH"])
+    candidates.append(shutil.which("bash") or "")
+    candidates.extend([
+        r"C:\Program Files\Git\bin\bash.exe",
+        r"C:\Program Files\Git\usr\bin\bash.exe",
+        r"D:\Git\bin\bash.exe",
+    ])
+    git = shutil.which("git")
+    if git:
+        git_root = Path(git).resolve().parent.parent
+        candidates.extend([str(git_root / "bin" / "bash.exe"), str(git_root / "usr" / "bin" / "bash.exe")])
+    for candidate in candidates:
+        if not candidate or not os.path.isfile(candidate):
+            continue
+        normalized = candidate.replace("/", "\\").lower()
+        if normalized.endswith("system32\\bash.exe"):
+            continue
+        return candidate
+    return None
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     if not any(BUILD_MODS.glob("*.jar")):
         record = {"status": "skip", "reason": "no compiled probes in conformance/build/mods"}
@@ -402,28 +517,35 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     cmd = [
         str(launcher), "--game-dir", str(game_dir), "--mods", str(BUILD_MODS),
-        "--accept-eula", "--", "--nogui", "--port", str(args.port),
+        "--accept-eula",
     ]
+    version_json = os.environ.get("PUZZLE_VERSION_JSON")
+    if version_json:
+        cmd += ["--version-json", version_json]
+        meta = os.environ.get("PUZZLE_META")
+        if meta:
+            cmd += ["--libraries-dir", os.path.join(meta, "libraries")]
+    cmd += ["--", "--nogui", "--port", str(args.port)]
     # On Windows `puzzle` is a bash script expecting an MSYS/Git-Bash shell that mounts the
     # repository. The WSL bash.exe (system32) cannot reach the Windows E: drive, so skip rather
     # than record a misleading crash.
     if os.name == "nt":
-        bash = shutil.which("bash")
-        if bash and bash.lower().endswith("system32\\bash.exe"):
+        bash = _find_git_bash()
+        if not bash:
             record = {
                 "status": "skip",
-                "reason": "仅检测到 WSL bash.exe（system32），无法挂载 Windows 仓库；./puzzle 启动需要 Git Bash/MSYS2 或完整服务端环境。",
+                "reason": "未找到 Git Bash / MSYS2（仅 WSL system32 bash 或不存在）；./puzzle 启动需要 Git Bash/MSYS2 或完整服务端环境。",
                 "log": str(log_path.relative_to(ROOT)),
                 "note": "运行期执行需完整环境；未在可用环境中启动时不计为 PASS。",
             }
-            log_path.write_text("WSL bash cannot access the Windows repository; launcher not started.\n",
+            log_path.write_text("No Git Bash / MSYS2 shell found; launcher not started.\n",
                                 encoding="utf-8")
             _write_run_report(record)
             print("[conformance] run: skip (launcher shell unavailable)")
             return 0
-        if bash:
-            cmd = [bash, "-lc", "cd " + str(ROOT).replace("\\", "/") + " && ./puzzle "
-                   + " ".join(cmd[1:])]
+        bash_args = " ".join(shlex.quote(a.replace("\\", "/")) for a in cmd[1:])
+        cmd = [bash, "-lc", "cd " + shlex.quote(str(ROOT).replace("\\", "/"))
+               + " && ./puzzle " + bash_args]
 
     print(f"[conformance] launching: {' '.join(cmd)}")
     start = time.time()
@@ -439,7 +561,19 @@ def cmd_run(args: argparse.Namespace) -> int:
         if proc.poll() is not None:
             break
         time.sleep(1)
-    if proc.poll() is None:
+    if os.name == "nt":
+        # The launcher is a bash script that spawns a JVM which in turn spawns the server JVM;
+        # MSYS bash does not propagate process-tree termination reliably, so stop the tree and
+        # then any remaining process whose command line still points at the probe game directory.
+        _kill_windows_tree(proc, game_dir)
+        try:
+            proc.wait(timeout=10)
+        except Exception:  # noqa: BLE001
+            try:
+                proc.kill()
+            except Exception:  # noqa: BLE001
+                pass
+    elif proc.poll() is None:
         proc.terminate()
         try:
             proc.wait(timeout=15)
@@ -454,16 +588,48 @@ def cmd_run(args: argparse.Namespace) -> int:
                 reason = line.strip()[:160]
                 break
 
+    probe_lines = [line.strip()[:200] for line in text.splitlines() if "[probe-" in line]
+    failure_lines = [line.strip()[:200] for line in text.splitlines()
+                     if "FATAL" in line or "InvalidInjectionException" in line
+                     or "InjectionError" in line]
+    contracts = evaluate_probe_contracts(text, _load_build_status())
     record = {
         "status": "pass" if ok else "skip",
         "reason": reason,
         "seconds": round(time.time() - start, 1),
         "log": str(log_path.relative_to(ROOT)),
-        "note": "运行期执行需完整环境；未在可用环境中启动时不计为 PASS。",
+        "probeLines": probe_lines[:25],
+        "failureLines": failure_lines[:10],
+        "probeContracts": contracts,
+        "note": "运行期执行需完整环境；未在可用环境中启动时不计为 PASS。pass 仅表示探针服务端启动到 Done；各探针契约断言见 probeContracts / probeLines / failureLines。",
     }
     _write_run_report(record)
     print(f"[conformance] run: {record['status']} ({reason})")
     return 0
+
+
+def _kill_windows_tree(proc: subprocess.Popen, game_dir: Path) -> None:
+    """Stop the launcher/bash/JVM process tree started by cmd_run on Windows."""
+    try:
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                       capture_output=True, check=False)
+    except OSError:
+        pass
+    parts = [p for p in Path(game_dir).parts if p][-3:]
+    if not parts:
+        return
+    like = "*" + "*".join(parts) + "*"
+    script = (
+        "Get-CimInstance Win32_Process | Where-Object { "
+        "($_.Name -eq 'java.exe' -or $_.Name -eq 'bash.exe') -and "
+        "$_.CommandLine -like '" + like + "' } | ForEach-Object { "
+        "Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+    )
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command", script],
+                       capture_output=True, check=False)
+    except OSError:
+        pass
 
 
 def _write_run_report(record: dict) -> None:
@@ -557,9 +723,7 @@ def cmd_matrix(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------------- #
 
 def cmd_report(_args: argparse.Namespace) -> int:
-    status = {}
-    if BUILD_STATUS.is_file():
-        status = json.loads(BUILD_STATUS.read_text(encoding="utf-8"))
+    status = _load_build_status()
     probes = status.get("probes", {})
 
     tier_a = {
@@ -579,15 +743,61 @@ def cmd_report(_args: argparse.Namespace) -> int:
         matrix_report = json.loads(MATRIX_REPORT.read_text(encoding="utf-8"))
 
     existing = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else {}
+    run_record = existing.get("run", {"status": "unknown", "reason": "run 子命令尚未执行"})
+    tier_a["probeContracts"] = run_record.get("probeContracts", {})
     report = {
         "tierA": tier_a,
         "tierB": tier_b,
         "matrix": matrix_report,
-        "run": existing.get("run", {"status": "unknown", "reason": "run 子命令尚未执行"}),
+        "run": run_record,
     }
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"[conformance] report -> {REPORT}")
     print(f"[conformance] Tier A compiled={tier_a['compiled']} skipped={tier_a['skipped']}")
+    return 0
+
+
+def cmd_verify(_args: argparse.Namespace) -> int:
+    """Evaluate per-probe contract assertions against the recorded run log.
+
+    Exits 1 when any compiled probe has a missing expected line; skipped probes do not fail the
+    gate. The contract expectations come from each probe.json (`expectedRuntimeLog` /
+    `expectedLines`). This is the Tier A gate assertion step: `run` keeps its lenient exit code so
+    environment skips are recorded rather than crashing the harness, while `verify` enforces the
+    contract.
+    """
+    if not REPORT.is_file():
+        print("[conformance] verify: report.json 不存在；先执行 build 与 run", file=sys.stderr)
+        return 2
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    run_record = report.get("run", {})
+    run_text = ""
+    log = run_record.get("log")
+    if log:
+        log_path = ROOT / log
+        if log_path.is_file():
+            run_text = log_path.read_text(errors="ignore")
+    contracts = run_record.get("probeContracts")
+    if not contracts:
+        contracts = evaluate_probe_contracts(run_text, _load_build_status())
+
+    failed: list[str] = []
+    for probe_id, contract in contracts.items():
+        status = contract.get("status", "unknown")
+        mark = {"pass": "PASS", "missing": "FAIL", "skipped": "SKIP"}.get(status, status)
+        print(f"[conformance] verify {probe_id}: {mark}")
+        for missing in contract.get("missing", []):
+            print(f"    missing: {missing}")
+        if status == "missing":
+            failed.append(probe_id)
+
+    total = len(contracts)
+    passed = sum(1 for c in contracts.values() if c.get("status") == "pass")
+    skipped = sum(1 for c in contracts.values() if c.get("status") == "skipped")
+    print(f"[conformance] verify: pass={passed} skip={skipped} fail={len(failed)} total={total}")
+    if failed:
+        print(f"[conformance] verify: 未通过契约探针: {', '.join(failed)}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -607,6 +817,9 @@ def main() -> int:
 
     report_p = sub.add_parser("report", help="aggregate conformance report.json")
     report_p.set_defaults(func=cmd_report)
+
+    verify_p = sub.add_parser("verify", help="assert per-probe contract lines against the run log")
+    verify_p.set_defaults(func=cmd_verify)
 
     matrix_p = sub.add_parser("matrix", help="Tier B real-mod regression matrix")
     matrix_p.add_argument("--boot", action="store_true", help="actually boot each mod (needs full env)")

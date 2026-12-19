@@ -6,6 +6,14 @@
 > 本文档最初更新于 2026-12-15 20:05（Round 22 进行中），后续进展见 §10（客户端离屏）与 §11（2026-12-17 PDT 通用化）；记录现状、最近改动、未决问题、调试手段与踩坑，供后续开发者无缝接手。
 > **2026-12-18（Forge 块路线纠正 P1/P2）**：内核变换流水线升级为 `stage/priority/owner` 可归因原语（`dev.puzzle.kernel.TransformPipeline`、`TransformStage`、`TransformContext`），平台 SPI 薄层 `dev.puzzle.kernel.spi.PlatformAdapter`，边界门禁 `tools/check_boundaries.py` + `tools/kernel_gate.sh`（接入 `check.sh`），链接审计器 `dev.puzzle.diag.LinkageAuditMain`；详见 `docs/KERNEL_REWRITE.md §9` 与 `docs/adr/0001-kernel-invariants.md`。原有兼容层行为与批次 6 事项未改动。
 
+> **2026-12-19（P4 第三波 / round6：阶段 D/E/F/G + P3 差分 + P5 文档 + Tier B）**：`platform-forge-family` 落地注册表委托 `RegistryService`（D，opt-in `puzzle.platform.family.registry`）、`AttachmentService` + capability shim（E）、`ChannelService` + `SimpleChannel` loopback 往返（F）、数据包/配置证据与 `tools/tier_a_gate.sh` 逐探针契约断言（G，8/8 PASS）；`probe-mixin` 修复并跑通（`[probe-mixin] initialised` + tickServer hook），G4 差分 11/11；P5 文档（ADR-0005、`CONTRIBUTING.md`、`COMPAT_SWITCHES.md`、`P5_CLEANUP_PLAN.md`）与 Tier B 报告。门禁 459 checks（含新自测 Registry 106 / Attachment 58 / Network 20），详见 `docs/round6/README.md`、ADR-0005–0010。
+>
+> **2026-12-19（P5 清理第一批 / round8：删除阶段 D 旧注册表回退路径）**：移除 `puzzle.platform.family.registry` 开关与 `ForgeRegistryBridge.enabled()`，`DeferredRegister`/`RegistryObject`/`RegisterEvent`/`ForgeRegisterEventDriver` 只保留 family `RegistryService` STAGED→land→freeze 唯一路径（NeoForge Pending 镜像与旧直写分支已删；`DeferredRegister.register(IEventBus)` 空实现保持源码兼容）；registry 自测 108、门禁 465 checks / 0 failed、conformance 8/8 PASS、默认烟测 0 ERROR；E/F/G 旧 shim 与 §2.1–2.5 候选继续按 P5 门槛保留；详见 `docs/round8/README.md` 与 `docs/P5_CLEANUP_PLAN.md` §5。
+>
+> **2026-12-19（P4 第四波 / round7：阶段 D 切默认 + 阶段 E 对象创建钩子 + Tier B 默认参数回归）**：`puzzle.platform.family.registry` 改为默认启用（唯一退回口子 `-Dpuzzle.platform.family.registry=false`），`RegisterEvent.getForgeRegistry()` 提供最小真实 `IForgeRegistry` 视图，`DeferredRegister` 在 family 路径仍构造绑定 NeoForge `DeferredHolder`（不入 Pending 队列）；Entity/BlockEntity/ItemStack/Level 构造器注入 capability 创建钩子，`CapabilityAttachBridge` 在对象创建时自动挂载 provider 并提供对象级解析；默认参数重跑 Tier B 18 样本结果与 round6 一致（9 成功/4 失败/5 客户端跳过，18/18 到 `Done (`）；门禁 468 checks / 0 failed、conformance 8/8 PASS；详见 `docs/round7/README.md`、`d-default.md`、`e-creation-hooks.md`、`tier-b-report.md`。
+>
+> **2026-12-19（P4 第二波：阶段 B/C/H + conformance 运行期）**：`platform-forge-family` 新增事件模型与分发语义（`EventBus` 优先级/取消/结果/反射注解、`DualBus` 阶段事件）、AT 统一访问变更表与 ACCESS 阶段 `AccessChangeTransformer`、`FamilyProfile`/`ForgeProfile`/`NeoForgeProfile` 配置档（opt-in 系统属性 `puzzle.platform.family.access` / `puzzle.platform.family.at.file` / `puzzle.platform.family.profiles`，默认全关）；`tools/conformance.py run` 在 Windows 解锁；自测 160/0、门禁 275 checks、默认/opt-in 服务端烟测 0 ERROR、conformance `run: pass`。详见 `docs/adr/0004-forge-family-dispatch-and-access.md` 与《重构落地报告》第五轮。
+
 ## 0. 一句话现状
 
 - **项目**：Minecraft Puzzle —— 从零实现的 Minecraft 1.21.1 独立模组加载器，原生承载 Fabric / Forge / NeoForge 与自有格式 **PulMod（`.PulMod`）**；**不修改模组文件**（mods 字节级只读，靠运行时 ASM/AT/AW/compat 适配）。
@@ -49,15 +57,15 @@
 
 ### 当前 Windows 开发机实测（Forge 分支，2026-12-18）
 
-- 仓库：`E:\Minecraft-Puzzle`；分支 `forge-compat-1.21.1`。Shell 用 PowerShell（Bash 工具禁用）；Git Bash 可执行 `E:\Git\bin\bash.exe`。
-- JDK 21：`D:\AgentsMod项目\runtime\jdk-21.0.9+10`（`javap.exe` 在其 `bin\`）。本机无 Go 工具链（`pdt` 需在有 Go 环境重建）。
-- 环境变量（构建/启动前）：
+- 在仓库根目录开发；Shell 用 PowerShell 或 Git Bash（如 `C:\Program Files\Git\bin\bash.exe`）。
+- JDK 21：用 `PUZZLE_JAVA_HOME` 指向本机 JDK 21 安装目录。
+- 环境变量（构建/启动前，路径按本机调整）：
   ```
   unset _JAVA_OPTIONS          # 否则库去重选到 authlib-7.0.63，neoforge-shim 两处既有代码编译失败
-  PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"
-  PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"
+  PUZZLE_META="/path/to/.minecraft"
+  PUZZLE_VERSION_JSON="$PUZZLE_META/versions/<1.21.1-NeoForge>/<版本>.json"
   ```
-- 回归脚本与日志（主代理 agent 工作区 scratch）：`build_unified.sh`（统一构建）、`run_server.sh`（服务端矩阵，`timeout 40`）、`run_client.sh`（离屏客户端矩阵，`timeout 180`，`JAVA_TOOL_OPTIONS=-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true -Dpuzzle.debug.forge.screen=true`）；日志 `server_forge.log` / `client_matrix.log`。
+- 回归脚本与日志（本机 scratch）：`build_unified.sh`（统一构建）、`run_server.sh`（服务端矩阵，`timeout 40`）、`run_client.sh`（离屏客户端矩阵，`timeout 180`，`JAVA_TOOL_OPTIONS=-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true -Dpuzzle.debug.forge.screen=true`）；日志 `server_forge.log` / `client_matrix.log`。
 - 矩阵模组（`run-test/mods`，不入库）：MouseTweaks、GuiScaleKeys、TagTooltips、MacroKeybinds、DayCount、CoordinatesDisplay + BoxLib，另 4 个 demo。
 - 游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`；Forge 参考件：`.puzzle-cache/forge-ref/`（sources / eventbus-6.2.31 / fmlcore / forgespi / javafml）。
 
@@ -182,7 +190,7 @@
 - **Forge 兼容层重点（当前主线）**：
   - `forge-shim/src/net/minecraftforge/**`：`eventbus.api`（`Event`/`IEventBus`/`EventPriority`/`SubscribeEvent`）、`eventbus.EventBus`、`fml`（`@Mod`/`ModContainer`/`ModList`/生命周期/`ForgeLifecycleDriver`）、`registries`、`impl/ForgeEvents` 桥、`client.event.*`、`event.*`。
   - `src/main/java/dev/puzzle/compat/`：运行时 ASM 补丁，集中登记在 `CompatPatches.stages`；批次5 新增 `ForgePlayInteractCompat` / `ForgePlayLeftClickCompat` / `ForgePlayLootTableCompat`。已验证可用的对象返回补丁参考 `PlayerInteractEventCompat`（`ClassWriter(0)` + `F_SAME` 帧，不新增局部）。
-  - 参考件缓存：`E:\Minecraft-Puzzle\.puzzle-cache\forge-ref\`（forge sources / eventbus / fmlcore / forgespi / javafml）；游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`。
+  - 参考件缓存：`.puzzle-cache/forge-ref/`（forge sources / eventbus / fmlcore / forgespi / javafml）；游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`。
 - 构建/启动：`build.sh`、`puzzle`、`pdt`+`tools/pdt-go/`、`check.sh`。
 - 测试/工具：`tools/devkit/{run.py,scripts/*}`、`tools/autopuzzle/*`、`tools/reference_check.py`、`tools/mod_matrix.py`、`tools/compat_scan.py`、`tools/missing_apis.py`。
 

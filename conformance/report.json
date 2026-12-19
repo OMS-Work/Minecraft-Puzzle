@@ -124,10 +124,10 @@
         "status": "compiled",
         "reason": "",
         "missing": [],
-        "metaStatus": "skeleton",
+        "metaStatus": "partial",
         "blockedBy": [
-          "net.minecraftforge.capability.Capability token / registry not bridged in this lane",
-          "ICapabilityProvider#getCapability(Capability, Direction) / LazyOptional backing store not bridged"
+          "\u5bf9\u8c61\u5931\u6548\u65f6\u7684\u80fd\u529b dispatcher \u6458\u9664\u4e0e\u9644\u4ef6\u56de\u8c03\u751f\u547d\u5468\u671f\u672a\u63a5\uff08LazyOptional.invalidate \u4e0e\u771f\u5b9e\u6458\u9664\u65f6\u5e8f\u5f85\u540e\u7eed\u6ce2\u6b21\uff09",
+          "\u80fd\u529b\u5b58\u50a8/\u5e8f\u5217\u5316/\u7f51\u7edc\u540c\u6b65\u672a\u5b9e\u73b0\uff1a\u9644\u4ef6\u53ea\u5728\u8fd0\u884c\u671f\u5b58\u5728\u4e8e AttachmentService\uff0c\u5b58\u6863\u4e0e\u591a\u4eba\u4e00\u81f4\u6027\u672a\u9a8c\u8bc1"
         ],
         "jar": "conformance\\build\\mods\\probe-capability.jar"
       },
@@ -135,7 +135,7 @@
         "status": "compiled",
         "reason": "",
         "missing": [],
-        "metaStatus": "skeleton",
+        "metaStatus": "loopback",
         "blockedBy": [],
         "jar": "conformance\\build\\mods\\probe-network.jar"
       },
@@ -146,6 +146,119 @@
         "metaStatus": "skeleton",
         "blockedBy": [],
         "jar": "conformance\\build\\mods\\probe-resource.jar"
+      }
+    },
+    "probeContracts": {
+      "probe-linkage": {
+        "status": "pass",
+        "expected": [
+          "[probe-linkage] constructed"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@19688722"
+        ]
+      },
+      "probe-at": {
+        "status": "pass",
+        "expected": [
+          "[probe-at] constructed"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-at] constructed"
+        ]
+      },
+      "probe-mixin": {
+        "status": "pass",
+        "expected": [
+          "[probe-mixin] initialised"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-mixin] initialised",
+          "[11:46:09] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=13312426832900"
+        ]
+      },
+      "probe-lifecycle": {
+        "status": "pass",
+        "expected": [
+          "[probe-lifecycle] constructed",
+          "[probe-lifecycle] common setup",
+          "[probe-lifecycle] load complete"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-lifecycle] constructed",
+          "[probe-lifecycle] common setup",
+          "[probe-lifecycle] load complete",
+          "[11:46:09] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
+        ]
+      },
+      "probe-registry": {
+        "status": "pass",
+        "expected": [
+          "[probe-registry] constructed",
+          "[probe-registry] item present=true"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-registry] constructed",
+          "[probe-registry] item present=true resolved=probe-registry:probe_item",
+          "[probe-registry] family delegation=disabled frozen=false staged=0 landed=0 snapshot=0"
+        ]
+      },
+      "probe-capability": {
+        "status": "pass",
+        "expected": [
+          "[probe-capability] constructed",
+          "capability registered: probe-capability:probe",
+          "attached keys=[probe-capability:probe]",
+          "attachment snapshot keys=[probe-capability:probe]",
+          "resolve present=true instance=ProbeImpl[probe]",
+          "real-attach type="
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-capability] constructed",
+          "[probe-capability] capability registered: probe-capability:probe token=CapabilityToken[dev.puzzle.conformance.capability.ProbeCapability$ProbeImpl]",
+          "[probe-capability] attached keys=[probe-capability:probe]",
+          "[probe-capability] attachment snapshot keys=[probe-capability:probe]",
+          "[probe-capability] resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:03] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:04] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:07] [Worker-Main-9/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[11:46:09] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]"
+        ]
+      },
+      "probe-network": {
+        "status": "pass",
+        "expected": [
+          "[probe-network] roundtrip ok",
+          "[probe-network] constructed"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-network] roundtrip ok seq=1 greeting=puzzle-loopback direction=CLIENT_TO_SERVER origin=loopback",
+          "[probe-network] constructed, channel=SimpleChannel[probe-network:main]"
+        ]
+      },
+      "probe-resource": {
+        "status": "pass",
+        "expected": [
+          "[probe-resource] constructed",
+          "[probe-resource] loaded probe=probe-resource",
+          "[probe-resource] config enabled=",
+          "[probe-resource] config roundtrip ticksPerSecond="
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-resource] loaded probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json",
+          "[probe-resource] constructed",
+          "[probe-resource] config enabled=true ticksPerSecond=25",
+          "[probe-resource] config roundtrip ticksPerSecond=26"
+        ]
       }
     }
   },
@@ -736,12 +849,748 @@
           "25832"
         ]
       }
-    ]
+    ],
+    "tier_b_round6": {
+      "run_at": "2026-12-19",
+      "target": "server (dedicated, isolated game dirs, unique port 25650+)",
+      "scheme_targets_8_3": [
+        {
+          "slug": "jei",
+          "available": true,
+          "loaders": [
+            "forge"
+          ],
+          "latest_1211": null,
+          "reason": null
+        },
+        {
+          "slug": "create",
+          "available": false,
+          "loaders": [
+            "neoforge"
+          ],
+          "latest_1211": "6.0.10+mc1.21.1",
+          "reason": "no Forge 1.21.1 channel on Modrinth"
+        },
+        {
+          "slug": "architectury-api",
+          "available": false,
+          "loaders": [
+            "fabric",
+            "neoforge"
+          ],
+          "latest_1211": "13.0.12+fabric",
+          "reason": "no Forge 1.21.1 channel on Modrinth"
+        },
+        {
+          "slug": "curios",
+          "available": false,
+          "loaders": [
+            "neoforge"
+          ],
+          "latest_1211": "9.6.1+1.21.1",
+          "reason": "no Forge 1.21.1 channel on Modrinth"
+        },
+        {
+          "slug": "jade",
+          "available": false,
+          "loaders": [
+            "fabric",
+            "neoforge",
+            "quilt"
+          ],
+          "latest_1211": "15.11.1+fabric",
+          "reason": "no Forge 1.21.1 channel on Modrinth"
+        },
+        {
+          "slug": "appleskin",
+          "available": false,
+          "loaders": [
+            "fabric",
+            "neoforge"
+          ],
+          "latest_1211": "3.0.9+mc1.21",
+          "reason": "no Forge 1.21.1 channel on Modrinth"
+        },
+        {
+          "slug": "patchouli",
+          "available": false,
+          "loaders": [
+            "fabric",
+            "neoforge",
+            "quilt"
+          ],
+          "latest_1211": "1.21.1-93-neoforge",
+          "reason": "no Forge 1.21.1 channel on Modrinth"
+        },
+        {
+          "slug": "farmers-delight",
+          "available": false,
+          "loaders": [
+            "neoforge"
+          ],
+          "latest_1211": "1.21.1-1.3.4",
+          "reason": "no Forge 1.21.1 channel on Modrinth"
+        }
+      ],
+      "substitution_note": "Modrinth \u672a\u53d1\u5e03 \u00a78.3 \u5176\u4f59 7 \u4e2a\u76ee\u6807\u7684 Forge 1.21.1 \u6e20\u9053\uff08\u4ec5 neoforge/fabric/quilt \u6807\u7b7e\uff09\uff1b\u6309\u65b9\u6848\u4ee5\u540c\u6e20\u9053\u53ef\u4e0b\u8f7d\u7684\u771f\u5b9e Forge 1.21.1 mod \u5408\u7406\u66ff\u6362\uff0c\u5143\u6570\u636e/\u54c8\u5e0c/\u8bb8\u53ef\u5982\u5b9e\u8bb0\u5f55\u3002",
+      "cohort": [
+        {
+          "slug": "jei",
+          "modId": "jei",
+          "displayName": "Just Enough Items",
+          "version": "19.76.1.484",
+          "origin": "modrinth-forge",
+          "license": "MIT",
+          "source_url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/K0i4bPez/jei-1.21.1-forge-19.76.1.484.jar",
+          "project_url": "https://modrinth.com/mod/jei",
+          "sha256": "f6b48751a774c5a7ac03522caab9181502704abb741d2a087cf9ed9b6d4237c7",
+          "side": "BOTH",
+          "status": "failed",
+          "discovered": true,
+          "constructed": false,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 40.3,
+          "attribution": "[Puzzle] mod jei failed in mezz.jei.forge.JustEnoughItems: java.lang.reflect.InvocationTargetException",
+          "error_lines": [
+            "[Puzzle] mod jei failed in mezz.jei.forge.JustEnoughItems: java.lang.reflect.InvocationTargetException",
+            "java.lang.reflect.InvocationTargetException",
+            "Caused by: java.lang.NoClassDefFoundError: net/mezzdev/config/api/Configs",
+            "Caused by: java.lang.ClassNotFoundException: net.mezzdev.config.api.Configs"
+          ],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\jei\\server.log"
+        },
+        {
+          "slug": "dynamic-fps",
+          "modId": "dynamic_fps",
+          "displayName": "Dynamic FPS",
+          "version": "3.11.4",
+          "origin": "modrinth-forge",
+          "license": "MIT",
+          "source_url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/ImqRkFSf/dynamic-fps-3.11.4%2Bminecraft-1.21.0-forge.jar",
+          "project_url": "https://modrinth.com/mod/dynamic-fps",
+          "sha256": "ab83d617faab2f7231a00634522c0c452b331206f4f76a9318c5e2578d0e671c",
+          "side": "CLIENT",
+          "status": "ok",
+          "discovered": true,
+          "constructed": true,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 42.4,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\dynamic-fps\\server.log"
+        },
+        {
+          "slug": "betterf3",
+          "modId": "betterf3",
+          "displayName": "BetterF3",
+          "version": "11.0.3",
+          "origin": "modrinth-forge",
+          "license": "MIT",
+          "source_url": "https://cdn.modrinth.com/data/8shC1gFX/versions/VdCTYQJE/BetterF3-11.0.3-Forge-1.21.1.jar",
+          "project_url": "https://modrinth.com/mod/betterf3",
+          "sha256": "0cbfbb44f6aff15d6202aee65c4dd81441fa128492cabf04707591076c7e7437",
+          "side": "BOTH",
+          "status": "ok",
+          "discovered": true,
+          "constructed": true,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 42.4,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\betterf3\\server.log"
+        },
+        {
+          "slug": "clumps",
+          "modId": "clumps",
+          "displayName": "Clumps",
+          "version": "19.0.0.1",
+          "origin": "modrinth-forge",
+          "license": "MIT",
+          "source_url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/aeoQuGBI/Clumps-forge-1.21.1-19.0.0.1.jar",
+          "project_url": "https://modrinth.com/mod/clumps",
+          "sha256": "e1de425ddd6f2b5c195c37a008d9fbc2c00c32fe1e214d76c63ab35446d13c19",
+          "side": "BOTH",
+          "status": "failed",
+          "discovered": true,
+          "constructed": false,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 50.4,
+          "attribution": "[Puzzle] mod clumps failed in com.blamejared.clumps.Clumps: java.lang.NoClassDefFoundError: net/minecraftforge/event/entity/player/PlayerXpEvent$PickupXp",
+          "error_lines": [
+            "[Puzzle] mixin failed on com.blamejared.clumps.mixin.ExperienceOrbAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for com.blamejared.clumps.mixin.ExperienceOrbAccess. Mixin is defined in clumps.mixins.json and cannot be referenced directly",
+            "[Puzzle] mod clumps failed in com.blamejared.clumps.Clumps: java.lang.NoClassDefFoundError: net/minecraftforge/event/entity/player/PlayerXpEvent$PickupXp",
+            "java.lang.NoClassDefFoundError: net/minecraftforge/event/entity/player/PlayerXpEvent$PickupXp",
+            "Caused by: java.lang.ClassNotFoundException: net.minecraftforge.event.entity.player.PlayerXpEvent$PickupXp"
+          ],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\clumps\\server.log"
+        },
+        {
+          "slug": "enchantment-descriptions",
+          "modId": "enchdesc",
+          "displayName": "EnchantmentDescriptions",
+          "version": "21.1.11",
+          "origin": "modrinth-forge",
+          "license": "LGPL-2.1-only",
+          "source_url": "https://cdn.modrinth.com/data/UVtY3ZAC/versions/J8R9lskv/enchdesc-forge-1.21.1-21.1.11.jar",
+          "project_url": "https://modrinth.com/mod/enchantment-descriptions",
+          "sha256": "0e6f354a790b548ca93092ead68ae4eb8abb983c6720b9b61acd344799fe25ff",
+          "side": "BOTH",
+          "status": "failed",
+          "discovered": true,
+          "constructed": false,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 48.4,
+          "attribution": "[Puzzle] mod enchdesc failed in net.darkhax.enchdesc.forge.ForgeMod: java.lang.reflect.InvocationTargetException",
+          "error_lines": [
+            "[Puzzle] mod enchdesc failed in net.darkhax.enchdesc.forge.ForgeMod: java.lang.reflect.InvocationTargetException",
+            "java.lang.reflect.InvocationTargetException",
+            "Caused by: java.lang.NoClassDefFoundError: net/darkhax/bookshelf/common/api/service/Services",
+            "Caused by: java.lang.ClassNotFoundException: net.darkhax.bookshelf.common.api.service.Services"
+          ],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\enchantment-descriptions\\server.log"
+        },
+        {
+          "slug": "searchables",
+          "modId": "searchables",
+          "displayName": "Searchables",
+          "version": "1.0.2",
+          "origin": "modrinth-forge",
+          "license": "MIT",
+          "source_url": "https://cdn.modrinth.com/data/fuuu3xnx/versions/lfKshk9l/Searchables-forge-1.21.1-1.0.2.jar",
+          "project_url": "https://modrinth.com/mod/searchables",
+          "sha256": "b784112fc913ad7057c2114e7399db9c1278f8db721398ca3895ee17aff95a22",
+          "side": "BOTH",
+          "status": "ok",
+          "discovered": true,
+          "constructed": true,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 47.1,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\searchables\\server.log"
+        },
+        {
+          "slug": "shulkerboxtooltip",
+          "modId": "shulkerboxtooltip",
+          "displayName": "ShulkerBoxTooltip",
+          "version": "5.1.9+1.21.1-forge",
+          "origin": "modrinth-forge",
+          "license": "MIT",
+          "source_url": "https://cdn.modrinth.com/data/2M01OLQq/versions/3dlXcI0n/shulkerboxtooltip-forge-5.1.9%2B1.21.1.jar",
+          "project_url": "https://modrinth.com/mod/shulkerboxtooltip",
+          "sha256": "10b40a6e8b2866079a12849a1a237af43fe0ec90ddb328e606b4c318b9d91a1f",
+          "side": "BOTH",
+          "status": "ok",
+          "discovered": true,
+          "constructed": true,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 50.3,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\shulkerboxtooltip\\server.log"
+        },
+        {
+          "slug": "entityculling",
+          "modId": "entityculling",
+          "displayName": "EntityCulling",
+          "version": "1.12.3",
+          "origin": "modrinth-forge",
+          "license": "LicenseRef-tr7zw-Protective-License",
+          "source_url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/JUfHV6S2/entityculling-forge-1.12.3-mc1.21.1.jar",
+          "project_url": "https://modrinth.com/mod/entityculling",
+          "sha256": "13dcf9ecaaf4d3d419f3f3be5b1421138e9e33ae15e72bbd0b9a841839c8997e",
+          "side": "BOTH",
+          "status": "client-skip",
+          "discovered": true,
+          "constructed": false,
+          "skipped": true,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 54.4,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [
+            "[Puzzle] Forge mod entityculling is clientSideOnly -> skipped on server",
+            "[Puzzle] Forge mod transition is clientSideOnly -> skipped on server",
+            "[Puzzle] Forge mod trender is clientSideOnly -> skipped on server"
+          ],
+          "log": "conformance\\build\\tier-b-run\\entityculling\\server.log"
+        },
+        {
+          "slug": "cloth-config",
+          "modId": "cloth_config",
+          "displayName": "Cloth Config v14 API",
+          "version": "15.0.166+forge",
+          "origin": "modrinth-forge",
+          "license": "LGPL-3.0-only",
+          "source_url": "https://cdn.modrinth.com/data/9s6osm5g/versions/kqcGv3Y5/cloth-config-15.0.166-forge.jar",
+          "project_url": "https://modrinth.com/mod/cloth-config",
+          "sha256": "b356891c1d5c72c66ca5558d4fd4efa386ba565f5b4cad1acfd1e2052e0bfd46",
+          "side": "BOTH",
+          "status": "ok",
+          "discovered": true,
+          "constructed": true,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 50.4,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\cloth-config\\server.log"
+        },
+        {
+          "slug": "1.21.1-macrokeybinds-1.3.1",
+          "modId": "macrokeybinds",
+          "displayName": "Macro Keybinds",
+          "version": "1.3.1",
+          "origin": "local-vendored",
+          "license": null,
+          "source_url": null,
+          "project_url": null,
+          "sha256": null,
+          "side": "BOTH",
+          "status": "ok",
+          "discovered": true,
+          "constructed": true,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 42.4,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\1.21.1-macrokeybinds-1.3.1\\server.log"
+        },
+        {
+          "slug": "Boxlib-forge-14.4.2",
+          "modId": "boxlib",
+          "displayName": "BoxLib",
+          "version": "14.4.2",
+          "origin": "local-vendored",
+          "license": null,
+          "source_url": null,
+          "project_url": null,
+          "sha256": null,
+          "side": "BOTH",
+          "status": "ok",
+          "discovered": true,
+          "constructed": true,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 42.4,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\Boxlib-forge-14.4.2\\server.log"
+        },
+        {
+          "slug": "Controlling-forge-1.21.1-19.0.7",
+          "modId": "controlling",
+          "displayName": "Controlling",
+          "version": "19.0.7",
+          "origin": "local-vendored",
+          "license": null,
+          "source_url": null,
+          "project_url": null,
+          "sha256": null,
+          "side": "CLIENT",
+          "status": "client-skip",
+          "discovered": true,
+          "constructed": false,
+          "skipped": true,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 42.3,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [
+            "[Puzzle] Forge mod controlling is clientSideOnly -> skipped on server",
+            "[Puzzle]   warning: clientSideOnly -> skipped on server"
+          ],
+          "log": "conformance\\build\\tier-b-run\\Controlling-forge-1.21.1-19.0.7\\server.log"
+        },
+        {
+          "slug": "CoordinatesDisplay-forge-13.2.0",
+          "modId": "coordinatesdisplay",
+          "displayName": "Coordinates Display",
+          "version": "13.2.0",
+          "origin": "local-vendored",
+          "license": null,
+          "source_url": null,
+          "project_url": null,
+          "sha256": null,
+          "side": "BOTH",
+          "status": "failed",
+          "discovered": true,
+          "constructed": false,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 81.5,
+          "attribution": "[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+          "error_lines": [
+            "[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+            "java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+            "Caused by: java.lang.ClassNotFoundException: dev.boxadactle.boxlib.gui.config.BOptionScreen"
+          ],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\CoordinatesDisplay-forge-13.2.0\\server.log"
+        },
+        {
+          "slug": "DayCount-1.6.2-Forge-mc1.21",
+          "modId": "daycount",
+          "displayName": "Day Count",
+          "version": "1.6.2-Forge-mc1.21",
+          "origin": "local-vendored",
+          "license": null,
+          "source_url": null,
+          "project_url": null,
+          "sha256": null,
+          "side": "BOTH",
+          "status": "client-skip",
+          "discovered": true,
+          "constructed": false,
+          "skipped": true,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 99.7,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [
+            "[10:43:18] [Server thread/INFO]: client side mod, ignoring server side"
+          ],
+          "log": "conformance\\build\\tier-b-run\\DayCount-1.6.2-Forge-mc1.21\\server.log"
+        },
+        {
+          "slug": "guiscalekeys-forge-1.21.1-1.0.0.1",
+          "modId": "guiscalekeys",
+          "displayName": "Gui Scale Keys",
+          "version": "1.0.0.1",
+          "origin": "local-vendored",
+          "license": null,
+          "source_url": null,
+          "project_url": null,
+          "sha256": null,
+          "side": "BOTH",
+          "status": "ok",
+          "discovered": true,
+          "constructed": true,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 48.6,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\guiscalekeys-forge-1.21.1-1.0.0.1\\server.log"
+        },
+        {
+          "slug": "MouseTweaks-forge-mc1.21-2.26",
+          "modId": "mousetweaks",
+          "displayName": "Mouse Tweaks",
+          "version": "2.26",
+          "origin": "local-vendored",
+          "license": null,
+          "source_url": null,
+          "project_url": null,
+          "sha256": null,
+          "side": "BOTH",
+          "status": "client-skip",
+          "discovered": true,
+          "constructed": false,
+          "skipped": true,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 53.3,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [
+            "[Puzzle] Forge mod mousetweaks is clientSideOnly -> skipped on server",
+            "[Puzzle]   warning: clientSideOnly -> skipped on server"
+          ],
+          "log": "conformance\\build\\tier-b-run\\MouseTweaks-forge-mc1.21-2.26\\server.log"
+        },
+        {
+          "slug": "NoChatReports-FORGE-1.21.1-v2.9.1",
+          "modId": "nochatreports",
+          "displayName": "No Chat Reports",
+          "version": "1.21.1-v2.9.1",
+          "origin": "local-vendored",
+          "license": null,
+          "source_url": null,
+          "project_url": null,
+          "sha256": null,
+          "side": "BOTH",
+          "status": "ok",
+          "discovered": true,
+          "constructed": true,
+          "skipped": false,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 46.3,
+          "attribution": "[10:45:36] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to md63e5ee$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)",
+          "error_lines": [
+            "[10:45:36] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to md63e5ee$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)"
+          ],
+          "skip_lines": [],
+          "log": "conformance\\build\\tier-b-run\\NoChatReports-FORGE-1.21.1-v2.9.1\\server.log"
+        },
+        {
+          "slug": "tagtooltips-forge-1.21.1-1.2.0",
+          "modId": "tagtooltips",
+          "displayName": "Tag Tooltips",
+          "version": "1.2.0",
+          "origin": "local-vendored",
+          "license": null,
+          "source_url": null,
+          "project_url": null,
+          "sha256": null,
+          "side": "CLIENT",
+          "status": "client-skip",
+          "discovered": true,
+          "constructed": false,
+          "skipped": true,
+          "entered_world": true,
+          "returncode": "1",
+          "elapsed_s": 46.6,
+          "attribution": "",
+          "error_lines": [],
+          "skip_lines": [
+            "[Puzzle] Forge mod tagtooltips is clientSideOnly -> skipped on server",
+            "[Puzzle]   warning: clientSideOnly -> skipped on server"
+          ],
+          "log": "conformance\\build\\tier-b-run\\tagtooltips-forge-1.21.1-1.2.0\\server.log"
+        }
+      ],
+      "summary": {
+        "cohort_size": 18,
+        "ok": 9,
+        "failed": 4,
+        "client_skip": 5,
+        "loaded_unverified": 0,
+        "entered_world": 18,
+        "ok_slugs": [
+          "dynamic-fps",
+          "betterf3",
+          "searchables",
+          "shulkerboxtooltip",
+          "cloth-config",
+          "1.21.1-macrokeybinds-1.3.1",
+          "Boxlib-forge-14.4.2",
+          "guiscalekeys-forge-1.21.1-1.0.0.1",
+          "NoChatReports-FORGE-1.21.1-v2.9.1"
+        ],
+        "failed_slugs": [
+          "jei",
+          "clumps",
+          "enchantment-descriptions",
+          "CoordinatesDisplay-forge-13.2.0"
+        ],
+        "client_skip_slugs": [
+          "entityculling",
+          "Controlling-forge-1.21.1-19.0.7",
+          "DayCount-1.6.2-Forge-mc1.21",
+          "MouseTweaks-forge-mc1.21-2.26",
+          "tagtooltips-forge-1.21.1-1.2.0"
+        ]
+      }
+    }
   },
   "run": {
-    "status": "skip",
-    "reason": "\u4ec5\u68c0\u6d4b\u5230 WSL bash.exe\uff08system32\uff09\uff0c\u65e0\u6cd5\u6302\u8f7d Windows \u4ed3\u5e93\uff1b./puzzle \u542f\u52a8\u9700\u8981 Git Bash/MSYS2 \u6216\u5b8c\u6574\u670d\u52a1\u7aef\u73af\u5883\u3002",
+    "status": "pass",
+    "reason": "ok",
+    "seconds": 32.5,
     "log": "conformance\\run.log",
-    "note": "\u8fd0\u884c\u671f\u6267\u884c\u9700\u5b8c\u6574\u73af\u5883\uff1b\u672a\u5728\u53ef\u7528\u73af\u5883\u4e2d\u542f\u52a8\u65f6\u4e0d\u8ba1\u4e3a PASS\u3002"
+    "probeLines": [
+      "[probe-at] constructed",
+      "[probe-capability] constructed",
+      "[probe-lifecycle] constructed",
+      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@85b8194",
+      "[probe-mixin] initialised",
+      "[probe-network] roundtrip ok seq=1 greeting=puzzle-loopback direction=CLIENT_TO_SERVER origin=loopback",
+      "[probe-network] constructed, channel=SimpleChannel[probe-network:main]",
+      "[probe-registry] constructed",
+      "[probe-resource] loaded probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json",
+      "[probe-resource] constructed",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null",
+      "[probe-registry] forgeRegistry=non-null"
+    ],
+    "failureLines": [],
+    "probeContracts": {
+      "probe-linkage": {
+        "status": "pass",
+        "expected": [
+          "[probe-linkage] constructed"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@85b8194"
+        ]
+      },
+      "probe-at": {
+        "status": "pass",
+        "expected": [
+          "[probe-at] constructed"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-at] constructed"
+        ]
+      },
+      "probe-mixin": {
+        "status": "pass",
+        "expected": [
+          "[probe-mixin] initialised"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-mixin] initialised",
+          "[12:32:34] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=16097251411900"
+        ]
+      },
+      "probe-lifecycle": {
+        "status": "pass",
+        "expected": [
+          "[probe-lifecycle] constructed",
+          "[probe-lifecycle] common setup",
+          "[probe-lifecycle] load complete"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-lifecycle] constructed",
+          "[probe-lifecycle] common setup",
+          "[probe-lifecycle] load complete",
+          "[12:32:34] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
+        ]
+      },
+      "probe-registry": {
+        "status": "pass",
+        "expected": [
+          "[probe-registry] constructed",
+          "[probe-registry] item present=true",
+          "[probe-registry] family delegation=enabled",
+          "[probe-registry] postFreezeRejected=true",
+          "[probe-registry] forgeRegistry=non-null"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-registry] constructed",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null",
+          "[probe-registry] forgeRegistry=non-null"
+        ]
+      },
+      "probe-capability": {
+        "status": "pass",
+        "expected": [
+          "[probe-capability] constructed",
+          "capability registered: probe-capability:probe",
+          "attached keys=[probe-capability:probe]",
+          "attachment snapshot keys=[probe-capability:probe]",
+          "resolve present=true instance=ProbeImpl[probe]",
+          "real-attach type="
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-capability] constructed",
+          "[probe-capability] capability registered: probe-capability:probe token=CapabilityToken[dev.puzzle.conformance.capability.ProbeCapability$ProbeImpl]",
+          "[probe-capability] attached keys=[probe-capability:probe]",
+          "[probe-capability] attachment snapshot keys=[probe-capability:probe]",
+          "[probe-capability] resolve present=true instance=ProbeImpl[probe]",
+          "[12:32:26] [main/INFO]: [STDOUT]: [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
+          "[12:32:28] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+          "[12:32:32] [Worker-Main-13/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]",
+          "[12:32:34] [Worker-Main-4/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[12:32:34] [Worker-Main-4/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]"
+        ]
+      },
+      "probe-network": {
+        "status": "pass",
+        "expected": [
+          "[probe-network] roundtrip ok",
+          "[probe-network] constructed"
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-network] roundtrip ok seq=1 greeting=puzzle-loopback direction=CLIENT_TO_SERVER origin=loopback",
+          "[probe-network] constructed, channel=SimpleChannel[probe-network:main]"
+        ]
+      },
+      "probe-resource": {
+        "status": "pass",
+        "expected": [
+          "[probe-resource] constructed",
+          "[probe-resource] loaded probe=probe-resource",
+          "[probe-resource] config enabled=",
+          "[probe-resource] config roundtrip ticksPerSecond="
+        ],
+        "missing": [],
+        "lines": [
+          "[probe-resource] loaded probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json",
+          "[probe-resource] constructed",
+          "[probe-resource] config enabled=true ticksPerSecond=23",
+          "[probe-resource] config roundtrip ticksPerSecond=24"
+        ]
+      }
+    },
+    "note": "\u8fd0\u884c\u671f\u6267\u884c\u9700\u5b8c\u6574\u73af\u5883\uff1b\u672a\u5728\u53ef\u7528\u73af\u5883\u4e2d\u542f\u52a8\u65f6\u4e0d\u8ba1\u4e3a PASS\u3002pass \u4ec5\u8868\u793a\u63a2\u9488\u670d\u52a1\u7aef\u542f\u52a8\u5230 Done\uff1b\u5404\u63a2\u9488\u5951\u7ea6\u65ad\u8a00\u89c1 probeContracts / probeLines / failureLines\u3002"
   }
 }
