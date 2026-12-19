@@ -65,8 +65,8 @@
 环境变量（Git Bash）：
 
 ```bash
-export PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10
-export PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"
+export PUZZLE_JAVA_HOME=<JDK 21 路径>
+export PUZZLE_META="/path/to/.minecraft"
 export PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"
 ```
 

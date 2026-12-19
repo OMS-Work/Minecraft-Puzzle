@@ -1,6 +1,6 @@
 # P4 阶段 D：注册表委托（RegistryService / DeferredRegister / RegistryObject / RegisterEvent）
 
-- 分支：`p4/d-registry`（worktree `E:\Minecraft-Puzzle-wt\d-registry`）
+- 分支：`p4/d-registry`（独立 worktree）
 - 依据：《Forge 块路线纠正与重构方案》§3.3 / §4.1 阶段 D；`docs/adr/0003-platform-forge-family.md`；[ADR-0006](../adr/0006-forge-family-registry.md)
 - 结论：family 侧 `RegistryService` 补齐 STAGED 窗口/延迟暂存/批量落地回调/冻结快照/失败记录/按 registryKey 视图 API；
   forge-shim 侧新增 `ForgeRegistryBridge`，`DeferredRegister` / `RegistryObject` / `RegisterEvent` /
@@ -66,8 +66,8 @@
 
 ## 3. 验证命令与关键输出（本 worktree 实测）
 
-环境：Windows 10 + Git Bash `E:\Git\bin\bash.exe`，`PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`，
-`PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"`，
+环境：Windows 10 + Git Bash，`PUZZLE_JAVA_HOME` 指向本机 JDK 21，
+`PUZZLE_META="/path/to/.minecraft"`，
 `PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"`，`unset _JAVA_OPTIONS`。
 
 1. 构建 `./build.sh` → **EXIT=0**（仅既有 shim 警告；`built build/puzzle.jar` / `built run-test/mods/forgedemo.jar` 等）。

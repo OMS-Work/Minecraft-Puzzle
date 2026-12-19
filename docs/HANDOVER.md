@@ -57,15 +57,15 @@
 
 ### 当前 Windows 开发机实测（Forge 分支，2026-12-18）
 
-- 仓库：`E:\Minecraft-Puzzle`；分支 `forge-compat-1.21.1`。Shell 用 PowerShell（Bash 工具禁用）；Git Bash 可执行 `E:\Git\bin\bash.exe`。
-- JDK 21：`D:\AgentsMod项目\runtime\jdk-21.0.9+10`（`javap.exe` 在其 `bin\`）。本机无 Go 工具链（`pdt` 需在有 Go 环境重建）。
-- 环境变量（构建/启动前）：
+- 在仓库根目录开发；Shell 用 PowerShell 或 Git Bash（如 `C:\Program Files\Git\bin\bash.exe`）。
+- JDK 21：用 `PUZZLE_JAVA_HOME` 指向本机 JDK 21 安装目录。
+- 环境变量（构建/启动前，路径按本机调整）：
   ```
   unset _JAVA_OPTIONS          # 否则库去重选到 authlib-7.0.63，neoforge-shim 两处既有代码编译失败
-  PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"
-  PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"
+  PUZZLE_META="/path/to/.minecraft"
+  PUZZLE_VERSION_JSON="$PUZZLE_META/versions/<1.21.1-NeoForge>/<版本>.json"
   ```
-- 回归脚本与日志（主代理 agent 工作区 scratch）：`build_unified.sh`（统一构建）、`run_server.sh`（服务端矩阵，`timeout 40`）、`run_client.sh`（离屏客户端矩阵，`timeout 180`，`JAVA_TOOL_OPTIONS=-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true -Dpuzzle.debug.forge.screen=true`）；日志 `server_forge.log` / `client_matrix.log`。
+- 回归脚本与日志（本机 scratch）：`build_unified.sh`（统一构建）、`run_server.sh`（服务端矩阵，`timeout 40`）、`run_client.sh`（离屏客户端矩阵，`timeout 180`，`JAVA_TOOL_OPTIONS=-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true -Dpuzzle.debug.forge.screen=true`）；日志 `server_forge.log` / `client_matrix.log`。
 - 矩阵模组（`run-test/mods`，不入库）：MouseTweaks、GuiScaleKeys、TagTooltips、MacroKeybinds、DayCount、CoordinatesDisplay + BoxLib，另 4 个 demo。
 - 游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`；Forge 参考件：`.puzzle-cache/forge-ref/`（sources / eventbus-6.2.31 / fmlcore / forgespi / javafml）。
 
@@ -190,7 +190,7 @@
 - **Forge 兼容层重点（当前主线）**：
   - `forge-shim/src/net/minecraftforge/**`：`eventbus.api`（`Event`/`IEventBus`/`EventPriority`/`SubscribeEvent`）、`eventbus.EventBus`、`fml`（`@Mod`/`ModContainer`/`ModList`/生命周期/`ForgeLifecycleDriver`）、`registries`、`impl/ForgeEvents` 桥、`client.event.*`、`event.*`。
   - `src/main/java/dev/puzzle/compat/`：运行时 ASM 补丁，集中登记在 `CompatPatches.stages`；批次5 新增 `ForgePlayInteractCompat` / `ForgePlayLeftClickCompat` / `ForgePlayLootTableCompat`。已验证可用的对象返回补丁参考 `PlayerInteractEventCompat`（`ClassWriter(0)` + `F_SAME` 帧，不新增局部）。
-  - 参考件缓存：`E:\Minecraft-Puzzle\.puzzle-cache\forge-ref\`（forge sources / eventbus / fmlcore / forgespi / javafml）；游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`。
+  - 参考件缓存：`.puzzle-cache/forge-ref/`（forge sources / eventbus / fmlcore / forgespi / javafml）；游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`。
 - 构建/启动：`build.sh`、`puzzle`、`pdt`+`tools/pdt-go/`、`check.sh`。
 - 测试/工具：`tools/devkit/{run.py,scripts/*}`、`tools/autopuzzle/*`、`tools/reference_check.py`、`tools/mod_matrix.py`、`tools/compat_scan.py`、`tools/missing_apis.py`。
 
