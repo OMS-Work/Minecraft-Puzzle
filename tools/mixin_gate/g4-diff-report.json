@@ -34,7 +34,7 @@
       "realTargets": [
         {
           "className": "net.minecraft.util.Mth",
-          "jar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle-wt\\r8-integration\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 21860,
           "sha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
           "summary": {
@@ -178,7 +178,7 @@
         },
         {
           "className": "net.minecraft.world.level.block.state.BlockState",
-          "jar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle-wt\\r8-integration\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 2843,
           "sha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
           "summary": {
@@ -1971,7 +1971,7 @@
       "realTargets": [
         {
           "className": "net.minecraft.util.Mth",
-          "jar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle-wt\\r8-integration\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 21860,
           "sha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
           "summary": {
@@ -2115,7 +2115,7 @@
         },
         {
           "className": "net.minecraft.world.level.block.state.BlockState",
-          "jar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle-wt\\r8-integration\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 2843,
           "sha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
           "summary": {
@@ -2191,17 +2191,17 @@
           }
         ],
         "supportedFamilies": {
-          "inject": "[Ljava.lang.String;@4e718207",
-          "modifyVariable": "[Ljava.lang.String;@1d371b2d",
-          "invoker": "[Ljava.lang.String;@543c6f6d",
-          "modifyConstant": "[Ljava.lang.String;@13eb8acf",
-          "wrapOperation": "[Ljava.lang.String;@51c8530f",
+          "modifyArg": "[Ljava.lang.String;@4e718207",
+          "accessor": "[Ljava.lang.String;@1d371b2d",
+          "redirect": "[Ljava.lang.String;@543c6f6d",
+          "shadow": "[Ljava.lang.String;@13eb8acf",
+          "modifyExpressionValue": "[Ljava.lang.String;@51c8530f",
           "overwrite": "[Ljava.lang.String;@7403c468",
-          "modifyExpressionValue": "[Ljava.lang.String;@43738a82",
-          "shadow": "[Ljava.lang.String;@c81cdd1",
-          "redirect": "[Ljava.lang.String;@1fc2b765",
-          "accessor": "[Ljava.lang.String;@75881071",
-          "modifyArg": "[Ljava.lang.String;@2a70a3d8"
+          "wrapOperation": "[Ljava.lang.String;@43738a82",
+          "modifyConstant": "[Ljava.lang.String;@c81cdd1",
+          "invoker": "[Ljava.lang.String;@1fc2b765",
+          "modifyVariable": "[Ljava.lang.String;@75881071",
+          "inject": "[Ljava.lang.String;@2a70a3d8"
         },
         "unresolved": {}
       },
@@ -3996,17 +3996,17 @@
       }
     ],
     "supportedFamilies": {
-      "inject": "[Ljava.lang.String;@4e718207",
-      "modifyVariable": "[Ljava.lang.String;@1d371b2d",
-      "invoker": "[Ljava.lang.String;@543c6f6d",
-      "modifyConstant": "[Ljava.lang.String;@13eb8acf",
-      "wrapOperation": "[Ljava.lang.String;@51c8530f",
+      "modifyArg": "[Ljava.lang.String;@4e718207",
+      "accessor": "[Ljava.lang.String;@1d371b2d",
+      "redirect": "[Ljava.lang.String;@543c6f6d",
+      "shadow": "[Ljava.lang.String;@13eb8acf",
+      "modifyExpressionValue": "[Ljava.lang.String;@51c8530f",
       "overwrite": "[Ljava.lang.String;@7403c468",
-      "modifyExpressionValue": "[Ljava.lang.String;@43738a82",
-      "shadow": "[Ljava.lang.String;@c81cdd1",
-      "redirect": "[Ljava.lang.String;@1fc2b765",
-      "accessor": "[Ljava.lang.String;@75881071",
-      "modifyArg": "[Ljava.lang.String;@2a70a3d8"
+      "wrapOperation": "[Ljava.lang.String;@43738a82",
+      "modifyConstant": "[Ljava.lang.String;@c81cdd1",
+      "invoker": "[Ljava.lang.String;@1fc2b765",
+      "modifyVariable": "[Ljava.lang.String;@75881071",
+      "inject": "[Ljava.lang.String;@2a70a3d8"
     },
     "unresolved": {}
   },
@@ -4362,7 +4362,7 @@
       "note": "upstream=passthrough self=passthrough"
     }
   ],
-  "root": "E:\\Minecraft-Puzzle-wt\\r8-injector",
+  "root": "E:\\Minecraft-Puzzle-wt\\r8-integration",
   "jdk": "D:\\forge\\runtime\\jdk-21.0.9+10",
-  "gameJar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar"
+  "gameJar": "E:\\Minecraft-Puzzle-wt\\r8-integration\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar"
 }
