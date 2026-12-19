@@ -22,9 +22,12 @@
 package net.minecraftforge.network;
 
 import dev.puzzle.platform.forge.family.network.ChannelService;
+import dev.puzzle.platform.forge.family.network.LogicalSide;
 import dev.puzzle.platform.forge.family.network.MessageDecoder;
 import dev.puzzle.platform.forge.family.network.MessageEncoder;
 import dev.puzzle.platform.forge.family.network.MessageHandler;
+import dev.puzzle.platform.forge.family.network.NetworkDirection;
+import dev.puzzle.platform.forge.family.network.NetworkTransport;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
@@ -36,11 +39,12 @@ import java.util.function.Supplier;
  * Forge {@code SimpleChannel}（1.21.1 形状）。
  *
  * <p>本类把频道与消息登记委托给家族内核 {@link ChannelService}：频道按
- * {@code ResourceLocation + 协议版本} 注册，消息以整数 id 绑定编解码器与处理器；发送经同 JVM
- * loopback 队列完成「编码 → 解码 → 处理器回调」的真实往返。</p>
+ * {@code ResourceLocation + 协议版本} 注册，消息以整数 id 绑定编解码器与处理器；出站帧经所挂
+ * {@link NetworkTransport} 送出，入站帧由家族服务按侧别/方向派发。未挂传输时退化为既有同 JVM
+ * loopback 队列往返。</p>
  *
- * <p><b>诚实限制</b>：当前不建立真实跨进程 socket；方向仅记录进 {@link NetworkEvent.Context}，
- * 不做客户端/服务端分侧派发。真实网络接入在后续波次由 shim 层接平台连接与线程调度。</p>
+ * <p><b>诚实限制</b>：跨进程 TCP 套接字传输已可用，但尚未接入 Minecraft 客户端/服务端 Netty
+ * 通道；处理器在传输读取线程回调，主线程切回未做；按收件人的路由选择待平台连接接入后补全。</p>
  */
 public final class SimpleChannel {
 
@@ -54,12 +58,25 @@ public final class SimpleChannel {
         this.service = ChannelService.channel(name.toString(), protocolVersion);
     }
 
+    SimpleChannel(ResourceLocation name, String protocolVersion, LogicalSide side,
+                  String clientAccepted, String serverAccepted) {
+        this.name = name;
+        this.protocolVersion = protocolVersion;
+        this.service = ChannelService.endpoint(name.toString(), protocolVersion, side,
+                clientAccepted, serverAccepted);
+    }
+
     public ResourceLocation getName() {
         return name;
     }
 
     public String getProtocolVersion() {
         return protocolVersion;
+    }
+
+    /** Logical side this endpoint runs on; {@code null} on the legacy loopback channel. */
+    public LogicalSide getSide() {
+        return service.side();
     }
 
     /** Family channel backing this Forge channel. */
@@ -76,13 +93,23 @@ public final class SimpleChannel {
      * @param type     message class
      * @param encoder  writes the message into a {@link FriendlyByteBuf}
      * @param decoder  reads the message from a {@link FriendlyByteBuf}
-     * @param handler  invoked on the main-thread callback; may be {@code null}
+     * @param handler  invoked on the callback; may be {@code null}
      */
     public <MSG> void registerMessage(int id,
                                      Class<MSG> type,
                                      BiConsumer<MSG, FriendlyByteBuf> encoder,
                                      Function<FriendlyByteBuf, MSG> decoder,
                                      BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
+        registerMessage(id, type, encoder, decoder, handler, NetworkDirection.BIDIRECTIONAL);
+    }
+
+    /** Register a message type with an explicit transport direction. */
+    public <MSG> void registerMessage(int id,
+                                     Class<MSG> type,
+                                     BiConsumer<MSG, FriendlyByteBuf> encoder,
+                                     Function<FriendlyByteBuf, MSG> decoder,
+                                     BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler,
+                                     NetworkDirection direction) {
         MessageEncoder<MSG> familyEncoder = ChannelBridge.wrapEncoder(encoder);
         MessageDecoder<MSG> familyDecoder = ChannelBridge.wrapDecoder(decoder);
         MessageHandler<MSG> familyHandler = (message, context) -> {
@@ -90,7 +117,7 @@ public final class SimpleChannel {
                 handler.accept(message, () -> new NetworkEvent.Context(context));
             }
         };
-        service.registerMessage(id, type, familyEncoder, familyDecoder, familyHandler);
+        service.registerMessage(id, type, familyEncoder, familyDecoder, familyHandler, direction);
     }
 
     /** Register a message type without a handler (codec-only registration). */
@@ -101,19 +128,36 @@ public final class SimpleChannel {
         registerMessage(id, type, encoder, decoder, null);
     }
 
+    // ------------------------------------------------------------------ transport / handshake
+
+    /** Attach the outbound/inbound transport used by this channel. */
+    public void attachTransport(NetworkTransport transport) {
+        service.attachTransport(transport);
+    }
+
+    /** Whether the remote endpoint's protocol version is accepted on this side. */
+    public boolean acceptsVersion(String remoteVersion) {
+        return service.acceptsVersion(remoteVersion);
+    }
+
+    /** Reject a mismatched handshake. */
+    public void assertHandshake(String remoteVersion) {
+        service.assertHandshake(remoteVersion);
+    }
+
     // ------------------------------------------------------------------ send
 
     /** Enqueue a message on the channel (loopback, bidirectional). */
     public <MSG> void send(MSG message) {
-        service.send(message, dev.puzzle.platform.forge.family.network.NetworkDirection.BIDIRECTIONAL);
+        service.send(message, NetworkDirection.BIDIRECTIONAL);
     }
 
-    /** Send a message client -> server (loopback queue; direction recorded in the context). */
+    /** Send a message client -> server. */
     public <MSG> void sendToServer(MSG message) {
         service.sendToServer(message);
     }
 
-    /** Send a message server -> client (loopback queue; direction recorded in the context). */
+    /** Send a message server -> client. */
     public <MSG> void sendToClient(MSG message) {
         service.sendToClient(message);
     }
@@ -144,6 +188,7 @@ public final class SimpleChannel {
         private BiConsumer<MSG, FriendlyByteBuf> encoder;
         private Function<FriendlyByteBuf, MSG> decoder;
         private BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer;
+        private NetworkDirection direction = NetworkDirection.BIDIRECTIONAL;
 
         private MessageBuilder(SimpleChannel channel, Class<MSG> type, int id) {
             this.channel = channel;
@@ -173,9 +218,15 @@ public final class SimpleChannel {
             return this;
         }
 
+        /** Restrict the registered message to one transport direction. */
+        public MessageBuilder<MSG> direction(NetworkDirection direction) {
+            this.direction = direction;
+            return this;
+        }
+
         /** Finish registration and add the message to the channel. */
         public void add() {
-            channel.registerMessage(id, type, encoder, decoder, consumer);
+            channel.registerMessage(id, type, encoder, decoder, consumer, direction);
         }
     }
 }
