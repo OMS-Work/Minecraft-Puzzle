@@ -111,13 +111,14 @@ public final class ConfigPhaseCompat {
         return false;
     }
 
-    /** Route an inbound server-side configuration payload to the bridge (raw connection). */
+    /** Route an inbound server-side configuration payload to the bridge (raw connection), consuming it when handled. */
     private static boolean patchServerCommonPayload(ClassNode node) {
         for (MethodNode method : node.methods) {
             if (!"handleCustomPayload".equals(method.name) || method.desc == null
                     || !method.desc.contains("ServerboundCustomPayloadPacket")) {
                 continue;
             }
+            LabelNode next = new LabelNode();
             InsnList call = new InsnList();
             call.add(new VarInsnNode(Opcodes.ALOAD, 0));
             call.add(new FieldInsnNode(Opcodes.GETFIELD,
@@ -131,6 +132,9 @@ public final class ConfigPhaseCompat {
                     "net/minecraftforge/network/ForgePayloadBridge", "handleServerConnection",
                     "(Lnet/minecraft/network/Connection;Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)Z",
                     false));
+            call.add(new JumpInsnNode(Opcodes.IFEQ, next));
+            call.add(new InsnNode(Opcodes.RETURN));
+            call.add(next);
             method.instructions.insert(call);
             method.maxStack = Math.max(method.maxStack + 3, 5);
             return true;
@@ -138,7 +142,12 @@ public final class ConfigPhaseCompat {
         return false;
     }
 
-    /** Route an inbound client-side configuration payload; consume it when our handler ran. */
+    /**
+     * Route an inbound client-side configuration payload; consume it when our handler ran. The raw
+     * {@link net.minecraft.network.Connection} is passed to the Forge bridge because
+     * {@code Minecraft.player} is still null pre-world, so a version mismatch can disconnect the
+     * raw connection directly instead of going through the client packet listener.
+     */
     private static boolean patchClientConfigPayload(ClassNode node) {
         for (MethodNode method : node.methods) {
             if (!"handleCustomPayload".equals(method.name) || method.desc == null
@@ -147,15 +156,20 @@ public final class ConfigPhaseCompat {
             }
             LabelNode next = new LabelNode();
             InsnList call = new InsnList();
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new FieldInsnNode(Opcodes.GETFIELD,
+                    "net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl", "connection",
+                    "Lnet/minecraft/network/Connection;"));
             call.add(new VarInsnNode(Opcodes.ALOAD, 1));
             call.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                    "net/fabricmc/fabric/impl/networking/ClientPayloadBridge", "handle",
-                    "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)Z", false));
+                    "net/minecraftforge/network/ForgePayloadBridge", "handleClientConnection",
+                    "(Lnet/minecraft/network/Connection;Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)Z",
+                    false));
             call.add(new JumpInsnNode(Opcodes.IFEQ, next));
             call.add(new InsnNode(Opcodes.RETURN));
             call.add(next);
             method.instructions.insert(call);
-            method.maxStack = Math.max(1, method.maxStack + 1);
+            method.maxStack = Math.max(2, method.maxStack + 2);
             return true;
         }
         return false;

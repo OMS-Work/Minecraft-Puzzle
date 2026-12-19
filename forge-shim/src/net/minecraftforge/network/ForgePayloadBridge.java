@@ -62,9 +62,28 @@ public final class ForgePayloadBridge {
             return false;
         }
         if (payload instanceof HandshakePayload handshake) {
-            return ChannelHandshake.validateServerConnection(connection, handshake);
+            // Consume the handshake either way: a rejection already disconnected the connection.
+            ChannelHandshake.validateServerConnection(connection, handshake);
+            return true;
         }
         return dispatch(payload, NetworkDirection.CLIENT_TO_SERVER, null);
+    }
+
+    /**
+     * Client-side configuration-phase dispatch: the raw {@link Connection} is passed in because
+     * {@code Minecraft.player} is still null pre-world; the handshake mismatch disconnects the
+     * raw connection directly. Non-handshake payloads fall through to the normal client dispatch.
+     */
+    public static boolean handleClientConnection(Connection connection, CustomPacketPayload payload) {
+        if (payload == null || payload.type() == null) {
+            return false;
+        }
+        if (payload instanceof HandshakePayload handshake) {
+            // Consume the handshake either way: a rejection already disconnected the connection.
+            ChannelHandshake.validateClientConnection(connection, handshake);
+            return true;
+        }
+        return dispatch(payload, NetworkDirection.SERVER_TO_CLIENT, null);
     }
 
     private static boolean dispatch(CustomPacketPayload payload, NetworkDirection arrived,

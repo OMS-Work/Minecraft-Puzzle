@@ -199,11 +199,41 @@ public final class ChannelHandshake {
         if (service.acceptsVersion(payload.version())) {
             return true;
         }
-        String reason = ProtocolVersion.describeMismatch(service.acceptedExpression(), payload.version());
+        String reason = mismatchReason(service, payload.version());
         System.out.println("[Puzzle] handshake rejected (server): " + reason);
         if (connection != null) {
             connection.disconnect(Component.literal(reason));
         }
         return false;
+    }
+
+    /**
+     * Validate an inbound handshake against the client-side accepted expression during the
+     * configuration phase, disconnecting the raw connection on mismatch. Unlike
+     * {@link #validateClient(HandshakePayload)} this does not depend on {@code Minecraft.player}
+     * (which is still null pre-world), so the rejection actually closes the connection.
+     *
+     * @return true when accepted; false when rejected and the connection was disconnected
+     */
+    public static boolean validateClientConnection(Connection connection, HandshakePayload payload) {
+        ChannelService service = ChannelService.find(payload.channelId());
+        if (service == null) {
+            return true;
+        }
+        if (service.acceptsVersion(payload.version())) {
+            return true;
+        }
+        String reason = mismatchReason(service, payload.version());
+        System.out.println("[Puzzle] handshake rejected (client): " + reason);
+        if (connection != null) {
+            connection.disconnect(Component.literal(reason));
+        }
+        return false;
+    }
+
+    private static String mismatchReason(ChannelService service, String remoteVersion) {
+        return "protocol version mismatch: local=" + service.protocolVersion()
+                + ", remote=" + remoteVersion
+                + ", accepted=" + service.acceptedExpression();
     }
 }
