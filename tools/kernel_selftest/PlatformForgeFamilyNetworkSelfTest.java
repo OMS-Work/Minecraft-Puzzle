@@ -25,14 +25,21 @@
  *   C. sendToClient / sendToServer direction recording,
  *   D. conflict detection: duplicate id, duplicate type, out-of-range id, unregistered send,
  *   E. multiple message types route to their own handlers,
- *   F. thread-safety: concurrent sends deliver every message.
+ *   F. thread-safety: concurrent sends deliver every message,
+ *   G. per-side gating: C2S handled on SERVER, S2C handled on CLIENT, wrong side rejected,
+ *   H. protocol version handshake: match / mismatch reject / wildcard,
+ *   I. real TCP socket transport: two endpoints round-trip ping/pong both directions,
+ *   J. handled flag semantics.
  * Run: java -cp build/classes:libs/* tools/kernel_selftest/PlatformForgeFamilyNetworkSelfTest.java
  */
 import dev.puzzle.platform.forge.family.network.ChannelService;
+import dev.puzzle.platform.forge.family.network.LogicalSide;
 import dev.puzzle.platform.forge.family.network.MessageContext;
 import dev.puzzle.platform.forge.family.network.NetworkDirection;
+import dev.puzzle.platform.forge.family.network.SocketTransport;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -60,7 +67,29 @@ public final class PlatformForgeFamilyNetworkSelfTest {
     private record Other(int code) {
     }
 
-    public static void main(String[] args) {
+    private record Ping(int seq, String text) {
+        static void encode(Ping msg, dev.puzzle.platform.forge.family.network.PacketBuffer buf) {
+            buf.writeVarInt(msg.seq());
+            buf.writeString(msg.text());
+        }
+
+        static Ping decode(dev.puzzle.platform.forge.family.network.PacketBuffer buf) {
+            return new Ping(buf.readVarInt(), buf.readString());
+        }
+    }
+
+    private record Pong(int seq, String text) {
+        static void encode(Pong msg, dev.puzzle.platform.forge.family.network.PacketBuffer buf) {
+            buf.writeVarInt(msg.seq());
+            buf.writeString(msg.text());
+        }
+
+        static Pong decode(dev.puzzle.platform.forge.family.network.PacketBuffer buf) {
+            return new Pong(buf.readVarInt(), buf.readString());
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
         System.out.println("[platform-forge-family-network] P4-F self-test");
 
         // --- A. channel fetch-or-create + protocol-version conflict ---
@@ -227,6 +256,132 @@ public final class PlatformForgeFamilyNetworkSelfTest {
         check("every concurrent message delivered",
                 threadedReceived.size() == threads * perThread
                         && threaded.deliveredCount() == threads * perThread);
+
+        // --- G. per-side gating: C2S handled on SERVER, S2C handled on CLIENT ---
+        ChannelService sideServer = ChannelService.endpoint("selftest:side", "1", LogicalSide.SERVER);
+        ChannelService sideClient = ChannelService.endpoint("selftest:side", "1", LogicalSide.CLIENT);
+
+        List<Ping> serverPings = Collections.synchronizedList(new ArrayList<>());
+        List<Ping> clientPings = Collections.synchronizedList(new ArrayList<>());
+        List<Pong> clientPongs = Collections.synchronizedList(new ArrayList<>());
+        List<Pong> serverPongs = Collections.synchronizedList(new ArrayList<>());
+        sideServer.registerMessage(0, Ping.class, Ping::encode, Ping::decode,
+                (msg, ctx) -> serverPings.add(msg), NetworkDirection.CLIENT_TO_SERVER);
+        sideServer.registerMessage(1, Pong.class, Pong::encode, Pong::decode,
+                (msg, ctx) -> serverPongs.add(msg), NetworkDirection.SERVER_TO_CLIENT);
+        sideClient.registerMessage(0, Ping.class, Ping::encode, Ping::decode,
+                (msg, ctx) -> clientPings.add(msg), NetworkDirection.CLIENT_TO_SERVER);
+        sideClient.registerMessage(1, Pong.class, Pong::encode, Pong::decode,
+                (msg, ctx) -> clientPongs.add(msg), NetworkDirection.SERVER_TO_CLIENT);
+
+        // inbound C2S on the server side: accepted
+        sideServer.sendToServer(new Ping(21, "server-side"));
+        check("C2S message accepted on SERVER side",
+                serverPings.size() == 1 && sideServer.deliveredCount() == 1 && sideServer.rejectedCount() == 0);
+
+        // inbound C2S on the client side: rejected (wrong side)
+        sideClient.sendToServer(new Ping(22, "client-side"));
+        check("C2S message rejected on CLIENT side",
+                clientPings.isEmpty() && sideClient.rejectedCount() == 1 && sideClient.deliveredCount() == 0);
+
+        // inbound S2C on the client side: accepted
+        sideClient.sendToClient(new Pong(23, "client-side-pong"));
+        check("S2C message accepted on CLIENT side",
+                clientPongs.size() == 1 && sideClient.deliveredCount() == 1);
+
+        // inbound S2C on the server side: rejected (wrong side)
+        sideServer.sendToClient(new Pong(24, "server-side-pong"));
+        check("S2C message rejected on SERVER side",
+                serverPongs.isEmpty() && sideServer.rejectedCount() == 1);
+
+        // --- H. protocol version handshake ---
+        ChannelService hsServer = ChannelService.endpoint(
+                "selftest:handshake", "1", LogicalSide.SERVER, "1", "1");
+        check("matching protocol version accepted", hsServer.acceptsVersion("1"));
+        boolean mismatchRejected = false;
+        try {
+            hsServer.assertHandshake("2");
+        } catch (IllegalStateException expected) {
+            mismatchRejected = true;
+        }
+        check("mismatched protocol version rejected",
+                mismatchRejected && !hsServer.acceptsVersion("2"));
+
+        ChannelService hsWild = ChannelService.endpoint(
+                "selftest:handshake-wild", "1", LogicalSide.CLIENT, "*", "1");
+        check("wildcard accepted version matches any remote", hsWild.acceptsVersion("99"));
+
+        // --- I. real TCP socket transport: two endpoints round-trip both directions ---
+        ChannelService tcpServer = ChannelService.endpoint("selftest:tcp", "1", LogicalSide.SERVER);
+        ChannelService tcpClient = ChannelService.endpoint("selftest:tcp", "1", LogicalSide.CLIENT);
+        List<Ping> tcpPings = Collections.synchronizedList(new ArrayList<>());
+        List<Pong> tcpPongs = Collections.synchronizedList(new ArrayList<>());
+        List<MessageContext> tcpServerContexts = Collections.synchronizedList(new ArrayList<>());
+        List<MessageContext> tcpClientContexts = Collections.synchronizedList(new ArrayList<>());
+        CountDownLatch pingLatch = new CountDownLatch(1);
+        CountDownLatch pongLatch = new CountDownLatch(1);
+        try (java.net.ServerSocket ss = new java.net.ServerSocket(0)) {
+            int port = ss.getLocalPort();
+            SocketTransport[] serverHolder = new SocketTransport[1];
+            Exception[] acceptError = new Exception[1];
+            Thread acceptThread = new Thread(() -> {
+                try {
+                    serverHolder[0] = SocketTransport.accept(ss);
+                } catch (Exception e) {
+                    acceptError[0] = e;
+                }
+            });
+            acceptThread.setDaemon(true);
+            acceptThread.start();
+            SocketTransport clientTransport = SocketTransport.connect("127.0.0.1", port);
+            acceptThread.join(5_000);
+            if (acceptError[0] != null) {
+                throw new IllegalStateException("server accept failed", acceptError[0]);
+            }
+            SocketTransport serverTransport = serverHolder[0];
+            tcpServer.attachTransport(serverTransport);
+            tcpClient.attachTransport(clientTransport);
+
+            tcpServer.registerMessage(0, Ping.class, Ping::encode, Ping::decode, (msg, ctx) -> {
+                tcpPings.add(msg);
+                tcpServerContexts.add(ctx);
+                pingLatch.countDown();
+                tcpServer.sendToClient(new Pong(msg.seq(), msg.text()));
+            }, NetworkDirection.CLIENT_TO_SERVER);
+            tcpServer.registerMessage(1, Pong.class, Pong::encode, Pong::decode, (msg, ctx) -> {
+                // server only sends the pong outbound; no inbound pong handler on this side
+            }, NetworkDirection.SERVER_TO_CLIENT);
+            tcpClient.registerMessage(0, Ping.class, Ping::encode, Ping::decode, (msg, ctx) -> {
+                // client only sends the ping outbound; no inbound ping handler on this side
+            }, NetworkDirection.CLIENT_TO_SERVER);
+            tcpClient.registerMessage(1, Pong.class, Pong::encode, Pong::decode, (msg, ctx) -> {
+                tcpPongs.add(msg);
+                tcpClientContexts.add(ctx);
+                pongLatch.countDown();
+            }, NetworkDirection.SERVER_TO_CLIENT);
+
+            tcpClient.sendToServer(new Ping(9, "socket-hello"));
+            boolean pingOk = pingLatch.await(5, TimeUnit.SECONDS);
+            boolean pongOk = pongLatch.await(5, TimeUnit.SECONDS);
+            check("socket transport: server accepted connection", !serverTransport.isClosed());
+            check("socket transport: server received ping over TCP",
+                    pingOk && tcpPings.size() == 1 && tcpPings.get(0).seq() == 9
+                            && "socket-hello".equals(tcpPings.get(0).text())
+                            && "socket".equals(tcpServerContexts.get(0).origin())
+                            && tcpServerContexts.get(0).direction() == NetworkDirection.CLIENT_TO_SERVER);
+            check("socket transport: client received pong over TCP",
+                    pongOk && tcpPongs.size() == 1 && tcpPongs.get(0).seq() == 9
+                            && "socket-hello".equals(tcpPongs.get(0).text())
+                            && "socket".equals(tcpClientContexts.get(0).origin())
+                            && tcpClientContexts.get(0).direction() == NetworkDirection.SERVER_TO_CLIENT);
+            serverTransport.close();
+            clientTransport.close();
+        }
+
+        // --- J. handled flag semantics ---
+        MessageContext unhandled = new MessageContext(NetworkDirection.CLIENT_TO_SERVER, "socket");
+        check("context defaults to unhandled", !unhandled.handled());
+        check("withHandled(true) marks the packet handled", unhandled.withHandled(true).handled());
 
         System.out.println("[platform-forge-family-network] " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
