@@ -347,8 +347,10 @@ def auto_pack(args):
             jars = [(s, j) for s, j in base_jars if j.name not in quarantine]
             print(f"[auto] attempt {attempt}: {len(jars)} mods, quarantined={len(quarantine)}", flush=True)
             ok, text, seconds = run_pack_trial(jars, pack_name, args.timeout, 25804)
+            discovered, initialized, failed_count = parse_mod_summary(text)
             results = {"attempts": attempt, "quarantined": sorted(quarantine), "booted": ok,
-                       "seconds": seconds, "loaded": count_loaded(text)}
+                       "seconds": seconds, "discovered": discovered,
+                       "loaded": initialized, "failed": failed_count}
             if ok:
                 print(f"[auto] booted after {attempt} attempt(s), loaded={results['loaded']}", flush=True)
                 break
@@ -382,9 +384,20 @@ def auto_pack(args):
         (MATRIX / "pack-auto.json").write_text(json.dumps(results, indent=2) + "\n")
 
 
+def parse_mod_summary(text):
+    summary = re.search(r"\[Puzzle\] mod-summary discovered=(\d+) initialized=(\d+) failed=(\d+)", text)
+    if summary:
+        return int(summary.group(1)), int(summary.group(2)), int(summary.group(3))
+    discovered_match = re.search(r"\| (\d+) mod\(s\)", text)
+    discovered = int(discovered_match.group(1)) if discovered_match else 0
+    failed_mods = set(m.group(1) for m in re.finditer(r"\[Puzzle\] mod (.+?) failed(?: in [^:]+)?:", text))
+    failed_mods |= set(re.findall(r"\[Puzzle\] subscriber registration failed for (\S+?):", text))
+    failed_mods |= set(re.findall(r"\[Puzzle\] entrypoint .+? of (\S+?) failed:", text))
+    return discovered, max(0, discovered - len(failed_mods)), len(failed_mods)
+
+
 def count_loaded(text):
-    match = re.search(r"\| (\d+) mod\(s\)", text)
-    return int(match.group(1)) if match else 0
+    return parse_mod_summary(text)[1]
 
 
 def run_pack_trial(jars, pack_name, timeout, port):
@@ -545,18 +558,20 @@ def pack(args):
                 except Exception:
                     pass
         text = log.read_text(errors="ignore") if log.exists() else ""
-        total_match = _re.search(r"\| (\d+) mod\(s\)", text)
-        loaded = int(total_match.group(1)) if total_match else 0
+        discovered, initialized, summary_failed = parse_mod_summary(text)
         failures = _re.findall(r"\[Puzzle\] mod (.+?) failed(?: in [^:]+)?: (.+)", text)
+        for mod_id in _re.findall(r"\[Puzzle\] subscriber registration failed for (\S+?):", text):
+            failures.append((mod_id, "subscriber registration failed"))
         if "without triggering mod initialisation" in text:
             failures.append(("(bootstrap)", "mod initialisation hook never fired"))
         results[pack_name] = {
             "mods": len(jars), "booted": ok, "seconds": round(time.time() - start, 1),
-            "loaded": loaded, "failed": len(failures),
+            "discovered": discovered, "loaded": initialized,
+            "failed": max(summary_failed, len(failures)),
             "first_failures": [{"mod": m, "reason": r[:160]} for m, r in failures[:8]],
         }
-        print(f"[pack:{pack_name}] booted={ok} loaded={loaded} failed={len(failures)} "
-              f"({results[pack_name]['seconds']}s)", flush=True)
+        print(f"[pack:{pack_name}] booted={ok} discovered={discovered} loaded={initialized} "
+              f"failed={results[pack_name]['failed']} ({results[pack_name]['seconds']}s)", flush=True)
         for m, r in failures[:5]:
             print(f"   - {m}: {r[:120]}", flush=True)
     (MATRIX / ("pack-client.json" if args.client else "pack-server.json")).write_text(

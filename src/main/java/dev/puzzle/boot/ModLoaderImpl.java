@@ -41,6 +41,8 @@ public final class ModLoaderImpl implements Loader {
     private final ClassLoader classLoader;
     private final EventBus events = new EventBus();
     private final String side;
+    private final java.util.Map<String, String> failures = new java.util.LinkedHashMap<>();
+    private boolean summaryLogged;
 
     public ModLoaderImpl(String version, Path gameDir, List<ModDescriptor> descriptors,
                          ClassLoader classLoader, String side) {
@@ -115,6 +117,32 @@ public final class ModLoaderImpl implements Loader {
             }
             registerSubscribers(mod);
         }
+        if (!"client".equals(side)) {
+            logSummary();
+        }
+    }
+
+    private void recordFailure(String modId, String reason) {
+        failures.putIfAbsent(modId, reason);
+    }
+
+    private void logSummary() {
+        if (summaryLogged) {
+            return;
+        }
+        summaryLogged = true;
+        int total = descriptors.size();
+        int failed = 0;
+        for (String id : failures.keySet()) {
+            if (descriptors.stream().anyMatch(mod -> mod.id().equals(id))) {
+                failed++;
+            }
+        }
+        int initialized = Math.max(0, total - failed);
+        log("mod-summary discovered=" + total + " initialized=" + initialized + " failed=" + failed);
+        if (!failures.isEmpty()) {
+            log("mod-failures " + String.join(",", failures.keySet()));
+        }
     }
 
     private void logLoading(ModDescriptor mod) {
@@ -170,6 +198,7 @@ public final class ModLoaderImpl implements Loader {
         if (lateForge) {
             flushLateForgeRegistrations();
         }
+        logSummary();
     }
 
     /**
@@ -218,6 +247,7 @@ public final class ModLoaderImpl implements Loader {
             support.getMethod("registerSubscribers", ClassLoader.class, String.class, java.util.List.class)
                     .invoke(null, classLoader, mod.id(), names);
         } catch (Throwable failure) {
+            recordFailure(mod.id(), "subscriber registration failed: " + failure);
             System.out.println("[Puzzle] subscriber registration failed for " + mod.id() + ": " + failure);
         }
     }
@@ -280,12 +310,14 @@ public final class ModLoaderImpl implements Loader {
                     && "client".equals(side)) {
                 initializer.onInitializeClient();
             } else {
+                recordFailure(mod.id(), "entrypoint " + entrypoint + " implements no known initializer");
                 log("entrypoint " + entrypoint + " implements no known initializer");
                 return;
             }
             log("initialised " + mod.id() + " in " + (System.currentTimeMillis() - start) + " ms");
         } catch (Throwable t) {
             Throwable cause = t.getCause() != null ? t.getCause() : t;
+            recordFailure(mod.id(), entrypoint + ": " + cause);
             log("mod " + mod.id() + " failed in " + entrypoint + ": " + cause);
             cause.printStackTrace(System.out);
         } finally {

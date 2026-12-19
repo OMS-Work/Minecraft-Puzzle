@@ -49,6 +49,37 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
                 public String getCurrentNamespace() {
                     return "named";
                 }
+
+                @Override
+                public String mapClassName(String namespace, String className) {
+                    if (!"intermediary".equals(namespace) || className == null) {
+                        return className;
+                    }
+                    boolean dotted = className.indexOf('.') >= 0;
+                    String mapped = dev.puzzle.aw.FabricMappingIndex.mapClass(className.replace('.', '/'));
+                    if (mapped == null) {
+                        return className;
+                    }
+                    return dotted ? mapped.replace('/', '.') : mapped;
+                }
+
+                @Override
+                public String mapMethodName(String namespace, String owner, String name, String descriptor) {
+                    if (!"intermediary".equals(namespace) || owner == null || name == null || descriptor == null) {
+                        return name;
+                    }
+                    return dev.puzzle.aw.FabricMappingIndex.mapMethod(
+                            owner.replace('.', '/'), name, descriptor.replace('.', '/'));
+                }
+
+                @Override
+                public String mapFieldName(String namespace, String owner, String name, String descriptor) {
+                    if (!"intermediary".equals(namespace) || owner == null || name == null || descriptor == null) {
+                        return name;
+                    }
+                    return dev.puzzle.aw.FabricMappingIndex.mapField(
+                            owner.replace('.', '/'), name, descriptor.replace('.', '/'));
+                }
             };
 
     private static volatile Path gameJar;
@@ -95,7 +126,7 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
             return Optional.of(new MinecraftContainer());
         }
         if ("fabricloader".equals(id) || "fabric-loader".equals(id)) {
-            return Optional.of(new MinecraftContainer());
+            return Optional.of(FABRIC_LOADER_CONTAINER);
         }
         java.util.List<ModInfo> live = Puzzle.getLoader().mods();
         if (live.isEmpty()) {
@@ -220,6 +251,46 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
     }
 
     private static volatile java.util.List<ModInfo> nestedCache;
+
+    private static final ModContainer FABRIC_LOADER_CONTAINER = new FabricLoaderContainer();
+
+    private static final class FabricLoaderContainer implements ModContainer {
+        @Override
+        public ModMetadata getMetadata() {
+            String version = System.getProperty("puzzle.fabricLoaderVersion", "0.17.3");
+            return new dev.puzzle.shim.ShimMetadata("fabricloader", "Fabric Loader", version, null);
+        }
+
+        @Override
+        public List<Path> getRootPaths() {
+            try {
+                var location = FabricLoaderShim.class.getProtectionDomain().getCodeSource().getLocation();
+                return location == null ? List.of() : List.of(Path.of(location.toURI()));
+            } catch (Throwable ignored) {
+                return List.of();
+            }
+        }
+
+        @Override
+        public Optional<Path> findPath(String path) {
+            return Optional.empty();
+        }
+
+        @Override
+        public net.fabricmc.loader.api.metadata.ModOrigin getOrigin() {
+            return new net.fabricmc.loader.api.metadata.ModOrigin() {
+                @Override
+                public Kind getKind() {
+                    return Kind.PATH;
+                }
+
+                @Override
+                public List<Path> getPaths() {
+                    return getRootPaths();
+                }
+            };
+        }
+    }
 
     private static final class MinecraftContainer implements ModContainer {
         @Override
