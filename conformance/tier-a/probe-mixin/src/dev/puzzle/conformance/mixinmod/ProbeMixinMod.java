@@ -19,16 +19,21 @@
  * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
-package dev.puzzle.conformance.mixin;
+package dev.puzzle.conformance.mixinmod;
 
 import dev.puzzle.api.ModInitializer;
-import dev.puzzle.api.Puzzle;
 
-/** Tier A probe: Mixin + MixinExtras annotation coverage. */
+/**
+ * Tier A probe entrypoint.
+ *
+ * <p>Kept in a sibling package of {@code dev.puzzle.conformance.mixin} because Mixin reserves the
+ * mixin-config package (and its sub-packages) for mixin classes; an entrypoint referenced directly
+ * from that package triggers an {@code IllegalClassLoadError}.</p>
+ */
 public final class ProbeMixinMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        Puzzle.getLoader().log("probe-mixin initialised");
+        System.out.println("[probe-mixin] initialised");
     }
 }
