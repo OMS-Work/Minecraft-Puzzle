@@ -58,6 +58,8 @@ public final class ForgeConfigRegistry {
         final String fileName;
         final ModConfig modConfig;
         boolean loaded;
+        /** Whether the entry was actually loaded on this side (false when skipped by side isolation). */
+        boolean active;
 
         Entry(String modId, ModConfig.Type type, IConfigSpec<?> spec, String fileName) {
             this.modId = modId;
@@ -133,16 +135,73 @@ public final class ForgeConfigRegistry {
         }
     }
 
-    private static boolean loadEntry(Entry entry) {
-        if (entry.loaded) {
-            return true;
-        }
-        entry.loaded = true;
-        boolean clientSide = "client".equals(System.getProperty("puzzle.side"));
-        // Forge never loads CLIENT configs on a dedicated server.
-        if (entry.type == ModConfig.Type.CLIENT && !clientSide) {
+    /**
+     * Re-reads an already-loaded config from disk and announces a {@link ModConfigEvent.Reloading}
+     * on its owning mod bus. Returns {@code false} when the mod/type is unknown or the entry was
+     * skipped by side isolation (nothing to reload).
+     */
+    public static synchronized boolean reloadRegistered(String modId, ModConfig.Type type) {
+        List<Entry> entries = BY_MOD.get(modId);
+        if (entries == null) {
             return false;
         }
+        for (Entry entry : entries) {
+            if (entry.type != type) {
+                continue;
+            }
+            if (!entry.active) {
+                return false;
+            }
+            applyEntry(entry);
+            postEvent(entry, true);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Human-readable snapshot of the configs a mod actually loaded on this side, as
+     * {@code <TYPE>:<fileName>} entries (used by probes / self-tests to assert side isolation).
+     */
+    public static synchronized List<String> loadedConfigs(String modId) {
+        List<String> out = new ArrayList<>();
+        List<Entry> entries = BY_MOD.get(modId);
+        if (entries == null) {
+            return out;
+        }
+        for (Entry entry : entries) {
+            if (entry.active) {
+                out.add(entry.type + ":" + entry.fileName);
+            }
+        }
+        return out;
+    }
+
+    private static boolean loadEntry(Entry entry) {
+        if (entry.loaded) {
+            return entry.active;
+        }
+        entry.loaded = true;
+        String side = System.getProperty("puzzle.side", "server");
+        boolean clientSide = "client".equals(side);
+        // Forge never loads CLIENT configs on a dedicated server; SERVER configs belong to the
+        // server side and are not loaded on the client (ADR-0009 阶段 G 遗留 2 / 档位隔离).
+        boolean skipped = (entry.type == ModConfig.Type.CLIENT && !clientSide)
+                || (entry.type == ModConfig.Type.SERVER && clientSide);
+        if (skipped) {
+            System.out.println("[Puzzle] config " + entry.fileName + " (" + entry.type
+                    + ") skipped on " + side);
+            return false;
+        }
+        entry.active = true;
+        int corrections = applyEntry(entry);
+        System.out.println("[Puzzle] loaded Forge config " + entry.fileName + " for " + entry.modId
+                + " (" + entry.type + ", corrections=" + corrections + ")");
+        postEvent(entry, false);
+        return true;
+    }
+
+    private static int applyEntry(Entry entry) {
         Path file = FMLPaths.CONFIGDIR.get().resolve(entry.fileName);
         CommentedFileConfig fileConfig = null;
         CommentedConfig config;
@@ -179,28 +238,32 @@ public final class ForgeConfigRegistry {
                 System.err.println("[Puzzle] failed to save Forge config " + file + ": " + failure);
             }
         }
-        System.out.println("[Puzzle] loaded Forge config " + entry.fileName + " for " + entry.modId
-                + " (" + entry.type + ", corrections=" + corrections + ")");
-        postLoading(entry);
-        return true;
+        return corrections;
     }
 
-    private static void postLoading(Entry entry) {
+    private static void postEvent(Entry entry, boolean reloading) {
         IEventBus bus = null;
+        ModContainer container = null;
         try {
-            bus = ModList.get().getModContainerById(entry.modId)
-                    .map(ModContainer::getEventBus)
-                    .orElse(null);
+            container = ModList.get().getModContainerById(entry.modId).orElse(null);
+            bus = container == null ? null : container.getEventBus();
         } catch (Throwable ignored) {
+        }
+        if (container != null) {
+            container.addConfig(entry.modConfig);
         }
         if (bus == null) {
             return;
         }
         try {
-            bus.post(new ModConfigEvent.Loading(entry.modConfig));
+            if (reloading) {
+                bus.post(new ModConfigEvent.Reloading(entry.modConfig));
+            } else {
+                bus.post(new ModConfigEvent.Loading(entry.modConfig));
+            }
         } catch (Throwable failure) {
-            System.err.println("[Puzzle] ModConfigEvent.Loading failed for " + entry.modId
-                    + ": " + failure);
+            System.err.println("[Puzzle] ModConfigEvent." + (reloading ? "Reloading" : "Loading")
+                    + " failed for " + entry.modId + ": " + failure);
         }
     }
 }

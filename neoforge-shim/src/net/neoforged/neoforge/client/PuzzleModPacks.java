@@ -55,8 +55,9 @@ public final class PuzzleModPacks {
 
     @SuppressWarnings("unchecked")
     public static void install(Object repository) {
-        if (!"client".equals(System.getProperty("puzzle.side")) || JARS.isEmpty()
-                || "false".equalsIgnoreCase(System.getProperty("puzzle.packs"))) {
+        // Registered to both the client resource-pack repository and the dedicated-server data-pack
+        // repository; the side gate is only the explicit `-Dpuzzle.packs=false` switch.
+        if (JARS.isEmpty() || "false".equalsIgnoreCase(System.getProperty("puzzle.packs"))) {
             return;
         }
         try {
