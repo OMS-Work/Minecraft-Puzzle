@@ -38,7 +38,7 @@
 | `./build.sh` | **EXIT=0** |
 | `./tools/kernel_gate.sh` | **EXIT=0**：边界 `kernel files=34 violations=0 advisories=13` PASS；`kernel-pipeline` 36/0；`patch-rules` 35/0；`kernel-mapping` 44/0；`platform-forge-family` 160/0；**registry 111/0**（+5 开关语义）；**attachment 62/0**（+4 钩子/解析）；`network` 20/0 → 合计 **468 checks / 0 failed**（round6 459，未退化） |
 | `python tools/conformance.py build` | **EXIT=0** `compiled=8 skipped=0` |
-| `python tools/conformance.py run --timeout 90 --port 26931` | **EXIT=0** `run: pass (ok)`；`Done (5.013s)`（WS-1 独立树） |
+| `python tools/conformance.py run --timeout 90 --port 26931` | **EXIT=0** `run: pass (ok)`；`Done (5.537s)`（整合树实测；WS-1 独立树为 `Done (5.013s)`） |
 | `python tools/conformance.py verify` | **EXIT=0** `pass=8 skip=0 fail=0 total=8`（8/8 PASS）；`probe-registry` 输出 `family delegation=enabled frozen=true staged=1 landed=1 snapshot=1`、`postFreezeRejected=true`、`item present=true resolved=probe-registry:probe_item`、`forgeRegistry=non-null`；`probe-capability` 输出 5 条 `real-attach type=... resolve present=true`（ItemStack / ServerLevel / MinecartChest / ChestBlockEntity / SpawnerBlockEntity） |
 | 默认服务端烟测（6 模组+BoxLib，默认参数） | `SMOKE_EXIT=124`（timeout 预期）、`ERROR` 0、`Done (1.113s)!`；日志含 `platform-forge-family registry delegation enabled (... default-on; =false falls back to legacy path); staging through RegistryService (STAGED)`、`family registry landed 1 entry for minecraft:item`、`registry frozen: staged=1 resolved=1 landed=1 snapshot=1 failures=0` |
 | 显式 `-Dpuzzle.platform.family.registry=false` 回退（WS-1 独立树） | probe-registry：`family delegation=disabled frozen=false staged=0 landed=0 snapshot=0`、`item present=true resolved=probe-registry:probe_item`、`forgeRegistry=non-null`；旧路径烟测 `Done (1.351s)`、ERROR 0 |
