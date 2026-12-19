@@ -60,7 +60,7 @@
 
 ## 4. 实测记录
 
-环境：Windows，JDK 21.0.9（`/d/forge/runtime/jdk-21.0.9+10`），NeoForge 1.21.1 21.1.268 专用服务端运行期。
+环境：Windows，JDK 21（`PUZZLE_JAVA_HOME` 指向本机 JDK 21），NeoForge 1.21.1 21.1.268 专用服务端运行期。
 
 | 命令 | 结果 |
 | --- | --- |
