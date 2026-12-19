@@ -56,7 +56,7 @@ public final class ModLoaderImpl implements Loader {
             }
             infos.add(new ModInfo(descriptor.id(), descriptor.version(), descriptor.name(),
                     descriptor.platform().id(), descriptor.jar(),
-                    descriptor.entrypoints(), descriptor.depends()));
+                    descriptor.entrypoints(), descriptor.depends(), descriptor.entrypointAdapters()));
         }
         this.mods = List.copyOf(infos);
         if (published > 0) {
@@ -90,6 +90,68 @@ public final class ModLoaderImpl implements Loader {
         return true;
     }
 
+    private boolean preLaunchRan;
+
+    /** Dispatches Fabric/Native {@code preLaunch} entrypoints before mod initialisers. */
+    public void dispatchPreLaunch() {
+        if (preLaunchRan) {
+            return;
+        }
+        preLaunchRan = true;
+        int dispatched = 0;
+        for (ModDescriptor mod : dependencyOrdered()) {
+            if (mod.platform() == dev.puzzle.adapter.Platform.FORGE
+                    || mod.platform() == dev.puzzle.adapter.Platform.NEOFORGE) {
+                continue;
+            }
+            for (String entrypoint : mod.entrypoints("preLaunch")) {
+                dispatched++;
+                dispatchPreLaunchEntry(mod, entrypoint);
+            }
+        }
+        if (dispatched > 0) {
+            log("preLaunch entrypoints dispatched: " + dispatched);
+        }
+    }
+
+    private Object instantiateEntry(ModDescriptor mod, String kind, String entrypoint) throws Exception {
+        String adapter = mod.entrypointAdapter(kind, entrypoint);
+        Object container = null;
+        if (adapter != null && !adapter.isBlank() && !"default".equals(adapter)) {
+            container = dev.puzzle.shim.FabricLoaderShim.INSTANCE.getModContainer(mod.id()).orElse(null);
+        }
+        return dev.puzzle.api.Entrypoints.instantiate(entrypoint, classLoader, container, adapter);
+    }
+
+    private void dispatchPreLaunchEntry(ModDescriptor mod, String entrypoint) {
+        ClassLoader previousContext = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(PlatformContextClassLoader.of(mod.platform(), classLoader));
+        try {
+            Object instance = instantiateEntry(mod, "preLaunch", entrypoint);
+            if (instance == null) {
+                log("preLaunch " + mod.id() + " (static entrypoint)");
+                return;
+            }
+            if (instance instanceof net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint preLaunch) {
+                preLaunch.onPreLaunch();
+            } else if (instance instanceof dev.puzzle.api.PreLaunchEntrypoint preLaunch) {
+                preLaunch.onPreLaunch();
+            } else {
+                recordFailure(mod.id(), "preLaunch " + entrypoint + " implements no PreLaunchEntrypoint");
+                log("preLaunch " + entrypoint + " of " + mod.id() + " implements no PreLaunchEntrypoint");
+                return;
+            }
+            log("preLaunch " + mod.id());
+        } catch (Throwable t) {
+            Throwable cause = t.getCause() != null ? t.getCause() : t;
+            recordFailure(mod.id(), "preLaunch " + entrypoint + ": " + cause);
+            log("mod " + mod.id() + " failed in preLaunch " + entrypoint + ": " + cause);
+            cause.printStackTrace(System.out);
+        } finally {
+            Thread.currentThread().setContextClassLoader(previousContext);
+        }
+    }
+
     public void initialize() {
         log("Puzzle " + version + " | " + descriptors.size() + " mod(s) | " + side
                 + " | game dir " + gameDir);
@@ -109,7 +171,7 @@ public final class ModLoaderImpl implements Loader {
             }
             for (String kind : kinds) {
                 for (String entrypoint : mod.entrypoints(kind)) {
-                    dispatch(mod, entrypoint);
+                    dispatch(mod, kind, entrypoint);
                 }
             }
             registerSubscribers(mod);
@@ -181,11 +243,11 @@ public final class ModLoaderImpl implements Loader {
                 // Forge's mod class is the "main" entrypoint even for client-only mods; a
                 // clientSideOnly mod keeps its constructor under "client" instead.
                 for (String entrypoint : mod.entrypoints("main")) {
-                    dispatch(mod, entrypoint);
+                    dispatch(mod, "main", entrypoint);
                 }
             }
             for (String entrypoint : mod.entrypoints("client")) {
-                dispatch(mod, entrypoint);
+                dispatch(mod, "client", entrypoint);
             }
             if (deferred) {
                 registerSubscribers(mod);
@@ -273,7 +335,7 @@ public final class ModLoaderImpl implements Loader {
         }
     }
 
-    private void dispatch(ModDescriptor mod, String entrypoint) {
+    private void dispatch(ModDescriptor mod, String kind, String entrypoint) {
         // 模组会按 TCCL 的包名判断加载器类型，入口点执行期间换成对应平台的身份包装
         ClassLoader previousContext = Thread.currentThread().getContextClassLoader();
         Thread.currentThread().setContextClassLoader(PlatformContextClassLoader.of(mod.platform(), classLoader));
@@ -289,7 +351,7 @@ public final class ModLoaderImpl implements Loader {
                 log("initialised " + mod.id());
                 return;
             }
-            Object instance = dev.puzzle.api.Entrypoints.instantiate(entrypoint, classLoader);
+            Object instance = instantiateEntry(mod, kind, entrypoint);
             if (instance == null) {
                 // Fabric's class::staticMethod entrypoints are void hooks; the work already ran.
                 log("initialised " + mod.id() + " (static entrypoint)");

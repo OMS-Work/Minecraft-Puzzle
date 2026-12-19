@@ -36,7 +36,8 @@ import java.util.zip.ZipFile;
 /** Read-only view over {@code fabric.mod.json}. Tolerant: bad fields never abort the whole jar. */
 public record FabricMeta(String id, String version, String name, String environment,
                          Map<String, List<String>> entrypoints, Map<String, String> depends,
-                         List<String> mixins, String accessWidener) {
+                         List<String> mixins, String accessWidener,
+                         Map<String, String> entrypointAdapters, Map<String, String> languageAdapters) {
 
     public static final String METADATA = "fabric.mod.json";
 
@@ -55,6 +56,7 @@ public record FabricMeta(String id, String version, String name, String environm
         String environment = root.has("environment") ? root.get("environment").getAsString() : "*";
 
         Map<String, List<String>> entrypoints = new LinkedHashMap<>();
+        Map<String, String> entrypointAdapters = new LinkedHashMap<>();
         if (root.has("entrypoints") && root.get("entrypoints").isJsonObject()) {
             for (Map.Entry<String, JsonElement> point : root.getAsJsonObject("entrypoints").entrySet()) {
                 List<String> classes = new ArrayList<>();
@@ -64,15 +66,25 @@ public record FabricMeta(String id, String version, String name, String environm
                         String cls = entrypoint(element);
                         if (cls != null) {
                             classes.add(cls);
+                            putAdapter(entrypointAdapters, point.getKey(), cls, element);
                         }
                     }
                 } else {
                     String cls = entrypoint(value);
                     if (cls != null) {
                         classes.add(cls);
+                        putAdapter(entrypointAdapters, point.getKey(), cls, value);
                     }
                 }
                 entrypoints.put(point.getKey(), classes);
+            }
+        }
+        Map<String, String> languageAdapters = new LinkedHashMap<>();
+        if (root.has("languageAdapters") && root.get("languageAdapters").isJsonObject()) {
+            for (Map.Entry<String, JsonElement> adapter : root.getAsJsonObject("languageAdapters").entrySet()) {
+                if (adapter.getValue().isJsonPrimitive()) {
+                    languageAdapters.put(adapter.getKey(), adapter.getValue().getAsString());
+                }
             }
         }
 
@@ -96,7 +108,23 @@ public record FabricMeta(String id, String version, String name, String environm
         }
         String accessWidener = root.has("accessWidener") && root.get("accessWidener").isJsonPrimitive()
                 ? root.get("accessWidener").getAsString() : null;
-        return new FabricMeta(id, version, name, environment, entrypoints, depends, mixins, accessWidener);
+        return new FabricMeta(id, version, name, environment, entrypoints, depends, mixins, accessWidener,
+                entrypointAdapters, languageAdapters);
+    }
+
+    private static void putAdapter(Map<String, String> adapters, String kind, String value, JsonElement element) {
+        String adapter = entrypointAdapter(element);
+        if (adapter != null && !adapter.isBlank() && !"default".equals(adapter)) {
+            adapters.put(kind + "\u0000" + value, adapter);
+        }
+    }
+
+    private static String entrypointAdapter(JsonElement element) {
+        if (element != null && element.isJsonObject() && element.getAsJsonObject().has("adapter")) {
+            JsonElement adapter = element.getAsJsonObject().get("adapter");
+            return adapter.isJsonPrimitive() ? adapter.getAsString() : null;
+        }
+        return null;
     }
 
     private static String entrypoint(JsonElement element) {

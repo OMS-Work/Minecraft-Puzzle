@@ -23,9 +23,18 @@ import java.util.List;
 import java.util.Map;
 
 public record ModInfo(String id, String version, String name, String platform, Path path,
-                      Map<String, List<String>> entrypoints, Map<String, String> depends) {
+                      Map<String, List<String>> entrypoints, Map<String, String> depends, Map<String, String> entrypointAdapters) {
+
+    public ModInfo(String id, String version, String name, String platform, Path path,
+                   Map<String, List<String>> entrypoints, Map<String, String> depends) {
+        this(id, version, name, platform, path, entrypoints, depends, Map.of());
+    }
 
     public List<String> entrypoints(String kind) {
         return entrypoints.getOrDefault(kind, List.of());
+    }
+
+    public String entrypointAdapter(String kind, String value) {
+        return entrypointAdapters.get(kind + "\u0000" + value);
     }
 }

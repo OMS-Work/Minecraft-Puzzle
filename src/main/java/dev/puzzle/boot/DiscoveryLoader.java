@@ -40,7 +40,7 @@ public final class DiscoveryLoader implements Loader {
         for (var descriptor : plan.mods()) {
             list.add(new ModInfo(descriptor.id(), descriptor.version(), descriptor.name(),
                     descriptor.platform().name(), descriptor.jar(), descriptor.entrypoints(),
-                    descriptor.depends()));
+                    descriptor.depends(), descriptor.entrypointAdapters()));
         }
         this.mods = List.copyOf(list);
     }

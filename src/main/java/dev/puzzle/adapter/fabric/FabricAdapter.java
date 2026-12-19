@@ -104,6 +104,7 @@ public final class FabricAdapter implements ModAdapter, dev.puzzle.kernel.spi.Pl
     @Override
     public ModDescriptor read(Path jar, AdapterContext context) throws Exception {
         FabricMeta meta = FabricMeta.read(jar);
+        LanguageAdapters.register(meta.languageAdapters());
         // Fabric API is a platform library: its mixins target Fabric Loader internals and 1.20.x classes, so loading a modpack copy into a 1.21.1 runtime breaks PlayerList verification.
         String id = meta.id() == null ? "" : meta.id();
         String file = jar.getFileName().toString();
@@ -171,6 +172,6 @@ public final class FabricAdapter implements ModAdapter, dev.puzzle.kernel.spi.Pl
             warnings.add("depends on fabric-api; only the loader shim is implemented");
         }
         return new ModDescriptor(meta.id(), meta.version(), meta.name(), Platform.FABRIC, prepared,
-                entrypoints, meta.depends(), mixins, warnings, "");
+                entrypoints, meta.depends(), mixins, warnings, "", meta.entrypointAdapters());
     }
 }
