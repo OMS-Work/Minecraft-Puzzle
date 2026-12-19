@@ -22,6 +22,16 @@ public final class AbstractDefaultMethodCompat implements ClassTransformer {
     public static volatile Function<String, byte[]> classBytes;
 
     @Override
+    public dev.puzzle.kernel.TransformStage stage() {
+        return dev.puzzle.kernel.TransformStage.POST;
+    }
+
+    @Override
+    public String owner() {
+        return "kernel:abstract-default-method";
+    }
+
+    @Override
     public boolean appliesTo(String name) {
         return true;
     }

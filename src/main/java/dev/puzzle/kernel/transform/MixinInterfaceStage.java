@@ -22,6 +22,16 @@ import java.util.Set;
 /** Completes interfaces a mixin declared but Mixin itself did not graft onto the target. */
 public final class MixinInterfaceStage implements ClassTransformer {
 
+    @Override
+    public dev.puzzle.kernel.TransformStage stage() {
+        return dev.puzzle.kernel.TransformStage.POST;
+    }
+
+    @Override
+    public String owner() {
+        return "kernel:mixin-interface";
+    }
+
     private final ClassLoader loader;
 
     public MixinInterfaceStage() {
