@@ -39,6 +39,7 @@ type packResult struct {
 	Mods          int               `json:"mods"`
 	Booted        bool              `json:"booted"`
 	Seconds       float64           `json:"seconds"`
+	Discovered    int               `json:"discovered"`
 	Loaded        int               `json:"loaded"`
 	Failed        int               `json:"failed"`
 	Invalid       []string          `json:"invalid_jars,omitempty"`
@@ -53,6 +54,7 @@ type packFailureItem struct {
 
 var (
 	rePuzzleFailure = regexp.MustCompile(`\[Puzzle\]\s+mod\s+(.+?)\s+failed(?:\s+in\s+[^:]+)?:\s+(.+)`)
+	reModSummary    = regexp.MustCompile(`\[Puzzle\]\s+mod-summary\s+discovered=(\d+)\s+initialized=(\d+)\s+failed=(\d+)`)
 	reLoadedCount   = regexp.MustCompile(`\|\s*(\d+)\s+mod\(s\)`)
 )
 
@@ -423,12 +425,21 @@ func runPackTrial(packName string, jars []struct {
 	if data, err := os.ReadFile(logPath); err == nil {
 		text = string(data)
 	}
-	loaded := 0
-	if m := reLoadedCount.FindStringSubmatch(text); m != nil {
-		fmt.Sscanf(m[1], "%d", &loaded)
+	discovered, loaded, summaryFailed := 0, 0, 0
+	if m := reModSummary.FindStringSubmatch(text); m != nil {
+		fmt.Sscanf(m[1], "%d", &discovered)
+		fmt.Sscanf(m[2], "%d", &loaded)
+		fmt.Sscanf(m[3], "%d", &summaryFailed)
+	} else if m := reLoadedCount.FindStringSubmatch(text); m != nil {
+		fmt.Sscanf(m[1], "%d", &discovered)
 	}
 	var failures []packFailureItem
+	seenFailed := map[string]bool{}
 	for _, m := range rePuzzleFailure.FindAllStringSubmatch(text, -1) {
+		if seenFailed[m[1]] {
+			continue
+		}
+		seenFailed[m[1]] = true
 		reason := m[2]
 		if len(reason) > 160 {
 			reason = reason[:160]
@@ -438,6 +449,16 @@ func runPackTrial(packName string, jars []struct {
 	if strings.Contains(text, "without triggering mod initialisation") {
 		failures = append(failures, packFailureItem{Mod: "(bootstrap)", Reason: "mod initialisation hook never fired"})
 	}
+	failed := len(failures)
+	if summaryFailed > failed {
+		failed = summaryFailed
+	}
+	if discovered > 0 && summaryFailed == 0 {
+		loaded = discovered - len(seenFailed)
+		if loaded < 0 {
+			loaded = 0
+		}
+	}
 	first := failures
 	if len(first) > 8 {
 		first = first[:8]
@@ -446,8 +467,8 @@ func runPackTrial(packName string, jars []struct {
 		first = []packFailureItem{}
 	}
 	return packResult{
-		Mods: len(jars), Booted: ok, Seconds: seconds,
-		Loaded: loaded, Failed: len(failures), Invalid: invalid, Log: logPath,
+		Mods: len(jars), Booted: ok, Seconds: seconds, Discovered: discovered,
+		Loaded: loaded, Failed: failed, Invalid: invalid, Log: logPath,
 		FirstFailures: first,
 	}
 }

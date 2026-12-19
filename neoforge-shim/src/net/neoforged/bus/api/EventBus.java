@@ -27,29 +27,91 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
-import java.util.List;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
-/** Minimal synchronous event bus with the NeoForge API shape. */
+/** Synchronous NeoForge event bus with priority, cancellation filtering and owner-aware unregister. */
 public final class EventBus implements IEventBus {
 
-    private final Map<Class<?>, List<Consumer<?>>> listeners = new ConcurrentHashMap<>();
+    private static final EventPriority[] ORDER = {
+            EventPriority.HIGHEST, EventPriority.HIGH, EventPriority.NORMAL,
+            EventPriority.LOW, EventPriority.LOWEST
+    };
 
-    private void add(Class<?> type, Consumer<?> listener) {
-        listeners.computeIfAbsent(type, k -> new CopyOnWriteArrayList<>()).add(listener);
+    private static final ClassValue<Class<?>[]> HIERARCHY = new ClassValue<>() {
+        @Override
+        protected Class<?>[] computeValue(Class<?> type) {
+            ArrayList<Class<?>> chain = new ArrayList<>();
+            for (Class<?> current = type; current != null && current != Object.class;
+                 current = current.getSuperclass()) {
+                chain.add(current);
+            }
+            return chain.toArray(new Class<?>[0]);
+        }
+    };
+
+    private static final class Listener {
+        final boolean receiveCancelled;
+        final Consumer<Event> consumer;
+        final MethodHandle handle;
+        final Object owner;
+
+        Listener(boolean receiveCancelled, Consumer<Event> consumer, MethodHandle handle, Object owner) {
+            this.receiveCancelled = receiveCancelled;
+            this.consumer = consumer;
+            this.handle = handle;
+            this.owner = owner;
+        }
+
+        void invoke(Event event) {
+            try {
+                if (handle != null) {
+                    handle.invokeExact(event);
+                } else {
+                    consumer.accept(event);
+                }
+            } catch (Throwable t) {
+                reportListenerFailure(t);
+            }
+        }
     }
+
+    private static final class Bucket {
+        @SuppressWarnings("unchecked")
+        final CopyOnWriteArrayList<Listener>[] byPriority = new CopyOnWriteArrayList[EventPriority.values().length];
+
+        Bucket() {
+            for (int i = 0; i < byPriority.length; i++) {
+                byPriority[i] = new CopyOnWriteArrayList<>();
+            }
+        }
+
+        boolean isEmpty() {
+            for (CopyOnWriteArrayList<Listener> list : byPriority) {
+                if (!list.isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    private final Map<Class<?>, Bucket> listeners = new ConcurrentHashMap<>();
 
     @Override
     public void register(Object target) {
-        scan(target.getClass(), target);
+        if (target != null) {
+            scan(target.getClass(), target);
+        }
     }
 
-    /** Registers the static {@code @SubscribeEvent} methods of a subscriber class. */
     public void registerStatic(Class<?> subscriber) {
-        scan(subscriber, null);
+        if (subscriber != null) {
+            scan(subscriber, null);
+        }
     }
 
     private void scan(Class<?> type, Object target) {
@@ -66,38 +128,47 @@ public final class EventBus implements IEventBus {
                     continue;
                 }
                 method.setAccessible(true);
+                Object receiver = target;
+                Object owner = target != null ? target : type;
+                MethodHandle handle = null;
+                Consumer<Event> fallback = null;
+                try {
+                    MethodHandle raw = MethodHandles.lookup().unreflect(method);
+                    if (receiver != null) {
+                        raw = raw.bindTo(receiver);
+                    }
+                    handle = raw.asType(MethodType.methodType(void.class, Event.class));
+                } catch (Throwable ignored) {
+                    final Method methodRef = method;
+                    fallback = event -> {
+                        try {
+                            methodRef.invoke(receiver, event);
+                        } catch (Throwable t) {
+                            reportListenerFailure(t);
+                        }
+                    };
+                }
                 if (Boolean.getBoolean("puzzle.debug.events")) {
-                    System.out.println("[Puzzle] subscribe " + current.getName() + "#" + method.getName()
+                    System.out.println("[Puzzle] neoforge subscribe " + current.getName() + "#" + method.getName()
                             + " -> " + eventType.getSimpleName());
                 }
-                Object receiver = target;
-                Consumer<Event> invoker;
-                try {
-                    MethodHandle handle = MethodHandles.lookup().unreflect(method);
-                    if (receiver != null) {
-                        handle = handle.bindTo(receiver);
-                    }
-                    final MethodHandle exact = handle.asType(MethodType.methodType(void.class, Event.class));
-                    invoker = event -> {
-                        try {
-                            exact.invokeExact(event);
-                        } catch (Throwable t) {
-                            reportListenerFailure(t);
-                        }
-                    };
-                } catch (Throwable ignored) {
-                    final Method fallback = method;
-                    invoker = event -> {
-                        try {
-                            fallback.invoke(receiver, event);
-                        } catch (Throwable t) {
-                            reportListenerFailure(t);
-                        }
-                    };
-                }
-                add(eventType, invoker);
+                add0(eventType, EventPriority.NORMAL, false, fallback, handle, owner);
             }
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private void add(Class<?> type, EventPriority priority, boolean receiveCancelled,
+                     Consumer<?> listener, Object owner) {
+        add0(type, priority == null ? EventPriority.NORMAL : priority, receiveCancelled,
+                (Consumer<Event>) listener, null, owner);
+    }
+
+    private void add0(Class<?> type, EventPriority priority, boolean receiveCancelled,
+                      Consumer<Event> consumer, MethodHandle handle, Object owner) {
+        Bucket bucket = listeners.computeIfAbsent(type, k -> new Bucket());
+        bucket.byPriority[priority.ordinal()].add(
+                new Listener(receiveCancelled, consumer, handle, owner));
     }
 
     private static void reportListenerFailure(Throwable t) {
@@ -106,7 +177,7 @@ public final class EventBus implements IEventBus {
         while (root.getCause() != null && root.getCause() != root) {
             root = root.getCause();
         }
-        System.out.println("[Puzzle] event listener failed: " + cause
+        System.out.println("[Puzzle] neoforge event listener failed: " + cause
                 + (root != cause ? " | root: " + root : ""));
         if (System.getProperty("puzzle.debug.events") != null
                 || System.getProperty("puzzle.debug.registry") != null
@@ -117,97 +188,108 @@ public final class EventBus implements IEventBus {
 
     @Override
     public void unregister(Object target) {
-        // Listeners are held as lambdas; there is no reverse mapping to the owning instance.
+        if (target == null) {
+            return;
+        }
+        for (Bucket bucket : listeners.values()) {
+            for (CopyOnWriteArrayList<Listener> list : bucket.byPriority) {
+                list.removeIf(listener -> listener.owner == target);
+            }
+        }
     }
 
     @Override
     public <T extends Event> void addListener(Consumer<T> consumer) {
-        addResolved(consumer);
+        addResolved(consumer, EventPriority.NORMAL, false);
     }
 
     @Override
     public <T extends Event> void addListener(Class<T> type, Consumer<T> listener) {
-        add(type, listener);
+        add(type, EventPriority.NORMAL, false, listener, null);
     }
 
     @Override
     public <T extends Event> void addListener(EventPriority priority, Consumer<T> consumer) {
-        addResolved(consumer);
+        addResolved(consumer, priority, false);
     }
 
     @Override
     public <T extends Event> void addListener(EventPriority priority, Class<T> type, Consumer<T> consumer) {
-        add(type, consumer);
+        add(type, priority, false, consumer, null);
     }
 
     @Override
     public <T extends Event> void addListener(EventPriority priority, boolean receiveCancelled, Consumer<T> consumer) {
-        addResolved(consumer);
+        addResolved(consumer, priority, receiveCancelled);
     }
 
     @Override
     public <T extends Event> void addListener(EventPriority priority, boolean receiveCancelled, Class<T> type,
                                               Consumer<T> consumer) {
-        add(type, consumer);
+        add(type, priority, receiveCancelled, consumer, null);
     }
 
     @Override
     public <T extends Event> void addListener(boolean receiveCancelled, Consumer<T> consumer) {
-        addResolved(consumer);
+        addResolved(consumer, EventPriority.NORMAL, receiveCancelled);
     }
 
     @Override
     public <T extends Event> void addListener(boolean receiveCancelled, Class<T> type, Consumer<T> consumer) {
-        add(type, consumer);
+        add(type, EventPriority.NORMAL, receiveCancelled, consumer, null);
     }
 
-    private void addResolved(Consumer<?> consumer) {
+    private void addResolved(Consumer<?> consumer, EventPriority priority, boolean receiveCancelled) {
         Class<?> type = TypeResolver.resolveRawArgument(Consumer.class, consumer.getClass());
         if (type == null || type == Object.class || type == TypeResolver.Unknown.class) {
             System.out.println("[Puzzle] could not resolve the event type of listener " + consumer
                     + "; it will never be called");
             return;
         }
-        add(type, consumer);
+        add(type, priority, receiveCancelled, consumer, null);
     }
 
-    /**
-     * {@code true} when a listener is registered for {@code eventType} or any of its superclasses
-     * (stopping before {@link Object}). Lets per-tick bridges skip building events nobody listens to.
-     */
     public boolean hasListeners(Class<?> eventType) {
         if (eventType == null) {
             return false;
         }
-        for (Class<?> type = eventType; type != null && type != Object.class; type = type.getSuperclass()) {
-            List<Consumer<?>> list = listeners.get(type);
-            if (list != null && !list.isEmpty()) {
+        for (Class<?> type : HIERARCHY.get(eventType)) {
+            Bucket bucket = listeners.get(type);
+            if (bucket != null && !bucket.isEmpty()) {
                 return true;
             }
         }
         return false;
     }
 
-    /** Debug helper: how many listeners are registered for a concrete event type. */
     public int listenerCount(Class<?> eventType) {
-        List<Consumer<?>> found = listeners.get(eventType);
-        return found == null ? 0 : found.size();
+        Bucket bucket = listeners.get(eventType);
+        if (bucket == null) {
+            return 0;
+        }
+        int total = 0;
+        for (CopyOnWriteArrayList<Listener> list : bucket.byPriority) {
+            total += list.size();
+        }
+        return total;
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Event post(Event event) {
-        // NeoForge dispatches to listeners registered for the concrete event type AND every superclass up the hierarchy (mods subscribe to the base e.g.
-        for (Class<?> type = event.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
-            List<Consumer<?>> list = listeners.get(type);
-            if (list == null || list.isEmpty()) {
-                continue;
-            }
-            for (Consumer<?> listener : list) {
-                try {
-                    ((Consumer<Event>) listener).accept(event);
-                } catch (Throwable t) {
-                    reportListenerFailure(t);
+        if (event == null) {
+            return null;
+        }
+        Class<?>[] hierarchy = HIERARCHY.get(event.getClass());
+        for (EventPriority priority : ORDER) {
+            for (Class<?> type : hierarchy) {
+                Bucket bucket = listeners.get(type);
+                if (bucket == null) {
+                    continue;
+                }
+                for (Listener listener : bucket.byPriority[priority.ordinal()]) {
+                    if (!event.isCanceled() || listener.receiveCancelled) {
+                        listener.invoke(event);
+                    }
                 }
             }
         }

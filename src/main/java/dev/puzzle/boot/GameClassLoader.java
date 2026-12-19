@@ -492,10 +492,12 @@ public final class GameClassLoader extends URLClassLoader {
             }
         }
         if (bytes == null && name.startsWith("net.minecraft.class_")
-                && !"false".equalsIgnoreCase(System.getProperty("puzzle.plus", "true"))) {
+                && dev.puzzle.plus.PuzzlePlus.translatedAny()
+                && !"false".equalsIgnoreCase(System.getProperty("puzzle.plus.stubRemoved", "true"))) {
             bytes = stubRemovedClass(name);
             if (bytes != null) {
-                System.out.println("[Puzzle+] synthesized compat stub for removed class " + name);
+                System.out.println("[Puzzle+] synthesized empty compat stub for removed intermediary class " + name
+                        + " (set -Dpuzzle.plus.stubRemoved=false to fail on missing classes)");
             }
         }
         if (bytes == null) {

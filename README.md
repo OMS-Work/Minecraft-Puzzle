@@ -10,7 +10,7 @@
 ## 当前状态
 
 ```
-Modrinth 抽样矩阵（361 模组混装）：服务端 361 loaded / 0 failed / booted；客户端 361 loaded / 0 failed / booted
+Modrinth 抽样矩阵（361 模组混装）：服务端 / 客户端均启动通过；准确初始化与失败数改由日志 `mod-summary discovered/initialized/failed` 统计，不再把“发现 361 个模组”当作“全部加载成功”
 44 mod 真实混合包（NeoForge + Fabric）：服务端 P0=0 / P1=0；客户端离屏启动可进入标题界面
 197 模组单机：可进入世界并运行 Create 内容（部分模组客户端事件与渲染兼容仍在完善）
 RIR 参考镜像：11/11 PASS；`./pdt audit`：problems 0
