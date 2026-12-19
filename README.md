@@ -100,6 +100,13 @@ Fabric / NeoForge 模组直接放入 `mods/` 即可；Forge 模组已支持最�
 - [开发工具 PDT](docs/PDT.md) / [自动化验证 Reference Image](docs/REFERENCE.md)
 - [进度记录](docs/PROGRESS.md) / [模组矩阵](docs/MATRIX.md)
 
+## 贡献者
+
+- [SodiumMC](https://github.com/SodiumMC)
+- [XG-cyhilu](https://github.com/XG-cyhilu)
+- [LJH2s](https://github.com/LJH2s)
+- [Xmfjuejing-1145](https://github.com/Xmfjuejing-1145)
+
 ## 许可
 
 **Copyright (C) 2026 OMS Work!**
