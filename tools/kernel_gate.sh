@@ -33,10 +33,27 @@ echo "[gate] kernel boundaries (I1/I2)"
 "$PY" tools/check_boundaries.py
 
 echo "[gate] transform pipeline self-test (G2)"
+# Shim-level family self-tests (attachment / network) reference MC types such as Direction and
+# FriendlyByteBuf; include the deobfuscated game jar when available so single-file source mode
+# can resolve them (same candidates as build.sh).
+GAME_JAR=""
+for candidate in \
+    "${PUZZLE_META:-}/.puzzle/game/minecraft-1.21.1-mojmap.jar" \
+    "matrix/packs/mixed/game/.puzzle/game/minecraft-1.21.1-mojmap.jar" \
+    "matrix/packs/fabric/game/.puzzle/game/minecraft-1.21.1-mojmap.jar" \
+    "run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar"; do
+    if [ -f "$candidate" ]; then
+        GAME_JAR="$candidate"
+        break
+    fi
+done
 CP_LIST="build/classes"
 for jar in libs/*.jar; do
     CP_LIST="${CP_LIST}:${jar}"
 done
+if [ -n "$GAME_JAR" ]; then
+    CP_LIST="${CP_LIST}:${GAME_JAR}"
+fi
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/KernelPipelineSelfTest.java
 
 echo "[gate] patch rule set self-test (kernel-patch)"
@@ -47,3 +64,12 @@ echo "[gate] kernel mapping self-test (kernel-mapping)"
 
 echo "[gate] platform-forge-family self-test"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilySelfTest.java
+
+echo "[gate] platform-forge-family registry self-test (phase D)"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilyRegistrySelfTest.java
+
+echo "[gate] platform-forge-family attachment self-test (phase E)"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilyAttachmentSelfTest.java
+
+echo "[gate] platform-forge-family network self-test (phase F)"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilyNetworkSelfTest.java

@@ -261,18 +261,31 @@ def _read_probe_meta(probe_id: str) -> dict:
     return {"id": probe_id, "status": "unknown"}
 
 
+def _flatten_expected(value) -> list[str]:
+    """Normalise a probe.json expectation (string, list, or '/'-joined summary) to substrings."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        parts = [part.strip() for part in value.split(" / ") if part.strip()]
+        return parts or ([value] if value else [])
+    if isinstance(value, (list, tuple)):
+        merged: list[str] = []
+        for item in value:
+            merged.extend(_flatten_expected(item))
+        return merged
+    return [str(value)]
+
+
 def _probe_expected_lines(meta: dict) -> list[str]:
     """Contract substrings a probe must emit in the run log, from probe.json.
 
-    `expectedRuntimeLog` is the baseline line; `expectedLines` lists additional substrings
-    (resource read-back markers, config round-trip evidence, ...). When neither is declared the
-    probe's own `[<id>]` prefix is used as a bare presence check.
+    `expectedRuntimeLog` is the baseline line (string, list, or a '/'-joined summary);
+    `expectedLines` lists additional substrings (resource read-back markers, config round-trip
+    evidence, ...). When neither is declared the probe's own `[<id>]` prefix is used as a bare
+    presence check.
     """
     expected: list[str] = []
-    log = meta.get("expectedRuntimeLog")
-    if log:
-        expected.append(log)
-    for line in meta.get("expectedLines", []) or []:
+    for line in _flatten_expected(meta.get("expectedRuntimeLog")) + _flatten_expected(meta.get("expectedLines")):
         if line and line not in expected:
             expected.append(line)
     if not expected:

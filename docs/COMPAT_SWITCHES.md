@@ -56,6 +56,7 @@
 | `puzzle.platform.family.access` | false | opt-in 把家族 ACCESS 阶段 `AccessChangeTransformer` 挂进类加载流水线（AW 之后、Mixin 之前） | `platform/forge/family/FamilyRuntime.java` | 家族 AT 成为平台默认装配后，移除 opt-in 属性 |
 | `puzzle.platform.family.at.file` | `""` | 额外加载的 Forge 语法 AT 文件（平台路径分隔符分隔） | `platform/forge/family/FamilyRuntime.java` | 同上 |
 | `puzzle.platform.family.profiles` | false | opt-in 把 Forge / NeoForge profile 注册进 `PlatformAdapters`；缺省不改变既有启动链路 | `platform/PlatformProfiles.java` | 平台 profile 默认注册后移除 |
+| `puzzle.platform.family.registry` | false | opt-in 让 Forge `DeferredRegister`/`RegistryObject`/`RegisterEvent` 委托家族 STAGED `RegistryService`（暂存→事件落地→freeze 快照） | `forge-shim/.../registries/ForgeRegistryBridge.java`、`forge-shim/.../impl/ForgeRegisterEventDriver.java` | 家族注册表委托成为默认路径并通过 Tier B 回归后移除 |
 
 ## 4. 诊断/调试开关（`puzzle.debug.*`，开发期）
 

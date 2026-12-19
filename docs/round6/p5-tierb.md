@@ -54,11 +54,11 @@ Forge 构建通常发布在 CurseForge；本轮无 CurseForge API 凭据，未�
 
 1. **口径限制**：服务端 `Done (` 只证明隔离服务端启动并进入世界；客户端专属 mod 的真实界面/交互表现本轮未做离屏客户端回归，服务端跳过结论不能代表客户端可用。
 2. **失败归因边界**：4 个失败中 2 个为缺第三方依赖库（MezzConfig、Bookshelf），1 个为依赖组合不完整（BoxLib GUI 类），1 个为缺 Forge 事件载荷；均不等于 Puzzle 内核缺陷，但事件载荷缺口（`PlayerXpEvent`）应记入后续 shim 补齐清单。
-3. **未完成的 family 阶段**：阶段 D（注册表委托 `DeferredRegister`/`RegistryObject`）、E（capability/AttachmentService）、F（网络 ChannelService）、G（资源包/配置）新路径尚未落地；当前承担现状的旧 shim 属在役代码，**不得**按 P5 清单提前退役（见 `P5_CLEANUP_PLAN.md` §2.6）。
+3. **family 阶段进展（整合后更新）**：阶段 D（注册表委托 `DeferredRegister`/`RegistryObject`/`RegisterEvent` → `RegistryService`，ADR-0006）、E（capability/AttachmentService，ADR-0007）、F（网络 ChannelService，ADR-0008）、G（配置/资源包证据 + Tier A CI，ADR-0009）已在 round6 集成分支落地（D 走 opt-in `-Dpuzzle.platform.family.registry=true`，E/F/G 为 shim/family 契约层）；旧 shim 仍是默认路径，属在役代码，**不得**按 P5 清单提前退役（见 `P5_CLEANUP_PLAN.md` §2.6）。
 4. **矩阵报告兼容**：`matrix-report.json` 原有 `entries`（历史 skip 清单）原样保留；本轮结果只追加在 `tier_b_round6` 块，下游读取旧字段不受影响。
 5. **与既有文档的交集**：
    - `FORGE_COMPAT.md` §1.3 的 6-mod 离屏客户端基线仍为客户端侧证据；本轮 Tier B 为服务端隔离矩阵，两者口径不同，未互相覆盖。
-   - `ADR-0004` §5 遗留清单中“P5 清理 + 贡献指南 / Tier B 矩阵”两项，由本轮文档与报告部分回应；阶段 D/E/F/G、P3 真实注入差分仍未完成。
+   - `ADR-0004` §5 遗留清单中“P5 清理 + 贡献指南 / Tier B 矩阵”两项，由本轮文档与报告部分回应；阶段 D/E/F/G 与 P3 真实注入差分已在 round6 其他并行工作流落地（ADR-0006–0010），P5 旧 shim 退役仍按 `P5_CLEANUP_PLAN.md` 门槛推进。
    - `PROGRESS.md` 混合实例最终状态（c2me/lithium/owo/REI 等外部不兼容判定）未在本轮改动。
 6. **忽略区**：下载 jar、逐模组日志、`_results.json`/`_fetch.json` 均在 `conformance/build/`（git 忽略区），不入库；入库的只有报告、台账、ADR、贡献指南与矩阵 JSON。
 7. **未 push**：提交仅落在本地 `p5/cleanup-tierb` 分支，未推送远端。
