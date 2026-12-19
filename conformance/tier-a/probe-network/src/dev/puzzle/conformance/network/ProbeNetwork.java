@@ -7,18 +7,21 @@
  */
 package dev.puzzle.conformance.network;
 
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.SimpleChannel;
 
+import java.util.function.Supplier;
+
 /**
- * Tier A probe: Forge SimpleChannel send/receive.
+ * Tier A probe: Forge SimpleChannel message register / encode / decode / handler round-trip.
  *
- * <p><strong>Skeleton (runtime unverified):</strong> the probe compiles against the
- * {@code net.minecraftforge.network} shim stub ({@code NetworkRegistry} / {@code SimpleChannel}).
- * The stub only records the channel name/protocol version; message codec, send/receive handlers and
- * payload round-trip are not bridged yet. Runtime behavior is not verified.</p>
+ * <p>Registers a {@link ProbePing} message on the channel, sends one ping through the loopback
+ * queue, and the registered handler prints the round-trip evidence. The transport is an in-JVM
+ * loopback queue (not a real cross-process socket); direction is recorded in the event context.</p>
  */
 @Mod("probe-network")
 public final class ProbeNetwork {
@@ -29,6 +32,29 @@ public final class ProbeNetwork {
             .simpleChannel();
 
     public ProbeNetwork() {
+        CHANNEL.registerMessage(0, ProbePing.class, ProbePing::encode, ProbePing::decode,
+                (ping, ctxSupplier) -> {
+                    NetworkEvent.Context ctx = ctxSupplier.get();
+                    System.out.println("[probe-network] roundtrip ok seq=" + ping.sequence()
+                            + " greeting=" + ping.greeting()
+                            + " direction=" + ctx.getDirection()
+                            + " origin=" + ctx.getOrigin());
+                });
+
+        CHANNEL.sendToServer(new ProbePing(1, "puzzle-loopback"));
         System.out.println("[probe-network] constructed, channel=" + CHANNEL);
+    }
+
+    /** Probe payload: an integer sequence plus a greeting string. */
+    public record ProbePing(int sequence, String greeting) {
+
+        public static void encode(ProbePing message, FriendlyByteBuf buffer) {
+            buffer.writeVarInt(message.sequence());
+            buffer.writeUtf(message.greeting());
+        }
+
+        public static ProbePing decode(FriendlyByteBuf buffer) {
+            return new ProbePing(buffer.readVarInt(), buffer.readUtf());
+        }
     }
 }
