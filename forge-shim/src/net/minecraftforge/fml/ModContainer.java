@@ -83,16 +83,60 @@ public class ModContainer {
     }
 
     /**
-     * Shim placeholder for the owning mod metadata. Real Forge returns an {@code IModInfo} here;
-     * the type is not modelled in this shim, so callers must null-check.
+     * Plain read-only snapshot of this container's metadata. Real Forge returns an
+     * {@code IModInfo} here; the forgespi interface and its Maven {@code ArtifactVersion} /
+     * {@code ForgeFeature.Bound} types are not modelled in this shim, so only the fields the
+     * container already holds are exposed, as plain strings.
      */
-    public Object getModInfo() {
-        return null;
+    public ModInfo getModInfo() {
+        return new ModInfo(modId, getDisplayName(), versionString, getDescription(), getNamespace(),
+                getOwningFile());
     }
 
-    /** Shim placeholder for the owning file info (real Forge returns {@code IModFileInfo}); null. */
-    public Object getOwningFile() {
-        return null;
+    /** Plain read-only snapshot of the owning file metadata (real Forge returns an {@code IModFileInfo}). */
+    public OwningFileInfo getOwningFile() {
+        return new OwningFileInfo(modId, versionString, "");
+    }
+
+    /**
+     * Read-only metadata snapshot mirroring the fields of a real Forge {@code IModInfo}. The
+     * forgespi interface and Maven version types are deliberately not implemented here; this record
+     * carries only the plain-string fields available on the container.
+     */
+    public record ModInfo(String modId, String displayName, String versionString, String description,
+                          String namespace, OwningFileInfo owningFile) {
+
+        public String getModId() {
+            return modId;
+        }
+
+        public String getDisplayName() {
+            return displayName;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public String getNamespace() {
+            return namespace;
+        }
+
+        public String getVersionString() {
+            return versionString;
+        }
+
+        public OwningFileInfo getOwningFile() {
+            return owningFile;
+        }
+    }
+
+    /**
+     * Read-only snapshot of the owning mod file, mirroring the plain-string fields of a real Forge
+     * {@code IModFileInfo}. Language loaders, file properties, services and the underlying
+     * {@code IModFile} handle are not modelled in this shim.
+     */
+    public record OwningFileInfo(String moduleName, String versionString, String license) {
     }
 
     public IEventBus getEventBus() {

@@ -17,11 +17,14 @@ import net.minecraftforge.eventbus.api.IEventListener;
 import net.minecraftforge.eventbus.api.IEventExceptionHandler;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
@@ -44,23 +47,68 @@ public final class EventBus implements IEventBus {
             EventPriority.LOW, EventPriority.LOWEST, EventPriority.MONITOR
     };
 
+    /** Cached concrete-class → superclass chain (Object excluded), same order as the old loop. */
+    private static final ClassValue<Class<?>[]> HIERARCHY = new ClassValue<>() {
+        @Override
+        protected Class<?>[] computeValue(Class<?> type) {
+            ArrayList<Class<?>> chain = new ArrayList<>();
+            for (Class<?> current = type; current != null && current != Object.class;
+                 current = current.getSuperclass()) {
+                chain.add(current);
+            }
+            return chain.toArray(new Class<?>[0]);
+        }
+    };
+
     private IEventExceptionHandler exceptionHandler;
 
     private static final class Listener {
         final EventPriority priority;
         final boolean receiveCanceled;
         final Consumer<Event> consumer;
+        final MethodHandle handle;
         final Object owner;
 
-        Listener(EventPriority priority, boolean receiveCanceled, Consumer<Event> consumer, Object owner) {
+        Listener(EventPriority priority, boolean receiveCanceled, Consumer<Event> consumer,
+                 MethodHandle handle, Object owner) {
             this.priority = priority;
             this.receiveCanceled = receiveCanceled;
             this.consumer = consumer;
+            this.handle = handle;
             this.owner = owner;
         }
     }
 
-    private final Map<Class<?>, List<Listener>> listeners = new ConcurrentHashMap<>();
+    /** Per-event-class listener buckets, one copy-on-write list per priority (registration order). */
+    private static final class Bucket {
+        @SuppressWarnings("unchecked")
+        final CopyOnWriteArrayList<Listener>[] byPriority = new CopyOnWriteArrayList[EventPriority.values().length];
+
+        Bucket() {
+            for (int i = 0; i < byPriority.length; i++) {
+                byPriority[i] = new CopyOnWriteArrayList<>();
+            }
+        }
+
+        boolean isEmpty() {
+            for (CopyOnWriteArrayList<Listener> list : byPriority) {
+                if (!list.isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        int size() {
+            int total = 0;
+            for (CopyOnWriteArrayList<Listener> list : byPriority) {
+                total += list.size();
+            }
+            return total;
+        }
+    }
+
+    private final Map<Class<?>, Bucket> listeners = new ConcurrentHashMap<>();
 
     @Override
     public void register(Object target) {
@@ -94,13 +142,25 @@ public final class EventBus implements IEventBus {
                 method.setAccessible(true);
                 Object receiver = target;
                 Object owner = target != null ? target : type;
-                add(eventType, annotation.priority(), annotation.receiveCanceled(), (Event event) -> {
-                    try {
-                        method.invoke(receiver, event);
-                    } catch (Throwable t) {
-                        reportListenerFailure(event, t);
+                MethodHandle handle = null;
+                Consumer<Event> consumer = null;
+                try {
+                    MethodHandle raw = MethodHandles.lookup().unreflect(method);
+                    if (receiver != null) {
+                        raw = raw.bindTo(receiver);
                     }
-                }, owner);
+                    handle = raw.asType(MethodType.methodType(void.class, Event.class));
+                } catch (Throwable ignored) {
+                    final Method fallback = method;
+                    consumer = (Event event) -> {
+                        try {
+                            fallback.invoke(receiver, event);
+                        } catch (Throwable t) {
+                            reportListenerFailure(event, t);
+                        }
+                    };
+                }
+                addListener0(eventType, annotation.priority(), annotation.receiveCanceled(), consumer, handle, owner);
             }
         }
     }
@@ -112,9 +172,15 @@ public final class EventBus implements IEventBus {
     @SuppressWarnings("unchecked")
     private void add(Class<?> type, EventPriority priority, boolean receiveCanceled,
                      Consumer<?> listener, Object owner) {
+        addListener0(type, priority, receiveCanceled, (Consumer<Event>) listener, null, owner);
+    }
+
+    private void addListener0(Class<?> type, EventPriority priority, boolean receiveCanceled,
+                              Consumer<Event> consumer, MethodHandle handle, Object owner) {
         EventPriority effective = priority == null ? EventPriority.NORMAL : priority;
-        listeners.computeIfAbsent(type, k -> new ArrayList<>())
-                .add(new Listener(effective, receiveCanceled, (Consumer<Event>) listener, owner));
+        Bucket bucket = listeners.computeIfAbsent(type, k -> new Bucket());
+        bucket.byPriority[effective.ordinal()].add(
+                new Listener(effective, receiveCanceled, consumer, handle, owner));
     }
 
     /** Replaces the exception handler installed through {@link BusBuilder}. */
@@ -208,8 +274,10 @@ public final class EventBus implements IEventBus {
         if (target == null) {
             return;
         }
-        for (List<Listener> list : listeners.values()) {
-            list.removeIf(listener -> listener.owner == target);
+        for (Bucket bucket : listeners.values()) {
+            for (CopyOnWriteArrayList<Listener> list : bucket.byPriority) {
+                list.removeIf(listener -> listener.owner == target);
+            }
         }
     }
 
@@ -221,32 +289,32 @@ public final class EventBus implements IEventBus {
         // passes, so the phase only advances (never rewinds): the second ancestor pass reuses the
         // already-stamped later phase instead of re-stamping HIGHEST.
         EventPriority stamped = null;
-        for (Class<?> type = event.getClass(); type != null && type != Object.class;
-             type = type.getSuperclass()) {
-            List<Listener> list = listeners.get(type);
-            if (list == null || list.isEmpty()) {
+        for (Class<?> type : HIERARCHY.get(event.getClass())) {
+            Bucket bucket = listeners.get(type);
+            if (bucket == null || bucket.isEmpty()) {
                 continue;
-            }
-            List<Listener> snapshot;
-            synchronized (list) {
-                snapshot = new ArrayList<>(list);
             }
             for (EventPriority current : ORDER) {
                 if (stamped == null || current.ordinal() > stamped.ordinal()) {
                     event.setPhase(current);
                     stamped = current;
                 }
-                for (Listener listener : snapshot) {
-                    if (listener.priority != current) {
-                        continue;
-                    }
+                for (Listener listener : bucket.byPriority[current.ordinal()]) {
                     if (event.isCanceled() && !listener.receiveCanceled) {
                         continue;
                     }
-                    try {
-                        listener.consumer.accept(event);
-                    } catch (Throwable t) {
-                        reportListenerFailure(event, t);
+                    if (listener.handle != null) {
+                        try {
+                            listener.handle.invokeExact(event);
+                        } catch (Throwable t) {
+                            reportListenerFailure(event, t);
+                        }
+                    } else {
+                        try {
+                            listener.consumer.accept(event);
+                        } catch (Throwable t) {
+                            reportListenerFailure(event, t);
+                        }
                     }
                 }
             }
@@ -270,7 +338,7 @@ public final class EventBus implements IEventBus {
 
     /** Debug helper: how many listeners are registered for a concrete event type. */
     public int listenerCount(Class<?> eventType) {
-        List<Listener> found = listeners.get(eventType);
+        Bucket found = listeners.get(eventType);
         return found == null ? 0 : found.size();
     }
 }

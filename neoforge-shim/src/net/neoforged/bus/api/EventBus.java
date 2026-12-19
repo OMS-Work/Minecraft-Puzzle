@@ -9,11 +9,14 @@ package net.neoforged.bus.api;
 
 import net.jodah.typetools.TypeResolver;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /** Minimal synchronous event bus with the NeoForge API shape. */
@@ -22,7 +25,7 @@ public final class EventBus implements IEventBus {
     private final Map<Class<?>, List<Consumer<?>>> listeners = new ConcurrentHashMap<>();
 
     private void add(Class<?> type, Consumer<?> listener) {
-        listeners.computeIfAbsent(type, k -> new ArrayList<>()).add(listener);
+        listeners.computeIfAbsent(type, k -> new CopyOnWriteArrayList<>()).add(listener);
     }
 
     @Override
@@ -54,13 +57,31 @@ public final class EventBus implements IEventBus {
                             + " -> " + eventType.getSimpleName());
                 }
                 Object receiver = target;
-                add(eventType, event -> {
-                    try {
-                        method.invoke(receiver, event);
-                    } catch (Throwable t) {
-                        reportListenerFailure(t);
+                Consumer<Event> invoker;
+                try {
+                    MethodHandle handle = MethodHandles.lookup().unreflect(method);
+                    if (receiver != null) {
+                        handle = handle.bindTo(receiver);
                     }
-                });
+                    final MethodHandle exact = handle.asType(MethodType.methodType(void.class, Event.class));
+                    invoker = event -> {
+                        try {
+                            exact.invokeExact(event);
+                        } catch (Throwable t) {
+                            reportListenerFailure(t);
+                        }
+                    };
+                } catch (Throwable ignored) {
+                    final Method fallback = method;
+                    invoker = event -> {
+                        try {
+                            fallback.invoke(receiver, event);
+                        } catch (Throwable t) {
+                            reportListenerFailure(t);
+                        }
+                    };
+                }
+                add(eventType, invoker);
             }
         }
     }
@@ -136,6 +157,23 @@ public final class EventBus implements IEventBus {
         add(type, consumer);
     }
 
+    /**
+     * {@code true} when a listener is registered for {@code eventType} or any of its superclasses
+     * (stopping before {@link Object}). Lets per-tick bridges skip building events nobody listens to.
+     */
+    public boolean hasListeners(Class<?> eventType) {
+        if (eventType == null) {
+            return false;
+        }
+        for (Class<?> type = eventType; type != null && type != Object.class; type = type.getSuperclass()) {
+            List<Consumer<?>> list = listeners.get(type);
+            if (list != null && !list.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Debug helper: how many listeners are registered for a concrete event type. */
     public int listenerCount(Class<?> eventType) {
         List<Consumer<?>> found = listeners.get(eventType);
@@ -147,7 +185,11 @@ public final class EventBus implements IEventBus {
     public Event post(Event event) {
         // NeoForge dispatches to listeners registered for the concrete event type AND every superclass up the hierarchy (mods subscribe to the base e.g.
         for (Class<?> type = event.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
-            for (Consumer<?> listener : listeners.getOrDefault(type, List.of())) {
+            List<Consumer<?>> list = listeners.get(type);
+            if (list == null || list.isEmpty()) {
+                continue;
+            }
+            for (Consumer<?> listener : list) {
                 try {
                     ((Consumer<Event>) listener).accept(event);
                 } catch (Throwable t) {
