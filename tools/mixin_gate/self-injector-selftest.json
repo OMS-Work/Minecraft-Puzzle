@@ -13,6 +13,21 @@
     "result": true
   },
   "structural": {
+    "methodsAdded": 6,
+    "input": {
+      "methodCount": 4,
+      "fieldCount": 1,
+      "instructionCount": 58,
+      "methods": [
+        "1 <init>()V",
+        "2 secret()Z",
+        "1 compute(Ljava/lang/String;)I",
+        "1 readValue()I"
+      ],
+      "fields": [
+        "2 value I"
+      ]
+    },
     "output": {
       "methodCount": 6,
       "fieldCount": 1,
@@ -29,21 +44,6 @@
         "2 value I"
       ]
     },
-    "input": {
-      "methodCount": 4,
-      "fieldCount": 1,
-      "instructionCount": 58,
-      "methods": [
-        "1 <init>()V",
-        "2 secret()Z",
-        "1 compute(Ljava/lang/String;)I",
-        "1 readValue()I"
-      ],
-      "fields": [
-        "2 value I"
-      ]
-    },
-    "methodsAdded": 6,
     "methodsInput": 4
   },
   "unresolved": {},
