@@ -82,14 +82,17 @@ public final class EventBus implements IEventBus {
         final Consumer<Event> consumer;
         final MethodHandle handle;
         final Object owner;
+        /** Generic event type filter ({@code null} = no generic filter). */
+        final Class<?> genericFilter;
 
         Listener(EventPriority priority, boolean receiveCanceled, Consumer<Event> consumer,
-                 MethodHandle handle, Object owner) {
+                 MethodHandle handle, Object owner, Class<?> genericFilter) {
             this.priority = priority;
             this.receiveCanceled = receiveCanceled;
             this.consumer = consumer;
             this.handle = handle;
             this.owner = owner;
+            this.genericFilter = genericFilter;
         }
     }
 
@@ -174,7 +177,8 @@ public final class EventBus implements IEventBus {
                         }
                     };
                 }
-                addListener0(eventType, annotation.priority(), annotation.receiveCanceled(), consumer, handle, owner);
+                addListener0(eventType, annotation.priority(), annotation.receiveCanceled(),
+                        consumer, handle, owner, null);
             }
         }
     }
@@ -186,15 +190,16 @@ public final class EventBus implements IEventBus {
     @SuppressWarnings("unchecked")
     private void add(Class<?> type, EventPriority priority, boolean receiveCanceled,
                      Consumer<?> listener, Object owner) {
-        addListener0(type, priority, receiveCanceled, (Consumer<Event>) listener, null, owner);
+        addListener0(type, priority, receiveCanceled, (Consumer<Event>) listener, null, owner, null);
     }
 
     private void addListener0(Class<?> type, EventPriority priority, boolean receiveCanceled,
-                              Consumer<Event> consumer, MethodHandle handle, Object owner) {
+                              Consumer<Event> consumer, MethodHandle handle, Object owner,
+                              Class<?> genericFilter) {
         EventPriority effective = priority == null ? EventPriority.NORMAL : priority;
         Bucket bucket = listeners.computeIfAbsent(type, k -> new Bucket());
         bucket.byPriority[effective.ordinal()].add(
-                new Listener(effective, receiveCanceled, consumer, handle, owner));
+                new Listener(effective, receiveCanceled, consumer, handle, owner, genericFilter));
     }
 
     /** Replaces the exception handler installed through {@link BusBuilder}. */
@@ -246,14 +251,14 @@ public final class EventBus implements IEventBus {
     @Override
     public <T extends GenericEvent<? extends F>, F> void addGenericListener(Class<F> genericClassFilter,
                                                                              Consumer<T> consumer) {
-        addResolved(consumer, EventPriority.NORMAL, false);
+        addGenericResolved(genericClassFilter, consumer, EventPriority.NORMAL, false);
     }
 
     @Override
     public <T extends GenericEvent<? extends F>, F> void addGenericListener(Class<F> genericClassFilter,
                                                                              EventPriority priority,
                                                                              Consumer<T> consumer) {
-        addResolved(consumer, priority, false);
+        addGenericResolved(genericClassFilter, consumer, priority, false);
     }
 
     @Override
@@ -261,16 +266,45 @@ public final class EventBus implements IEventBus {
                                                                              EventPriority priority,
                                                                              boolean receiveCancelled,
                                                                              Consumer<T> consumer) {
-        addResolved(consumer, priority, receiveCancelled);
+        addGenericResolved(genericClassFilter, consumer, priority, receiveCancelled);
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public <T extends GenericEvent<? extends F>, F> void addGenericListener(Class<F> genericClassFilter,
                                                                              EventPriority priority,
                                                                              boolean receiveCancelled,
                                                                              Class<T> eventType,
                                                                              Consumer<T> consumer) {
-        add(eventType, priority, receiveCancelled, consumer, null);
+        addListener0(eventType, priority, receiveCancelled, (Consumer<Event>) (Consumer<?>) consumer,
+                null, null, genericClassFilter);
+    }
+
+    /**
+     * Non-generic convenience overload for callers that already hold the raw event class: stores
+     * both the generic type filter and the concrete event type without relying on type inference.
+     * Kept under a distinct name so it does not clash with the interface's generic overload.
+     */
+    @SuppressWarnings("unchecked")
+    public void addGenericListenerRaw(Class<?> genericFilter, EventPriority priority,
+                                       boolean receiveCancelled, Class<?> eventType,
+                                       Consumer<?> consumer) {
+        addListener0(eventType, priority, receiveCancelled, (Consumer<Event>) (Consumer<?>) consumer,
+                null, null, genericFilter);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends GenericEvent<? extends F>, F> void addGenericResolved(
+            Class<F> genericClassFilter, Consumer<T> consumer, EventPriority priority,
+            boolean receiveCancelled) {
+        Class<?> type = TypeResolver.resolveRawArgument(Consumer.class, consumer.getClass());
+        if (type == null || type == Object.class || type == TypeResolver.Unknown.class) {
+            System.out.println("[Puzzle] could not resolve the event type of Forge generic listener "
+                    + consumer + "; it will never be called");
+            return;
+        }
+        addListener0(type, priority, receiveCancelled, (Consumer<Event>) (Consumer<?>) consumer,
+                null, null, genericClassFilter);
     }
 
     private void addResolved(Consumer<?> consumer, EventPriority priority, boolean receiveCancelled) {
@@ -316,6 +350,11 @@ public final class EventBus implements IEventBus {
                 for (Listener listener : bucket.byPriority[current.ordinal()]) {
                     if (event.isCanceled() && !listener.receiveCanceled) {
                         continue;
+                    }
+                    if (listener.genericFilter != null && event instanceof GenericEvent<?> generic) {
+                        if (!listener.genericFilter.isAssignableFrom(generic.getGenericType())) {
+                            continue;
+                        }
                     }
                     if (listener.handle != null) {
                         try {
