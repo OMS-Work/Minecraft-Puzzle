@@ -1,0 +1,114 @@
+/*
+ * Puzzle — Minecraft 1.21.1 mod loader
+ * Copyright (C) 2026 OMS Work!
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ * Commercial license: see COMMERCIAL.md.
+ */
+package dev.puzzle.kernel.mixin;
+
+import org.spongepowered.asm.mixin.MixinEnvironment;
+import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
+
+import java.lang.reflect.Method;
+
+/**
+ * Adapter for the legacy Puzzle orchestration layer (the {@code dev.puzzle.mixin} package:
+ * {@code MixinEngine}, {@code PuzzleMixinService}, config quarantine, local-table synthesis).
+ *
+ * <p>This engine is the experimental fallback only: it keeps the legacy pipeline reachable behind
+ * the kernel SPI so the P3 decision gate can compare upstream versus legacy behavior, but it is
+ * <em>not</em> the recommended default. Reflection is used on purpose: the kernel must not carry a
+ * compile-time dependency on the legacy mixin package, which is scheduled to be migrated out of
+ * the kernel-critical path.</p>
+ *
+ * <p>Any reflection failure degrades to "unavailable" and the pipeline skips this engine.
+ * Transform failures likewise return the original bytes.</p>
+ */
+public final class SelfMixinEngine implements IMixinEngine {
+
+    /** Legacy engine entry point; referenced by name only to keep the kernel layer decoupled. */
+    private static final String LEGACY_ENGINE_CLASS = "dev.puzzle.mixin.MixinEngine";
+    /** Legacy settings switch; referenced by name only. */
+    private static final String LEGACY_SETTINGS_CLASS = "dev.puzzle.mixin.MixinSettings";
+
+    @Override
+    public String name() {
+        return "self";
+    }
+
+    @Override
+    public String version() {
+        try {
+            return MixinEnvironment.getDefaultEnvironment().getVersion();
+        } catch (Throwable ignored) {
+            return "legacy";
+        }
+    }
+
+    @Override
+    public boolean available() {
+        return legacyTransformer() != null;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        try {
+            Method enabled = Class.forName(LEGACY_SETTINGS_CLASS, false, classLoader())
+                    .getMethod("enabled");
+            return (boolean) enabled.invoke(null);
+        } catch (Throwable ignored) {
+            // Preserve the historical default: mixins apply unless explicitly disabled.
+            return true;
+        }
+    }
+
+    @Override
+    public byte[] transformClassBytes(String name, byte[] bytes) {
+        IMixinTransformer transformer = legacyTransformer();
+        if (transformer == null || bytes == null) {
+            return bytes;
+        }
+        try {
+            return transformer.transformClassBytes(name, name, bytes);
+        } catch (Throwable t) {
+            // Propagate the original Throwable so MixinTransformer keeps its retry / quarantine /
+            // attribution handling (same observable behaviour as before the engine SPI).
+            throw sneakyThrow(t);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Throwable> RuntimeException sneakyThrow(Throwable t) throws T {
+        throw (T) t;
+    }
+
+    @Override
+    public byte[] generateClass(String name) {
+        IMixinTransformer transformer = legacyTransformer();
+        if (transformer == null) {
+            return null;
+        }
+        try {
+            return transformer.generateClass(MixinEnvironment.getDefaultEnvironment(), name);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** Reflectively resolves the legacy engine's active transformer; {@code null} when unreachable. */
+    private IMixinTransformer legacyTransformer() {
+        try {
+            Method current = Class.forName(LEGACY_ENGINE_CLASS, false, classLoader())
+                    .getMethod("currentTransformer");
+            return (IMixinTransformer) current.invoke(null);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static ClassLoader classLoader() {
+        ClassLoader context = Thread.currentThread().getContextClassLoader();
+        return context != null ? context : SelfMixinEngine.class.getClassLoader();
+    }
+}
