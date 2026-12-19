@@ -160,10 +160,9 @@
 - 许可：未在 Modrinth 元数据登记（本地仓样本）；SHA-256：`未计算（本地仓样本）`
 - 侧目标：BOTH；识别：是；构造：否；服务端进世界：是；返回码：1；耗时：81.5s
 - 错误/异常关键行：
-  - `[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=compat �� snapshot=1425619f0135180e �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config`
-  - `[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=post �� snapshot=16619032d209eb07 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/B`
   - `[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen`
   - `java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen`
+  - `Caused by: java.lang.ClassNotFoundException: dev.boxadactle.boxlib.gui.config.BOptionScreen`
 - 日志：`conformance\build\tier-b-run\CoordinatesDisplay-forge-13.2.0\server.log`
 
 ### 14. Day Count (`daycount`) — 客户端专属·服务端跳过
@@ -214,10 +213,19 @@
 ## 4. 失败归因分组
 
 ### 4.1 缺第三方 API / 依赖库（JarInJar 未随样本提供）
-- **coordinatesdisplay**：[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen
+- **jei**：缺 MezzConfig API（`net.mezzdev.config.api.Configs`，JarInJar 未随包提供）
+  - `Caused by: java.lang.NoClassDefFoundError: net/mezzdev/config/api/Configs`
+  - `Caused by: java.lang.ClassNotFoundException: net.mezzdev.config.api.Configs`
+- **enchdesc**：缺 Bookshelf 库（`net.darkhax.bookshelf.common.api.service.Services`，JarInJar 未随包提供）
+  - `Caused by: java.lang.NoClassDefFoundError: net/darkhax/bookshelf/common/api/service/Services`
+  - `Caused by: java.lang.ClassNotFoundException: net.darkhax.bookshelf.common.api.service.Services`
+- **coordinatesdisplay**：缺 BoxLib GUI 类（`dev.boxadactle.boxlib.gui.config.BOptionScreen`，单模组隔离运行时依赖组合不完整）
+  - `[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen`
+  - `java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen`
+  - `Caused by: java.lang.ClassNotFoundException: dev.boxadactle.boxlib.gui.config.BOptionScreen`
 
 ### 4.2 缺 Forge 事件类（shim 未覆盖的事件总线载荷）
-- **clumps**：[Puzzle] mod clumps failed in com.blamejared.clumps.Clumps: java.lang.NoClassDefFoundError: net/minecraftforge/event/entity/player/PlayerXpEvent$PickupXp
+- **clumps**：缺 Forge 事件载荷 `net.minecraftforge.event.entity.player.PlayerXpEvent$PickupXp`
   - `[Puzzle] mod clumps failed in com.blamejared.clumps.Clumps: java.lang.NoClassDefFoundError: net/minecraftforge/event/entity/player/PlayerXpEvent$PickupXp`
   - `java.lang.NoClassDefFoundError: net/minecraftforge/event/entity/player/PlayerXpEvent$PickupXp`
   - `Caused by: java.lang.ClassNotFoundException: net.minecraftforge.event.entity.player.PlayerXpEvent$PickupXp`

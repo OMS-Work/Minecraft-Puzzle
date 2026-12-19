@@ -793,8 +793,6 @@
         "elapsed_s": 81.5,
         "attribution": "[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
         "error_lines": [
-          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=compat �� snapshot=1425619f0135180e �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
-          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=post �� snapshot=16619032d209eb07 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
           "[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
           "java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
           "Caused by: java.lang.ClassNotFoundException: dev.boxadactle.boxlib.gui.config.BOptionScreen"
