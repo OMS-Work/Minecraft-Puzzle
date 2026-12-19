@@ -60,6 +60,15 @@ BUILD_STATUS = BUILD / "build-status.json"
 REPORT = CONF / "report.json"
 MATRIX_REPORT = CONF / "matrix-report.json"
 
+
+def _load_build_status() -> dict:
+    if BUILD_STATUS.is_file():
+        try:
+            return json.loads(BUILD_STATUS.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return {}
+    return {}
+
 # Offline-patched game jar (PatchRules applied to the plain mojmap jar), kept out of the shared
 # main build and out of VCS. The private verify dir holds privately compiled shim/tool classes; it
 # is removed before finishing and never feeds the shared build/classes.
@@ -250,6 +259,59 @@ def _read_probe_meta(probe_id: str) -> dict:
     if meta_file.is_file():
         return json.loads(meta_file.read_text(encoding="utf-8"))
     return {"id": probe_id, "status": "unknown"}
+
+
+def _probe_expected_lines(meta: dict) -> list[str]:
+    """Contract substrings a probe must emit in the run log, from probe.json.
+
+    `expectedRuntimeLog` is the baseline line; `expectedLines` lists additional substrings
+    (resource read-back markers, config round-trip evidence, ...). When neither is declared the
+    probe's own `[<id>]` prefix is used as a bare presence check.
+    """
+    expected: list[str] = []
+    log = meta.get("expectedRuntimeLog")
+    if log:
+        expected.append(log)
+    for line in meta.get("expectedLines", []) or []:
+        if line and line not in expected:
+            expected.append(line)
+    if not expected:
+        expected.append(f"[{meta.get('id', 'probe')}]")
+    return expected
+
+
+def evaluate_probe_contracts(run_text: str, build_status: dict) -> dict[str, dict]:
+    """Per-probe contract evaluation against the captured run log.
+
+    Status:
+      - `pass`: every expected substring appears in the run log.
+      - `missing`: the probe compiled but at least one expected substring is absent.
+      - `skipped`: the probe did not compile (missing symbols / no sources); its contract is not
+        counted as a failure.
+    The returned structure is additive over the existing report.json layout; `probeLines` /
+    `failureLines` on the run record stay untouched.
+    """
+    probes = build_status.get("probes", {})
+    contracts: dict[str, dict] = {}
+    for probe_id in PROBE_IDS:
+        meta = _read_probe_meta(probe_id)
+        expected = _probe_expected_lines(meta)
+        build = probes.get(probe_id, {})
+        lines = [ln.strip()[:200] for ln in run_text.splitlines() if f"[{probe_id}]" in ln]
+        missing = [entry for entry in expected if entry not in run_text]
+        if build.get("status") == "skipped":
+            status = "skipped"
+        elif missing:
+            status = "missing"
+        else:
+            status = "pass"
+        contracts[probe_id] = {
+            "status": status,
+            "expected": expected,
+            "missing": missing,
+            "lines": lines[:25],
+        }
+    return contracts
 
 
 def _extract_missing(stderr: str) -> list[str]:
@@ -514,6 +576,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     failure_lines = [line.strip()[:200] for line in text.splitlines()
                      if "FATAL" in line or "InvalidInjectionException" in line
                      or "InjectionError" in line]
+    contracts = evaluate_probe_contracts(text, _load_build_status())
     record = {
         "status": "pass" if ok else "skip",
         "reason": reason,
@@ -521,7 +584,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         "log": str(log_path.relative_to(ROOT)),
         "probeLines": probe_lines[:25],
         "failureLines": failure_lines[:10],
-        "note": "运行期执行需完整环境；未在可用环境中启动时不计为 PASS。pass 仅表示探针服务端启动到 Done；各探针契约断言见 probeLines / failureLines。",
+        "probeContracts": contracts,
+        "note": "运行期执行需完整环境；未在可用环境中启动时不计为 PASS。pass 仅表示探针服务端启动到 Done；各探针契约断言见 probeContracts / probeLines / failureLines。",
     }
     _write_run_report(record)
     print(f"[conformance] run: {record['status']} ({reason})")
@@ -643,9 +707,7 @@ def cmd_matrix(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------------- #
 
 def cmd_report(_args: argparse.Namespace) -> int:
-    status = {}
-    if BUILD_STATUS.is_file():
-        status = json.loads(BUILD_STATUS.read_text(encoding="utf-8"))
+    status = _load_build_status()
     probes = status.get("probes", {})
 
     tier_a = {
@@ -665,15 +727,61 @@ def cmd_report(_args: argparse.Namespace) -> int:
         matrix_report = json.loads(MATRIX_REPORT.read_text(encoding="utf-8"))
 
     existing = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.is_file() else {}
+    run_record = existing.get("run", {"status": "unknown", "reason": "run 子命令尚未执行"})
+    tier_a["probeContracts"] = run_record.get("probeContracts", {})
     report = {
         "tierA": tier_a,
         "tierB": tier_b,
         "matrix": matrix_report,
-        "run": existing.get("run", {"status": "unknown", "reason": "run 子命令尚未执行"}),
+        "run": run_record,
     }
     REPORT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"[conformance] report -> {REPORT}")
     print(f"[conformance] Tier A compiled={tier_a['compiled']} skipped={tier_a['skipped']}")
+    return 0
+
+
+def cmd_verify(_args: argparse.Namespace) -> int:
+    """Evaluate per-probe contract assertions against the recorded run log.
+
+    Exits 1 when any compiled probe has a missing expected line; skipped probes do not fail the
+    gate. The contract expectations come from each probe.json (`expectedRuntimeLog` /
+    `expectedLines`). This is the Tier A gate assertion step: `run` keeps its lenient exit code so
+    environment skips are recorded rather than crashing the harness, while `verify` enforces the
+    contract.
+    """
+    if not REPORT.is_file():
+        print("[conformance] verify: report.json 不存在；先执行 build 与 run", file=sys.stderr)
+        return 2
+    report = json.loads(REPORT.read_text(encoding="utf-8"))
+    run_record = report.get("run", {})
+    run_text = ""
+    log = run_record.get("log")
+    if log:
+        log_path = ROOT / log
+        if log_path.is_file():
+            run_text = log_path.read_text(errors="ignore")
+    contracts = run_record.get("probeContracts")
+    if not contracts:
+        contracts = evaluate_probe_contracts(run_text, _load_build_status())
+
+    failed: list[str] = []
+    for probe_id, contract in contracts.items():
+        status = contract.get("status", "unknown")
+        mark = {"pass": "PASS", "missing": "FAIL", "skipped": "SKIP"}.get(status, status)
+        print(f"[conformance] verify {probe_id}: {mark}")
+        for missing in contract.get("missing", []):
+            print(f"    missing: {missing}")
+        if status == "missing":
+            failed.append(probe_id)
+
+    total = len(contracts)
+    passed = sum(1 for c in contracts.values() if c.get("status") == "pass")
+    skipped = sum(1 for c in contracts.values() if c.get("status") == "skipped")
+    print(f"[conformance] verify: pass={passed} skip={skipped} fail={len(failed)} total={total}")
+    if failed:
+        print(f"[conformance] verify: 未通过契约探针: {', '.join(failed)}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -693,6 +801,9 @@ def main() -> int:
 
     report_p = sub.add_parser("report", help="aggregate conformance report.json")
     report_p.set_defaults(func=cmd_report)
+
+    verify_p = sub.add_parser("verify", help="assert per-probe contract lines against the run log")
+    verify_p.set_defaults(func=cmd_verify)
 
     matrix_p = sub.add_parser("matrix", help="Tier B real-mod regression matrix")
     matrix_p.add_argument("--boot", action="store_true", help="actually boot each mod (needs full env)")
