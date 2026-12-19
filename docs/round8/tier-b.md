@@ -1,24 +1,23 @@
 # Tier B 兼容性矩阵 — Round 8（WS-TB）
 
-> 分支：`p4/r8-tierb`（从 `1922352` 检出）
+> 分支：`p4/r8-tierb`（从 `1922352` 检出）；收尾合并 P5 清理第一批（`e33d2e2`）后做语义适配
 > 范围：Tier B 18 个真实 Forge/NeoForge 1.21.1 模组样本的服务端矩阵、离屏客户端回归、第二批抽样、pdt/Go 工具链。
 > 基线只读：`E:\Minecraft-Puzzle-wt\d7-tierb\conformance\build\tier-b-run-r7\`；缓存 jar：`E:\Minecraft-Puzzle-wt\d7-tierb\conformance\build\tier-b-mods\`（未修改）。
-> 所有源码改动、日志、报告均在本 worktree；未 push、未 merge、未改其它工作流负责的文件。
+> **语义说明**：`puzzle.platform.family.registry` 开关与旧注册表回退路径已在 P5 清理第一批删除，最终树只有 family `RegistryService` 一条路径；§4 保留的 `=false` 对照为 round8 开发期历史记录，当前不可复现。
 
 ## 1. 验收门槛（本轮实测）
 
 | 门槛 | 命令 | 结果 |
 | --- | --- | --- |
 | 构建 | `./build.sh` | EXIT 0，`build/puzzle.jar` 生成 |
-| 内核门 | `./tools/kernel_gate.sh` | EXIT 0，0 failed；boundaries 34/0、pipeline 36/0、patch-rules 35/0、mapping 44/0、family 160/0、registry 111/0、attachment 62/0、network 20/0（合计 502 checks，0 failed，不低于 round7 基线 468） |
+| 内核门 | `./tools/kernel_gate.sh` | 分支时实测：EXIT 0，0 failed；pipeline 36/0、patch-rules 35/0、mapping 44/0、family 160/0、registry 111/0、attachment 62/0、network 20/0（合计 502）。**最终合并树（含 P5 清理 registry 108 与另五条工作流自测）为 546 checks / 0 failed**，见 `docs/round8/README.md` |
 | 一致性探针 | `python tools/conformance.py build` → `run --timeout 120 --port 27105` → `verify` | pass=8 skip=0 fail=0 total=8，8/8 PASS |
 
 ## 2. 环境与复现命令
 
 - JDK：`D:\forge\runtime\jdk-21.0.9+10`（`PUZZLE_JAVA_HOME`）。
 - 版本 JSON / 库 / 资源：`PUZZLE_META=E:\我的世界整合包\最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)\.minecraft`。
-- 服务端样本（默认，平台 family registry 开启）：隔离 game-dir 位于 `conformance/build/tier-b-run-r8/<slug>/`，端口 `27650+`。
-- 服务端样本（legacy 回退）：同结构，位于 `conformance/build/tier-b-run-r8-legacy/<slug>/`，JVM 追加 `-Dpuzzle.platform.family.registry=false`。
+- 服务端样本：隔离 game-dir 位于 `conformance/build/tier-b-run-r8/<slug>/`，端口 `27650+`（family registry 为唯一路径，无开关；round8 开发期曾用 `=false` 做历史对照，该开关已在 P5 清理第一批删除）。
 - 客户端离屏样本：隔离 game-dir 位于 `conformance/build/tier-b-run-r8-client/<slug>/`，`--target client`，`JAVA_TOOL_OPTIONS="-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true"`，`--assets-dir $PUZZLE_META/assets`。
 
 runner 脚本不在仓库内：`E:\_puzzle-scratch\tier_b_run_r8.py`（服务端）、`E:\_puzzle-scratch\client_run_r8.py`（客户端）、`E:\_puzzle-scratch\build_report_r8.py`（报告装配）。
@@ -30,10 +29,8 @@ export PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10
 export PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"
 export PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"
 unset _JAVA_OPTIONS
-# 默认
+# 单样本（`--legacy` 对应的旧回退路径已在 P5 清理第一批删除，不再可用）
 python /e/_puzzle-scratch/tier_b_run_r8.py --filter <slug>
-# legacy 回退
-python /e/_puzzle-scratch/tier_b_run_r8.py --legacy --filter <slug>
 ```
 
 ### 2.2 复现离屏客户端
@@ -68,7 +65,9 @@ python /e/_puzzle-scratch/client_run_r8.py --filter <slug>
 | 17 | NoChatReports-FORGE-1.21.1-v2.9.1 | nochatreports | ✓ | ✓ | – | ✓ | ok | |
 | 18 | tagtooltips-forge-1.21.1-1.2.0 | tagtooltips | ✓ | ✗ | ✓ | ✓ | client-skip | `clientSideOnly` 服务端跳过（设计如此） |
 
-## 4. Tier B legacy 回退矩阵（`-Dpuzzle.platform.family.registry=false`）
+## 4. Tier B 历史对照记录（round8 开发期 `-Dpuzzle.platform.family.registry=false`）
+
+> **历史条目，当前树不可复现**：`puzzle.platform.family.registry` 开关与旧注册表直写回退路径已在 P5 清理第一批删除，`conformance/matrix-report.json` 中的 `tier_b_round8_legacy` 键也已移除（仅保留默认路径 `tier_b_round8`）。以下为删除前在 `p4/r8-tierb` 分支实测的对照结果，用于说明删除旧路径前的回归基线。
 
 汇总：**entered_world 18/18；ok 10；client-skip 5；failed 3。** 与默认路径逐样本一致，无回退路径独有失败。
 
@@ -204,7 +203,7 @@ round7 日志中仅有 NeoForge 驱动、无 Forge 驱动的 7 个样本，本�
 | M | `src/main/java/dev/puzzle/compat/CompatPatches.java` | 新增一行注册 `ForgeXpEventCompat`（最小增量） |
 | M | `forge-shim/src/net/minecraftforge/impl/ForgeEvents.java` | 新增 `playerPickupXp` 入口方法及对应 import（最小增量） |
 | A | `docs/round8/tier-b.md` | 本报告 |
-| M | `conformance/matrix-report.json` | 仅追加 `tier_b_round8`、`tier_b_round8_legacy` 两个键；旧键与结构原样保留 |
+| M | `conformance/matrix-report.json` | 仅追加 `tier_b_round8` 键；旧键与结构原样保留（`tier_b_round8_legacy` 条目随 P5 删除 `family.registry` 开关在收尾合并时移除） |
 
 ### 10.1 共享文件交集与合并注意点
 

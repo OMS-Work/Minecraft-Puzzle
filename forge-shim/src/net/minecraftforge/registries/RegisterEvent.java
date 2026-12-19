@@ -62,10 +62,10 @@ public class RegisterEvent extends Event implements IModBusEvent {
      * Shim parity with real Forge: a minimal {@link IForgeRegistry} view over this event's registry.
      *
      * <p>Reads go through the vanilla registry, unioning entries staged (and landed) in the family
-     * {@link RegistryService}. Writes stage into the family service when delegation is active (the
-     * driver batch-lands this registry after its buses, and the window closes at freeze; post-freeze
-     * staging throws {@link IllegalStateException}); with the legacy fallback they write the vanilla
-     * registry directly, as {@link #register(ResourceKey, ResourceLocation, Supplier)} already does.</p>
+     * {@link RegistryService}. Writes stage into the family service; the driver batch-lands this
+     * registry after its buses, and the window closes at freeze (post-freeze staging throws
+     * {@link IllegalStateException}). The legacy direct-write fallback was removed in the P5
+     * cleanup (round8).</p>
      *
      * <p>Honest limits: this view covers the read/write/iteration subset of {@code IForgeRegistry}.
      * The real Forge {@code ForgeRegistry} still owns entry lifecycle, add/bake/clear/validate/create
@@ -74,9 +74,8 @@ public class RegisterEvent extends Event implements IModBusEvent {
      */
     @SuppressWarnings("unchecked")
     public <T> IForgeRegistry<T> getForgeRegistry() {
-        RegistryService<Object> service = ForgeRegistryBridge.enabled()
-                ? ForgeRegistryBridge.service() : null;
-        return (IForgeRegistry<T>) new BridgeRegistry<>(registryKey, vanillaRegistry, service);
+        return (IForgeRegistry<T>) new BridgeRegistry<>(registryKey, vanillaRegistry,
+                ForgeRegistryBridge.service());
     }
 
     public <T> void register(ResourceKey<? extends Registry<T>> key, ResourceLocation id,
@@ -114,25 +113,18 @@ public class RegisterEvent extends Event implements IModBusEvent {
 
         @Override
         public void register(ResourceLocation id, T value) {
-            if (ForgeRegistryBridge.enabled()) {
-                // Family delegation (default-on): stage into the RegistryService; the driver
-                // batch-lands this registry after its RegisterEvent has been posted to every mod
-                // bus, and freeze closes the window at the end of the pass.
-                ForgeRegistryBridge.service().register(
-                        registry.key().location().toString(), id.toString(), value);
-                return;
-            }
-            if (Boolean.getBoolean("puzzle.debug.registry")) {
-                System.out.println("[Puzzle] forge reg " + registry.key().location() + " <- " + id);
-            }
-            Registry.register(registry, id, value);
+            // Family delegation: stage into the RegistryService; the driver batch-lands this
+            // registry after its RegisterEvent has been posted to every mod bus, and freeze closes
+            // the window at the end of the pass.
+            ForgeRegistryBridge.service().register(
+                    registry.key().location().toString(), id.toString(), value);
         }
     }
 
     /**
      * Minimal {@link IForgeRegistry} view returned by {@link #getForgeRegistry()}. Reads are backed
      * by the vanilla registry (unioning family-staged/landed entries); writes go through the family
-     * service when delegation is active, otherwise straight to the vanilla registry.
+     * service, which rejects post-freeze writes.
      */
     private static final class BridgeRegistry<V> implements IForgeRegistry<V> {
 
@@ -164,13 +156,9 @@ public class RegisterEvent extends Event implements IModBusEvent {
 
         @Override
         public void register(ResourceLocation id, V value) {
-            if (service != null) {
-                // STAGED: the driver batch-lands this registry after the RegisterEvent buses;
-                // post-freeze staging throws IllegalStateException via the service.
-                service.register(key.location().toString(), id.toString(), value);
-                return;
-            }
-            Registry.register(vanilla, id, value);
+            // STAGED: the driver batch-lands this registry after the RegisterEvent buses;
+            // post-freeze staging throws IllegalStateException via the service.
+            service.register(key.location().toString(), id.toString(), value);
         }
 
         @Override
@@ -178,8 +166,7 @@ public class RegisterEvent extends Event implements IModBusEvent {
             if (vanilla.containsKey(id)) {
                 return true;
             }
-            return service != null
-                    && service.isPresent(key.location().toString(), id.toString());
+            return service.isPresent(key.location().toString(), id.toString());
         }
 
         @Override
@@ -188,16 +175,14 @@ public class RegisterEvent extends Event implements IModBusEvent {
         }
 
         @Override
+        @SuppressWarnings("unchecked")
         public V getValue(ResourceLocation id) {
             V fromVanilla = vanilla.get(id);
             if (fromVanilla != null) {
                 return fromVanilla;
             }
-            if (service != null) {
-                Optional<Object> staged = service.value(key.location().toString(), id.toString());
-                return staged.map(v -> (V) v).orElse(null);
-            }
-            return null;
+            Optional<Object> staged = service.value(key.location().toString(), id.toString());
+            return staged.map(v -> (V) v).orElse(null);
         }
 
         @Override

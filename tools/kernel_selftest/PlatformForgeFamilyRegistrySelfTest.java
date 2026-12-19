@@ -26,7 +26,8 @@
  *   D. failure recording and retry on resolve / landing failures,
  *   E. per-registry views, registryKeys, counts and immutability,
  *   F. landing-handler accepted value (platform first-wins) and freeze listener,
- *   G. concurrency smoke test.
+ *   G. concurrency smoke test,
+ *   H. bridge points at the shared STAGED RegistryService (legacy fallback removed in round8).
  * Run: java -cp build/classes:libs/* tools/kernel_selftest/PlatformForgeFamilyRegistrySelfTest.java
  */
 import dev.puzzle.kernel.spi.RegistryMode;
@@ -67,41 +68,19 @@ public final class PlatformForgeFamilyRegistrySelfTest {
         verifyHandlerAcceptedValueAndListener();
         verifyNullArguments();
         verifyConcurrency();
-        verifySwitchSemantics();
+        verifyBridgeService();
         System.out.println("[platform-forge-family-registry] " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
             System.exit(1);
         }
     }
 
-    // ===================== H. bridge switch semantics (default-on) =====================
+    // ===================== H. bridge service wiring (single family path) =====================
 
-    private static void verifySwitchSemantics() {
-        String property = net.minecraftforge.registries.ForgeRegistryBridge.ENABLED_PROPERTY;
-        String previous = System.getProperty(property);
-        try {
-            System.clearProperty(property);
-            check("delegation enabled by default (property unset)",
-                    net.minecraftforge.registries.ForgeRegistryBridge.enabled());
-            System.setProperty(property, "false");
-            check("delegation disabled on explicit =false",
-                    !net.minecraftforge.registries.ForgeRegistryBridge.enabled());
-            System.setProperty(property, "true");
-            check("delegation enabled on explicit =true",
-                    net.minecraftforge.registries.ForgeRegistryBridge.enabled());
-            System.setProperty(property, "0");
-            check("unrecognised value treated as enabled",
-                    net.minecraftforge.registries.ForgeRegistryBridge.enabled());
-            System.setProperty(property, "");
-            check("empty value treated as enabled",
-                    net.minecraftforge.registries.ForgeRegistryBridge.enabled());
-        } finally {
-            if (previous == null) {
-                System.clearProperty(property);
-            } else {
-                System.setProperty(property, previous);
-            }
-        }
+    private static void verifyBridgeService() {
+        var service = net.minecraftforge.registries.ForgeRegistryBridge.service();
+        check("bridge service non-null", service != null);
+        check("bridge service mode STAGED", service != null && service.mode() == RegistryMode.STAGED);
     }
 
     // ===================== A. legacy contract (must not regress existing self-test) =====================

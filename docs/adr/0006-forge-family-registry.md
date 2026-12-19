@@ -90,3 +90,12 @@ NeoForge 的 `DeferredHolder`/`flushAll()` 队列（并镜像一份到 `Pending`
 - **`RegisterEvent.getForgeRegistry()` 不再返回 null**：新增最小 `BridgeRegistry<V>` 视图（`IForgeRegistry` 子集）：读取经原版注册表并合并 family 暂存/落地条目；写入在委托启用时进 family service（冻结后写入抛 ISE），旧路径直写原版注册表。真实 Forge `ForgeRegistry` 的生命周期回调（add/bake/clear/validate/create）、快照、委托持有者与标签管理器仍未建模，视图边界见 `RegisterEvent` 类注释。
 - **NeoForge `DeferredHolder` 镜像结论**：family 路径仍构造一个绑定条目、供 holder/API 对齐的 `DeferredHolder`（`RegistryObject.getHolder()` 返回它），但**不再镜像进 NeoForge Pending 队列**；中心 `flushAll()` 兜底有意不覆盖 family 暂存条目，延迟工厂只在 family 落地时求值一次。依赖 NeoForge `entries` 字段 / registrate `lateBindRegistrate` 的机制对 Forge `DeferredRegister` 仍不适用。
 - **遗留限制（沿用 §4 / §5，未在本轮消除）**：客户端晚构造 Forge mod 的 `fireForLateBuses` 晚到 pass；跨注册表写入时序；family 包尚未接 `PlatformAdapters` / `dev.puzzle.adapter.forge`。
+
+## 7. Round8 状态追加（2026-12-19，P5 清理第一批：删除旧注册表回退路径）
+
+> 事后追加，不改上文 round6/round7 历史记录。细节见 [docs/round8/README.md](../round8/README.md)。
+
+- **已删除**：`puzzle.platform.family.registry` 属性与 `ForgeRegistryBridge.enabled()/ENABLED_PROPERTY`；`DeferredRegister` 的 NeoForge `delegate`/`pending` 队列/`registerHolder()`/`onRegisterEvent()` 旧分支；`RegistryObject` 的 supplier 回退构造器；`RegisterEvent.Helper` 与 `BridgeRegistry` 的旧直写原版注册表分支；`ForgeRegisterEventDriver` 的禁用分支/条件判断。`DeferredRegister.register(IEventBus)` 变为空实现（源码兼容）；family STAGED→land→freeze 是唯一注册路径。
+- **保留边界**：`RegisterEvent.getForgeRegistry()` 的最小 `BridgeRegistry<V>` 视图不变（`containsKey/getValue` 合并暂存/落地；`getKeys/getValues/getEntries` 仍按原版注册表迭代；无 Forge 生命周期回调/快照/委托持有者/标签管理器）；family 路径仍绑定 NeoForge `DeferredHolder` 但不入 Pending 队列；跨注册表写入时序沿用 `freeze()` 兜底。
+- **回退方式**：按用户指示提前移除运行时开关；如默认路径在后续真实模组/客户端回归暴露问题，需 revert round8 提交恢复旧实现（round7 默认参数 Tier B 18 样本无回归是删除依据；本轮未重跑完整 Tier B/客户端）。
+- **验证**：`./build.sh` EXIT 0；`./tools/kernel_gate.sh` EXIT 0（465 checks / 0 failed，registry 108）；conformance build 8/8、run pass `Done (5.818s)`、verify 8/8 PASS；默认 6 模组+BoxLib 烟测 0 ERROR `Done (1.572s)`。

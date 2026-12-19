@@ -2,6 +2,7 @@
 
 > 依据：《Forge 块路线纠正与重构方案》§5 P5；[ADR-0001](adr/0001-kernel-invariants.md) I1–I6；[ADR-0002](adr/0002-mixin-engine.md)；[ADR-0004](adr/0004-forge-family-dispatch-and-access.md) §5 遗留清单。
 > 本清单**只规划退役顺序与门槛**，不在本轮删除活跃旧代码、不翻默认开关。每个候选项标注：现状（对应 family 阶段 A–H）、处置分类、回滚开关、go/no-go 门槛。
+> **更新（round8）**：第一批已执行——阶段 D 旧注册表直写回退路径与 `puzzle.platform.family.registry` 开关已删除（见 §5 与 [round8/README.md](round8/README.md)）；其余候选项仍按下表门槛保留。
 
 ## 1. family 阶段 A–H 覆盖对照（截至本轮）
 
@@ -10,10 +11,10 @@
 | A | 合成成员注入 / PatchRule 数据化 | 部分：5 条 PatchRule 已覆盖链接审计 8 项；旧 `compat.*` 单类未退役，`Entity#getCapability` 类接口注入未做 | 并存 |
 | B | AT → ACCESS 阶段 | 已落地（opt-in）：`AccessChangeTable` / `AccessChangeTransformer` / 家族 AT 接线；未默认替换 `AccessWidener.parseAt` | 并存 |
 | C | 双总线反射事件分发 | 已落地（库内）：`DualBus` / `EventBus` / `EventPriority` / `Event` / `Subscribe`；未替换 `forge-shim` 的 `EventBus` 与 `@Mod.EventBusSubscriber` 扫描 | 并存 |
-| D | 注册表委托（`DeferredRegister`/`RegistryObject`/`RegisterEvent` → `RegistryService`） | **未做** | 旧 shim 注册路径承担现状 |
-| E | capability / AttachmentService | **未做** | 旧 capability 桥接承担现状 |
-| F | 网络 ChannelService / payload registrar | **未做** | 旧网络 shim 承担现状 |
-| G | 资源包 / 配置装配 | **未做** | 旧资源/配置兼容承担现状 |
+| D | 注册表委托（`DeferredRegister`/`RegistryObject`/`RegisterEvent` → `RegistryService`） | **已落地并清退旧路径**（round7 默认启用；round8 删除 NeoForge Pending/直写回退与 `=false` 开关） | 委托路径唯一（最小 `IForgeRegistry` 视图边界见 ADR-0006） |
+| E | capability / AttachmentService | **部分落地**（round6 AttachmentService/capability shim；round7 Entity/BlockEntity/ItemStack/Level 创建钩子） | 旧 capability 桥接仍保底（`getCapability` 类接口/序列化未接） |
+| F | 网络 ChannelService / payload registrar | **部分落地**（round6 ChannelService + SimpleChannel loopback 往返；无真实跨端/分侧派发） | 旧网络 shim 仍默认在役 |
+| G | 资源包 / 配置装配 | **部分落地**（round6 探针资源/配置证据 + Tier A CI；ResourceManager 重载与 CLIENT/SERVER 配置档未接） | 旧资源/配置兼容仍默认在役 |
 | H | 平台配置档（Forge/NeoForge profile） | 已落地（描述符 + opt-in 装配）；未驱动真实生命周期 | 并存 |
 
 ## 2. 退役候选项清单
@@ -65,7 +66,7 @@
 
 ### 2.6 尚未落地、不得提前退役的路径
 
-阶段 D（注册表委托，ADR-0006，opt-in `puzzle.platform.family.registry`）、E（capability/AttachmentService，ADR-0007）、F（网络 ChannelService，ADR-0008）、G（配置/资源包证据，ADR-0009）的**新契约已实现并自测通过**，但默认启动链路仍走旧 shim/桥接（在役代码，**不得**提前删除）：D 需经 opt-in 属性启用，E/F/G 仅覆盖各自契约面（能力挂载对象钩子、真实跨端网络、ResourceManager/配置全档位未接）。退役旧路径的前提是上述新路径切为默认并通过 §3 门槛与 Tier B 回归，而非旧代码"看起来冗余"。
+阶段 D 的旧注册表直写/Pending 回退路径已在 round8 删除（见 §5）；**E/F/G 的旧 shim/桥接仍是在役代码，不得提前删除**。round8 缺口补齐已部分推进 E/F/G，但均未满足退役门槛：E（capability/AttachmentService，ADR-0007）已补对象创建钩子、原版根类 `getCapability(Capability, Direction)` graft、`AttachmentSerializer` 契约与 loopback 附件同步、对象摘除/invalidate 监听与事件总线泛型过滤，但无 NBT 存档持久化、跨端同步仅 loopback、能力事件阶段未完全对齐；F（网络 ChannelService，ADR-0008）已补跨进程 TCP 传输、分侧派发与版本握手，但**真实 MC 客户端/服务端 Netty 连接仍未桥接**，处理器线程/收件人路由仍为最小实现；G（配置/资源包证据，ADR-0009）已补 `ResourceManager` 数据包回读、`AddReloadListenerEvent` 与 COMMON/CLIENT/SERVER 配置档，但 SERVER→CLIENT 同步未实现、专用服务端无 `ReloadableResourceManager` 自动管线、`/reload` 未程序化触发。阶段 B/C 旧 AW/EventBus 与 §2.1–2.5 候选项同样按各自门槛保留。明细见 `docs/round8/README.md` 与各工作流文档。
 
 ## 3. Go / No-Go 通用门槛
 
@@ -85,3 +86,10 @@
 - 本轮**不删除**活跃旧代码、**不翻**兼容开关默认值；只产出本清单、开关台账（COMPAT_SWITCHES.md）、平台语义与版本跟随 ADR（0005）、贡献指南与 Tier B 回归报告。
 - 旧 shim 退役顺序按 §2.1 → §2.2 → §2.3 → §2.4 → §2.5 推进；阶段 D/E/F/G 新路径落地后再纳入对应退役项。
 - 任何退役结论以真实 mod 启动回归 + 链接审计为准（I6），不以"API 类都在"为通过依据。
+
+## 5. Round8 第一批执行记录（2026-12-19）
+
+- **已删除**：阶段 D 旧注册表回退路径——`puzzle.platform.family.registry` 开关及 `ForgeRegistryBridge.enabled()/ENABLED_PROPERTY`；`DeferredRegister` 的 NeoForge `delegate`/`pending`/`registerHolder()`/`onRegisterEvent()` 旧分支；`RegistryObject` 的 supplier 回退构造器；`RegisterEvent.Helper`/`BridgeRegistry` 的旧直写原版注册表分支；`ForgeRegisterEventDriver` 的 `delegation disabled` 分支与条件判断；`probe-registry` 的 `enabled()` 条件分支。`DeferredRegister.register(IEventBus)` 保留为空实现以维持源码兼容。
+- **依据**：round7 默认参数 Tier B 18 样本 18/18 到 `Done (`、9/4/5 与 round6 逐样本一致无回归；默认 6 模组+BoxLib 服务端烟测 0 ERROR。本轮删除后复跑 `build` EXIT 0、`kernel_gate` 465 checks / 0 failed（registry 111→108，删 5 条旧开关断言换 2 条桥接服务断言）、conformance 8/8 PASS（`Done (5.818s)`）、默认烟测 0 ERROR（`Done (1.572s)`）。
+- **门槛勾选**：G1 边界 0 violations；G2 门禁全绿；G3 Tier A 8/8 PASS；G4 删除后在合并树（P5 清理 + round8 缺口补齐）重跑默认参数 Tier B 18 样本：进世界 18/18、ok 10 / 客户端跳过 5 / 失败 3（clumps 因补齐 `PlayerXpEvent` 转 ok；jei/enchdesc/coordinatesdisplay 归因第三方依赖），无回归；G5 链接审计/边界未回退。`=false` 回退路径已删除，round8 开发期做过的对照结果仅作历史记录（`docs/round8/tier-b.md` §4），最终 `conformance/matrix-report.json` 仅保留 `tier_b_round8`。
+- **偏差说明**：§3.6 原建议"回滚开关保留至少一个版本周期"；本批按项目负责人明确要求（"D 切默认 + Tier B 回归 + E 对象创建钩子"完成后"开始删"）提前移除 switch，旧实现仅能通过 revert 恢复，不能运行时回退。E/F/G 与 §2.1–2.5 其余候选项未动（round8 缺口补齐只补功能缺口，不删旧 shim）。
