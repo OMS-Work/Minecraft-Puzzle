@@ -1,19 +1,33 @@
 /*
- * Puzzle — Minecraft 1.21.1 mod loader
+ * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
- * SPDX-License-Identifier: AGPL-3.0-or-later
- * WIP / experimental: this project is incomplete; do not use for daily play.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ *
  * Commercial license: see COMMERCIAL.md.
+ * WIP / experimental: this project is incomplete; do not use for daily play.
  *
  * G4 Mixin differential harness — offline probe.
  *
  * Runs one selected engine (default upstream; -Dpuzzle.mixin.engine=self/legacy/experimental/
  * puzzle selects the legacy dev.puzzle.mixin orchestration) against a set of synthetic target
  * classes, one per Mixin annotation family, and records per-feature:
- *   - annotation class presence in the vendored upstream / MixinExtras jars;
- *   - engine bootstrap and active transformer availability;
- *   - transformer passthrough result: input/output SHA-256, byte lengths, changed flag, any
- *     throwable; the exact failure is preserved instead of being dropped.
+ * - annotation class presence in the vendored upstream / MixinExtras jars;
+ * - engine bootstrap and active transformer availability;
+ * - transformer passthrough result: input/output SHA-256, byte lengths, changed flag, any
+ * throwable; the exact failure is preserved instead of being dropped.
  *
  * The Python runner (diff_harness.py) forks this driver once per engine, merges the two fragments,
  * and classifies each feature as consistent / diff / skip / failed. Anything the bare offline
