@@ -2,17 +2,25 @@
   "id": "probe-network",
   "title": "Forge SimpleChannel register / encode / decode / handler round-trip",
   "loader": "forge",
-  "status": "loopback",
+  "status": "tcp-loopback-two-endpoint",
   "shim": "net.minecraftforge.network.NetworkRegistry / SimpleChannel / NetworkEvent / PacketDistributor（forge-shim/src/net/minecraftforge/network/），委托家族内核 ChannelService",
   "blockedBy": [],
   "runtimeCheck": {
-    "status": "loopback",
-    "note": "频道按 ResourceLocation + 协议版本注册；消息以整数 id 绑定编解码器与处理器，发送经同 JVM loopback 队列完成编码→解码→处理器回调的真实往返。当前不建立真实跨进程 socket，方向仅记录进事件上下文，不做客户端/服务端分侧派发；真实跨端连接与线程调度待后续波次接入。"
+    "status": "tcp-loopback-two-endpoint",
+    "note": "阶段 F：频道按 ResourceLocation + 协议版本注册；消息以整数 id 绑定编解码器与处理器。既有同 JVM loopback 队列往返保留；新增侧别感知（C2S 仅服务端处理、S2C 仅客户端处理，错误侧别拒绝计数）、协议版本握手（接受/拒绝/通配符）与真实 TCP 套接字两端点往返（C2S ping → S2C pong）。尚未接入 Minecraft 客户端/服务端 Netty 通道；处理器运行在套接字读取线程，主线程切回未做；按收件人路由待平台连接接入后补全。跨进程两 JVM 证据由 tools/network_transport_check.sh 复现。"
   },
-  "assertion": "完整环境中，通道必须按命名/协议版本构建并注册收发处理器；自定义负载必须完成一次往返，处理器被回调且负载内容一致。当前 loopback 验证编码→解码→处理器回调与负载一致性；跨端收发待平台连接接入后补验。",
-  "contract": "频道构建器产出委托 ChannelService 的 SimpleChannel；registerMessage 登记编解码器与处理器；send/sendToServer/sendToClient 走 loopback 队列派发。",
+  "assertion": "完整环境中，通道必须按命名/协议版本构建并注册收发处理器；自定义负载必须完成一次往返，处理器被回调且负载内容一致。当前验证：loopback 编码→解码→处理器回调与负载一致性；分侧派发、版本握手、TCP 两端点往返；真实 MC 跨端收发与主线程调度待平台连接接入后补验。",
+  "contract": "频道构建器产出委托 ChannelService 的 SimpleChannel；registerMessage 登记编解码器/处理器/方向；send/sendToServer/sendToClient 经所挂 NetworkTransport 派发（loopback 队列或 TCP 套接字）；握手按 clientAccepted/serverAccepted 版本集合比对。",
   "expectedRuntimeLog": [
     "[probe-network] roundtrip ok",
     "[probe-network] constructed"
+  ],
+  "expectedLines": [
+    "[probe-network] side-aware channel side=SERVER",
+    "[probe-network] handshake accepted remote=1 -> true",
+    "[probe-network] handshake rejected remote=2 -> false",
+    "[probe-network] socket C2S ping received seq=1",
+    "[probe-network] socket S2C pong received seq=1",
+    "[probe-network] socket round-trip complete=true"
   ]
 }
