@@ -72,3 +72,50 @@ ADR-0003 阶段 E 要求：capability 落到一个平台无关的附件抽象之
 4. NeoForge attachment 桥：把 `AttachmentType` / attachment-data 适配到同一 `AttachmentService` 抽象（阶段 H）。
 5. 门禁接入：将 `PlatformForgeFamilyAttachmentSelfTest.java` 加入 `kernel_gate.sh` 自测列表（本轮按约束未改共享门禁）。
 6. Tier B 真实 mod 回归矩阵：在 6 模组 + BoxLib 之外，验证真实 mod 的能力挂载/解析路径。
+
+## 6. round7 追加（阶段 E 对象创建钩子）
+
+- 状态：已接受（2026-12-19，round7 工作流 WS-2，基线 `b632183`，分支 `p4/e-creation-hooks`）。本节为追加，不改动 §1–§5 的历史结论。
+- 范围：新增 `forge-shim/src/net/minecraftforge/impl/CapabilityAttachBridge.java`；新增 `src/main/java/dev/puzzle/compat/AttachCreationHookCompat.java`；`CompatPatches` 注册该 transformer；扩充 `PlatformForgeFamilyAttachmentSelfTest`；`probe-capability` 增加真实对象创建证据行；`AttachCapabilitiesEvent` 文档同步。
+
+### 6.1 决策
+
+1. **桥接层（shim）**：`CapabilityAttachBridge` 暴露 `onEntity / onBlockEntity / onItemStack / onLevel` 四个静态入口，由注入的原版字节码在构造尾部调用。每个入口：
+   - 廉价早停：游戏总线无 `AttachCapabilitiesEvent` 监听者时直接返回，避免高频 `ItemStack` 构造路径在无能力 mod 时付出重开销；
+   - 异常隔离：事件投递与监听者失败被捕获并打印，不破坏原版构造路径；
+   - 事件类型取 `obj.getClass()`，桥接层不持有 `net.minecraft.*` 类型引用，避免在门禁 classpath（不含 MC 依赖库）下触发传递类加载；
+   - **对象级 resolver**：`resolve(owner, capability, side)` 读取 family `AttachmentService` 上该 owner 的全部条目，`instanceof ICapabilityProvider` 后经 `CapabilityManager.resolve` 解析，首个 present 的 `LazyOptional` 胜出；自动挂载（创建钩子投递）与显式挂载（监听者直接 `addCapability`）的 provider 走同一存储与解析路径。
+2. **字节码补丁（compat）**：`AttachCreationHookCompat` 按目标根类映射到桥接方法，在符合条件的 `<init>` 尾部最后一条 `RETURN` 前注入 `ALOAD 0` + `INVOKESTATIC`：
+   - `net/minecraft/world/entity/Entity`：唯一构造器 `(EntityType<?>, Level)`；
+   - `net/minecraft/world/level/block/entity/BlockEntity`：唯一构造器 `(BlockEntityType<?>, BlockPos, BlockState)`；
+   - `net/minecraft/world/level/Level`：唯一受保护构造器（`ServerLevel` / `ClientLevel` 经继承复用）；
+   - `net/minecraft/world/item/ItemStack`：仅注入最深委托基类构造器 `(ItemLike, int, PatchedDataComponentMap)`，跳过 `(Void)` 空栈单例；公开委托构造器经基类收口，保证一个真实栈只触发一次挂载。
+   - 幂等：方法内已存在指向桥接类的 `INVOKESTATIC` 时跳过；帧由 `FrameSafeWriter` 经游戏类加载器解析公共父类补齐。
+3. **时序**：钩子在构造尾部（对象已初始化）触发，与真实 Forge `gatherCapabilities` 在实体/方块实体/物品栈/关卡构造阶段收集能力的位置对齐；本波次不做构造器内部字段级插桩。
+
+### 6.2 验证（round7 实测）
+
+- `./build.sh`：退出码 **0**；仅既有 `Unsafe` 预览 API 告警，无新增编译错误。
+- `./tools/kernel_gate.sh`：退出码 **0**；边界 I1/I2 PASS；`[platform-forge-family-attachment] 62 passed, 0 failed`（基线 58，本轮新增 4 项桥接/resolver 检查；其余自测计数未退化：family 160、registry 106、network 20、patch-rules 35）。
+- `python tools/conformance.py build`：**compiled=8 skipped=0**。
+- `python tools/conformance.py run --timeout 75 --port 26902`：**pass (ok)**。
+- `python tools/conformance.py verify`：**pass=8 skip=0 fail=0 total=8**；`probe-capability` 关键证据行（真实对象创建路径）：
+
+  ```
+  [probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]
+  [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]
+  [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]
+  [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]
+  [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]
+  ```
+
+  合成 owner 基线证据（`attached keys=[probe-capability:probe]`、`attachment snapshot keys=[probe-capability:probe]`、`resolve present=true instance=ProbeImpl[probe]`）保留。
+- 默认服务端烟测（`--game-dir run-test --mods run-test/mods-rebase`，timeout 45）：退出码 **124**（超时终止，预期）；`ERROR` 计数 **0**；`Done (1.415s)!`。日志中四个目标根类各安装 1 个构造器钩子；既有 CoordinatesDisplay/BoxLib 服务端配置初始化 NPE 为 mod 侧环境问题，与本波次钩子无关。
+
+### 6.3 round7 遗留（移交后续波次）
+
+1. **失效生命周期**：对象摘除/卸载时的 `LazyOptional.invalidate()`、能力 dispatcher 摘除与附件回调真实时序未接；当前回调仅在替换/显式移除时触发。
+2. **存储/序列化/同步**：未实现 Forge `CapabilityStorage`、能力存档序列化与网络一致性；附件只在运行期存在于 `AttachmentService`。
+3. **vanilla 根类能力方法**：尚未向 Entity/BlockEntity/ItemStack/Level 移植 Forge 风格 `getCapability(Capability, Direction)`；当前对象级解析经 `CapabilityAttachBridge.resolve` 完成。
+4. **泛型事件过滤**：本总线不按 `GenericEvent#getGenericType()` 过滤，`AttachCapabilitiesEvent<Entity>` 监听者同样会收到 BlockEntity/ItemStack/Level 事件；与真实 Forge 泛型分派的差异待 Tier B 回归校准。
+5. NeoForge attachment 桥、Tier B 真实 mod 回归矩阵维持 §5 遗留，本轮未展开。
