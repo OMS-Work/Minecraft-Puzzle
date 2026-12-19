@@ -62,16 +62,16 @@ round7 已把 `platform-forge-family` `RegistryService` 委托切为**默认启�
 | `./build.sh` | **EXIT=0** |
 | `./tools/kernel_gate.sh` | **EXIT=0**：边界 `PASS (I1/I2)`（violations=0 advisories=13）；kernel-pipeline 36/0；patch-rules 35/0；kernel-mapping 44/0；family **169**/0；registry **108**/0；attachment **100**/0；network **32**/0；config **22**/0 → 合计 **546 checks / 0 failed**（round7 基线 468，无退化） |
 | `py -3 tools/conformance.py build` | **EXIT=0** `compiled=8 skipped=0` |
-| `py -3 tools/conformance.py run --timeout 150 --port 27191` | **EXIT=0** `run: pass (ok)` |
+| `py -3 tools/conformance.py run --timeout 150 --port 27192` | **EXIT=0** `run: pass (ok)` |
 | `py -3 tools/conformance.py verify` | **EXIT=0** `pass=8 skip=0 fail=0 total=8`（8/8 PASS） |
-| `bash tools/network_transport_check.sh 27197` | **EXIT=0**：`server received ping seq=1 direction=CLIENT_TO_SERVER origin=socket` / `client received pong seq=1 direction=SERVER_TO_CLIENT origin=socket` / `PASS` |
+| `bash tools/network_transport_check.sh 27198` | **EXIT=0**：`server received ping seq=1 direction=CLIENT_TO_SERVER origin=socket` / `client received pong seq=1 direction=SERVER_TO_CLIENT origin=socket` / `PASS` |
 | `py -3 tools/mixin_gate/run_gate.py` | **EXIT=0**：上游 27 类 + extras 10 类 missing=none |
 | `py -3 tools/mixin_gate/diff_harness.py` | **EXIT=0**：`features: total=11 consistent=10 diff=0 skip=0 failed=0` + `SELF-APPLIED inject`（`self-applied=1`） |
 | `py -3 tools/mixin_gate/self_injector_test.py` | **EXIT=0**：4/4 断言（transformed bytes differ / HEAD hook fired once / accessor / invoker） |
-| Tier B 默认参数（合并树重跑） | 进世界 18/18；**ok 10 / 客户端跳过 5 / 失败 3**；较 round7（9/5/4）唯一净变化为 clumps 修复（`PlayerXpEvent$PickupXp`）；失败项：jei（缺 MezzConfig `Configs`）、enchdesc（缺 Bookshelf `Services`）、coordinatesdisplay（缺 BoxLib `BOptionScreen`）。`=false` 回退路径已随 P5 清理删除（round8 开发期对照为历史记录，见 `tier-b.md` §4） |
-| 6 模组 + BoxLib 服务端烟测 | `ERROR` 0（`Done (...)` 进服；`CoordinatesDisplay` 既有客户端专属无头 NPE 不计 ERROR） |
+| Tier B 默认参数（合并树重跑，`conformance/build/tier-b-run-r8-final/_results.json`） | 进世界 18/18；**ok 10 / 客户端跳过 5 / 失败 3**（与分支实测一致）；较 round7（9/5/4）唯一净变化为 clumps 修复（`PlayerXpEvent$PickupXp`）；失败项：jei（缺 MezzConfig `Configs`）、enchdesc（缺 Bookshelf `Services`）、coordinatesdisplay（缺 BoxLib `BOptionScreen`）；跳过项：entityculling、Controlling、DayCount、MouseTweaks、tagtooltips。`=false` 回退路径已随 P5 清理删除（round8 开发期对照为历史记录，见 `tier-b.md` §4） |
+| 6 模组 + BoxLib 服务端烟测（合并树） | `ERROR` 0、`Done (5.079s)!`、日志含 `registry delegation: staging through RegistryService (STAGED)`（`smoke_final_r8.log`；`CoordinatesDisplay` 既有客户端专属无头 NPE 不计 ERROR） |
 | 离屏客户端回归（WS-TB 分支实测） | entityculling / Controlling / DayCount / MouseTweaks / tagtooltips / dynamic-fps：生命周期与 Forge late 事件到达，DayCount / tagtooltips KeyMapping 注册成功；隔离全新目录超时窗口内未命中 TitleScreen tick（预热复用目录二次启动可达 tick 41）；dynamic-fps 缺 `LoadingModList` shim、Controlling 4 个 mixin accessor `IllegalClassLoadError` |
-| `pdt` / Go | 便携 Go 1.27.5（`E:\_puzzle-scratch\go\go`，未入库）重建 `build/pdt/pdt-windows-amd64.exe`；`pdt audit` 82 tools / 1076 Java / 214 compat / 76 未用 import / **0 problems**；`pdt issues --fail-on P0` P0=0，exit 0（`build/pdt` 不入库，复现需重建） |
+| `pdt` / Go（合并树重建并实测） | 便携 Go 1.27.5（`E:\_puzzle-scratch\go\go`，未入库）重建 `build/pdt/pdt-windows-amd64.exe`；`pdt audit` 86 tools / 1102 Java / 218 compat / 77 未用 import / **0 problems**；`pdt issues --fail-on P0` P0=0（默认 `logs/latest.log` 1 行），exit 0（`build/pdt` 不入库，复现需重建） |
 | 第二批模组抽样 | Controlling 本地 Forge 1.21.1-19.0.7；AppleSkin / Jade / Patchouli / FerriteCore 在 Modrinth 1.21.1 仅 fabric/neoforge/quilt，无 Forge 渠道 → 未取包未运行 |
 
 ### 关键探针证据行（合并树 `conformance/run.log`）
