@@ -52,12 +52,15 @@ import java.util.Map;
  *       {@code ClientLevel} / {@code ServerLevel}.</li>
  * </ul>
  *
- * <p><b>本波次接线（阶段 E）：</b>通过 {@link #addCapability(ResourceLocation, ICapabilityProvider)}
+ * <p><b>接线（阶段 E / round7 创建钩子）：</b>通过 {@link #addCapability(ResourceLocation, ICapabilityProvider)}
  * 挂载的 provider 会镜像进入 family {@link AttachmentService}（owner = 被构造对象，
  * key = 能力命名标识），作为附件实例的底层存储；{@link #getCapability(Capability, Direction)}
- * 在已挂载的 provider 链上按 token 解析实例。本 lane 尚未补丁任何对象创建路径来投递事件
- * （实体/方块实体/物品栈构造钩子未接，见 ADR 遗留清单）；事件当前由探针/驱动按契约直接投递，
- * 附件生命周期（对象失效时的回调与摘除）在真实补丁路径接入前仅部分建模。</p>
+ * 在已挂载的 provider 链上按 token 解析实例。round7 起，Entity / BlockEntity / ItemStack / Level
+ * 构造尾部由 {@code net.minecraftforge.impl.CapabilityAttachBridge} 投递本事件（经
+ * {@code dev.puzzle.compat.AttachCreationHookCompat} 字节码注入）；对象级解析走
+ * {@code CapabilityAttachBridge.resolve(owner, capability, side)}，同时覆盖自动挂载与显式挂载的
+ * provider。附件生命周期（对象失效时的 {@code LazyOptional.invalidate}、dispatcher 摘除与回调）
+ * 仍未接真实路径，见 ADR 遗留清单。</p>
  *
  * <p>NeoForge 的 attachment-data 兼容（{@code AttachmentInterfaceCompat} /
  * {@code CapabilityExtensionCompat} / {@code ItemStackCapabilityCompat}）服务 NeoForge 附件 API，
