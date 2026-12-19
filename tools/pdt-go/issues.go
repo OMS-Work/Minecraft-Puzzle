@@ -85,6 +85,7 @@ var (
 	reBashLine   = regexp.MustCompile(`(?m)^(.+?):\s*line\s+(\d+):\s*(.+)$`)
 	rePyFile     = regexp.MustCompile(`^File "([^"]+)", line (\d+), in (.+)$`)
 	reJavaExc    = regexp.MustCompile(`\b((?:[A-Za-z_$][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error|Throwable))\b(?::\s*(.*))?`)
+	reStubHit    = regexp.MustCompile(`\[Puzzle\]\s+stub\s+hit:\s+mod=(\S+)\s+stub=(\S+)`)
 )
 
 type logKind int
@@ -778,7 +779,7 @@ var interestingKeywords = []string{
 	"done (", "dedicated server took", "couldn't", "unknown", "parse error", "unable to load",
 	"not all defined tags", "warning:", ".java:", ".go:", ": line ", "crash", "verifyerror",
 	"illegalaccesserror", "abstractmethoderror", "incompatibleclasschange", "outofmemory",
-	"stackoverflow", "sprite", "resource location", "deprecat", "duplicate",
+	"stackoverflow", "sprite", "resource location", "deprecat", "duplicate", "stub hit",
 }
 
 func interestingLine(lower string) bool {
@@ -914,6 +915,16 @@ func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) 
 			(strings.Contains(lower, "error loading class:") || strings.Contains(lower, "catching java.lang.") ||
 				strings.Contains(lower, "classnotfoundexception")) {
 			a.add(issueKey{"P2", "MixinProbe", side, "", "optional mixin target class not present"}, clean, file, i+1)
+			continue
+		}
+		// P2: generated shape stub was invoked (shape present, behavior not wired; LONGTAIL_PLAN §2.2).
+		if m := reStubHit.FindStringSubmatch(line); m != nil {
+			mod := m[1]
+			if mod == "unknown" {
+				mod = ""
+			}
+			a.addDetail(issueKey{"P2", "StubHit", side, mod, "shape stub invoked: " + m[2]},
+				clean, "", file, i+1)
 			continue
 		}
 		// P1: Mixin apply / injection failures in regular logs (crash reports are handled separately).
