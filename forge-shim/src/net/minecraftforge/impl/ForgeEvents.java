@@ -36,6 +36,7 @@ import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -57,6 +58,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.player.PlayerXpEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
@@ -445,6 +447,21 @@ public final class ForgeEvents {
             MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
         } catch (Throwable failure) {
             report("PlayerLoggedOutEvent", failure);
+        }
+    }
+
+    /**
+     * Posts {@link PlayerXpEvent.PickupXp} from the {@code ExperienceOrb#playerTouch} injection.
+     * A canceled event is not honored by the vanilla XP application yet (see {@code ForgeXpEventCompat}).
+     */
+    public static void playerPickupXp(ExperienceOrb orb, Player player) {
+        if (orb == null || player == null) {
+            return;
+        }
+        try {
+            MinecraftForge.EVENT_BUS.post(new PlayerXpEvent.PickupXp(player, orb));
+        } catch (Throwable failure) {
+            report("PlayerXpEvent.PickupXp", failure);
         }
     }
 
