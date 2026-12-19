@@ -31,6 +31,11 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.eventbus.EventBus;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Object-creation bridge for the Forge capability lane (ADR-0003 阶段 E / round7 阶段 E 创建钩子).
  *
@@ -57,6 +62,9 @@ import net.minecraftforge.eventbus.EventBus;
  */
 public final class CapabilityAttachBridge {
 
+    /** Per-owner detach listeners registered through {@link AttachCapabilitiesEvent#addListener}. */
+    private static final Map<Object, List<Runnable>> DETACH_LISTENERS = new ConcurrentHashMap<>();
+
     private CapabilityAttachBridge() {
     }
 
@@ -80,6 +88,10 @@ public final class CapabilityAttachBridge {
         try {
             AttachCapabilitiesEvent event = new AttachCapabilitiesEvent(obj.getClass(), obj);
             MinecraftForge.EVENT_BUS.post(event);
+            List<Runnable> listeners = event.getListeners();
+            if (!listeners.isEmpty()) {
+                DETACH_LISTENERS.put(obj, new ArrayList<>(listeners));
+            }
         } catch (Throwable failure) {
             System.out.println("[Puzzle] forge AttachCapabilitiesEvent bridge failed: " + failure);
         }
@@ -127,5 +139,37 @@ public final class CapabilityAttachBridge {
             }
         }
         return LazyOptional.empty();
+    }
+
+    /**
+     * Detach every attachment on {@code owner}: run the event-registered detach listeners (each
+     * isolated so one failure cannot break the rest), then clear the owner's entries from the
+     * family {@link AttachmentService}, firing each entry's remove callback. After detach,
+     * {@link #resolve(Object, Capability, Direction)} returns empty for the owner.
+     *
+     * <p><b>诚实限制</b>：已由调用方持有的 {@link LazyOptional} 缓存不会被本方法追溯失效；
+     * 真实 Forge 的 {@code CapabilityDispatcher.invalidate()} 会统一失效其持有的全部可选
+     * 实例，本桥接只负责附件摘除与回调时序。</p>
+     */
+    public static void detach(Object owner) {
+        if (owner == null) {
+            return;
+        }
+        List<Runnable> listeners = DETACH_LISTENERS.remove(owner);
+        if (listeners != null) {
+            for (Runnable listener : listeners) {
+                try {
+                    listener.run();
+                } catch (Throwable failure) {
+                    System.out.println("[Puzzle] forge capability detach listener failed: " + failure);
+                }
+            }
+        }
+        AttachmentService.global().clear(owner);
+    }
+
+    /** Whether detach listeners are currently registered for {@code owner} (diagnostics/self-test). */
+    public static boolean hasDetachListeners(Object owner) {
+        return owner != null && DETACH_LISTENERS.containsKey(owner);
     }
 }
