@@ -93,6 +93,14 @@ public class RegisterEvent extends Event implements IModBusEvent {
 
         @Override
         public void register(ResourceLocation id, T value) {
+            if (ForgeRegistryBridge.enabled()) {
+                // P4 阶段 D opt-in: stage into the family RegistryService; the driver batch-lands
+                // this registry after its RegisterEvent has been posted to every mod bus, and
+                // freeze closes the window at the end of the pass.
+                ForgeRegistryBridge.service().register(
+                        registry.key().location().toString(), id.toString(), value);
+                return;
+            }
             if (Boolean.getBoolean("puzzle.debug.registry")) {
                 System.out.println("[Puzzle] forge reg " + registry.key().location() + " <- " + id);
             }
