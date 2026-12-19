@@ -107,6 +107,8 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("ClientPayloadCompat", ClientPayloadCompat::appliesTo, ClientPayloadCompat::patch));
         stages.add(new PatchTransformer("ServerPayloadCompat", ServerPayloadCompat::appliesTo,
                 (n, b) -> ServerPayloadCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ConfigPhaseCompat", ConfigPhaseCompat::appliesTo,
+                (n, b) -> ConfigPhaseCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("GameEventCompat", GameEventCompat::appliesTo,
                 (n, b) -> GameEventCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ForgePlayerEventCompat", ForgePlayerEventCompat::appliesTo,

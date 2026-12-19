@@ -61,6 +61,45 @@ public final class ChannelService {
 
     private static final ConcurrentHashMap<String, ChannelService> CHANNELS = new ConcurrentHashMap<>();
 
+    /**
+     * All live endpoints (legacy loopback channels plus side-aware endpoints), registered so the
+     * real-connection bridges can route an inbound frame by channel id.
+     */
+    private static final Set<ChannelService> ENDPOINTS = ConcurrentHashMap.newKeySet();
+
+    /** Register an endpoint for channel-id routing (idempotent). */
+    private static void registerEndpoint(ChannelService service) {
+        Objects.requireNonNull(service, "service");
+        ENDPOINTS.add(service);
+    }
+
+    /** Find the endpoint registered under the given channel id, if any. */
+    public static ChannelService find(String channelId) {
+        if (channelId == null) {
+            return null;
+        }
+        ChannelService legacy = CHANNELS.get(channelId);
+        if (legacy != null) {
+            return legacy;
+        }
+        for (ChannelService service : ENDPOINTS) {
+            if (channelId.equals(service.channelId)) {
+                return service;
+            }
+        }
+        return null;
+    }
+
+    /** All registered endpoints (immutable snapshot). */
+    public static Set<ChannelService> endpoints() {
+        return Set.copyOf(ENDPOINTS);
+    }
+
+    /** Clear registered endpoints (between test scenarios). */
+    public static void clearEndpoints() {
+        ENDPOINTS.clear();
+    }
+
     private final String channelId;
     private final String protocolVersion;
     private final LogicalSide side;
@@ -72,6 +111,8 @@ public final class ChannelService {
     private final LoopbackTransport loopback = new LoopbackTransport();
 
     private volatile NetworkTransport transport;
+
+    private volatile InboundDispatcher dispatcher;
 
     private final AtomicInteger sentCount = new AtomicInteger();
     private final AtomicInteger deliveredCount = new AtomicInteger();
@@ -115,6 +156,7 @@ public final class ChannelService {
             ChannelService created = new ChannelService(channelId, protocolVersion, null,
                     protocolVersion, protocolVersion);
             CHANNELS.put(channelId, created);
+            registerEndpoint(created);
             return created;
         }
     }
@@ -140,7 +182,10 @@ public final class ChannelService {
         Objects.requireNonNull(channelId, "channelId");
         Objects.requireNonNull(protocolVersion, "protocolVersion");
         Objects.requireNonNull(side, "side");
-        return new ChannelService(channelId, protocolVersion, side, clientAccepted, serverAccepted);
+        ChannelService service = new ChannelService(channelId, protocolVersion, side,
+                clientAccepted, serverAccepted);
+        registerEndpoint(service);
+        return service;
     }
 
     // ------------------------------------------------------------------ metadata
@@ -260,11 +305,26 @@ public final class ChannelService {
         return transport;
     }
 
+    /** Attach the main-thread dispatcher that defers inbound handler execution. */
+    public void setInboundDispatcher(InboundDispatcher inboundDispatcher) {
+        this.dispatcher = inboundDispatcher;
+    }
+
+    /** The dispatcher currently attached; {@code null} means direct execution on the inbound thread. */
+    public InboundDispatcher dispatcher() {
+        return dispatcher;
+    }
+
     // ------------------------------------------------------------------ handshake
 
     /** Whether the remote endpoint's protocol version is accepted on this side. */
     public boolean acceptsVersion(String remoteVersion) {
         return handshake.accepts(side, remoteVersion);
+    }
+
+    /** The accepted-version expression for this endpoint's side (used in mismatch disconnect messages). */
+    public String acceptedExpression() {
+        return side == LogicalSide.SERVER ? handshake.serverAccepted() : handshake.clientAccepted();
     }
 
     /**
@@ -347,8 +407,46 @@ public final class ChannelService {
         String origin = (transport == null || transport instanceof LoopbackTransport)
                 ? "loopback" : "socket";
         MessageContext context = new MessageContext(frame.direction(), side, origin, false);
-        raw.handler().handle(decoded, context);
-        deliveredCount.incrementAndGet();
+        Runnable task = () -> {
+            raw.handler().handle(decoded, context);
+            deliveredCount.incrementAndGet();
+        };
+        if (dispatcher != null) {
+            dispatcher.enqueue(task);
+        } else {
+            task.run();
+        }
+    }
+
+    /**
+     * Shim inbound entry for a payload already decoded by the platform codec (Forge third route
+     * over a vanilla custom-payload packet). Resolves the registered handler by message type and
+     * runs it through the main-thread dispatcher if one is attached.
+     *
+     * @param message  decoded family message object
+     * @param arrived  the direction the payload arrived on
+     * @param origin   dispatch origin tag ({@code "loopback"} / {@code "socket"} / {@code "real"})
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public void dispatchInboundObject(Object message, NetworkDirection arrived, String origin) {
+        Objects.requireNonNull(message, "message");
+        Objects.requireNonNull(arrived, "arrived");
+        MessageEntry<?> entry = resolveEntry(message);
+        if (!sideAccepts(entry.direction(), arrived, side)) {
+            rejectedCount.incrementAndGet();
+            return;
+        }
+        MessageEntry<Object> raw = (MessageEntry<Object>) entry;
+        MessageContext context = new MessageContext(arrived, side, origin, false);
+        Runnable task = () -> {
+            raw.handler().handle(message, context);
+            deliveredCount.incrementAndGet();
+        };
+        if (dispatcher != null) {
+            dispatcher.enqueue(task);
+        } else {
+            task.run();
+        }
     }
 
     /**

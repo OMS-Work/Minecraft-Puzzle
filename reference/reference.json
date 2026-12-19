@@ -33,10 +33,21 @@
         "auto-connecting to 127\\.0\\.0\\.1:",
         "joined the game",
         "sent payload to",
-        "received payload: hello from the server"
+        "received payload: hello from the server",
+        "\\[ForgeDemo\\] received S2C: .* mainThread=",
+        "\\[ForgeDemo\\] got C2S: .* mainThread="
       ],
       "forbid": [
         "Not bootstrapped"
+      ],
+      "maxDurationMs": 232635
+    },
+    "network-version": {
+      "expect": [
+        "handshake rejected"
+      ],
+      "forbid": [
+        "joined the game"
       ],
       "maxDurationMs": 232635
     },

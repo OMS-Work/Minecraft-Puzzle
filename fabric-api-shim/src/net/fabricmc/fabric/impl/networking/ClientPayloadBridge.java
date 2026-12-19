@@ -46,6 +46,13 @@ public final class ClientPayloadBridge {
                 System.out.println("[Puzzle] neoforge payload handler failed: " + payload.type().id() + ": " + failure);
             }
         }
+        if (!handled) {
+            try {
+                handled = net.minecraftforge.network.ForgePayloadBridge.handle(payload);
+            } catch (Throwable failure) {
+                System.out.println("[Puzzle] forge payload handler failed: " + payload.type().id() + ": " + failure);
+            }
+        }
         return handled;
     }
 }

@@ -22,9 +22,16 @@
 package forgedemo;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.network.ChannelHandshake;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.SimpleChannel;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
@@ -52,6 +59,12 @@ public final class ForgeDemo {
             DeferredRegister.create(ForgeRegistries.ITEMS, "forgedemo");
     public static final RegistryObject<Item> PUZZLE_FORGE_ITEM =
             ITEMS.register("puzzle_forge_item", () -> new Item(new Item.Properties()));
+
+    /** Shared Forge network channel used for the live C2S -> S2C demo round trip. */
+    private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
+            .named(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("forgedemo", "hello"))
+            .networkProtocolVersion("1")
+            .simpleChannel();
 
     public ForgeDemo() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -83,6 +96,7 @@ public final class ForgeDemo {
                 System.out.println("[ForgeDemo] DistExecutor client branch executed"));
 
         registerServerBridgeProbes();
+        registerNetworkProbes();
 
         System.out.println("[ForgeDemo] constructed");
     }
@@ -154,6 +168,38 @@ public final class ForgeDemo {
                 BlockEvent.BreakEvent.class, event -> {
                     if (breakLogs.getAndIncrement() < 3) {
                         System.out.println("[ForgeDemo] block break at " + event.getPos());
+                    }
+                });
+    }
+
+    /**
+     * Live network probe: register the payload codec + family handler, push an S2C hello on
+     * player login, and reply C2S from the client. Markers record the executing thread so the
+     * main-thread dispatch can be asserted from the reference logs.
+     */
+    private static void registerNetworkProbes() {
+        ChannelHandshake.ensureHandshakeEndpoint();
+        net.fabricmc.fabric.impl.networking.PayloadChannel.registerCodec(
+                ForgeDemoPayload.TYPE, ForgeDemoPayload.CODEC);
+        CHANNEL.registerMessage(0, ForgeDemoPayload.class,
+                (payload, buf) -> buf.writeUtf(payload.text()),
+                buf -> new ForgeDemoPayload(buf.readUtf()),
+                (msg, ctx) -> {
+                    String thread = Thread.currentThread().getName();
+                    if (ctx.get().getDirection() == NetworkDirection.CLIENT_TO_SERVER) {
+                        System.out.println("[ForgeDemo] got C2S: " + msg.text() + " mainThread=" + thread);
+                    } else {
+                        System.out.println("[ForgeDemo] received S2C: " + msg.text()
+                                + " mainThread=" + thread);
+                        CHANNEL.sendToServer(new ForgeDemoPayload("client-hello"));
+                    }
+                });
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
+                PlayerEvent.PlayerLoggedInEvent.class, event -> {
+                    if (event.getEntity() instanceof ServerPlayer player) {
+                        ChannelHandshake.announceAllToPlayer(player);
+                        PacketDistributor.sendToPlayer(player,
+                                new ForgeDemoPayload("hello from the server"));
                     }
                 });
     }

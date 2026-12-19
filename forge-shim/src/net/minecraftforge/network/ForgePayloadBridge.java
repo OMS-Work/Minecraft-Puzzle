@@ -1,0 +1,95 @@
+/*
+ * Minecraft Puzzle
+ * Copyright (C) 2026 OMS Work!
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ *
+ * Commercial license: see COMMERCIAL.md.
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ */
+package net.minecraftforge.network;
+
+import dev.puzzle.platform.forge.family.network.ChannelService;
+import dev.puzzle.platform.forge.family.network.NetworkDirection;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Forge {@code SimpleChannel} 第三路入站桥接（真实连接）。
+ *
+ * <p>Fabric {@code PayloadChannel} 与 NeoForge {@code NeoForgePayloads} 之外，真实连接上的
+ * Forge 通道帧按 payload 类型 id 定位家族 {@link ChannelService}，已由平台 codec 解码的消息对象
+ * 经 {@link ChannelService#dispatchInboundObject} 统一分派到家族 handler。平台类型只出现在本 shim
+ * 层；家族内核不引用任何 Forge / 原版类型。</p>
+ *
+ * <p>线格式对齐 Forge 1.21.1 {@code SimpleChannel}：消息体前导一个 varint 判别索引；这里
+ * 判别索引对应注册时绑定的整数消息 id，跨端以 payload 类型 id 寻址。</p>
+ */
+public final class ForgePayloadBridge {
+
+    private ForgePayloadBridge() {
+    }
+
+    /** Client-side dispatch (payload arrived on the client). Returns true when a handler ran. */
+    public static boolean handle(CustomPacketPayload payload) {
+        return dispatch(payload, NetworkDirection.SERVER_TO_CLIENT, null);
+    }
+
+    /** Server-side dispatch (payload arrived on the server from a player). */
+    public static boolean handleServer(CustomPacketPayload payload, ServerPlayer player) {
+        return dispatch(payload, NetworkDirection.CLIENT_TO_SERVER, player);
+    }
+
+    /**
+     * Server-side configuration-phase dispatch: no {@link ServerPlayer} exists yet, so the raw
+     * {@link Connection} is used to disconnect on a version mismatch.
+     */
+    public static boolean handleServerConnection(Connection connection, CustomPacketPayload payload) {
+        if (payload == null || payload.type() == null) {
+            return false;
+        }
+        if (payload instanceof HandshakePayload handshake) {
+            return ChannelHandshake.validateServerConnection(connection, handshake);
+        }
+        return dispatch(payload, NetworkDirection.CLIENT_TO_SERVER, null);
+    }
+
+    private static boolean dispatch(CustomPacketPayload payload, NetworkDirection arrived,
+                                    ServerPlayer player) {
+        if (payload == null || payload.type() == null) {
+            return false;
+        }
+        // Shared version handshake: validate against the family channel and disconnect on mismatch.
+        if (payload instanceof HandshakePayload handshake) {
+            if (player != null) {
+                return ChannelHandshake.validateServer(player, handshake);
+            }
+            boolean accepted = ChannelHandshake.validateClient(handshake);
+            if (accepted) {
+                // Accepted: echo this process's version back so the server can validate it too.
+                ChannelHandshake.announceAcceptedClient(handshake);
+            }
+            return accepted;
+        }
+        String channelId = payload.type().id().toString();
+        ChannelService service = ChannelService.find(channelId);
+        if (service == null) {
+            return false;
+        }
+        service.dispatchInboundObject(payload, arrived, "real");
+        return true;
+    }
+}
