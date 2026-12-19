@@ -328,11 +328,21 @@ def cmd_build(args: argparse.Namespace) -> int:
         return 2
     base_cp = classpath(game)
 
+    # Stage MC dependency jars (netty buffer/common/...) so the privately compiled network shim can
+    # resolve platform buffer types at compile time. Private compilation goes through an @argfile,
+    # so explicit jar paths are used instead of relying on wildcard expansion there.
+    _stage_runtime_libs()
+    runtime_jars = [str(p) for p in sorted(RUNTIME_LIBS.glob("*.jar"))]
+    private_shim_cp = base_cp + runtime_jars
+    # The probe references FriendlyByteBuf, whose netty supertype ByteBuf must be resolvable at
+    # compile time; a dir wildcard expands on the probe command line (javac launcher wildcard support).
+    runtime_wildcard = [str(RUNTIME_LIBS) + "/*"]
+
     # Privately compile the new Forge network shims into the verify dir; they do not enter the
     # shared main build/classes. A compile failure degrades to the usual missing-symbol record.
     try:
         network_sources = sorted(NETWORK_SHIM_SRC.rglob("*.java")) if NETWORK_SHIM_SRC.is_dir() else []
-        _compile_private(jdk, base_cp, network_sources, "network shim")
+        _compile_private(jdk, private_shim_cp, network_sources, "network shim")
     except RuntimeError as exc:
         print(f"[conformance] warning: private network shim compile failed: {exc}")
 
@@ -343,7 +353,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         print(f"[conformance] warning: patched jar unavailable, using plain game jar: {exc}")
 
     # Swap the plain game jar for the offline-patched jar on the probe compile classpath.
-    cp = [str(patched) if entry == str(game) else entry for entry in base_cp]
+    cp = [str(patched) if entry == str(game) else entry for entry in base_cp] + runtime_wildcard
 
     selected = PROBE_IDS if not args.probe else [args.probe]
     results: dict[str, dict] = {}

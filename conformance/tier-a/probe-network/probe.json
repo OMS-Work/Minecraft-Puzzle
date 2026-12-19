@@ -1,15 +1,18 @@
 {
   "id": "probe-network",
-  "title": "Forge SimpleChannel send/receive",
+  "title": "Forge SimpleChannel register / encode / decode / handler round-trip",
   "loader": "forge",
-  "status": "skeleton",
-  "shim": "net.minecraftforge.network.NetworkRegistry / SimpleChannel 骨架（forge-shim/src/net/minecraftforge/network/）",
+  "status": "loopback",
+  "shim": "net.minecraftforge.network.NetworkRegistry / SimpleChannel / NetworkEvent / PacketDistributor（forge-shim/src/net/minecraftforge/network/），委托家族内核 ChannelService",
   "blockedBy": [],
   "runtimeCheck": {
-    "status": "unverified",
-    "note": "网络 shim 为最小骨架：ChannelBuilder 的 named/networkProtocolVersion/simpleChannel 登记方法与 SimpleChannel 仅记录通道名/协议版本；消息编解码、收发订阅与负载往返尚未桥接，运行期未验证。"
+    "status": "loopback",
+    "note": "频道按 ResourceLocation + 协议版本注册；消息以整数 id 绑定编解码器与处理器，发送经同 JVM loopback 队列完成编码→解码→处理器回调的真实往返。当前不建立真实跨进程 socket，方向仅记录进事件上下文，不做客户端/服务端分侧派发；真实跨端连接与线程调度待后续波次接入。"
   },
-  "assertion": "完整环境中，通道必须按命名/协议版本构建并注册收发处理器；服务端→客户端自定义负载必须完成一次往返，处理器被回调且负载内容一致。",
-  "contract": "骨架引用 Forge 频道构建器；网络子系统桥接后补全消息编解码与收发订阅。",
-  "expectedRuntimeLog": "[probe-network] constructed"
+  "assertion": "完整环境中，通道必须按命名/协议版本构建并注册收发处理器；自定义负载必须完成一次往返，处理器被回调且负载内容一致。当前 loopback 验证编码→解码→处理器回调与负载一致性；跨端收发待平台连接接入后补验。",
+  "contract": "频道构建器产出委托 ChannelService 的 SimpleChannel；registerMessage 登记编解码器与处理器；send/sendToServer/sendToClient 走 loopback 队列派发。",
+  "expectedRuntimeLog": [
+    "[probe-network] roundtrip ok",
+    "[probe-network] constructed"
+  ]
 }
