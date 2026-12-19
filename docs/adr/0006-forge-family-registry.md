@@ -81,3 +81,12 @@ NeoForge 的 `DeferredHolder`/`flushAll()` 队列（并镜像一份到 `Pending`
 3. 验证开启属性下的真实模组烟测/客户端启动，视结果决定是否把 Forge 注册表委托从 opt-in 翻为默认
    （并把旧 NeoForge `Pending` 镜像路径列入 P5 退役清单）。
 4. `RegistryService` 尚未接入 `PlatformAdapters` / `dev.puzzle.adapter.forge`；旧路径仍为默认唯一链路（P5 清理范围）。
+
+## 6. Round7 状态追加（2026-12-19，P4 阶段 D 切默认）
+
+> 本节为事后追加，不改动上文 round6 决策与验证记录。细节见 [docs/round7/d-default.md](../round7/d-default.md)。
+
+- **开关翻转为默认启用**：`ForgeRegistryBridge.enabled()` 改为 default-on——属性未设置或取值无法识别时走 family `RegistryService` 的 STAGED→land→freeze 委托路径；唯一显式退回旧路径的口子是 `-Dpuzzle.platform.family.registry=false`（旧 NeoForge Pending 队列 + 直写原版注册表），供回归/应急。
+- **`RegisterEvent.getForgeRegistry()` 不再返回 null**：新增最小 `BridgeRegistry<V>` 视图（`IForgeRegistry` 子集）：读取经原版注册表并合并 family 暂存/落地条目；写入在委托启用时进 family service（冻结后写入抛 ISE），旧路径直写原版注册表。真实 Forge `ForgeRegistry` 的生命周期回调（add/bake/clear/validate/create）、快照、委托持有者与标签管理器仍未建模，视图边界见 `RegisterEvent` 类注释。
+- **NeoForge `DeferredHolder` 镜像结论**：family 路径仍构造一个绑定条目、供 holder/API 对齐的 `DeferredHolder`（`RegistryObject.getHolder()` 返回它），但**不再镜像进 NeoForge Pending 队列**；中心 `flushAll()` 兜底有意不覆盖 family 暂存条目，延迟工厂只在 family 落地时求值一次。依赖 NeoForge `entries` 字段 / registrate `lateBindRegistrate` 的机制对 Forge `DeferredRegister` 仍不适用。
+- **遗留限制（沿用 §4 / §5，未在本轮消除）**：客户端晚构造 Forge mod 的 `fireForLateBuses` 晚到 pass；跨注册表写入时序；family 包尚未接 `PlatformAdapters` / `dev.puzzle.adapter.forge`。
