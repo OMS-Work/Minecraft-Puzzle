@@ -102,10 +102,7 @@ Fabric / NeoForge 模组直接放入 `mods/` 即可；Forge 模组已支持最�
 
 ## 贡献者
 
-- [SodiumMC](https://github.com/SodiumMC)
-- [XG-cyhilu](https://github.com/XG-cyhilu)
-- [LJH2s](https://github.com/LJH2s)
-- [Xmfjuejing-1145](https://github.com/Xmfjuejing-1145)
+名单见 [CONTRIBUTORS.md](CONTRIBUTORS.md)。
 
 ## 许可
 
