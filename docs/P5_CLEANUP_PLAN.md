@@ -65,7 +65,7 @@
 
 ### 2.6 尚未落地、不得提前退役的路径
 
-阶段 D（注册表委托）、E（capability）、F（网络 ChannelService）、G（资源包/配置）的**新路径尚未实现**；当前承担现状的旧 shim/桥接属于在役代码，**不得**在新路径落地前删除。退役这些路径的前提是对应阶段新路径过门槛，而非旧代码"看起来冗余"。
+阶段 D（注册表委托，ADR-0006，opt-in `puzzle.platform.family.registry`）、E（capability/AttachmentService，ADR-0007）、F（网络 ChannelService，ADR-0008）、G（配置/资源包证据，ADR-0009）的**新契约已实现并自测通过**，但默认启动链路仍走旧 shim/桥接（在役代码，**不得**提前删除）：D 需经 opt-in 属性启用，E/F/G 仅覆盖各自契约面（能力挂载对象钩子、真实跨端网络、ResourceManager/配置全档位未接）。退役旧路径的前提是上述新路径切为默认并通过 §3 门槛与 Tier B 回归，而非旧代码"看起来冗余"。
 
 ## 3. Go / No-Go 通用门槛
 

@@ -1,6 +1,6 @@
 {
   "gate": "mixin-engine-decision",
-  "root": "E:\\Minecraft-Puzzle-wt\\p3-mixin",
+  "root": "E:\\Minecraft-Puzzle",
   "jdk": "D:\\forge\\runtime\\jdk-21.0.9+10",
   "probe": {
     "probe": "mixin-upstream-init",
