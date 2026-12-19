@@ -43,8 +43,8 @@
 | `puzzle.fabricloader.lenient` | `true` | 宽松模式：允许引用未安装的兄弟/虚拟 mod id | `shim/FabricLoaderShim.java` | 严格依赖校验补齐后关闭 |
 | `puzzle.commands.off` | false | 关闭 Fabric 命令注册回调装配 | `fabric-api-shim/.../command/v2/CommandRegistrationCallback.java` | 命令 API 正式落地后移除 |
 | `puzzle.modloader.errors` | false | 模组加载失败标记；NeoForge 模组据此抑制自身渲染 | `neoforge-shim/.../fml/ModLoader.java` | 错误状态由正式 loader 暴露后移除 |
-| `puzzle.packs` | 客户端默认安装；`false` 关闭 | 客户端是否把模组 jar 装入资源包仓库；仅 `puzzle.side=client` 时生效 | `neoforge-shim/.../client/PuzzleModPacks.java` | 资源包装配链路稳定后复核 |
-| `puzzle.packs.data` | false | 数据包资源装配开关 | `neoforge-shim/.../client/JarPackResources.java` | 同上 |
+| `puzzle.packs` | 默认安装（双侧）；`false` 关闭 | 是否把模组 jar 装入资源包仓库（round8 起注册到客户端资源包仓库与专用服务端数据包仓库，不再仅限 `puzzle.side=client`） | `neoforge-shim/.../client/PuzzleModPacks.java` | 资源包装配链路稳定后复核 |
+| `puzzle.packs.data.disabled` | false（即默认暴露 SERVER_DATA） | round8 新开关：置 `true` 时模组 jar 资源包不再暴露 `data/`（SERVER_DATA）条目；替代旧 `puzzle.packs.data`（已不再读取） | `neoforge-shim/.../client/JarPackResources.java` | 资源包装配链路稳定后复核 |
 | `puzzle.autopuzzle` | 未设置（关） | 客户端自动演示/编排钩子；属性值为自动演示文件路径 | `neoforge-shim/.../client/autopuzzle/AutoPuzzle.java` | 自动演示功能下线后移除 |
 | `puzzle.transform.cache` | false | 变换结果缓存（键含类名/侧/平台/管线快照/输入哈希） | `kernel/TransformPipeline.java` | 默认关闭以保证行为零变化；性能验证通过后可评估默认开启 |
 | `puzzle.dump.transform` | 未设置 | 把每步 before/after 字节码落盘到指定目录（归因/差分） | `kernel/TransformPipeline.java` | 诊断用途；差分测试建立后按需保留 |
