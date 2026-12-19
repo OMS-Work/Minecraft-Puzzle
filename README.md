@@ -102,7 +102,7 @@ Fabric / NeoForge 模组直接放入 `mods/` 即可；Forge 模组已支持最�
 
 ## 贡献者
 
-名单见 [CONTRIBUTORS.md](CONTRIBUTORS.md)。
+贡献者名单与贡献/版权声明见 [CONTRIBUTORS.md](CONTRIBUTORS.md)。
 
 ## 许可
 
