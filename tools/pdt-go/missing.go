@@ -3,6 +3,7 @@ package main
 
 import (
 	"archive/zip"
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
 	"flag"
@@ -10,18 +11,21 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
+	"sync"
 )
 
 var apiPrefixes = []string{
 	"net/neoforged/",
 	"net/minecraftforge/",
+	"cpw/mods/",
 	"dev/architectury/",
 	"dan200/",
-	"net/fabricmc/api/",
-	"net/fabricmc/fabric/api/",
+	"net/fabricmc/",
 	"org/spongepowered/",
+	"dev/emi/",
 }
 
 type cpEntry struct {
@@ -123,9 +127,22 @@ func providedClasses(extraGameJars []string, warnings *[]string) map[string]stru
 	jars := []string{
 		filepath.Join(root, "build", "puzzle.jar"),
 		filepath.Join(root, "build", "plus-shim.jar"),
+		filepath.Join(root, "puzzle.jar"),
+		filepath.Join(root, "plus-shim.jar"),
 		filepath.Join(root, "matrix", "packs", "mixed", "game", ".puzzle", "game", "minecraft-1.21.1-mojmap.jar"),
 		filepath.Join(root, "run-mixed", ".puzzle", "game", "minecraft-1.21.1-mojmap.jar"),
 		filepath.Join(root, "run-test", ".puzzle", "game", "minecraft-1.21.1-mojmap.jar"),
+	}
+	if libs, _ := filepath.Glob(filepath.Join(root, "libs", "*.jar")); len(libs) > 0 {
+		jars = append(jars, libs...)
+	}
+	for _, pat := range []string{
+		filepath.Join(root, "run-*", ".puzzle", "game", "minecraft-*-mojmap.jar"),
+		filepath.Join(root, "matrix", "packs", "*", "game", ".puzzle", "game", "minecraft-*-mojmap.jar"),
+	} {
+		if ms, _ := filepath.Glob(pat); len(ms) > 0 {
+			jars = append(jars, ms...)
+		}
 	}
 	if mj := findMojmapJar(); mj != "" {
 		jars = append(jars, mj)
@@ -135,6 +152,9 @@ func providedClasses(extraGameJars []string, warnings *[]string) map[string]stru
 		if warnings != nil {
 			*warnings = append(*warnings, "build/puzzle.jar missing; provided class set may be incomplete")
 		}
+	}
+	if libs, _ := filepath.Glob(filepath.Join(root, "libs", "*.jar")); len(libs) == 0 && warnings != nil && fileExists(filepath.Join(root, "tools", "fetch_libs.py")) {
+		*warnings = append(*warnings, "libs/*.jar missing; run tools/fetch_libs.py for accurate provided classes (bundled APIs such as Mixin show up as missing)")
 	}
 	foundGameJar := false
 	for _, j := range jars {
@@ -161,6 +181,81 @@ func providedClasses(extraGameJars []string, warnings *[]string) map[string]stru
 	return have
 }
 
+type missingScanResult struct {
+	missing        map[string]map[string]struct{}
+	jarsScanned    int
+	classesScanned int
+	nestedJars     int
+	warnings       []string
+}
+
+func newMissingScanResult() *missingScanResult {
+	return &missingScanResult{missing: map[string]map[string]struct{}{}}
+}
+
+func (r *missingScanResult) addMissing(ref, label string) {
+	m := r.missing[ref]
+	if m == nil {
+		m = map[string]struct{}{}
+		r.missing[ref] = m
+	}
+	m[label] = struct{}{}
+}
+
+func scanZipReader(zr *zip.Reader, label string, prefixes []string, have map[string]struct{}, allowNested bool, depth int, res *missingScanResult) {
+	for _, f := range zr.File {
+		if f.FileInfo().IsDir() {
+			continue
+		}
+		name := f.Name
+		if strings.HasSuffix(name, ".class") {
+			rc, err := f.Open()
+			if err != nil {
+				res.warnings = append(res.warnings, fmt.Sprintf("%s!%s: %v", label, name, err))
+				continue
+			}
+			data, err := io.ReadAll(rc)
+			rc.Close()
+			if err != nil {
+				res.warnings = append(res.warnings, fmt.Sprintf("%s!%s: %v", label, name, err))
+				continue
+			}
+			res.classesScanned++
+			for ref := range parseClassRefs(data, prefixes) {
+				if _, ok := have[ref]; ok {
+					continue
+				}
+				res.addMissing(ref, label)
+			}
+			continue
+		}
+		if !allowNested || depth >= 3 || !strings.HasSuffix(strings.ToLower(name), ".jar") {
+			continue
+		}
+		if !strings.HasPrefix(name, "META-INF/jars/") && !strings.HasPrefix(name, "META-INF/jarjar/") {
+			continue
+		}
+		rc, err := f.Open()
+		if err != nil {
+			res.warnings = append(res.warnings, fmt.Sprintf("%s!%s: %v", label, name, err))
+			continue
+		}
+		data, err := io.ReadAll(rc)
+		rc.Close()
+		if err != nil {
+			res.warnings = append(res.warnings, fmt.Sprintf("%s!%s: %v", label, name, err))
+			continue
+		}
+		inner, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+		if err != nil {
+			res.warnings = append(res.warnings, fmt.Sprintf("skip unreadable nested jar %s!/%s: %v", label, name, err))
+			continue
+		}
+		res.nestedJars++
+		scanZipReader(inner, label+"!/"+filepath.Base(name), prefixes, have, allowNested, depth+1, res)
+	}
+}
+
 func cmdMissing(argv []string) int {
 	fs := newFlagSet("missing")
 	limit := fs.Int("limit", 60, "max entries printed to markdown/stdout")
@@ -169,6 +264,8 @@ func cmdMissing(argv []string) int {
 	fs.Var(&gameJars, "game-jar", "extra game/library jar to treat as provided (repeatable)")
 	var prefixFlags multiFlag
 	fs.Var(&prefixFlags, "prefix", "API class prefix to track, e.g. net/neoforged/ (repeatable; replaces defaults)")
+	workers := fs.Int("workers", runtime.NumCPU(), "parallel jar scan workers")
+	noNested := fs.Bool("no-nested", false, "do not scan nested jars (META-INF/jars, META-INF/jarjar)")
 	outDir := fs.String("out", filepath.Join(root, "matrix"), "output directory")
 	asJSON := fs.Bool("json", false, "print JSON report to stdout")
 	if err := fs.Parse(argv); err != nil {
@@ -209,49 +306,13 @@ func cmdMissing(argv []string) int {
 		}
 	}
 	have := providedClasses(gameJars, &warnings)
-	missing := map[string]map[string]struct{}{}
-	jarsScanned := 0
-	classesScanned := 0
+	var jarPaths []string
 	err := filepath.Walk(modsDir, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
-		if info == nil || info.IsDir() || !strings.HasSuffix(strings.ToLower(path), ".jar") {
-			return nil
-		}
-		zr, err := zip.OpenReader(path)
-		if err != nil {
-			warnings = append(warnings, fmt.Sprintf("skip unreadable jar %s: %v", rel(path), err))
-			return nil
-		}
-		defer zr.Close()
-		jarsScanned++
-		jarName := filepath.Base(path)
-		for _, f := range zr.File {
-			if !strings.HasSuffix(f.Name, ".class") {
-				continue
-			}
-			rc, err := f.Open()
-			if err != nil {
-				warnings = append(warnings, fmt.Sprintf("%s!%s: %v", jarName, f.Name, err))
-				continue
-			}
-			data, err := io.ReadAll(rc)
-			rc.Close()
-			if err != nil {
-				warnings = append(warnings, fmt.Sprintf("%s!%s: %v", jarName, f.Name, err))
-				continue
-			}
-			classesScanned++
-			for ref := range parseClassRefs(data, prefixes) {
-				if _, ok := have[ref]; ok {
-					continue
-				}
-				if missing[ref] == nil {
-					missing[ref] = map[string]struct{}{}
-				}
-				missing[ref][jarName] = struct{}{}
-			}
+		if info != nil && !info.IsDir() && strings.HasSuffix(strings.ToLower(path), ".jar") {
+			jarPaths = append(jarPaths, path)
 		}
 		return nil
 	})
@@ -259,12 +320,72 @@ func cmdMissing(argv []string) int {
 		fmt.Fprintf(os.Stderr, "pdt missing: walk %s: %v\n", modsDir, err)
 		return 1
 	}
-	if jarsScanned == 0 {
+	sort.Strings(jarPaths)
+	if len(jarPaths) == 0 {
 		fmt.Fprintf(os.Stderr, "pdt missing: no .jar files found in %s\n", modsDir)
 		return 1
 	}
-	for _, w := range warnings {
-		fmt.Fprintf(os.Stderr, "pdt missing: warning: %s\n", w)
+	w := *workers
+	if w < 1 {
+		w = 1
+	}
+	if w > len(jarPaths) {
+		w = len(jarPaths)
+	}
+	results := make([]*missingScanResult, len(jarPaths))
+	jobs := make(chan int)
+	var wg sync.WaitGroup
+	for wi := 0; wi < w; wi++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				path := jarPaths[idx]
+				res := newMissingScanResult()
+				zr, err := zip.OpenReader(path)
+				if err != nil {
+					res.warnings = append(res.warnings, fmt.Sprintf("skip unreadable jar %s: %v", rel(path), err))
+					results[idx] = res
+					continue
+				}
+				res.jarsScanned++
+				scanZipReader(&zr.Reader, filepath.Base(path), prefixes, have, !*noNested, 0, res)
+				zr.Close()
+				results[idx] = res
+			}
+		}()
+	}
+	for i := range jarPaths {
+		jobs <- i
+	}
+	close(jobs)
+	wg.Wait()
+
+	missing := map[string]map[string]struct{}{}
+	jarsScanned := 0
+	classesScanned := 0
+	nestedJars := 0
+	for _, res := range results {
+		if res == nil {
+			continue
+		}
+		jarsScanned += res.jarsScanned
+		classesScanned += res.classesScanned
+		nestedJars += res.nestedJars
+		warnings = append(warnings, res.warnings...)
+		for ref, set := range res.missing {
+			dst := missing[ref]
+			if dst == nil {
+				dst = map[string]struct{}{}
+				missing[ref] = dst
+			}
+			for label := range set {
+				dst[label] = struct{}{}
+			}
+		}
+	}
+	for _, wmsg := range warnings {
+		fmt.Fprintf(os.Stderr, "pdt missing: warning: %s\n", wmsg)
 	}
 
 	type row struct {
@@ -295,6 +416,7 @@ func cmdMissing(argv []string) int {
 	md.WriteString("# Missing API classes (referenced by mod jars)\n\n")
 	fmt.Fprintf(&md, "- mods_dir: `%s`\n", rel(modsDir))
 	fmt.Fprintf(&md, "- jars_scanned: %d\n", jarsScanned)
+	fmt.Fprintf(&md, "- nested_jars_scanned: %d\n", nestedJars)
 	fmt.Fprintf(&md, "- classes_scanned: %d\n", classesScanned)
 	fmt.Fprintf(&md, "- provided_classes: %d\n", len(have))
 	fmt.Fprintf(&md, "- warnings: %d\n\n", len(warnings))
@@ -330,6 +452,7 @@ func cmdMissing(argv []string) int {
 		type missingJSON struct {
 			ModsDir        string              `json:"mods_dir"`
 			JarsScanned    int                 `json:"jars_scanned"`
+			NestedJars     int                 `json:"nested_jars_scanned"`
 			ClassesScanned int                 `json:"classes_scanned"`
 			Provided       int                 `json:"provided_classes"`
 			Prefixes       []string            `json:"prefixes"`
@@ -337,14 +460,14 @@ func cmdMissing(argv []string) int {
 			Missing        map[string][]string `json:"missing"`
 		}
 		jb, _ := json.MarshalIndent(missingJSON{
-			ModsDir: rel(modsDir), JarsScanned: jarsScanned, ClassesScanned: classesScanned,
+			ModsDir: rel(modsDir), JarsScanned: jarsScanned, NestedJars: nestedJars, ClassesScanned: classesScanned,
 			Provided: len(have), Prefixes: prefixes, Warnings: warnings, Missing: jsonOut,
 		}, "", "  ")
 		fmt.Println(string(jb))
 		return 0
 	}
-	fmt.Printf("%d missing classes in %d jars (%d classes scanned) -> %s\n",
-		len(rows), jarsScanned, classesScanned, rel(filepath.Join(*outDir, "missing-apis.md")))
+	fmt.Printf("%d missing classes in %d jars (+%d nested, %d classes scanned) -> %s\n",
+		len(rows), jarsScanned, nestedJars, classesScanned, rel(filepath.Join(*outDir, "missing-apis.md")))
 	for _, r := range rows[:printed] {
 		fmt.Printf("%3d  %s\n", len(r.Jars), r.Ref)
 	}

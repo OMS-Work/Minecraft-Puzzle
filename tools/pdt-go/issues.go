@@ -8,9 +8,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -246,6 +248,67 @@ func (a *analyzer) addDetail(key issueKey, sample, detail, file string, lineNo i
 	}
 }
 
+// merge folds per-file analyzer results into a in log order so FirstSeen and samples stay deterministic.
+func (a *analyzer) merge(o *analyzer) {
+	if o == nil {
+		return
+	}
+	for _, k := range o.order {
+		src := o.entries[k]
+		it, ok := a.entries[k]
+		if !ok {
+			cp := *src
+			cp.Samples = append([]string(nil), src.Samples...)
+			cp.Files = append([]string(nil), src.Files...)
+			a.entries[k] = &cp
+			a.order = append(a.order, k)
+			continue
+		}
+		it.Count += src.Count
+		if it.Detail == "" {
+			it.Detail = src.Detail
+		}
+		for _, s := range src.Samples {
+			if len(it.Samples) >= 4 {
+				break
+			}
+			dup := false
+			for _, x := range it.Samples {
+				if x == s {
+					dup = true
+					break
+				}
+			}
+			if !dup {
+				it.Samples = append(it.Samples, s)
+			}
+		}
+		for _, f := range src.Files {
+			if len(it.Files) >= 6 {
+				break
+			}
+			dup := false
+			for _, x := range it.Files {
+				if x == f {
+					dup = true
+					break
+				}
+			}
+			if !dup {
+				it.Files = append(it.Files, f)
+			}
+		}
+		if it.FirstSeen == "" {
+			it.FirstSeen = src.FirstSeen
+		}
+	}
+}
+
+func splitLogLines(data []byte) []string {
+	s := strings.ReplaceAll(string(data), "\r\n", "\n")
+	return strings.Split(s, "\n")
+}
+
 func inferSide(path, content string) string {
 	base := strings.ToLower(filepath.Base(path))
 	if strings.Contains(base, "client") {
@@ -305,42 +368,97 @@ func cmdIssues(argv []string) int {
 	}
 
 	rep := IssueReport{GeneratedAt: time.Now().Format(time.RFC3339), Counts: map[string]int{"P0": 0, "P1": 0, "P2": 0}}
-	a := newAnalyzer()
-	stdinRead := false
-	for _, file := range files {
-		var data []byte
-		var err error
-		label := file
-		display := file
-		if file == "-" {
-			if stdinRead {
-				continue
+
+	// Read stdin once up front (cannot be read from multiple workers).
+	var stdinData []byte
+	var stdinErr error
+	for _, f := range files {
+		if f == "-" {
+			stdinData, stdinErr = io.ReadAll(os.Stdin)
+			break
+		}
+	}
+
+	type fileResult struct {
+		display  string
+		readErr  error
+		lines    int
+		analyzer *analyzer
+	}
+	results := make([]*fileResult, len(files))
+	workers := runtime.NumCPU()
+	if workers < 2 {
+		workers = 2
+	}
+	if workers > len(files) {
+		workers = len(files)
+	}
+	jobs := make(chan int)
+	var wg sync.WaitGroup
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for idx := range jobs {
+				file := files[idx]
+				r := &fileResult{display: file, analyzer: newAnalyzer()}
+				var data []byte
+				var err error
+				label := file
+				if file == "-" {
+					data, err = stdinData, stdinErr
+					label = "stdin.log"
+					r.display = "<stdin>"
+				} else {
+					abs, _ := filepath.Abs(file)
+					r.display = rel(abs)
+					data, err = os.ReadFile(file)
+				}
+				if err != nil {
+					r.readErr = err
+					results[idx] = r
+					continue
+				}
+				lines := splitLogLines(data)
+				r.lines = len(lines)
+				side := inferSide(label, string(data))
+				kind := detectLogKind(label, string(data))
+				if kind == kindCrash {
+					analyzeCrash(r.analyzer, lines, file, side)
+				} else {
+					analyzeLines(r.analyzer, lines, file, side, kind)
+				}
+				results[idx] = r
 			}
-			data, err = io.ReadAll(os.Stdin)
-			stdinRead = true
-			label = "stdin.log"
-			display = "<stdin>"
-		} else {
-			abs, _ := filepath.Abs(file)
-			display = rel(abs)
-			letData, readErr := os.ReadFile(file)
-			data, err = letData, readErr
-		}
-		rep.Logs = append(rep.Logs, display)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "pdt issues: read %s: %v\n", display, err)
-			rep.ReadErrors = append(rep.ReadErrors, fmt.Sprintf("%s: %v", display, err))
+		}()
+	}
+	for i := range files {
+		jobs <- i
+	}
+	close(jobs)
+	wg.Wait()
+
+	a := newAnalyzer()
+	stdinSeen := false
+	for i, r := range results {
+		file := files[i]
+		if r == nil {
 			continue
 		}
-		lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
-		rep.TotalLines += len(lines)
-		side := inferSide(label, string(data))
-		kind := detectLogKind(label, string(data))
-		if kind == kindCrash {
-			analyzeCrash(a, lines, file, side)
+		if file == "-" && stdinSeen {
 			continue
 		}
-		analyzeLines(a, lines, file, side, kind)
+		if file == "-" {
+			stdinSeen = true
+		}
+		rep.Logs = append(rep.Logs, r.display)
+		if r.readErr != nil {
+			fmt.Fprintf(os.Stderr, "pdt issues: read %s: %v\n", r.display, r.readErr)
+			rep.ReadErrors = append(rep.ReadErrors, fmt.Sprintf("%s: %v", r.display, r.readErr))
+			continue
+		}
+		rep.TotalLines += r.lines
+		a.merge(r.analyzer)
 	}
 
 	gateCounts := map[string]int{"P0": 0, "P1": 0, "P2": 0}
@@ -633,6 +751,39 @@ func lookAheadFrame(lines []string, idx, max int) string {
 	return ""
 }
 
+// interestingKeywords lists substrings that can trigger any rule in analyzeLines. Lines without any of
+// them (most INFO chatter) skip the full rule chain.
+var interestingKeywords = []string{
+	"error", "warn", "fatal", "fail", "missing", "exception", "traceback", "can't keep up",
+	"done (", "dedicated server took", "couldn't", "unknown", "parse error", "unable to load",
+	"not all defined tags", "warning:", ".java:", ".go:", ": line ", "crash", "verifyerror",
+	"illegalaccesserror", "abstractmethoderror", "incompatibleclasschange", "outofmemory",
+	"stackoverflow", "sprite", "resource location", "deprecat", "duplicate",
+}
+
+func interestingLine(lower string) bool {
+	for _, k := range interestingKeywords {
+		if strings.Contains(lower, k) {
+			return true
+		}
+	}
+	return false
+}
+
+// isLinkageLine reports whether line carries a JVM linkage/class-loading failure root cause.
+func isLinkageLine(line string) bool {
+	for _, marker := range []string{
+		"NoClassDefFoundError", "NoSuchMethodError", "NoSuchFieldError", "LinkageError",
+		"UnsupportedClassVersionError", "VerifyError", "IllegalAccessError", "AbstractMethodError",
+		"IncompatibleClassChangeError", "ClassNotFoundException",
+	} {
+		if strings.Contains(line, marker) {
+			return true
+		}
+	}
+	return false
+}
+
 func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) {
 	if kind == kindBuild {
 		side = "build"
@@ -645,9 +796,12 @@ func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) 
 		if line == "" {
 			continue
 		}
+		lower := strings.ToLower(line)
+		if !interestingLine(lower) {
+			continue
+		}
 		clean := stripPrefix(line)
 		lvl := levelOf(line)
-		lower := strings.ToLower(line)
 
 		// Python traceback: aggregate the whole block with its last frame and exception line.
 		if strings.Contains(line, "Traceback (most recent call last):") {
@@ -721,6 +875,47 @@ func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) 
 			}
 		}
 
+		// P0: loader resolution / mod loading failures (Fabric, NeoForge, Forge).
+		if strings.Contains(lower, "mod resolution") || strings.Contains(lower, "incompatible mod set") ||
+			strings.Contains(lower, "could not find required mod") || strings.Contains(lower, "failed to create mod file") ||
+			strings.Contains(lower, "failed to load mod file") || strings.Contains(lower, "modloadingexception") ||
+			strings.Contains(lower, "loadingfailedexception") || strings.Contains(lower, "missing or unsupported mandatory dependencies") ||
+			strings.Contains(lower, "mod file is invalid") || strings.Contains(lower, "failed to load mod") {
+			detail := lookAheadCause(lines, i, 20)
+			if detail == "" {
+				detail = lookAheadFrame(lines, i, 12)
+			}
+			a.addDetail(issueKey{"P0", "LoaderDependency", side, inferMod(line), normalizeMsg(clean)},
+				clean, detail, file, i+1)
+			continue
+		}
+		// P2: mixin optional-target probes (the target class legitimately does not exist in this pack).
+		if strings.Contains(line, "[mixin/WARN]") &&
+			(strings.Contains(lower, "error loading class:") || strings.Contains(lower, "catching java.lang.") ||
+				strings.Contains(lower, "classnotfoundexception")) {
+			a.add(issueKey{"P2", "MixinProbe", side, "", "optional mixin target class not present"}, clean, file, i+1)
+			continue
+		}
+		// P1: Mixin apply / injection failures in regular logs (crash reports are handled separately).
+		if !isLinkageLine(line) && (strings.Contains(lower, "mixin apply failed") || strings.Contains(lower, "mixinapplyerror") ||
+			strings.Contains(lower, "invalidinjectionexception") || strings.Contains(lower, "invalidmixinexception") ||
+			strings.Contains(lower, "injection error") ||
+			(strings.Contains(lower, "mixin") && strings.Contains(lower, "failed"))) {
+			detail := lookAheadFrame(lines, i, 15)
+			if detail == "" {
+				detail = lookAheadCause(lines, i, 15)
+			}
+			a.addDetail(issueKey{"P1", "MixinError", side, inferMod(line), normalizeMsg(clean)},
+				clean, detail, file, i+1)
+			continue
+		}
+		// P0: JVM-level fatal errors.
+		if strings.Contains(lower, "outofmemoryerror") || strings.Contains(lower, "stackoverflowerror") {
+			a.addDetail(issueKey{"P0", "JvmError", side, inferMod(line), normalizeMsg(clean)},
+				clean, lookAheadFrame(lines, i, 15), file, i+1)
+			continue
+		}
+
 		// P0: mod initialisation failures
 		if m := reModFail.FindStringSubmatch(line); m != nil {
 			msg := strings.TrimSpace(m[2])
@@ -742,7 +937,9 @@ func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) 
 		}
 		// P0: callback / subscriber / listener failures
 		if strings.Contains(lower, "subscriber failed") || strings.Contains(lower, "event listener failed") ||
-			strings.Contains(lower, "listener failed") || strings.Contains(lower, "subscribe") && strings.Contains(lower, "failed") {
+			strings.Contains(lower, "listener failed") || strings.Contains(lower, "subscribe") && strings.Contains(lower, "failed") ||
+			strings.Contains(lower, "exception caught during firing event") || strings.Contains(lower, "exception in event handler") ||
+			strings.Contains(lower, "exception was thrown from a mod") {
 			cause := lookAheadCause(lines, i, 25)
 			msg := normalizeMsg(clean)
 			if cause != "" {
@@ -752,9 +949,7 @@ func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) 
 			continue
 		}
 		// P0: linkage / class errors anywhere
-		if strings.Contains(line, "NoClassDefFoundError") || strings.Contains(line, "NoSuchMethodError") ||
-			strings.Contains(line, "NoSuchFieldError") || strings.Contains(line, "LinkageError") ||
-			strings.Contains(line, "UnsupportedClassVersionError") {
+		if !strings.Contains(line, "[mixin/WARN]") && isLinkageLine(line) {
 			detail := lookAheadFrame(lines, i, 15)
 			if detail == "" {
 				detail = lookAheadCause(lines, i, 15)
@@ -854,11 +1049,18 @@ func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) 
 			a.add(issueKey{"P2", "TranslationWarning", side, "", normalizeMsg(clean)}, sample, file, i+1)
 			continue
 		}
+		// P2: missing textures / sprites / sounds referenced by models or resources
+		if strings.Contains(lower, "unable to resolve texture") || strings.Contains(lower, "missing sprite") ||
+			strings.Contains(lower, "can't find texture") || strings.Contains(lower, "missing texture") {
+			a.add(issueKey{"P2", "ResourceWarning", side, inferMod(line), normalizeMsg(clean)}, clean, file, i+1)
+			continue
+		}
 		// P1: data pack / recipe / registry parse failures
 		if strings.Contains(lower, "couldn't parse") || strings.Contains(lower, "couldn't load") ||
 			strings.Contains(lower, "failed to parse") || strings.Contains(lower, "unknown registry key") ||
 			strings.Contains(lower, "couldn't decode") || strings.Contains(lower, "error loading") ||
-			strings.Contains(lower, "parse error") ||
+			strings.Contains(lower, "parse error") || strings.Contains(lower, "invalid resource location") ||
+			strings.Contains(lower, "duplicate recipe") ||
 			((lvl == "ERROR" || lvl == "FATAL") && strings.Contains(lower, "failed to load")) {
 			a.add(issueKey{"P1", "DataPackParse", side, inferMod(line), normalizeMsg(clean)}, clean, file, i+1)
 			continue
@@ -915,7 +1117,9 @@ func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) 
 				cat = "MixinWarning"
 			}
 			if strings.Contains(lower, "failed to fetch") || strings.Contains(lower, "version checker failed") ||
-				strings.Contains(lower, "failed to request yggdrasil") || strings.Contains(lower, "sslhandshake") {
+				strings.Contains(lower, "failed to request yggdrasil") || strings.Contains(lower, "sslhandshake") ||
+				strings.Contains(lower, "unknownhostexception") || strings.Contains(lower, "connection refused") ||
+				strings.Contains(lower, "connect timed out") || strings.Contains(lower, "sockettimeout") {
 				cat = "ExternalNetwork"
 			}
 			a.add(issueKey{"P2", cat, side, inferMod(line), normalizeMsg(clean)}, clean, file, i+1)

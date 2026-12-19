@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const pdtVersion = "1.1.0"
+const pdtVersion = "1.2.0"
 
 var root string
 
