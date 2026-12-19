@@ -254,16 +254,16 @@ public final class ModLoaderImpl implements Loader {
 
     /** ModernFix's main class reads its option table from a static mixin-plugin field. */
     private void primeModernFixPlugin(ModDescriptor mod) {
-        if (!"false".equals(System.getProperty("puzzle.mixins.apply"))) {
-            return;
-        }
         ClassLoader previousContext = Thread.currentThread().getContextClassLoader();
         Thread.currentThread().setContextClassLoader(PlatformContextClassLoader.of(mod.platform(), classLoader));
         try {
             Class<?> pluginClass = Class.forName("org.embeddedt.modernfix.core.ModernFixMixinPlugin", true,
                     classLoader);
-            pluginClass.getDeclaredConstructor().newInstance();
-            log("primed modernfix mixin plugin (engine off)");
+            java.lang.reflect.Field instanceField = pluginClass.getField("instance");
+            if (instanceField.get(null) == null) {
+                pluginClass.getDeclaredConstructor().newInstance();
+                log("primed modernfix mixin plugin");
+            }
         } catch (Throwable failure) {
             Throwable cause = failure;
             while (cause instanceof java.lang.reflect.InvocationTargetException ite && ite.getCause() != null) {

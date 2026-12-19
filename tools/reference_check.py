@@ -490,7 +490,7 @@ def run_server(scenario="server"):
     return run, log
 
 
-def run_client(scenario="client", extra_jvm=None, connect_port=None, wait_pattern=r"Sound engine started",
+def run_client(scenario="client", extra_jvm=None, connect_port=None, wait_pattern=r"\[Puzzle\] client-ready",
                wait_timeout=120, settle=6):
     run = Run(scenario)
     game = ROOT / "build" / "reference" / scenario
@@ -699,7 +699,7 @@ PATTERNS = {
         "forbid": [r"matrix booted=False", r"booted=False"],
     },
     "matrix-client": {
-        "expect": [r"matrix booted=True", r"matrix .* loaded=\d+", r"Sound engine started"],
+        "expect": [r"matrix booted=True", r"matrix .* loaded=\d+", r"\[Puzzle\] client-ready"],
         "forbid": [r"matrix booted=False", r"booted=False"],
     },
     "server": {
@@ -715,6 +715,7 @@ PATTERNS = {
     "client": {
         "expect": [
             r"Sound engine started",
+            r"\[Puzzle\] client-ready",
             r"initialised appleskin",
             r"\[FabDemo\] client receiver registered",
             r"client assets: .* index 17",
@@ -875,8 +876,8 @@ def run_matrix(scenario, client):
     if game_log.is_file():
         text = game_log.read_text(errors="ignore")
         markers = [line for line in text.splitlines()
-                   if "Sound engine started" in line or "Done (" in line
-                   or "Puzzle 0.1.0" in line]
+                   if "[Puzzle] client-ready" in line or "Sound engine started" in line
+                   or "Done (" in line or "Puzzle 0.1.0" in line]
         lines.append("--- game markers ---")
         lines.extend(markers[:20])
         lines.append("--- game log tail ---")

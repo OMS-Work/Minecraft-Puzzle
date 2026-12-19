@@ -188,12 +188,15 @@ public final class Bootstrap {
                     descriptor.entrypoints(), descriptor.depends()));
         }
         dev.puzzle.shim.FabricLoaderShim.registerModJars(earlyInfos);
-        // ModernFix's early config expects its own mixins to have been prepared; with the mixin engine active its bootstrap throws.
+        // ModernFix's bootstrap conflicts with its own mixins when the engine is active; skip only its configs so other mods keep theirs.
         if (System.getProperty("puzzle.mixins.apply") == null) {
             for (dev.puzzle.adapter.ModDescriptor descriptor : plan.mods()) {
                 if ("modernfix".equals(descriptor.id())) {
-                    System.setProperty("puzzle.mixins.apply", "false");
-                    System.out.println("[Puzzle] modernfix present: mod mixins default to off");
+                    String skip = System.getProperty("puzzle.mixins.skip", "").trim();
+                    if (!java.util.Arrays.stream(skip.split(",")).map(String::trim).anyMatch("modernfix"::equals)) {
+                        System.setProperty("puzzle.mixins.skip", skip.isEmpty() ? "modernfix" : skip + ",modernfix");
+                    }
+                    System.out.println("[Puzzle] modernfix present: skipped modernfix mixin configs only");
                     break;
                 }
             }
@@ -307,6 +310,9 @@ public final class Bootstrap {
             loader.log("client entrypoints will run during Minecraft construction");
         }
 
+        if ("client".equals(target)) {
+            dev.puzzle.compat.ClientReadyProbe.start(classLoader);
+        }
         String referenceShot = System.getProperty("puzzle.referenceScreenshot");
         if (referenceShot != null && !referenceShot.isBlank() && "client".equals(target)) {
             dev.puzzle.compat.AutoConnectSupport.startReference(classLoader, referenceShot,
