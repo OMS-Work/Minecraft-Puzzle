@@ -54,7 +54,7 @@ public final class JarPackResources extends AbstractPackResources {
         super(location);
         this.jar = jar;
         this.holder = HOLDERS.computeIfAbsent(jar, key -> new Holder());
-        this.includeData = Boolean.getBoolean("puzzle.packs.data");
+        this.includeData = !Boolean.getBoolean("puzzle.packs.data.disabled");
     }
 
     /** One shared, never-closed zip handle and index per mod jar (pack instances come and go). */
