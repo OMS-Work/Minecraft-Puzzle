@@ -181,7 +181,7 @@
 
 ## 7. 关键文件 / 目录索引
 
-- `README.md`、`docs/HANDOVER.md`（本文档）、`docs/ARCHITECTURE.md`、`docs/MATRIX.md`、`docs/PROGRESS.md`、`docs/ROADMAP.md`、`docs/COMPATIBILITY.md`、`docs/PDT.md`、`docs/SCL.md`、`docs/afdian/*`、`docs/media/fonts/*`。
+- `README.md`、`docs/HANDOVER.md`（本文档）、`docs/ARCHITECTURE.md`、`docs/MATRIX.md`、`docs/PROGRESS.md`、`docs/ROADMAP.md`、`docs/COMPATIBILITY.md`、`docs/PDT.md`、`docs/SCL.md`、`docs/media/fonts/*`。
 - 入口：`src/main/java/dev/puzzle/launch/Launch.java`、`src/main/java/dev/puzzle/boot/{Bootstrap,GameClassLoader,ModLoaderImpl,ModBootstrap,EnumExtensionLoader}.java`、`src/main/java/dev/puzzle/boot/plan/*`。
 - 平台适配：`src/main/java/dev/puzzle/adapter/{fabric,neoforge,forge,nativeformat}/*`。
 - 补丁/桥：`src/main/java/dev/puzzle/compat/*`（`CompatPatches.java` 集中注册；本轮涉及 `ItemCodecCompat`、`NeoForgeVanillaMembersCompat`、`StaticAccessorBridge`）、`neoforge-shim/src/**`、`fabric-api-shim/src/**`、`plus-shim/src/**`。

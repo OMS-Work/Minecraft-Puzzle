@@ -129,5 +129,3 @@ Minecraft Puzzle 采用 Apache License 2.0：
 - 第三方依赖遵循各自许可，见 [NOTICE.md](NOTICE.md)。
 - 2026-12-19 之前发布的旧版本（包括 `v0.1.0`）仍按当时的 AGPL-3.0-or-later + 商业许可分发，说明见 [COMMERCIAL.md](COMMERCIAL.md)。
 - 项目与 Mojang / Microsoft 没有关联，使用前需要自备正版 Minecraft 1.21.1。
-
-支持开发（自愿赞助，不改变许可）：<https://ifdian.net/a/PuzzleMC>
