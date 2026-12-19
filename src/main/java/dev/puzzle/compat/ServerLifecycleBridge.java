@@ -11,26 +11,57 @@ package dev.puzzle.compat;
 public final class ServerLifecycleBridge {
     private static volatile Object currentServer;
     private static volatile Class<?> hooks;
+    private static volatile Class<?> minecraftServerClass;
+    private static volatile java.lang.reflect.Method startingMethod;
+    private static volatile java.lang.reflect.Method tickMethod;
+    private static volatile java.lang.reflect.Method stoppingMethod;
+    private static volatile java.lang.reflect.Method stoppedMethod;
 
     private ServerLifecycleBridge() {
+    }
+
+    private static Class<?> resolveHooks() throws ClassNotFoundException {
+        Class<?> type = hooks;
+        if (type == null) {
+            type = Class.forName("net.fabricmc.fabric.impl.lifecycle.FabricLifecycleHooks",
+                    true, Thread.currentThread().getContextClassLoader());
+            hooks = type;
+        }
+        return type;
+    }
+
+    private static Class<?> resolveServerClass() throws ClassNotFoundException {
+        Class<?> type = minecraftServerClass;
+        if (type == null) {
+            type = Class.forName("net.minecraft.server.MinecraftServer",
+                    false, Thread.currentThread().getContextClassLoader());
+            minecraftServerClass = type;
+        }
+        return type;
+    }
+
+    private static java.lang.reflect.Method resolveMethod(String name) throws Throwable {
+        return resolveHooks().getMethod(name, resolveServerClass());
     }
 
     /** Called from the injected head of {@code MinecraftServer.tickServer(BooleanSupplier)}. */
     public static void tick(Object server) {
         try {
-            Class<?> type = hooks;
-            if (type == null) {
-                type = Class.forName("net.fabricmc.fabric.impl.lifecycle.FabricLifecycleHooks",
-                        true, Thread.currentThread().getContextClassLoader());
-                hooks = type;
-            }
             if (currentServer != server) {
                 currentServer = server;
-                type.getMethod("serverStarting", Class.forName("net.minecraft.server.MinecraftServer",
-                        false, Thread.currentThread().getContextClassLoader())).invoke(null, server);
+                java.lang.reflect.Method starting = startingMethod;
+                if (starting == null) {
+                    starting = resolveMethod("serverStarting");
+                    startingMethod = starting;
+                }
+                starting.invoke(null, server);
             }
-            type.getMethod("onTick", Class.forName("net.minecraft.server.MinecraftServer", false,
-                    Thread.currentThread().getContextClassLoader())).invoke(null, server);
+            java.lang.reflect.Method onTick = tickMethod;
+            if (onTick == null) {
+                onTick = resolveMethod("onTick");
+                tickMethod = onTick;
+            }
+            onTick.invoke(null, server);
         } catch (Throwable failure) {
             if (!warned) {
                 warned = true;
@@ -43,25 +74,31 @@ public final class ServerLifecycleBridge {
 
     /** Called from {@code MinecraftServer.stopServer()} entry. */
     public static void stopping(Object server) {
-        invoke("serverStopping", server);
+        try {
+            java.lang.reflect.Method method = stoppingMethod;
+            if (method == null) {
+                method = resolveMethod("serverStopping");
+                stoppingMethod = method;
+            }
+            method.invoke(null, server);
+        } catch (Throwable failure) {
+            if (!warned) {
+                warned = true;
+                System.out.println("[Puzzle] server lifecycle hook failed: " + failure);
+            }
+        }
     }
 
     /** Called from {@code MinecraftServer.stopServer()} exit. */
     public static void stopped(Object server) {
         currentServer = null;
-        invoke("serverStopped", server);
-    }
-
-    private static void invoke(String method, Object server) {
         try {
-            Class<?> type = hooks;
-            if (type == null) {
-                type = Class.forName("net.fabricmc.fabric.impl.lifecycle.FabricLifecycleHooks",
-                        true, Thread.currentThread().getContextClassLoader());
-                hooks = type;
+            java.lang.reflect.Method method = stoppedMethod;
+            if (method == null) {
+                method = resolveMethod("serverStopped");
+                stoppedMethod = method;
             }
-            type.getMethod(method, Class.forName("net.minecraft.server.MinecraftServer",
-                    false, Thread.currentThread().getContextClassLoader())).invoke(null, server);
+            method.invoke(null, server);
         } catch (Throwable failure) {
             if (!warned) {
                 warned = true;

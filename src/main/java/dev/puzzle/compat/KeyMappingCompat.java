@@ -10,40 +10,73 @@ package dev.puzzle.compat;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/** Adds NeoForge's key-conflict-context KeyMapping constructor. */
+/**
+ * Adds NeoForge's/Forge's key-conflict-context {@code KeyMapping} constructors plus the Forge
+ * key-modifier extension API ({@code hasKeyModifierConflict}, {@code setKeyModifierAndCode},
+ * {@code setToDefault}, getters/setters and {@code isActiveAndMatches}).
+ *
+ * <p>The API methods are straight-line delegates to {@code dev.puzzle.bridge.KeyMappingBridge}
+ * (kept in Java so this class never needs branching bytecode, which would require stack-map frames
+ * that {@code ClassWriter(0)} does not compute). Two synthetic fields back the Forge state:
+ * {@code forge$keyConflictContext} and {@code forge$keyModifier}; null means the Forge default
+ * ({@code KeyConflictContext.UNIVERSAL} / {@code KeyModifier.NONE}).</p>
+ */
 public final class KeyMappingCompat {
+
+    private static final String KM = "net/minecraft/client/KeyMapping";
+    private static final String KM_DESC = "L" + KM + ";";
+    private static final String INPUT_KEY = "Lcom/mojang/blaze3d/platform/InputConstants$Key;";
+    private static final String INPUT_TYPE = "Lcom/mojang/blaze3d/platform/InputConstants$Type;";
+    private static final String FORGE_CONFLICT = "Lnet/minecraftforge/client/settings/IKeyConflictContext;";
+    private static final String FORGE_MODIFIER = "Lnet/minecraftforge/client/settings/KeyModifier;";
+    private static final String BRIDGE = "dev/puzzle/bridge/KeyMappingBridge";
+
+    private static final String CONTEXT_FIELD = "forge$keyConflictContext";
+    private static final String MODIFIER_FIELD = "forge$keyModifier";
 
     private static final String DESC = "(Ljava/lang/String;"
             + "Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;"
-            + "Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V";
+            + INPUT_TYPE + "ILjava/lang/String;)V";
 
     private static final String MODIFIER_DESC = "(Ljava/lang/String;"
             + "Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;"
             + "Lnet/neoforged/neoforge/client/settings/KeyModifier;"
-            + "Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V";
+            + INPUT_TYPE + "ILjava/lang/String;)V";
 
     private static final String KEY_DESC = "(Ljava/lang/String;"
             + "Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;"
             + "Lnet/neoforged/neoforge/client/settings/KeyModifier;"
-            + "Lcom/mojang/blaze3d/platform/InputConstants$Key;"
-            + "Ljava/lang/String;)V";
+            + INPUT_KEY + "Ljava/lang/String;)V";
 
     private static final String KEY_NO_MODIFIER_DESC = "(Ljava/lang/String;"
             + "Lnet/neoforged/neoforge/client/settings/IKeyConflictContext;"
-            + "Lcom/mojang/blaze3d/platform/InputConstants$Key;"
-            + "Ljava/lang/String;)V";
+            + INPUT_KEY + "Ljava/lang/String;)V";
+
+    private static final String FORGE_DESC = "(Ljava/lang/String;"
+            + FORGE_CONFLICT + INPUT_TYPE + "ILjava/lang/String;)V";
+
+    private static final String FORGE_MODIFIER_DESC = "(Ljava/lang/String;"
+            + FORGE_CONFLICT + FORGE_MODIFIER + INPUT_TYPE + "ILjava/lang/String;)V";
+
+    private static final String FORGE_KEY_DESC = "(Ljava/lang/String;"
+            + FORGE_CONFLICT + FORGE_MODIFIER + INPUT_KEY + "Ljava/lang/String;)V";
+
+    private static final String FORGE_KEY_NO_MODIFIER_DESC = "(Ljava/lang/String;"
+            + FORGE_CONFLICT + INPUT_KEY + "Ljava/lang/String;)V";
 
     private KeyMappingCompat() {
     }
 
-    private static void addKeyConstructor(ClassNode node) {
-        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", KEY_DESC, null, null);
+    private static void addKeyConstructor(ClassNode node, String desc) {
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", desc, null, null);
         method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
         method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
         method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 4));
@@ -55,9 +88,7 @@ public final class KeyMappingCompat {
                 "com/mojang/blaze3d/platform/InputConstants$Key", "getValue", "()I", false));
         method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 5));
         method.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                "net/minecraft/client/KeyMapping", "<init>",
-                "(Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V",
-                false));
+                KM, "<init>", "(Ljava/lang/String;" + INPUT_TYPE + "ILjava/lang/String;)V", false));
         method.instructions.add(new InsnNode(Opcodes.RETURN));
         method.maxStack = 6;
         method.maxLocals = 6;
@@ -73,17 +104,15 @@ public final class KeyMappingCompat {
         method.instructions.add(new VarInsnNode(Opcodes.ILOAD, codeSlot));
         method.instructions.add(new VarInsnNode(Opcodes.ALOAD, categorySlot));
         method.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                "net/minecraft/client/KeyMapping", "<init>",
-                "(Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V",
-                false));
+                KM, "<init>", "(Ljava/lang/String;" + INPUT_TYPE + "ILjava/lang/String;)V", false));
         method.instructions.add(new InsnNode(Opcodes.RETURN));
         method.maxStack = 5;
         method.maxLocals = 7;
         node.methods.add(method);
     }
 
-    private static void addKeyNoModifierConstructor(ClassNode node) {
-        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", KEY_NO_MODIFIER_DESC, null, null);
+    private static void addKeyNoModifierConstructor(ClassNode node, String desc) {
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", desc, null, null);
         method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
         method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
         method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
@@ -95,12 +124,78 @@ public final class KeyMappingCompat {
                 "com/mojang/blaze3d/platform/InputConstants$Key", "getValue", "()I", false));
         method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 4));
         method.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                "net/minecraft/client/KeyMapping", "<init>",
-                "(Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V",
-                false));
+                KM, "<init>", "(Ljava/lang/String;" + INPUT_TYPE + "ILjava/lang/String;)V", false));
         method.instructions.add(new InsnNode(Opcodes.RETURN));
         method.maxStack = 6;
         method.maxLocals = 5;
+        node.methods.add(method);
+    }
+
+    private static boolean hasMethod(ClassNode node, String name, String desc) {
+        for (MethodNode method : node.methods) {
+            if (name.equals(method.name) && desc.equals(method.desc)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasField(ClassNode node, String name) {
+        for (FieldNode field : node.fields) {
+            if (name.equals(field.name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Emits {@code return KeyMappingBridge.<name>(this, args...);} as a straight-line delegate. */
+    private static void addBridgeDelegate(ClassNode node, String name, String desc) {
+        if (hasMethod(node, name, desc)) {
+            return;
+        }
+        Type[] args = Type.getArgumentTypes(desc);
+        Type ret = Type.getReturnType(desc);
+        StringBuilder bridgeDesc = new StringBuilder("(").append(KM_DESC);
+        for (Type arg : args) {
+            bridgeDesc.append(arg.getDescriptor());
+        }
+        bridgeDesc.append(')').append(ret.getDescriptor());
+
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, name, desc, null, null);
+        int slot = 0;
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        slot = 1;
+        for (Type arg : args) {
+            switch (arg.getSort()) {
+                case Type.BOOLEAN, Type.BYTE, Type.CHAR, Type.SHORT, Type.INT -> {
+                    method.instructions.add(new VarInsnNode(Opcodes.ILOAD, slot));
+                    slot += 1;
+                }
+                case Type.FLOAT -> {
+                    method.instructions.add(new VarInsnNode(Opcodes.FLOAD, slot));
+                    slot += 1;
+                }
+                case Type.LONG -> {
+                    method.instructions.add(new VarInsnNode(Opcodes.LLOAD, slot));
+                    slot += 2;
+                }
+                case Type.DOUBLE -> {
+                    method.instructions.add(new VarInsnNode(Opcodes.DLOAD, slot));
+                    slot += 2;
+                }
+                case Type.ARRAY, Type.OBJECT -> {
+                    method.instructions.add(new VarInsnNode(Opcodes.ALOAD, slot));
+                    slot += 1;
+                }
+                default -> throw new IllegalArgumentException("unsupported argument sort " + arg);
+            }
+        }
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, BRIDGE, name,
+                bridgeDesc.toString(), false));
+        method.instructions.add(new InsnNode(ret.getOpcode(Opcodes.IRETURN)));
+        method.maxStack = 1 + args.length + 1;
+        method.maxLocals = slot;
         node.methods.add(method);
     }
 
@@ -109,23 +204,61 @@ public final class KeyMappingCompat {
     }
 
     public static byte[] patch(String name, byte[] bytes) {
-        if (!"net.minecraft.client.KeyMapping".equals(name.replace('/', '.'))) {
+        if (!appliesTo(name)) {
             return bytes;
         }
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
-        for (MethodNode method : node.methods) {
-            if ("<init>".equals(method.name) && DESC.equals(method.desc)) {
-                return bytes;
-            }
+        boolean changed = false;
+
+        // --- Forge/NeoForge constructors ---
+        boolean hasDesc = hasMethod(node, "<init>", DESC);
+        boolean hasForge = hasMethod(node, "<init>", FORGE_DESC);
+        if (!hasDesc) {
+            addConstructor(node, DESC, 3, 4, 5);
+            addConstructor(node, MODIFIER_DESC, 4, 5, 6);
+            addKeyConstructor(node, KEY_DESC);
+            addKeyNoModifierConstructor(node, KEY_NO_MODIFIER_DESC);
+            changed = true;
         }
-        addConstructor(node, DESC, 3, 4, 5);
-        addConstructor(node, MODIFIER_DESC, 4, 5, 6);
-        addKeyConstructor(node);
-        addKeyNoModifierConstructor(node);
+        if (!hasForge) {
+            addConstructor(node, FORGE_DESC, 3, 4, 5);
+            addConstructor(node, FORGE_MODIFIER_DESC, 4, 5, 6);
+            addKeyConstructor(node, FORGE_KEY_DESC);
+            addKeyNoModifierConstructor(node, FORGE_KEY_NO_MODIFIER_DESC);
+            changed = true;
+        }
+
+        // --- Forge key-modifier API ---
+        if (!hasField(node, CONTEXT_FIELD)) {
+            node.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, CONTEXT_FIELD, FORGE_CONFLICT, null, null));
+            changed = true;
+        }
+        if (!hasField(node, MODIFIER_FIELD)) {
+            node.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, MODIFIER_FIELD, FORGE_MODIFIER, null, null));
+            changed = true;
+        }
+        int before = node.methods.size();
+        addBridgeDelegate(node, "getKey", "()" + INPUT_KEY);
+        addBridgeDelegate(node, "setKeyConflictContext", "(" + FORGE_CONFLICT + ")V");
+        addBridgeDelegate(node, "getKeyConflictContext", "()" + FORGE_CONFLICT);
+        addBridgeDelegate(node, "getKeyModifier", "()" + FORGE_MODIFIER);
+        addBridgeDelegate(node, "getDefaultKeyModifier", "()" + FORGE_MODIFIER);
+        addBridgeDelegate(node, "setKeyModifierAndCode", "(" + FORGE_MODIFIER + INPUT_KEY + ")V");
+        addBridgeDelegate(node, "setToDefault", "()V");
+        addBridgeDelegate(node, "hasKeyModifierConflict", "(" + KM_DESC + ")Z");
+        addBridgeDelegate(node, "isConflictContextAndModifierActive", "()Z");
+        addBridgeDelegate(node, "isActiveAndMatches", "(" + INPUT_KEY + ")Z");
+        if (node.methods.size() != before) {
+            changed = true;
+        }
+
+        if (!changed) {
+            return bytes;
+        }
         ClassWriter writer = new ClassWriter(0);
         node.accept(writer);
-        System.out.println("[Puzzle] compat: KeyMapping context constructor provided");
+        System.out.println("[Puzzle] compat: KeyMapping Forge context constructors + modifier API provided");
         return writer.toByteArray();
     }
 }

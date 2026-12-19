@@ -26,7 +26,17 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /** Loads NeoForge mods. NeoForge mods are compiled against Mojmap (the same namespace Puzzle runs), so no bytecode remapping is needed - only metadata translation plus a {@code @Mod} class lookup. */
-public final class NeoForgeAdapter implements ModAdapter {
+public final class NeoForgeAdapter implements ModAdapter, dev.puzzle.kernel.spi.PlatformAdapter {
+
+    @Override
+    public String id() {
+        return Platform.NEOFORGE.id();
+    }
+
+    @Override
+    public dev.puzzle.kernel.spi.RegistryMode registryMode() {
+        return dev.puzzle.kernel.spi.RegistryMode.STAGED;
+    }
 
     public static final String METADATA = "META-INF/neoforge.mods.toml";
     private static final String MOD_ANNOTATION = "Lnet/neoforged/fml/common/Mod;";
@@ -90,7 +100,7 @@ public final class NeoForgeAdapter implements ModAdapter {
             System.out.println("[Puzzle] NeoForge bundle " + modId + " (nested jars only)");
             return new ModDescriptor(modId, version == null ? "1.0.0" : version,
                     name == null ? modId : name, Platform.NEOFORGE, jar,
-                    Map.of(), depends, mixinConfigs, List.of());
+                    Map.of(), depends, mixinConfigs, List.of(), "");
         }
         java.util.Map<String, java.util.List<String>> entrypoints = new java.util.LinkedHashMap<>();
         if (modClasses[0] != null) {
@@ -109,7 +119,7 @@ public final class NeoForgeAdapter implements ModAdapter {
                 + (modClasses[1] != null ? " (client " + modClasses[1] + ")" : ""));
         return new ModDescriptor(modId, version == null ? "1.0.0" : version,
                 name == null ? modId : name, Platform.NEOFORGE, jar,
-                entrypoints, depends, mixinConfigs, List.of());
+                entrypoints, depends, mixinConfigs, List.of(), "");
     }
 
     /** Fabric declares mixins as {@code "mixins": ["a.mixins.json", {"config": "b.mixins.json"}]}. */

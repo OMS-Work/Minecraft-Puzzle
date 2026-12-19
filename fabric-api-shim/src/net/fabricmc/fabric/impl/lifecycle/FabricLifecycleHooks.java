@@ -26,10 +26,12 @@ public final class FabricLifecycleHooks {
 
     public static void serverStarting(MinecraftServer server) {
         net.neoforged.impl.NeoForgeEvents.serverAboutToStart(server);
+        net.minecraftforge.impl.ForgeEvents.serverAboutToStart(server);
         if (!realModule()) {
             ServerLifecycleEvents.SERVER_STARTING.invoker().onServerStarting(server);
         }
         net.neoforged.impl.NeoForgeEvents.serverStarting(server);
+        net.minecraftforge.impl.ForgeEvents.serverStarting(server);
     }
 
     public static void serverStopping(MinecraftServer server) {
@@ -37,6 +39,7 @@ public final class FabricLifecycleHooks {
             ServerLifecycleEvents.SERVER_STOPPING.invoker().onServerStopping(server);
         }
         net.neoforged.impl.NeoForgeEvents.serverStopping(server);
+        net.minecraftforge.impl.ForgeEvents.serverStopping(server);
     }
 
     public static void serverStopped(MinecraftServer server) {
@@ -45,6 +48,7 @@ public final class FabricLifecycleHooks {
             ServerLifecycleEvents.SERVER_STOPPED.invoker().onServerStopped(server);
         }
         net.neoforged.impl.NeoForgeEvents.serverStopped(server);
+        net.minecraftforge.impl.ForgeEvents.serverStopped(server);
     }
 
     public static void onTick(MinecraftServer server) {
@@ -54,6 +58,7 @@ public final class FabricLifecycleHooks {
                 ServerLifecycleEvents.SERVER_STARTED.invoker().onServerStarted(server);
             }
             net.neoforged.impl.NeoForgeEvents.serverStarted(server);
+            net.minecraftforge.impl.ForgeEvents.serverStarted(server);
         }
         if (!realModule()) {
             ServerTickEvents.END_SERVER_TICK.invoker().onEndTick(server);

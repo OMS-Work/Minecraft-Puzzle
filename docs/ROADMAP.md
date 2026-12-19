@@ -40,6 +40,18 @@
 
 在 M3 的基础上处理 Forge 的补丁差异与 SRG 历史问题。工作量最大、优先级最低。
 
+- [x] Forge 50+（1.20.6 起）运行时即用 Mojmap：1.21.1 Forge 模组**无需重映射**，只需元数据翻译 + shim
+- [x] `mods.toml` 解析（javafml / `[[mods]]` / `[[dependencies.x]]` / `[[mixins]]`）+ `@Mod` / `@Mod.EventBusSubscriber` / `@OnlyIn` 扫描
+- [x] `net.minecraftforge.eventbus.api` 事件总线（`IEventBus` / `EventBus` / `@SubscribeEvent` / `addListener(Consumer)` 用 TypeResolver 还原事件类型）
+- [x] 每模组事件总线（`FMLJavaModLoadingContext` / `ModList` / `ModContainer`）+ 共享游戏总线 `MinecraftForge.EVENT_BUS`
+- [x] `DeferredRegister` / `RegistryObject` / `ForgeRegistries` + `RegisterEvent` 驱动
+- [x] FML 生命周期事件（`FMLCommonSetupEvent` / `FMLClientSetupEvent` / `FMLDedicatedServerSetupEvent` / `InterModEnqueueEvent` / `InterModProcessEvent` / `FMLLoadCompleteEvent`）
+- [x] 服务器生命周期事件（`ServerAboutToStart` / `ServerStarting` / `ServerStarted` / `ServerStopping` / `ServerStopped`）桥接到 `MinecraftForge.EVENT_BUS`
+- [x] 配置层：`ForgeConfigSpec` + TOML + `ModConfigEvent`（DayCount 配置 `daycount-client.toml` 实测读取并触发事件）
+- [ ] Capability / 网络（`SimpleChannel`）/ 流体 / 数据组件整块；事件结果（`Event.getResult`）与可取消语义：`@HasResult` 内嵌注解 + 父类链识别已落地，不可取消事件抛 `UnsupportedOperationException`、MONITOR 后取消抛 `IllegalStateException` 已镜像；DENY/ALLOW 跨监听器合并裁决仍待补；交互事件 `cancellationResult` 三态映射按决策固定 `FAIL`，仅在有真实模组依赖自定义取消结果时再补
+- [x] 离屏客户端验收：6 个真实 Forge 模组（Mouse Tweaks 2.26 / GuiScaleKeys 1.0.0.1 / TagTooltips 1.2.0 / MacroKeybinds 1.3.1 / DayCount 1.6.2 / CoordinatesDisplay 13.2.0 + BoxLib 14.4.2）全部构造、注册按键到标题界面
+- [ ] 验收（下一阶段）：真实模组进服后可交互；进服场景事件（玩家 tick / 交互 / 方块放置 / 创造标签页刷新）实测
+
 ## M5 — 客户端与性能
 
 - [ ] 客户端启动验证（资源索引、natives、窗口）
@@ -55,7 +67,7 @@
 
 ---
 
-## 状态（2026-10-31，0.1.0）
+## 状态（2026-12-18，0.1.0）
 
 | 里程碑 | 状态 |
 |---|---|
@@ -67,6 +79,8 @@
 | M2 Fabric：渲染 / 按键模块 | ❌ |
 | M3 NeoForge：`@Mod` / 事件总线 / DeferredRegister | ✅ |
 | M3 NeoForge：数据组件、网络 payload、能力 | ❌ |
-| M4 Forge | ❌（识别 + 说明） |
-| 客户端启动 | ✅（macOS arm64，到主菜单） |
+| M4 Forge：`mods.toml` / `@Mod` / 事件总线 / DeferredRegister / RegisterEvent / FML 生命周期 | ✅（最小闭环 M4.1） |
+| M4 Forge：Config（`ForgeConfigSpec` + TOML + `ModConfigEvent`） | ✅（六模组离屏矩阵，PR #4） |
+| M4 Forge：Capability / 网络 / 流体 / 进服可交互验收 | ❌（缺口见 `docs/FORGE_COMPAT.md` §7） |
+| 客户端启动 | ✅（macOS arm64，到主菜单；Windows x64 离屏到标题界面） |
 | 内嵌 jar / access widener | ❌ |

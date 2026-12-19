@@ -8,7 +8,8 @@
 package dev.puzzle.adapter.fabric;
 
 import dev.puzzle.adapter.AdapterContext;
-import dev.puzzle.launch.JarSanitizer;
+import dev.puzzle.kernel.mapping.KernelRemapper;
+import dev.puzzle.kernel.mapping.MappingLookup;
 import net.fabricmc.tinyremapper.OutputConsumerPath;
 import net.fabricmc.tinyremapper.TinyRemapper;
 import net.fabricmc.tinyremapper.TinyUtils;
@@ -97,7 +98,8 @@ public final class FabricRemapper {
             return target;
         }
 
-        // Rewrite mixin annotation strings before remapping: Yarn (via refmap) -> intermediary -> Mojmap. Doing it ourselves keeps the final strings stable; tiny-remapper only touches bytecode.
+        // Rewrite mixin annotation strings before remapping: Yarn (via refmap) -> intermediary -> Mojmap.
+        // Doing it ourselves keeps the final strings stable; tiny-remapper only touches bytecode.
         FabricMixinSupport.Lookup lookup = FabricMixinSupport.Lookup.load(tiny);
         FabricMixinSupport.loadGameIndex(context.gameJar());
         Path input = modJar;
@@ -118,7 +120,8 @@ public final class FabricRemapper {
         Files.deleteIfExists(tmp);
         Files.deleteIfExists(unsigned);
         try {
-            // The deobfuscated game jar is the class path: tiny-remapper needs the hierarchy to rewrite overrides correctly.
+            // The deobfuscated game jar is the class path: tiny-remapper needs the hierarchy to
+            // rewrite overrides correctly.
             remapper.readClassPath(context.gameJar());
             remapper.readInputs(input);
             try (OutputConsumerPath output = new OutputConsumerPath.Builder(tmp)
@@ -133,7 +136,7 @@ public final class FabricRemapper {
                 FabricMixinSupport.deleteQuietly(input);
             }
         }
-        cleanup(tmp, unsigned, lookup);
+        cleanup(tmp, unsigned, lookup.delegate());
         Files.move(unsigned, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Files.deleteIfExists(tmp);
         System.out.println("[Puzzle] remapped Fabric mod " + modJar.getFileName() + " -> " + target.getFileName());
@@ -176,14 +179,18 @@ public final class FabricRemapper {
                 FabricMixinSupport.deleteQuietly(input);
             }
         }
-        cleanup(tmp, unsigned, lookup);
+        cleanup(tmp, unsigned, lookup.delegate());
         Files.move(unsigned, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Files.deleteIfExists(tmp);
         return target;
     }
 
-    /** Safety net: tiny-remapper occasionally leaves interface/record members with their intermediary names. */
-    private static void cleanup(Path input, Path output, FabricMixinSupport.Lookup lookup) throws IOException {
+    /**
+     * Safety net: tiny-remapper occasionally leaves interface/record members with their intermediary
+     * names. Map any remaining {@code method_*}/{@code field_*} through the unique-name index and
+     * strip signatures in the same pass.
+     */
+    private static void cleanup(Path input, Path output, MappingLookup lookup) throws IOException {
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(input));
              ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(output))) {
             ZipEntry entry;
@@ -196,7 +203,7 @@ public final class FabricRemapper {
                 }
                 byte[] data = in.readAllBytes();
                 if (name.endsWith(".class")) {
-                    data = remapLeftovers(data, lookup);
+                    data = KernelRemapper.remap(data, lookup);
                 }
                 out.putNextEntry(new ZipEntry(name));
                 out.write(data);
@@ -208,145 +215,6 @@ public final class FabricRemapper {
             manifest.write(out);
             out.closeEntry();
         }
-    }
-
-    private static byte[] remapLeftovers(byte[] bytes, FabricMixinSupport.Lookup lookup) {
-        org.objectweb.asm.ClassReader reader = new org.objectweb.asm.ClassReader(bytes);
-        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
-        org.objectweb.asm.commons.Remapper remapper = new org.objectweb.asm.commons.Remapper() {
-            @Override
-            public String mapMethodName(String owner, String name, String descriptor) {
-                return lookup.mapLeftoverMethod(name);
-            }
-
-            @Override
-            public String mapFieldName(String owner, String name, String descriptor) {
-                return lookup.mapLeftoverField(name);
-            }
-
-            @Override
-            public String mapRecordComponentName(String owner, String name, String descriptor) {
-                return lookup.mapLeftoverField(name);
-            }
-        };
-        reader.accept(new org.objectweb.asm.commons.ClassRemapper(writer, remapper), 0);
-        return rewriteStringConstants(rewriteAnnotationStrings(writer.toByteArray(), lookup), lookup);
-    }
-
-    private static byte[] rewriteStringConstants(byte[] bytes, FabricMixinSupport.Lookup lookup) {
-        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
-        new org.objectweb.asm.ClassReader(bytes).accept(node, 0);
-        boolean[] changed = {false};
-        for (var method : node.methods) {
-            if (method.instructions == null) {
-                continue;
-            }
-            for (var instruction : method.instructions) {
-                if (instruction instanceof org.objectweb.asm.tree.LdcInsnNode ldc && ldc.cst instanceof String string) {
-                    String mapped = mapLeftoverString(string, lookup);
-                    if (mapped != null && !mapped.equals(string)) {
-                        ldc.cst = mapped;
-                        changed[0] = true;
-                    }
-                } else if (instruction instanceof org.objectweb.asm.tree.InvokeDynamicInsnNode indy) {
-                    // The indy name becomes the lambda's SAM method name; it must be remapped too.
-                    String mapped = mapLeftoverString(indy.name, lookup);
-                    if (mapped != null && !mapped.equals(indy.name)) {
-                        indy.name = mapped;
-                        changed[0] = true;
-                    }
-                }
-            }
-        }
-        if (!changed[0]) {
-            return bytes;
-        }
-        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
-        node.accept(writer);
-        return writer.toByteArray();
-    }
-
-    private static byte[] rewriteAnnotationStrings(byte[] bytes, FabricMixinSupport.Lookup lookup) {
-        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
-        new org.objectweb.asm.ClassReader(bytes).accept(node, 0);
-        boolean[] changed = {false};
-        rewriteAnnotationList(node.visibleAnnotations, lookup, changed);
-        rewriteAnnotationList(node.invisibleAnnotations, lookup, changed);
-        for (var method : node.methods) {
-            rewriteAnnotationList(method.visibleAnnotations, lookup, changed);
-            rewriteAnnotationList(method.invisibleAnnotations, lookup, changed);
-        }
-        for (var field : node.fields) {
-            rewriteAnnotationList(field.visibleAnnotations, lookup, changed);
-            rewriteAnnotationList(field.invisibleAnnotations, lookup, changed);
-        }
-        if (!changed[0]) {
-            return bytes;
-        }
-        org.objectweb.asm.ClassWriter writer = new org.objectweb.asm.ClassWriter(0);
-        node.accept(writer);
-        return writer.toByteArray();
-    }
-
-    private static void rewriteAnnotationList(java.util.List<org.objectweb.asm.tree.AnnotationNode> annotations,
-                                              FabricMixinSupport.Lookup lookup, boolean[] changed) {
-        if (annotations == null) {
-            return;
-        }
-        for (org.objectweb.asm.tree.AnnotationNode annotation : annotations) {
-            if (annotation.values == null) {
-                continue;
-            }
-            for (int i = 1; i < annotation.values.size(); i += 2) {
-                Object value = annotation.values.get(i);
-                if (value instanceof String string) {
-                    String mapped = mapLeftoverString(string, lookup);
-                    if (mapped != null && !mapped.equals(string)) {
-                        annotation.values.set(i, mapped);
-                        changed[0] = true;
-                    }
-                } else if (value instanceof java.util.List<?> list) {
-                    java.util.List<Object> updated = new java.util.ArrayList<>(list.size());
-                    for (Object element : list) {
-                        if (element instanceof String string) {
-                            String mapped = mapLeftoverString(string, lookup);
-                            if (mapped != null && !mapped.equals(string)) {
-                                changed[0] = true;
-                            }
-                            updated.add(mapped != null ? mapped : string);
-                        } else {
-                            updated.add(element);
-                        }
-                    }
-                    annotation.values.set(i, updated);
-                } else if (value instanceof org.objectweb.asm.tree.AnnotationNode nested) {
-                    rewriteAnnotationList(java.util.List.of(nested), lookup, changed);
-                }
-            }
-        }
-    }
-
-    private static String mapLeftoverString(String value, FabricMixinSupport.Lookup lookup) {
-        String name = value;
-        String suffix = "";
-        int colon = value.indexOf(':');
-        if (colon > 0) {
-            name = value.substring(0, colon);
-            suffix = value.substring(colon);
-        }
-        if (name.startsWith("field_")) {
-            return lookup.mapField(name) + suffix;
-        }
-        if (name.startsWith("method_")) {
-            return lookup.mapMethod(name) + suffix;
-        }
-        if (name.startsWith("net/minecraft/class_")) {
-            return lookup.mapClass(name);
-        }
-        if (name.startsWith("net.minecraft.class_")) {
-            return lookup.mapClass(name.replace('.', '/')).replace('/', '.');
-        }
-        return null;
     }
 
     private static String sha1(Path file) throws IOException {

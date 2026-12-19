@@ -8,19 +8,47 @@
 package dev.puzzle.kernel.transform;
 
 import dev.puzzle.kernel.ClassTransformer;
+import dev.puzzle.kernel.mixin.IMixinEngine;
+import dev.puzzle.kernel.mixin.MixinEngines;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 
 import java.util.function.Supplier;
 
-/** Delegates to the Mixin {@link IMixinTransformer}. The transformer is installed after the loader is constructed, so it is read through a supplier. */
+/**
+ * Delegates to the Mixin engine selected through {@link MixinEngines}: the default binds the
+ * vendored upstream sponge-mixin transformer; {@code -Dpuzzle.mixin.engine=self} (aliases
+ * {@code legacy} / {@code experimental} / {@code puzzle}) falls back to the legacy
+ * {@code dev.puzzle.mixin} orchestration layer. The transformer is installed after the loader is
+ * constructed, so it is read through a supplier. A broken foreign mixin must not take the whole
+ * game down: on failure the class is loaded untransformed.
+ *
+ * <p>Mixin's accessor/invoker generation can emit method bodies without recomputing {@code max_stack}
+ * (observed as {@code VerifyError: Operand stack overflow} in {@code @Invoker} mixins such as
+ * Cobblemon's {@code BooleanRuleInvoker}). We therefore re-serialise every transformed class through
+ * ASM with {@link ClassWriter#COMPUTE_MAXS} so stack/heap limits always match the emitted code.</p>
+ */
 public final class MixinTransformer implements ClassTransformer {
 
-    private final Supplier<IMixinTransformer> transformer;
+    @Override
+    public dev.puzzle.kernel.TransformStage stage() {
+        return dev.puzzle.kernel.TransformStage.MIXIN;
+    }
+
+    @Override
+    public String owner() {
+        return "kernel:mixin";
+    }
+
     private final ClassLoader loader;
 
-    /** Guards against re-entrant transformation. */
+    /**
+     * Guards against re-entrant transformation. Mixin prepares its configs lazily on the first
+     * transformed class; that preparation loads mixin support classes through the same loader,
+     * which would call back into this transformer while the processor lock is held. Returning the
+     * original bytes for the nested call keeps preparation consistent instead of aborting it.
+     */
     private static final ThreadLocal<Boolean> IN_TRANSFORM = ThreadLocal.withInitial(() -> false);
 
     public MixinTransformer(Supplier<IMixinTransformer> transformer) {
@@ -28,15 +56,27 @@ public final class MixinTransformer implements ClassTransformer {
     }
 
     public MixinTransformer(Supplier<IMixinTransformer> transformer, ClassLoader loader) {
-        this.transformer = transformer;
         this.loader = loader;
+        // Hand the loader-bound supplier to the kernel selector so the upstream adapter sees the
+        // same active transformer the boot path installed; MixinEngines falls back to its own
+        // legacy reflective binding when no supplier is supplied.
+        MixinEngines.bindTransformer(transformer);
+    }
+
+    /** Resolves the active engine through the kernel selector (cached by {@link MixinEngines}). */
+    private static IMixinEngine engine() {
+        return MixinEngines.engine();
     }
 
     @Override
     public boolean appliesTo(String name) {
-        // Accessor/invoker mixin interfaces are eagerly rewritten by StaticAccessorCompat (via StaticAccessorBridge reflection), because the Mixin engine's own accessor/invoker generation fails to resolve the…
+        // Accessor/invoker mixin interfaces are eagerly rewritten by StaticAccessorCompat (via
+        // StaticAccessorBridge reflection), because the Mixin engine's own accessor/invoker
+        // generation fails to resolve the target method under Puzzle's classloader (returns null).
+        // Letting both run produces a double rewrite whose second (Mixin) result is broken, so we
+        // skip them here and leave them to StaticAccessorCompat.
         return !Boolean.getBoolean("puzzle.mixins.bypass")
-                && transformer.get() != null
+                && engine().available()
                 && !name.startsWith("org.spongepowered.")
                 && !name.endsWith("Accessor")
                 && !name.endsWith("Invoker");
@@ -44,8 +84,8 @@ public final class MixinTransformer implements ClassTransformer {
 
     @Override
     public byte[] transform(String name, byte[] bytes) {
-        IMixinTransformer mixin = transformer.get();
-        if (!dev.puzzle.mixin.MixinSettings.enabled()) {
+        IMixinEngine engine = engine();
+        if (!engine.isEnabled()) {
             return bytes;
         }
         if (IN_TRANSFORM.get()) {
@@ -67,7 +107,7 @@ public final class MixinTransformer implements ClassTransformer {
             try {
                 for (int attempt = 0; attempt < 12; attempt++) {
                     try {
-                        out = mixin.transformClassBytes(name, name, attemptBytes);
+                        out = engine.transformClassBytes(name, attemptBytes);
                         lastFailure = null;
                         break;
                     } catch (Throwable failure) {
@@ -159,7 +199,8 @@ public final class MixinTransformer implements ClassTransformer {
                 return bytes;
             }
             if (out == bytes) {
-                // Nothing was mixed in: rewriting the class would only burn CPU (the world scenario loads tens of thousands of model classes and this used to add minutes).
+                // Nothing was mixed in: rewriting the class would only burn CPU (the world scenario
+                // loads tens of thousands of model classes and this used to add minutes).
                 return out;
             }
             String dump = System.getProperty("puzzle.debug.dump");
@@ -200,7 +241,11 @@ public final class MixinTransformer implements ClassTransformer {
     private static final java.util.concurrent.atomic.LongAdder FAILED = new java.util.concurrent.atomic.LongAdder();
     private static final java.util.concurrent.atomic.LongAdder NANOS = new java.util.concurrent.atomic.LongAdder();
 
-    /** Mixin can merge methods without StackMapTable frames (observed with interface default-method handlers in RegistryMixin), which fails verification on Java 21. */
+    /**
+     * Mixin can merge methods without StackMapTable frames (observed with interface default-method
+     * handlers in RegistryMixin), which fails verification on Java 21. Recompute frames through the
+     * game loader so the class hierarchy resolves without touching the system class loader.
+     */
     private byte[] recomputeFrames(byte[] bytes) {
         try {
             org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();

@@ -59,22 +59,33 @@ public final class ModLoaderImpl implements Loader {
                     .invoke(null, descriptor.id(), descriptor.platform().display());
             modList.getMethod("setVersion", String.class, String.class)
                     .invoke(null, descriptor.id(), descriptor.version());
-            return true;
         } catch (Throwable ignored) {
             // no shim on the class path (bare kernel run) - the list simply shows "?"
-            return false;
         }
+        try {
+            if (descriptor.platform() == dev.puzzle.adapter.Platform.FORGE) {
+                Class<?> forgeModList = Class.forName("net.minecraftforge.fml.ModList", false,
+                        classLoader);
+                forgeModList.getMethod("primeMetadata", String.class, String.class, String.class,
+                        String.class)
+                        .invoke(null, descriptor.id(), descriptor.name(), descriptor.version(),
+                                descriptor.description());
+            }
+        } catch (Throwable ignored) {
+            // no Forge shim on the class path; the container falls back to its default metadata
+        }
+        return true;
     }
 
     public void initialize() {
         log("Puzzle " + version + " | " + descriptors.size() + " mod(s) | " + side
                 + " | game dir " + gameDir);
         for (ModDescriptor mod : dependencyOrdered()) {
-            log("loading " + mod.name() + " " + mod.version() + " (" + mod.id() + ", "
-                    + mod.platform().display() + ")");
-            for (String warning : mod.warnings()) {
-                log("  warning: " + warning);
+            if (deferredForgeClient(mod)) {
+                // Constructed during Minecraft.<init> instead, see initializeClient().
+                continue;
             }
+            logLoading(mod);
             List<String> kinds = new ArrayList<>();
             kinds.add("main");
             if (!"client".equals(side)) {
@@ -92,6 +103,29 @@ public final class ModLoaderImpl implements Loader {
         }
     }
 
+    private void logLoading(ModDescriptor mod) {
+        log("loading " + mod.name() + " " + mod.version() + " (" + mod.id() + ", "
+                + mod.platform().display() + ")");
+        for (String warning : mod.warnings()) {
+            log("  warning: " + warning);
+        }
+    }
+
+    /**
+     * Every Forge mod on the client is constructed during {@code Minecraft.<init>} (Puzzle's
+     * {@code ClientInit} hook), which is what real Forge does in
+     * {@code ClientModLoader.gatherAndInitializeMods}: a Forge mod constructor may already reach for
+     * {@code Minecraft.getInstance()} (coordinates/overlay/config mods do — CoordinatesDisplay NPEs
+     * otherwise, because vanilla's bootstrap-only registry phase has no Minecraft instance yet).
+     *
+     * <p>The dedicated server keeps the registry-bootstrap-time construction: nothing there runs
+     * before the game instance exists, so the early window is strictly better (registries are still
+     * open, and {@code RegisterEvent}/{@code FMLCommonSetupEvent} ordering is unchanged).</p>
+     */
+    private boolean deferredForgeClient(ModDescriptor mod) {
+        return mod.platform() == dev.puzzle.adapter.Platform.FORGE && "client".equals(side);
+    }
+
     /** Client entrypoints run after Minecraft exists, like Fabric's client init phase. */
     private boolean clientInitialized;
 
@@ -100,10 +134,48 @@ public final class ModLoaderImpl implements Loader {
             return;
         }
         clientInitialized = true;
+        boolean lateForge = false;
         for (ModDescriptor mod : dependencyOrdered()) {
+            boolean deferred = deferredForgeClient(mod);
+            if (deferred) {
+                logLoading(mod);
+                // Forge's mod class is the "main" entrypoint even for client-only mods; a
+                // clientSideOnly mod keeps its constructor under "client" instead.
+                for (String entrypoint : mod.entrypoints("main")) {
+                    dispatch(mod, entrypoint);
+                }
+            }
             for (String entrypoint : mod.entrypoints("client")) {
                 dispatch(mod, entrypoint);
             }
+            if (deferred) {
+                registerSubscribers(mod);
+                lateForge = true;
+            }
+        }
+        if (lateForge) {
+            flushLateForgeRegistrations();
+        }
+    }
+
+    /**
+     * Forge mods built after the registry bootstrap still queue DeferredRegister entries and expect
+     * a RegisterEvent; drain both so a late-constructed mod is indistinguishable from an early one.
+     */
+    private void flushLateForgeRegistrations() {
+        try {
+            Class<?> driver = Class.forName("net.minecraftforge.impl.ForgeRegisterEventDriver",
+                    true, classLoader);
+            driver.getMethod("fireForLateBuses").invoke(null);
+        } catch (Throwable failure) {
+            log("late forge register event dispatch failed: " + failure);
+        }
+        try {
+            Class<?> deferred = Class.forName("net.neoforged.neoforge.registries.DeferredRegister",
+                    true, classLoader);
+            deferred.getMethod("flushAll").invoke(null);
+        } catch (Throwable failure) {
+            log("late forge deferred registration flush failed: " + failure);
         }
     }
 
@@ -112,18 +184,23 @@ public final class ModLoaderImpl implements Loader {
             System.out.println("[Puzzle] subscribers of " + mod.id() + ": " + mod.entrypoints("subscriber")
                     + " client=" + mod.entrypoints("subscriberClient"));
         }
-        if (mod.platform() != dev.puzzle.adapter.Platform.NEOFORGE) {
+        if (mod.platform() != dev.puzzle.adapter.Platform.NEOFORGE
+                && mod.platform() != dev.puzzle.adapter.Platform.FORGE) {
             return;
         }
         java.util.List<String> names = new java.util.ArrayList<>(mod.entrypoints("subscriber"));
         if ("client".equals(side)) {
             names.addAll(mod.entrypoints("subscriberClient"));
+            names.addAll(mod.entrypoints("clientSubscriber"));
         }
         if (names.isEmpty()) {
             return;
         }
+        String supportClass = mod.platform() == dev.puzzle.adapter.Platform.FORGE
+                ? "net.minecraftforge.impl.ForgeLoaderSupport"
+                : "net.neoforged.impl.NeoForgeLoaderSupport";
         try {
-            Class<?> support = Class.forName("net.neoforged.impl.NeoForgeLoaderSupport", true, classLoader);
+            Class<?> support = Class.forName(supportClass, true, classLoader);
             support.getMethod("registerSubscribers", ClassLoader.class, String.class, java.util.List.class)
                     .invoke(null, classLoader, mod.id(), names);
         } catch (Throwable failure) {
@@ -160,8 +237,12 @@ public final class ModLoaderImpl implements Loader {
         ClassLoader previousContext = Thread.currentThread().getContextClassLoader();
         Thread.currentThread().setContextClassLoader(PlatformContextClassLoader.of(mod.platform(), classLoader));
         try {
-            if (mod.platform() == dev.puzzle.adapter.Platform.NEOFORGE) {
-                Class<?> support = Class.forName("net.neoforged.impl.NeoForgeLoaderSupport", true, classLoader);
+            if (mod.platform() == dev.puzzle.adapter.Platform.NEOFORGE
+                    || mod.platform() == dev.puzzle.adapter.Platform.FORGE) {
+                String supportClass = mod.platform() == dev.puzzle.adapter.Platform.FORGE
+                        ? "net.minecraftforge.impl.ForgeLoaderSupport"
+                        : "net.neoforged.impl.NeoForgeLoaderSupport";
+                Class<?> support = Class.forName(supportClass, true, classLoader);
                 support.getMethod("instantiate", String.class, ClassLoader.class, String.class)
                         .invoke(null, entrypoint, classLoader, mod.id());
                 log("initialised " + mod.id());

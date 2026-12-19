@@ -6,6 +6,8 @@ cd "$(dirname "$0")"
 # shellcheck source=tools/shell/portable.sh
 . tools/shell/portable.sh
 ./build.sh
+echo "[check] kernel gate (I1/I2 boundaries + G2 pipeline self-test)"
+./tools/kernel_gate.sh
 echo "[check] pdt audit"
 ./pdt audit --out matrix
 latest_log=""
