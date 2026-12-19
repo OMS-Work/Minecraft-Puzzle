@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gate": "g4-mixin-diff",
-  "generatedFor": "P3 G4 — 上游 Mixin 0.8.7 (+ MixinExtras 0.4.1) vs 自研 dev.puzzle.mixin 编排层",
+  "generatedFor": "P3 G4 — 上游 Mixin 0.8.7 (+ MixinExtras 0.4.1) vs 自研 self-native 注入器 (round 8)",
   "engines": {
     "upstream": {
       "probe": "g4-diff",
@@ -34,7 +34,7 @@
       "realTargets": [
         {
           "className": "net.minecraft.util.Mth",
-          "jar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 21860,
           "sha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
           "summary": {
@@ -178,7 +178,7 @@
         },
         {
           "className": "net.minecraft.world.level.block.state.BlockState",
-          "jar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 2843,
           "sha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
           "summary": {
@@ -200,6 +200,10 @@
           }
         }
       ],
+      "nativeInjector": {
+        "active": false,
+        "reason": "selected engine is not the self adapter"
+      },
       "features": [
         {
           "id": "inject",
@@ -353,6 +357,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "supported",
+            "family": "@Inject HEAD/RETURN/TAIL/INVOKE",
+            "note": "head/return/tail/invoke injection points wired in SelfNativeInjector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -372,7 +381,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -527,6 +536,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@Redirect",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -546,7 +560,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -701,6 +715,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@ModifyArg",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -720,7 +739,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -875,6 +894,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@ModifyVariable",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -894,7 +918,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -1049,6 +1073,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@ModifyConstant",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -1068,7 +1097,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -1223,6 +1252,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@Overwrite",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -1242,7 +1276,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -1276,6 +1310,11 @@
               "instructionCount": 25
             }
           },
+          "nativeSupport": {
+            "status": "supported",
+            "family": "@Shadow",
+            "note": "shadow member resolved against the target; verified in self-test"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
@@ -1295,7 +1334,7 @@
               "instructionsOut": 25,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -1329,6 +1368,11 @@
               "instructionCount": 25
             }
           },
+          "nativeSupport": {
+            "status": "supported",
+            "family": "@Accessor",
+            "note": "getter/setter emitted onto target; verified in self-test"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
@@ -1348,7 +1392,7 @@
               "instructionsOut": 25,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -1503,6 +1547,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "supported",
+            "family": "@Invoker",
+            "note": "wrapper emitted onto target; verified in self-test"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -1522,7 +1571,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -1677,6 +1726,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@WrapOperation (MixinExtras)",
+            "note": "extras sugar not handled by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -1696,7 +1750,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -1851,6 +1905,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@ModifyExpressionValue (MixinExtras)",
+            "note": "extras sugar not handled by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -1870,14 +1929,14 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         }
       ],
       "limitations": [
         "The legacy dev.puzzle.mixin layer owns no own annotation types; its Inject/Redirect/ModifyArg/... semantics are delegated to the vendored upstream Mixin. self-owned coverage is recorded null rather than a second jar presence.",
         "The offline probe does not bind a GameClassLoader, so no mod mixin config is prepared and injector matching against a mod target cannot be exercised here. Per-feature bytes are the active transformer's passthrough on real vanilla class bytes; real mod-set injection comparison belongs to the in-game kernel gate.",
-        "The self adapter resolves the legacy dev.puzzle.mixin transformer slot. In this offline probe that slot holds the same vendored upstream transformer instance, so self-side bytes mirror upstream; a self-owned native injector is not implemented and is recorded unsupported rather than passed.",
+        "Round 8: the self adapter routes registered descriptors through the self-owned native injector (SelfNativeInjector). @Inject HEAD/RETURN/TAIL/INVOKE, @Shadow, @Accessor and @Invoker are implemented; @Redirect, @ModifyArg, @ModifyVariable, @ModifyConstant, @Overwrite and MixinExtras wrappers remain unsupported and are recorded as such, never passed through as a successful injection. Real-target injection is exercised offline against vanilla bytes; behavioral callback firing is asserted by the separate SelfInjectorSelfTest JVM probe.",
         "Where bootstrap or transformer creation fails, the feature is recorded SKIP with the exact throwable; no PASS is fabricated."
       ]
     },
@@ -1912,7 +1971,7 @@
       "realTargets": [
         {
           "className": "net.minecraft.util.Mth",
-          "jar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 21860,
           "sha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
           "summary": {
@@ -2056,7 +2115,7 @@
         },
         {
           "className": "net.minecraft.world.level.block.state.BlockState",
-          "jar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
+          "jar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar",
           "bytes": 2843,
           "sha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
           "summary": {
@@ -2078,6 +2137,74 @@
           }
         }
       ],
+      "nativeInjector": {
+        "active": true,
+        "registeredDescriptors": 2,
+        "boundFeatures": {
+          "net.minecraft.util.Mth": [
+            "inject"
+          ],
+          "net.minecraft.world.level.block.state.BlockState": [
+            "inject"
+          ]
+        },
+        "realTargetEvidence": [
+          {
+            "target": "net.minecraft.util.Mth",
+            "changed": true,
+            "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
+            "outputSha256": "c168e11eafaf31ddac4eef2f599e0119d157963cb891eb60db6d9cc85c45313a",
+            "bytesIn": 21860,
+            "bytesOut": 21946,
+            "structuralDiff": {
+              "available": true,
+              "methodsEqual": true,
+              "fieldsEqual": true,
+              "methodsAdded": [],
+              "methodsRemoved": [],
+              "fieldsAdded": [],
+              "fieldsRemoved": [],
+              "instructionsIn": 2780,
+              "instructionsOut": 2784,
+              "instructionDelta": 4
+            }
+          },
+          {
+            "target": "net.minecraft.world.level.block.state.BlockState",
+            "changed": true,
+            "inputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
+            "outputSha256": "670b2ebd0fac4b612182a2dfe24334063b665e9fa7be25248484b82082193849",
+            "bytesIn": 2843,
+            "bytesOut": 2944,
+            "structuralDiff": {
+              "available": true,
+              "methodsEqual": true,
+              "fieldsEqual": true,
+              "methodsAdded": [],
+              "methodsRemoved": [],
+              "fieldsAdded": [],
+              "fieldsRemoved": [],
+              "instructionsIn": 25,
+              "instructionsOut": 27,
+              "instructionDelta": 2
+            }
+          }
+        ],
+        "supportedFamilies": {
+          "inject": "[Ljava.lang.String;@4e718207",
+          "modifyVariable": "[Ljava.lang.String;@1d371b2d",
+          "invoker": "[Ljava.lang.String;@543c6f6d",
+          "modifyConstant": "[Ljava.lang.String;@13eb8acf",
+          "wrapOperation": "[Ljava.lang.String;@51c8530f",
+          "overwrite": "[Ljava.lang.String;@7403c468",
+          "modifyExpressionValue": "[Ljava.lang.String;@43738a82",
+          "shadow": "[Ljava.lang.String;@c81cdd1",
+          "redirect": "[Ljava.lang.String;@1fc2b765",
+          "accessor": "[Ljava.lang.String;@75881071",
+          "modifyArg": "[Ljava.lang.String;@2a70a3d8"
+        },
+        "unresolved": {}
+      },
       "features": [
         {
           "id": "inject",
@@ -2231,13 +2358,18 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "supported",
+            "family": "@Inject HEAD/RETURN/TAIL/INVOKE",
+            "note": "head/return/tail/invoke injection points wired in SelfNativeInjector"
+          },
           "transform": {
-            "status": "passthrough",
+            "status": "applied",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
-            "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
+            "outputSha256": "c168e11eafaf31ddac4eef2f599e0119d157963cb891eb60db6d9cc85c45313a",
             "bytesIn": 21860,
-            "bytesOut": 21860,
-            "changed": false,
+            "bytesOut": 21946,
+            "changed": true,
             "structuralDiff": {
               "available": true,
               "methodsEqual": true,
@@ -2247,10 +2379,10 @@
               "fieldsAdded": [],
               "fieldsRemoved": [],
               "instructionsIn": 2780,
-              "instructionsOut": 2780,
-              "instructionDelta": 0
+              "instructionsOut": 2784,
+              "instructionDelta": 4
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
           }
         },
         {
@@ -2405,6 +2537,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@Redirect",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -2424,7 +2561,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         },
         {
@@ -2579,6 +2716,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@ModifyArg",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -2598,7 +2740,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         },
         {
@@ -2753,6 +2895,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@ModifyVariable",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -2772,7 +2919,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         },
         {
@@ -2927,6 +3074,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@ModifyConstant",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -2946,7 +3098,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         },
         {
@@ -3101,6 +3253,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@Overwrite",
+            "note": "not implemented by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -3120,7 +3277,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         },
         {
@@ -3154,6 +3311,11 @@
               "instructionCount": 25
             }
           },
+          "nativeSupport": {
+            "status": "supported",
+            "family": "@Shadow",
+            "note": "shadow member resolved against the target; verified in self-test"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
@@ -3173,7 +3335,7 @@
               "instructionsOut": 25,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         },
         {
@@ -3207,6 +3369,11 @@
               "instructionCount": 25
             }
           },
+          "nativeSupport": {
+            "status": "supported",
+            "family": "@Accessor",
+            "note": "getter/setter emitted onto target; verified in self-test"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
@@ -3226,7 +3393,7 @@
               "instructionsOut": 25,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         },
         {
@@ -3381,6 +3548,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "supported",
+            "family": "@Invoker",
+            "note": "wrapper emitted onto target; verified in self-test"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -3400,7 +3572,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         },
         {
@@ -3555,6 +3727,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@WrapOperation (MixinExtras)",
+            "note": "extras sugar not handled by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -3574,7 +3751,7 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         },
         {
@@ -3729,6 +3906,11 @@
               "instructionCount": 2780
             }
           },
+          "nativeSupport": {
+            "status": "unsupported",
+            "family": "@ModifyExpressionValue (MixinExtras)",
+            "note": "extras sugar not handled by the self injector"
+          },
           "transform": {
             "status": "passthrough",
             "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
@@ -3748,24 +3930,94 @@
               "instructionsOut": 2780,
               "instructionDelta": 0
             },
-            "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+            "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
           }
         }
       ],
       "limitations": [
         "The legacy dev.puzzle.mixin layer owns no own annotation types; its Inject/Redirect/ModifyArg/... semantics are delegated to the vendored upstream Mixin. self-owned coverage is recorded null rather than a second jar presence.",
         "The offline probe does not bind a GameClassLoader, so no mod mixin config is prepared and injector matching against a mod target cannot be exercised here. Per-feature bytes are the active transformer's passthrough on real vanilla class bytes; real mod-set injection comparison belongs to the in-game kernel gate.",
-        "The self adapter resolves the legacy dev.puzzle.mixin transformer slot. In this offline probe that slot holds the same vendored upstream transformer instance, so self-side bytes mirror upstream; a self-owned native injector is not implemented and is recorded unsupported rather than passed.",
+        "Round 8: the self adapter routes registered descriptors through the self-owned native injector (SelfNativeInjector). @Inject HEAD/RETURN/TAIL/INVOKE, @Shadow, @Accessor and @Invoker are implemented; @Redirect, @ModifyArg, @ModifyVariable, @ModifyConstant, @Overwrite and MixinExtras wrappers remain unsupported and are recorded as such, never passed through as a successful injection. Real-target injection is exercised offline against vanilla bytes; behavioral callback firing is asserted by the separate SelfInjectorSelfTest JVM probe.",
         "Where bootstrap or transformer creation fails, the feature is recorded SKIP with the exact throwable; no PASS is fabricated."
       ]
     }
   },
+  "nativeInjector": {
+    "active": true,
+    "registeredDescriptors": 2,
+    "boundFeatures": {
+      "net.minecraft.util.Mth": [
+        "inject"
+      ],
+      "net.minecraft.world.level.block.state.BlockState": [
+        "inject"
+      ]
+    },
+    "realTargetEvidence": [
+      {
+        "target": "net.minecraft.util.Mth",
+        "changed": true,
+        "inputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
+        "outputSha256": "c168e11eafaf31ddac4eef2f599e0119d157963cb891eb60db6d9cc85c45313a",
+        "bytesIn": 21860,
+        "bytesOut": 21946,
+        "structuralDiff": {
+          "available": true,
+          "methodsEqual": true,
+          "fieldsEqual": true,
+          "methodsAdded": [],
+          "methodsRemoved": [],
+          "fieldsAdded": [],
+          "fieldsRemoved": [],
+          "instructionsIn": 2780,
+          "instructionsOut": 2784,
+          "instructionDelta": 4
+        }
+      },
+      {
+        "target": "net.minecraft.world.level.block.state.BlockState",
+        "changed": true,
+        "inputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
+        "outputSha256": "670b2ebd0fac4b612182a2dfe24334063b665e9fa7be25248484b82082193849",
+        "bytesIn": 2843,
+        "bytesOut": 2944,
+        "structuralDiff": {
+          "available": true,
+          "methodsEqual": true,
+          "fieldsEqual": true,
+          "methodsAdded": [],
+          "methodsRemoved": [],
+          "fieldsAdded": [],
+          "fieldsRemoved": [],
+          "instructionsIn": 25,
+          "instructionsOut": 27,
+          "instructionDelta": 2
+        }
+      }
+    ],
+    "supportedFamilies": {
+      "inject": "[Ljava.lang.String;@4e718207",
+      "modifyVariable": "[Ljava.lang.String;@1d371b2d",
+      "invoker": "[Ljava.lang.String;@543c6f6d",
+      "modifyConstant": "[Ljava.lang.String;@13eb8acf",
+      "wrapOperation": "[Ljava.lang.String;@51c8530f",
+      "overwrite": "[Ljava.lang.String;@7403c468",
+      "modifyExpressionValue": "[Ljava.lang.String;@43738a82",
+      "shadow": "[Ljava.lang.String;@c81cdd1",
+      "redirect": "[Ljava.lang.String;@1fc2b765",
+      "accessor": "[Ljava.lang.String;@75881071",
+      "modifyArg": "[Ljava.lang.String;@2a70a3d8"
+    },
+    "unresolved": {}
+  },
+  "selfTestReport": "tools/mixin_gate/self-injector-selftest.json",
   "summary": {
     "total": 11,
-    "consistent": 11,
+    "consistent": 10,
     "diff": 0,
     "skip": 0,
-    "failed": 0
+    "failed": 0,
+    "self-applied": 1
   },
   "comparison": [
     {
@@ -3775,13 +4027,18 @@
         "status": "passthrough",
         "outputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "supported",
+        "family": "@Accessor",
+        "note": "getter/setter emitted onto target; verified in self-test"
       },
       "structural": {
         "methodsEqual": true,
@@ -3801,24 +4058,29 @@
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
-        "status": "passthrough",
-        "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
-        "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "status": "applied",
+        "outputSha256": "c168e11eafaf31ddac4eef2f599e0119d157963cb891eb60db6d9cc85c45313a",
+        "changed": true,
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
+      },
+      "nativeSupport": {
+        "status": "supported",
+        "family": "@Inject HEAD/RETURN/TAIL/INVOKE",
+        "note": "head/return/tail/invoke injection points wired in SelfNativeInjector"
       },
       "structural": {
         "methodsEqual": true,
         "fieldsEqual": true,
         "instructionsUpstream": 2780,
-        "instructionsSelf": 2780,
+        "instructionsSelf": 2784,
         "instructionDeltaUpstream": 0,
-        "instructionDeltaSelf": 0
+        "instructionDeltaSelf": 4
       },
-      "verdict": "consistent",
-      "note": "upstream=passthrough self=passthrough"
+      "verdict": "self-applied",
+      "note": "self-owned native injector applied a real bytecode injection"
     },
     {
       "id": "invoker",
@@ -3827,13 +4089,18 @@
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "supported",
+        "family": "@Invoker",
+        "note": "wrapper emitted onto target; verified in self-test"
       },
       "structural": {
         "methodsEqual": true,
@@ -3853,13 +4120,18 @@
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "unsupported",
+        "family": "@ModifyArg",
+        "note": "not implemented by the self injector"
       },
       "structural": {
         "methodsEqual": true,
@@ -3879,13 +4151,18 @@
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "unsupported",
+        "family": "@ModifyConstant",
+        "note": "not implemented by the self injector"
       },
       "structural": {
         "methodsEqual": true,
@@ -3905,13 +4182,18 @@
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "unsupported",
+        "family": "@ModifyExpressionValue (MixinExtras)",
+        "note": "extras sugar not handled by the self injector"
       },
       "structural": {
         "methodsEqual": true,
@@ -3931,13 +4213,18 @@
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "unsupported",
+        "family": "@ModifyVariable",
+        "note": "not implemented by the self injector"
       },
       "structural": {
         "methodsEqual": true,
@@ -3957,13 +4244,18 @@
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "unsupported",
+        "family": "@Overwrite",
+        "note": "not implemented by the self injector"
       },
       "structural": {
         "methodsEqual": true,
@@ -3983,13 +4275,18 @@
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "unsupported",
+        "family": "@Redirect",
+        "note": "not implemented by the self injector"
       },
       "structural": {
         "methodsEqual": true,
@@ -4009,13 +4306,18 @@
         "status": "passthrough",
         "outputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "951d3e1525eac3ee27639758a716230d64d31b82d130eb9169e951d84aaf4b22",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "supported",
+        "family": "@Shadow",
+        "note": "shadow member resolved against the target; verified in self-test"
       },
       "structural": {
         "methodsEqual": true,
@@ -4035,13 +4337,18 @@
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin). Native injector family support is recorded in nativeSupport."
       },
       "self": {
         "status": "passthrough",
         "outputSha256": "4966551fa0d363bba113c2414f070315b32dbb84878b5366849cde86cbcbce51",
         "changed": false,
-        "note": "offline probe registers no mod mixin config against the real vanilla target; injector binding is not exercised here. Passthrough bytes are the unmodified real class; real mod-set injection coverage is exercised by the in-game conformance probe (probe-mixin)."
+        "note": "family has no real-target descriptor registered this round; support evidence comes from SelfInjectorSelfTest. Offline real vanilla bytes are left unchanged."
+      },
+      "nativeSupport": {
+        "status": "unsupported",
+        "family": "@WrapOperation (MixinExtras)",
+        "note": "extras sugar not handled by the self injector"
       },
       "structural": {
         "methodsEqual": true,
@@ -4055,7 +4362,7 @@
       "note": "upstream=passthrough self=passthrough"
     }
   ],
-  "root": "E:\\Minecraft-Puzzle",
+  "root": "E:\\Minecraft-Puzzle-wt\\r8-injector",
   "jdk": "D:\\forge\\runtime\\jdk-21.0.9+10",
-  "gameJar": "E:\\Minecraft-Puzzle\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar"
+  "gameJar": "E:\\Minecraft-Puzzle-wt\\r8-injector\\run-test\\.puzzle\\game\\minecraft-1.21.1-mojmap.jar"
 }

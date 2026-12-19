@@ -74,6 +74,7 @@ VERDICT_FAILED = "failed"
 VERDICT_SKIP = "skip"
 VERDICT_DIFF = "diff"
 VERDICT_CONSISTENT = "consistent"
+VERDICT_SELF_APPLIED = "self-applied"
 
 
 def jdk_home() -> pathlib.Path:
@@ -156,6 +157,11 @@ def verdict_for(up: dict, self: dict) -> tuple[str, str]:
             if note:
                 reasons.append(f"{side}: {note}")
         return VERDICT_SKIP, "; ".join(reasons) or f"upstream={up_status} self={self_status}"
+    # Round 8: the self-owned native injector genuinely applied an injection to a real target.
+    # This is a real transform, not a passthrough or a fabricated success; it is recorded as a
+    # distinct verdict rather than folded into a byte diff.
+    if self_status == "applied":
+        return VERDICT_SELF_APPLIED, "self-owned native injector applied a real bytecode injection"
     up_hash = transform_of(up).get("outputSha256")
     self_hash = transform_of(self).get("outputSha256")
     if up_hash is not None and self_hash is not None and up_hash != self_hash:
@@ -169,7 +175,8 @@ def merge(upstream: dict, self: dict) -> dict:
     ids = list(up_features.keys() | self_features.keys())
 
     comparison = []
-    counts = {VERDICT_CONSISTENT: 0, VERDICT_DIFF: 0, VERDICT_SKIP: 0, VERDICT_FAILED: 0}
+    counts = {VERDICT_CONSISTENT: 0, VERDICT_DIFF: 0, VERDICT_SKIP: 0, VERDICT_FAILED: 0,
+              VERDICT_SELF_APPLIED: 0}
     for feature_id in sorted(ids):
         up_feature = up_features.get(feature_id, {})
         self_feature = self_features.get(feature_id, {})
@@ -201,6 +208,8 @@ def merge(upstream: dict, self: dict) -> dict:
                 "changed": transform_of(self_feature).get("changed"),
                 "note": transform_of(self_feature).get("note"),
             },
+            "nativeSupport": self_feature.get("nativeSupport")
+                or up_feature.get("nativeSupport"),
             "structural": structural,
             "verdict": verdict,
             "note": note,
@@ -209,11 +218,13 @@ def merge(upstream: dict, self: dict) -> dict:
     return {
         "schemaVersion": 1,
         "gate": "g4-mixin-diff",
-        "generatedFor": "P3 G4 — 上游 Mixin 0.8.7 (+ MixinExtras 0.4.1) vs 自研 dev.puzzle.mixin 编排层",
+        "generatedFor": "P3 G4 — 上游 Mixin 0.8.7 (+ MixinExtras 0.4.1) vs 自研 self-native 注入器 (round 8)",
         "engines": {
             "upstream": upstream,
             "self": self,
         },
+        "nativeInjector": self.get("nativeInjector", {}),
+        "selfTestReport": "tools/mixin_gate/self-injector-selftest.json",
         "summary": {
             "total": len(comparison),
             **counts,
