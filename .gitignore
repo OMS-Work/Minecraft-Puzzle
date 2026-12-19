@@ -22,3 +22,6 @@ run-mixed/
 
 # third-party dependency jars are fetched on demand
 /libs/*.jar
+
+# local IDE configuration
+/.vscode/
