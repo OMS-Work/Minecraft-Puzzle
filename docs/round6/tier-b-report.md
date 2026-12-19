@@ -1,5 +1,7 @@
 # Tier B 真实 Forge 1.21.1 mod 回归报告（第六轮）
 
+> **round7 复测（默认参数、阶段 D 默认启用）见 [../round7/tier-b-report.md](../round7/tier-b-report.md)**：同一 18 样本，结果 9 成功/4 失败/5 客户端跳过、18/18 到 `Done (`，与本文一致，无回归。
+
 - 执行范围：方案 §8.3 首批真实 1.21.1 Forge mod 回归；隔离服务端逐模组启动。
 - 执行分支：`p5/cleanup-tierb`（基于 `forge-compat-p4-stage-bch` 440e676）。
 - 运行目标：`--target server`；每模组独立 game-dir；独立端口 `25650+n`；超时 120s；JDK 21；
