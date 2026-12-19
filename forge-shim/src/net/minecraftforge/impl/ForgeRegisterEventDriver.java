@@ -65,6 +65,11 @@ public final class ForgeRegisterEventDriver {
             return;
         }
         System.out.println("[Puzzle] forge register event driver: start");
+        if (net.minecraftforge.registries.ForgeRegistryBridge.enabled()) {
+            System.out.println("[Puzzle] platform-forge-family registry delegation enabled ("
+                    + net.minecraftforge.registries.ForgeRegistryBridge.ENABLED_PROPERTY + "=true);"
+                    + " staging through RegistryService (STAGED)");
+        }
         deliver(new ArrayList<>(ForgeLoaderSupport.allEventBuses()), "");
     }
 
@@ -106,6 +111,26 @@ public final class ForgeRegisterEventDriver {
                     System.err.println("[Puzzle] forge register event for " + entry.getKey().location()
                             + " failed: " + failure);
                 }
+            }
+            if (net.minecraftforge.registries.ForgeRegistryBridge.enabled()) {
+                try {
+                    int landed = net.minecraftforge.registries.ForgeRegistryBridge.landRegistry(entry.getKey());
+                    if (landed > 0) {
+                        System.out.println("[Puzzle] family registry landed " + landed
+                                + " entr" + (landed == 1 ? "y" : "ies") + " for "
+                                + entry.getKey().location());
+                    }
+                } catch (Throwable failure) {
+                    System.err.println("[Puzzle] family registry landing failed for "
+                            + entry.getKey().location() + ": " + failure);
+                }
+            }
+        }
+        if (net.minecraftforge.registries.ForgeRegistryBridge.enabled()) {
+            try {
+                net.minecraftforge.registries.ForgeRegistryBridge.freeze();
+            } catch (Throwable failure) {
+                System.err.println("[Puzzle] family registry freeze failed: " + failure);
             }
         }
         for (IEventBus bus : buses) {

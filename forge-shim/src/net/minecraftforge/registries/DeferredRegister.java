@@ -43,6 +43,11 @@ import java.util.function.Supplier;
  * 1.21.1 does. Entries are still mirrored into the shared NeoForge deferred queue, so the central
  * {@code flushAll()} startup-window path remains as a fallback: anything the RegisterEvent path
  * missed is flushed there, and a repeated registry key keeps the first value.</p>
+ *
+ * <p>P4 阶段 D（opt-in，{@code -Dpuzzle.platform.family.registry=true}）：条目改为暂存进
+ * {@code platform-forge-family} 的 {@code RegistryService}（STAGED），
+ * {@code ForgeRegisterEventDriver} 在每个注册表事件派发后批量落地，并在全部事件结束后
+ * freeze；窗口关闭/冻结后写入直接抛 {@link IllegalStateException}。默认关闭时行为与旧路径一致。</p>
  */
 public class DeferredRegister<T> {
 
@@ -76,6 +81,20 @@ public class DeferredRegister<T> {
 
     public <I extends T> RegistryObject<I> register(String name, Supplier<? extends I> supplier) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(modid, name);
+        if (ForgeRegistryBridge.enabled()) {
+            @SuppressWarnings("unchecked")
+            ResourceKey<I> key = (ResourceKey<I>) (ResourceKey<?>) ResourceKey.create(registryKey, id);
+            String registryKeyString = ForgeRegistryBridge.registryKey(registryKey);
+            String entryId = id.toString();
+            // STAGED: only queues a factory; the supplier runs once when the registry is landed.
+            ForgeRegistryBridge.service().stage(registryKeyString, entryId, () -> (Object) supplier.get());
+            RegistryObject<I> object = new RegistryObject<I>(id, key,
+                    ForgeRegistryBridge.service(), registryKeyString, entryId);
+            @SuppressWarnings("unchecked")
+            RegistryObject<T> widened = (RegistryObject<T>) object;
+            objects.add(widened);
+            return object;
+        }
         // The NeoForge queue stores a DeferredHolder; RegistryObject delegates to it.
         net.neoforged.neoforge.registries.DeferredHolder<T, I> holder = registerHolder(name, supplier);
         @SuppressWarnings("unchecked")
@@ -109,6 +128,11 @@ public class DeferredRegister<T> {
 
     @SuppressWarnings("unchecked")
     private void onRegisterEvent(RegisterEvent event) {
+        if (ForgeRegistryBridge.enabled()) {
+            // Entries were already staged in RegistryService at register(name, supplier); the
+            // driver batch-lands the whole registry right after this event's buses were posted.
+            return;
+        }
         if (registryKey == null || event.getRegistryKey() == null
                 || !registryKey.location().equals(event.getRegistryKey().location())) {
             return;

@@ -38,15 +38,37 @@ public final class RegistryObject<T> implements Supplier<T> {
     private final ResourceLocation id;
     private final ResourceKey<T> key;
     private final Supplier<? extends T> supplier;
+    // P4 阶段 D opt-in: when non-null the object resolves value/presence through the family RegistryService.
+    private final dev.puzzle.platform.forge.family.registry.RegistryService<Object> familyService;
+    private final String familyRegistryKey;
+    private final String familyId;
 
     RegistryObject(ResourceLocation id, ResourceKey<T> key, Supplier<? extends T> supplier) {
         this.id = id;
         this.key = key;
         this.supplier = supplier;
+        this.familyService = null;
+        this.familyRegistryKey = null;
+        this.familyId = null;
+    }
+
+    RegistryObject(ResourceLocation id, ResourceKey<T> key,
+                   dev.puzzle.platform.forge.family.registry.RegistryService<Object> familyService,
+                   String familyRegistryKey, String familyId) {
+        this.id = id;
+        this.key = key;
+        this.supplier = null;
+        this.familyService = familyService;
+        this.familyRegistryKey = familyRegistryKey;
+        this.familyId = familyId;
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public T get() {
+        if (familyService != null) {
+            return (T) familyService.value(familyRegistryKey, familyId).orElse(null);
+        }
         return supplier.get();
     }
 
@@ -59,6 +81,9 @@ public final class RegistryObject<T> implements Supplier<T> {
     }
 
     public boolean isPresent() {
+        if (familyService != null) {
+            return familyService.isPresent(familyRegistryKey, familyId);
+        }
         return get() != null;
     }
 
