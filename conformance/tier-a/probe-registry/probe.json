@@ -7,6 +7,9 @@
   "contract": "条目经 DeferredRegister 订阅 mod bus，在 RegisterEvent 中注册；冻结/flush 由 loader 注册表路径保证。",
   "expectedRuntimeLog": "[probe-registry] constructed",
   "expectedLines": [
-    "[probe-registry] item present=true"
+    "[probe-registry] item present=true",
+    "[probe-registry] family delegation=enabled",
+    "[probe-registry] postFreezeRejected=true",
+    "[probe-registry] forgeRegistry=non-null"
   ]
 }

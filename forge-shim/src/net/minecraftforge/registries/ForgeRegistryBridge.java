@@ -30,11 +30,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * P4 阶段 D：Forge 注册表到 {@code platform-forge-family} {@link RegistryService} 的 opt-in 桥。
+ * P4 阶段 D / round7 切默认：Forge 注册表到 {@code platform-forge-family} {@link RegistryService}
+ * 的桥。
  *
- * <p>默认关闭（系统属性 {@code -Dpuzzle.platform.family.registry=true} 开启），关闭时
- * {@link DeferredRegister}/{@link RegistryObject}/{@link RegisterEvent} 保持既有行为不变。
- * 开启后：</p>
+ * <p>默认启用：属性未设置或取值无法识别时，{@link DeferredRegister}/{@link RegistryObject}/
+ * {@link RegisterEvent} 走 family STAGED→land→freeze 委托路径。唯一显式退回旧路径的口子是
+ * {@code -Dpuzzle.platform.family.registry=false}（旧 NeoForge Pending 队列 + 直写原版注册表），
+ * 供回归/应急使用。委托路径下：</p>
  * <ul>
  *   <li>{@link DeferredRegister#register(String, java.util.function.Supplier)} 把条目暂存进
  *       共享 {@link RegistryService}（first-wins，窗口关闭/冻结后写入抛
@@ -48,7 +50,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class ForgeRegistryBridge {
 
-    /** System property opting into RegistryService delegation for the Forge registry path. */
+    /** System property selecting the RegistryService delegation path for the Forge registry. */
     public static final String ENABLED_PROPERTY = "puzzle.platform.family.registry";
 
     private static volatile RegistryService<Object> service = newService();
@@ -70,12 +72,19 @@ public final class ForgeRegistryBridge {
         return created;
     }
 
-    /** Whether the family RegistryService delegation path is opted in for this JVM. */
+    /**
+     * Whether the family RegistryService delegation path is active for this JVM.
+     *
+     * <p>Default-on: the property is unset (or any value other than the literal {@code false})
+     * delegates through the family service; only the explicit {@code -Dpuzzle.platform.family.registry=false}
+     * selects the legacy NeoForge Pending queue + direct vanilla registration fallback.</p>
+     */
     public static boolean enabled() {
-        return Boolean.getBoolean(ENABLED_PROPERTY);
+        String value = System.getProperty(ENABLED_PROPERTY);
+        return value == null || !value.trim().equalsIgnoreCase("false");
     }
 
-    /** The shared STAGED registry service backing the Forge registry path (opt-in). */
+    /** The shared STAGED registry service backing the Forge registry path (family delegation). */
     public static RegistryService<Object> service() {
         return service;
     }
