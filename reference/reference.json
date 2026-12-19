@@ -44,7 +44,8 @@
     },
     "network-version": {
       "expect": [
-        "handshake rejected"
+        "handshake rejected",
+        "local=.*remote=.*accepted="
       ],
       "forbid": [
         "joined the game"
