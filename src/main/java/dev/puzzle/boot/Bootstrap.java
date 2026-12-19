@@ -160,10 +160,17 @@ public final class Bootstrap {
         System.setProperty("puzzle.mcVersion", mcVersion);
         System.setProperty("puzzle.mappingsTiny", gameDir.resolve(".puzzle").resolve("mappings")
                 .resolve("fabric-" + mcVersion + "-intermediary-named.tiny").toString());
+        if ("client".equals(target)) {
+            EarlyLoadingScreen.open("0.1.0");
+            EarlyLoadingScreen.status("Discovering mods...", 10);
+        }
 
         BootstrapContext ctx = new BootstrapContext(gameJar, modsDir, gameDir, mainClass, target,
                 mcVersion, gameArgs);
         LaunchPlan plan = LaunchPlanner.plan(ctx);
+        if ("client".equals(target)) {
+            EarlyLoadingScreen.status("Discovered " + plan.mods().size() + " mods, preparing transforms...", 38);
+        }
         // Publish the active platform set for TransformContext / pipeline caching. Mixed packs load
         // several ecosystems in one class loader, so the value is a '+' joined, stable id list.
         java.util.LinkedHashSet<String> activePlatforms = new java.util.LinkedHashSet<>();
@@ -204,7 +211,7 @@ public final class Bootstrap {
         GameClassLoader classLoader = new GameClassLoader(plan.urls().toArray(URL[]::new),
                 Bootstrap.class.getClassLoader(), plan.localClasses());
         try {
-            classLoader.registerExternalTransformers(dev.puzzle.kernel.transform.ModAsmTransformers.discover(
+            classLoader.registerExternalTransformers(dev.puzzle.transform.ModAsmTransformers.discover(
                     plan.mods(), plan.nested(), classLoader));
         } catch (Throwable failure) {
             System.out.println("[Puzzle] mod ASM transformer discovery failed: " + failure);
@@ -252,6 +259,7 @@ public final class Bootstrap {
             }
         }
         if (!plan.mixinConfigs().isEmpty()) {
+            EarlyLoadingScreen.status("Starting mixin engine (" + plan.mixinConfigs().size() + " configs)...", 58);
             if (Boolean.getBoolean("puzzle.debug.mixin.configs")) {
                 System.out.println("[Puzzle] plan mixin configs: " + plan.mixinConfigs().size()
                         + " shape=" + plan.mixinConfigs().stream()
@@ -290,6 +298,7 @@ public final class Bootstrap {
 
         ModLoaderImpl loader = new ModLoaderImpl("0.1.0", gameDir, plan.mods(), classLoader, target);
         Puzzle.setLoader(loader);
+        EarlyLoadingScreen.status("Dispatching preLaunch and mod entrypoints...", 78);
         loader.dispatchPreLaunch();
         // Registry-safe window: run mod initialisers inside BuiltInRegistries.bootStrap (see mixin).
         ModBootstrap.scheduleEnumExtensions(() -> EnumExtensionLoader.apply(plan.mods(), classLoader, target));
@@ -331,6 +340,10 @@ public final class Bootstrap {
         if ("client".equals(target) && devSilent) {
             muteClient(gameDir);
         }
+        if ("client".equals(target)) {
+            EarlyLoadingScreen.status("Starting Minecraft...", 96);
+            EarlyLoadingScreen.close();
+        }
         loader.log("invoking " + mainClass);
         try {
             Class<?> main = Class.forName(mainClass, true, classLoader);
@@ -339,6 +352,7 @@ public final class Bootstrap {
                 loader.log("warning: game main returned without triggering mod initialisation");
             }
         } catch (InvocationTargetException e) {
+            EarlyLoadingScreen.close();
             Throwable cause = e.getCause() == null ? e : e.getCause();
             loader.log("game exited with " + cause);
             cause.printStackTrace(System.out);

@@ -16,12 +16,11 @@
  *
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
-package dev.puzzle.kernel.transform;
+package dev.puzzle.transform;
 
 import dev.puzzle.adapter.ModDescriptor;
 import dev.puzzle.api.transform.AsmTransformer;
 import dev.puzzle.kernel.ClassTransformer;
-import dev.puzzle.kernel.TransformStage;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -36,6 +35,8 @@ import java.util.zip.ZipFile;
 public final class ModAsmTransformers {
 
     public static final String SERVICE_FILE = "META-INF/services/dev.puzzle.api.transform.AsmTransformer";
+    public static final String COREMOD_SERVICE = "META-INF/services/net.neoforged.neoforgespi.coremod.ICoreMod";
+    public static final String FORGE_COREMOD_SERVICE = "META-INF/services/net.minecraftforge.forgespi.coremod.ICoreMod";
 
     private ModAsmTransformers() {
     }
@@ -43,11 +44,17 @@ public final class ModAsmTransformers {
     public static List<ClassTransformer> discover(List<ModDescriptor> mods, List<Path> nested,
                                                   ClassLoader loader) {
         Map<String, String> providers = new LinkedHashMap<>();
+        Map<String, String> coreMods = new LinkedHashMap<>();
+        Map<String, String> forgeCoreMods = new LinkedHashMap<>();
         for (ModDescriptor mod : mods) {
-            collect(mod.jar(), mod.id(), providers);
+            collect(mod.jar(), mod.id(), SERVICE_FILE, providers);
+            collect(mod.jar(), mod.id(), COREMOD_SERVICE, coreMods);
+            collect(mod.jar(), mod.id(), FORGE_COREMOD_SERVICE, forgeCoreMods);
         }
         for (Path jar : nested) {
-            collect(jar, "nested", providers);
+            collect(jar, "nested", SERVICE_FILE, providers);
+            collect(jar, "nested", COREMOD_SERVICE, coreMods);
+            collect(jar, "nested", FORGE_COREMOD_SERVICE, forgeCoreMods);
         }
         List<ClassTransformer> result = new ArrayList<>();
         for (Map.Entry<String, String> provider : providers.entrySet()) {
@@ -65,18 +72,50 @@ public final class ModAsmTransformers {
                 System.out.println("[Puzzle] mod ASM transformer failed to load: " + className + " -> " + failure);
             }
         }
+        for (Map.Entry<String, String> coreMod : coreMods.entrySet()) {
+            String className = coreMod.getKey();
+            try {
+                Class<?> type = Class.forName(className, true, loader);
+                Object instance = type.getDeclaredConstructor().newInstance();
+                if (instance instanceof net.neoforged.neoforgespi.coremod.ICoreMod core) {
+                    var wrapped = ModLauncherTransformerAdapter.wrap(core, "coremod:" + coreMod.getValue());
+                    result.addAll(wrapped);
+                } else {
+                    System.out.println("[Puzzle] coremod " + className
+                            + " does not implement net.neoforged.neoforgespi.coremod.ICoreMod");
+                }
+            } catch (Throwable failure) {
+                System.out.println("[Puzzle] coremod failed to load: " + className + " -> " + failure);
+            }
+        }
+        for (Map.Entry<String, String> coreMod : forgeCoreMods.entrySet()) {
+            String className = coreMod.getKey();
+            try {
+                Class<?> type = Class.forName(className, true, loader);
+                Object instance = type.getDeclaredConstructor().newInstance();
+                if (instance instanceof net.minecraftforge.forgespi.coremod.ICoreMod core) {
+                    result.addAll(ModLauncherTransformerAdapter.wrapForge(core,
+                            "coremod:" + coreMod.getValue()));
+                } else {
+                    System.out.println("[Puzzle] coremod " + className
+                            + " does not implement net.minecraftforge.forgespi.coremod.ICoreMod");
+                }
+            } catch (Throwable failure) {
+                System.out.println("[Puzzle] coremod failed to load: " + className + " -> " + failure);
+            }
+        }
         if (!result.isEmpty()) {
-            System.out.println("[Puzzle] discovered " + result.size() + " mod ASM transformer(s)");
+            System.out.println("[Puzzle] discovered " + result.size() + " mod transformer(s)");
         }
         return result;
     }
 
-    private static void collect(Path jar, String owner, Map<String, String> providers) {
+    private static void collect(Path jar, String owner, String serviceFile, Map<String, String> providers) {
         if (jar == null || !Files.isRegularFile(jar)) {
             return;
         }
         try (ZipFile zip = new ZipFile(jar.toFile())) {
-            var entry = zip.getEntry(SERVICE_FILE);
+            var entry = zip.getEntry(serviceFile);
             if (entry == null) {
                 return;
             }
@@ -92,7 +131,7 @@ public final class ModAsmTransformers {
                 }
             }
         } catch (Throwable failure) {
-            System.out.println("[Puzzle] failed to scan mod ASM transformer service in " + jar + ": " + failure);
+            System.out.println("[Puzzle] failed to scan " + serviceFile + " in " + jar + ": " + failure);
         }
     }
 
