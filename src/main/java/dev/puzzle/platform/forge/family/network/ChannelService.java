@@ -28,31 +28,28 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Forge 系共享网络频道服务（重构方案 §3.5 / §4.1 阶段 F）。
  *
  * <p>家族内核中性契约：频道按 {@code 通道标识 + 协议版本} 注册；消息以整数 id 登记编解码器与
- * 处理器；发送经同 JVM 的 loopback 队列完成「编码 → 解码 → 处理器回调」的真实往返。</p>
+ * 处理器。出站消息经所挂 {@link NetworkTransport} 编码成帧送出；入站帧按侧别与方向派发，
+ * 错误侧别/方向被拒绝并计数。未挂传输时退化为既有同 JVM loopback 队列往返。</p>
  *
  * <p><b>边界约束（I1 精神外延，ADR-0003 §2.2）</b>：本包源码不出现
  * {@code net.minecraft.*} / {@code net.minecraftforge.*} / {@code net.neoforged.*} /
  * {@code net.fabricmc.*} 编译期依赖，不调用 {@code defineClass}。{@code SimpleChannel} /
  * payload registrar / 平台缓冲的桥接在 shim 层完成。</p>
  *
- * <p><b>诚实限制</b>：当前派发只走同 JVM loopback 队列，<strong>不</strong>建立真实跨进程
- * socket；方向仅记录进 {@link MessageContext}，不做客户端/服务端分侧派发。真实网络接入在后续
- * 波次由 shim 层接平台连接与线程调度。</p>
+ * <p><b>诚实限制</b>：{@link SocketTransport} 已是跨进程真实 TCP 字节往返，但尚未接入 Minecraft
+ * 客户端/服务端 Netty 通道；入站处理器运行在传输读取线程，主线程切回未做；按收件人（玩家/实体/区块/
+ * 距离）的路由选择在后续波次接入平台连接后补全。</p>
  */
 public final class ChannelService {
 
     /** Maximum message id in the 1.21.1 SimpleChannel protocol byte range. */
     public static final int MAX_MESSAGE_ID = 255;
-
-    private record DispatchTask(Object message, NetworkDirection direction) {
-    }
 
     private record MessageEntry<MSG>(int id,
                                     Class<MSG> type,
@@ -66,22 +63,34 @@ public final class ChannelService {
 
     private final String channelId;
     private final String protocolVersion;
+    private final LogicalSide side;
+    private final ProtocolVersion handshake;
     private final Object lock = new Object();
 
     private final Map<Integer, MessageEntry<?>> byId = new ConcurrentHashMap<>();
     private final Map<Class<?>, Integer> typeToId = new ConcurrentHashMap<>();
-    private final ConcurrentLinkedQueue<DispatchTask> queue = new ConcurrentLinkedQueue<>();
+    private final LoopbackTransport loopback = new LoopbackTransport();
+
+    private volatile NetworkTransport transport;
 
     private final AtomicInteger sentCount = new AtomicInteger();
     private final AtomicInteger deliveredCount = new AtomicInteger();
+    private final AtomicInteger rejectedCount = new AtomicInteger();
 
-    private ChannelService(String channelId, String protocolVersion) {
+    private ChannelService(String channelId, String protocolVersion, LogicalSide side,
+                           String clientAccepted, String serverAccepted) {
         this.channelId = channelId;
         this.protocolVersion = protocolVersion;
+        this.side = side;
+        this.handshake = ProtocolVersion.advertise(protocolVersion, clientAccepted, serverAccepted);
+        this.loopback.attach(this::onInbound);
     }
 
     /**
-     * Fetch-or-create the channel for the given id and protocol version.
+     * Fetch-or-create the legacy loopback channel for the given id and protocol version.
+     *
+     * <p>No logical side is recorded, so this path keeps the historical in-JVM loopback behaviour
+     * (no per-side gating). Side-aware endpoints use {@link #endpoint}.</p>
      *
      * @throws IllegalStateException if the same channel id was already registered with a different
      *                               protocol version (channel conflict)
@@ -98,16 +107,43 @@ public final class ChannelService {
             if (existing != null) {
                 if (!existing.protocolVersion.equals(protocolVersion)) {
                     throw new IllegalStateException("channel conflict: '" + channelId
-                            + "' registered with protocolVersion '" + existing.protocolVersion
+                            + "' registered with protocol version '" + existing.protocolVersion
                             + "', requested '" + protocolVersion + "'");
                 }
                 return existing;
             }
-            ChannelService created = new ChannelService(channelId, protocolVersion);
+            ChannelService created = new ChannelService(channelId, protocolVersion, null,
+                    protocolVersion, protocolVersion);
             CHANNELS.put(channelId, created);
             return created;
         }
     }
+
+    /**
+     * Create an independent side-aware endpoint channel (not registered in the static map, so two
+     * endpoints of the same id can coexist in one JVM — e.g. an in-process client/server pair).
+     *
+     * @param side this endpoint's logical side (never null)
+     */
+    public static ChannelService endpoint(String channelId, String protocolVersion, LogicalSide side) {
+        return endpoint(channelId, protocolVersion, side, protocolVersion, protocolVersion);
+    }
+
+    /**
+     * Create an independent side-aware endpoint channel with explicit accepted-version sets.
+     *
+     * @param clientAccepted versions accepted by the client side ({@code "*"} matches all)
+     * @param serverAccepted versions accepted by the server side ({@code "*"} matches all)
+     */
+    public static ChannelService endpoint(String channelId, String protocolVersion, LogicalSide side,
+                                          String clientAccepted, String serverAccepted) {
+        Objects.requireNonNull(channelId, "channelId");
+        Objects.requireNonNull(protocolVersion, "protocolVersion");
+        Objects.requireNonNull(side, "side");
+        return new ChannelService(channelId, protocolVersion, side, clientAccepted, serverAccepted);
+    }
+
+    // ------------------------------------------------------------------ metadata
 
     /** Channel identifier (Forge {@code ResourceLocation} string form, e.g. {@code modid:main}). */
     public String channelId() {
@@ -119,12 +155,17 @@ public final class ChannelService {
         return protocolVersion;
     }
 
+    /** Logical side this endpoint runs on; {@code null} for the legacy loopback channel. */
+    public LogicalSide side() {
+        return side;
+    }
+
     /** Number of registered message types. */
     public int messageCount() {
         return byId.size();
     }
 
-    /** Number of messages enqueued for loopback delivery. */
+    /** Number of messages enqueued for delivery. */
     public int sentCount() {
         return sentCount.get();
     }
@@ -132,6 +173,11 @@ public final class ChannelService {
     /** Number of messages delivered to a handler after the encode/decode round-trip. */
     public int deliveredCount() {
         return deliveredCount.get();
+    }
+
+    /** Number of inbound frames rejected for the wrong side/direction or unknown message id. */
+    public int rejectedCount() {
+        return rejectedCount.get();
     }
 
     /** Registered message types (immutable snapshot). */
@@ -197,6 +243,39 @@ public final class ChannelService {
         }
     }
 
+    // ------------------------------------------------------------------ transport
+
+    /**
+     * Attach the outbound/inbound transport. After attaching, {@code send} pushes encoded frames
+     * to this transport instead of the legacy loopback queue.
+     */
+    public void attachTransport(NetworkTransport attached) {
+        Objects.requireNonNull(attached, "attached");
+        this.transport = attached;
+        attached.attach(this::onInbound);
+    }
+
+    /** The currently attached transport; {@code null} on the legacy loopback path. */
+    public NetworkTransport transport() {
+        return transport;
+    }
+
+    // ------------------------------------------------------------------ handshake
+
+    /** Whether the remote endpoint's protocol version is accepted on this side. */
+    public boolean acceptsVersion(String remoteVersion) {
+        return handshake.accepts(side, remoteVersion);
+    }
+
+    /**
+     * Reject a mismatched handshake.
+     *
+     * @throws IllegalStateException if the remote version is not accepted on this side
+     */
+    public void assertHandshake(String remoteVersion) {
+        handshake.assertAccepted(side, remoteVersion);
+    }
+
     // ------------------------------------------------------------------ send
 
     /** Enqueue a message (bidirectional loopback). */
@@ -204,7 +283,7 @@ public final class ChannelService {
         send(message, NetworkDirection.BIDIRECTIONAL);
     }
 
-    /** Enqueue a message for loopback delivery on the given direction. */
+    /** Enqueue a message for delivery on the given direction. */
     public <MSG> void send(MSG message, NetworkDirection direction) {
         Objects.requireNonNull(message, "message");
         Objects.requireNonNull(direction, "direction");
@@ -212,49 +291,81 @@ public final class ChannelService {
             throw new IllegalArgumentException(
                     "unregistered message type: " + message.getClass().getName());
         }
-        queue.add(new DispatchTask(message, direction));
-        sentCount.incrementAndGet();
-        drainLoopback();
+        dispatchOutbound(message, direction);
     }
 
-    /** Send a message client -> server (loopback queue; direction recorded in the context). */
+    /** Send a message client -> server. */
     public <MSG> void sendToServer(MSG message) {
         send(message, NetworkDirection.CLIENT_TO_SERVER);
     }
 
-    /** Send a message server -> client (loopback queue; direction recorded in the context). */
+    /** Send a message server -> client. */
     public <MSG> void sendToClient(MSG message) {
         send(message, NetworkDirection.SERVER_TO_CLIENT);
     }
 
     /**
-     * Drain every pending loopback task: encode → decode → invoke the registered handler.
+     * Drain every pending legacy loopback frame: encode → decode → invoke the registered handler.
      * Safe to call repeatedly; drains until the queue is empty.
      */
     public void drainLoopback() {
-        DispatchTask task;
-        while ((task = queue.poll()) != null) {
-            dispatch(task);
-        }
+        loopback.drain();
     }
 
     // ------------------------------------------------------------------ internals
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private void dispatch(DispatchTask task) {
-        MessageEntry<?> entry = resolveEntry(task.message());
-        MessageEntry<Object> raw = (MessageEntry<Object>) entry;
-
+    private void dispatchOutbound(Object message, NetworkDirection direction) {
+        MessageEntry entry = resolveEntry(message);
         ByteArrayPacketBuffer writeBuffer = ByteArrayPacketBuffer.write();
-        raw.encoder().encode(task.message(), writeBuffer);
-        byte[] bytes = writeBuffer.toByteArray();
+        entry.encoder().encode(message, writeBuffer);
+        byte[] payload = writeBuffer.toByteArray();
+        NetworkFrame frame = new NetworkFrame(entry.id(), direction, payload);
+        sentCount.incrementAndGet();
+        if (transport != null) {
+            transport.send(frame);
+        } else {
+            loopback.send(frame);
+            drainLoopback();
+        }
+    }
 
-        ByteArrayPacketBuffer readBuffer = ByteArrayPacketBuffer.wrap(bytes);
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private void onInbound(NetworkFrame frame) {
+        MessageEntry<?> entry = byId.get(frame.messageId());
+        if (entry == null) {
+            rejectedCount.incrementAndGet();
+            return;
+        }
+        if (!sideAccepts(entry.direction(), frame.direction(), side)) {
+            rejectedCount.incrementAndGet();
+            return;
+        }
+        MessageEntry<Object> raw = (MessageEntry<Object>) entry;
+        ByteArrayPacketBuffer readBuffer = ByteArrayPacketBuffer.wrap(frame.payload());
         Object decoded = raw.decoder().decode(readBuffer);
-
-        MessageContext context = new MessageContext(task.direction(), "loopback");
+        String origin = (transport == null || transport instanceof LoopbackTransport)
+                ? "loopback" : "socket";
+        MessageContext context = new MessageContext(frame.direction(), side, origin, false);
         raw.handler().handle(decoded, context);
         deliveredCount.incrementAndGet();
+    }
+
+    /**
+     * Per-side gating: a registered message is only handled on its target side. The legacy loopback
+     * channel ({@code side == null}) keeps the historical behaviour and accepts everything.
+     */
+    private boolean sideAccepts(NetworkDirection registered, NetworkDirection arrived, LogicalSide side) {
+        if (side == null) {
+            return true;
+        }
+        if (registered == NetworkDirection.BIDIRECTIONAL) {
+            return true;
+        }
+        if (registered == NetworkDirection.CLIENT_TO_SERVER) {
+            return side == LogicalSide.SERVER;
+        }
+        return side == LogicalSide.CLIENT;
     }
 
     private MessageEntry<?> resolveEntry(Object message) {

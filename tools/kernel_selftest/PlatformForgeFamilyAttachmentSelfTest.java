@@ -28,14 +28,23 @@
  *      ICapabilityProvider default empty, AttachCapabilitiesEvent structural surface.
  * Run: java -cp build/classes:libs/* tools/kernel_selftest/PlatformForgeFamilyAttachmentSelfTest.java
  */
+import dev.puzzle.platform.forge.family.attachment.AttachmentSerializer;
 import dev.puzzle.platform.forge.family.attachment.AttachmentService;
 import dev.puzzle.platform.forge.family.attachment.AttachmentService.Entry;
+import dev.puzzle.platform.forge.family.attachment.AttachmentSyncMessage;
+import dev.puzzle.platform.forge.family.attachment.AttachmentSyncService;
 import net.minecraftforge.impl.CapabilityAttachBridge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.eventbus.EventBus;
+
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -43,7 +52,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 public final class PlatformForgeFamilyAttachmentSelfTest {
 
@@ -68,6 +80,10 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
             this.label = label;
         }
 
+        public String label() {
+            return label;
+        }
+
         @Override
         public String toString() {
             return "ProbeImpl[" + label + "]";
@@ -81,6 +97,13 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         verifyLazyOptional();
         verifyCapabilityShim();
         verifyCreationHookBridge();
+        verifySerializationRoundTrip();
+        verifyLazyOptionalListeners();
+        verifyShimNbtContract();
+        verifyBridgeDetach();
+        verifyGenericEventFiltering();
+        verifyAttachmentSync();
+        verifyGraftSurface();
 
         System.out.println("[platform-forge-family-attachment] " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -327,6 +350,232 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         check("object-level resolver empty for unknown token",
                 !CapabilityAttachBridge.resolve(owner, other, null).isPresent());
         check("owner records the attached provider", AttachmentService.global().size(owner) == 1);
+    }
+
+    // ===================== E. serialization round-trip =====================
+
+    private static ICapabilityProvider probeProvider() {
+        return new ICapabilityProvider() {
+            @Override
+            public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
+                if (capability != null && ProbeImpl.class.equals(capability.token().type())) {
+                    return LazyOptional.of(new ProbeImpl("probe")).cast();
+                }
+                return LazyOptional.empty();
+            }
+        };
+    }
+
+    private static void verifySerializationRoundTrip() {
+        AttachmentService svc = new AttachmentService();
+        AttachmentSerializer<ProbeImpl> serializer = new AttachmentSerializer<>() {
+            @Override
+            public Object write(ProbeImpl value) {
+                return value.label();
+            }
+
+            @Override
+            public ProbeImpl read(Object data) {
+                return new ProbeImpl(String.valueOf(data));
+            }
+        };
+        svc.registerSerializer("probe-capability:probe", serializer);
+        check("serializer registered and looked up by key",
+                svc.serializer("probe-capability:probe") == serializer);
+        check("serializer count recorded", svc.serializerCount() == 1);
+
+        Object owner = new Object();
+        svc.attach(owner, "probe-capability:probe", new ProbeImpl("probe"));
+        Map<String, Object> snapshot = svc.export(owner);
+        check("export carries serialized payload",
+                "probe".equals(snapshot.get("probe-capability:probe")));
+
+        svc.clear(owner);
+        check("owner cleared before import", svc.size(owner) == 0);
+        svc.importExport(owner, snapshot);
+        Optional<ProbeImpl> restored = svc.get(owner, "probe-capability:probe");
+        check("import restores serialized instance", restored.isPresent()
+                && "ProbeImpl[probe]".equals(restored.get().toString()));
+
+        // entries without a serializer pass their raw value through
+        Object rawOwner = new Object();
+        svc.attach(rawOwner, "probe:raw", "raw-value");
+        Map<String, Object> raw = svc.export(rawOwner);
+        check("raw entry passes through unchanged", "raw-value".equals(raw.get("probe:raw")));
+        AttachmentService fresh = new AttachmentService();
+        fresh.importExport(rawOwner, raw);
+        check("raw import attaches passthrough value",
+                "raw-value".equals(fresh.get(rawOwner, "probe:raw").orElse(null)));
+    }
+
+    // ===================== F. LazyOptional invalidate listeners =====================
+
+    private static void verifyLazyOptionalListeners() {
+        List<String> events = new ArrayList<>();
+        LazyOptional<String> optional = LazyOptional.of(() -> "x");
+        Consumer<LazyOptional<String>> listener = o -> events.add("invalidated");
+        optional.addListener(listener);
+        optional.invalidate();
+        check("invalidate fires registered listener", events.equals(List.of("invalidated")));
+
+        optional.removeListener(listener);
+        events.clear();
+        optional.invalidate();
+        check("removed listener is not fired", events.isEmpty());
+
+        // one failing listener must not break the others
+        AtomicInteger good = new AtomicInteger();
+        LazyOptional<String> other = LazyOptional.of(() -> "y");
+        other.addListener(o -> {
+            throw new RuntimeException("boom");
+        });
+        other.addListener(o -> good.incrementAndGet());
+        other.invalidate();
+        check("isolated failing listener does not break the rest", good.get() == 1);
+        check("optional still resolves after invalidate", other.isPresent());
+    }
+
+    // ===================== G. shim NBT serializable contract =====================
+
+    private static void verifyShimNbtContract() {
+        try {
+            Class<?> nbtSerializable = Class.forName("net.minecraftforge.common.util.INBTSerializable");
+            Class<?> capabilitySerializable =
+                    Class.forName("net.minecraftforge.common.capabilities.ICapabilitySerializable");
+            check("INBTSerializable is an interface", nbtSerializable.isInterface());
+            check("ICapabilitySerializable is an interface", capabilitySerializable.isInterface());
+            check("ICapabilitySerializable extends ICapabilityProvider",
+                    ICapabilityProvider.class.isAssignableFrom(capabilitySerializable));
+            check("ICapabilitySerializable extends INBTSerializable",
+                    nbtSerializable.isAssignableFrom(capabilitySerializable));
+            check("INBTSerializable declares serializeNBT",
+                    Arrays.stream(nbtSerializable.getMethods())
+                            .anyMatch(m -> m.getName().equals("serializeNBT")));
+            check("INBTSerializable declares deserializeNBT",
+                    Arrays.stream(nbtSerializable.getMethods())
+                            .anyMatch(m -> m.getName().equals("deserializeNBT")));
+        } catch (ClassNotFoundException notFound) {
+            check("shim NBT contract classes loadable", false);
+        }
+    }
+
+    // ===================== H. bridge detach lifecycle =====================
+
+    private static void verifyBridgeDetach() {
+        ICapabilityProvider provider = probeProvider();
+        Capability<ProbeImpl> capability = CapabilityManager.register(
+                ProbeImpl.class, "probe-capability:detach", provider);
+
+        Object owner = new Object();
+        List<ICapabilityProvider> removed = new ArrayList<>();
+        AttachmentService.global().attach(owner, "probe-capability:detach", provider, removed::add);
+        check("owner attached before detach",
+                AttachmentService.global().has(owner, "probe-capability:detach"));
+
+        CapabilityAttachBridge.detach(owner);
+        check("detach clears owner entries",
+                !AttachmentService.global().has(owner, "probe-capability:detach"));
+        check("detach fires remove callback", removed.equals(List.of(provider)));
+        check("resolve empty after detach",
+                !CapabilityAttachBridge.resolve(owner, capability, null).isPresent());
+
+        // callback exception isolation: a throwing callback must not break the other entry
+        Object owner2 = new Object();
+        AtomicInteger good = new AtomicInteger();
+        AttachmentService.global().attach(owner2, "k1", "v1", v -> {
+            throw new RuntimeException("cb boom");
+        });
+        AttachmentService.global().attach(owner2, "k2", "v2", v -> good.incrementAndGet());
+        CapabilityAttachBridge.detach(owner2);
+        check("isolated bad callback does not break the other", good.get() == 1);
+        check("owner2 cleared after detach", AttachmentService.global().size(owner2) == 0);
+    }
+
+    // ===================== I. generic event type filtering =====================
+
+    private static void verifyGenericEventFiltering() {
+        EventBus bus = new EventBus();
+        List<String> entityHits = new ArrayList<>();
+        List<String> beHits = new ArrayList<>();
+        bus.addGenericListener(Entity.class,
+                (AttachCapabilitiesEvent<Entity> event) -> entityHits.add("entity"));
+        bus.addGenericListener(BlockEntity.class,
+                (AttachCapabilitiesEvent<BlockEntity> event) -> beHits.add("block-entity"));
+
+        bus.post(new AttachCapabilitiesEvent<Entity>(Entity.class, null));
+        check("Entity-filtered listener receives Entity event", entityHits.size() == 1);
+        check("BlockEntity-filtered listener does not receive Entity event", beHits.isEmpty());
+
+        bus.post(new AttachCapabilitiesEvent<BlockEntity>(BlockEntity.class, null));
+        check("BlockEntity-filtered listener receives BlockEntity event", beHits.size() == 1);
+        check("Entity-filtered listener still receives only its own events", entityHits.size() == 1);
+    }
+
+    // ===================== J. attachment sync round-trip =====================
+
+    private static void verifyAttachmentSync() {
+        AttachmentSyncService.registerMessages();
+        AttachmentService svc = AttachmentService.global();
+        AttachmentSerializer<ProbeImpl> serializer = new AttachmentSerializer<>() {
+            @Override
+            public Object write(ProbeImpl value) {
+                return value.label();
+            }
+
+            @Override
+            public ProbeImpl read(Object data) {
+                return new ProbeImpl(String.valueOf(data));
+            }
+        };
+        svc.registerSerializer("probe-capability:sync", serializer);
+
+        Object source = new Object();
+        svc.attach(source, "probe-capability:sync", new ProbeImpl("sync-probe"));
+        Map<String, Object> snapshot = svc.export(source);
+        Object payload = snapshot.get("probe-capability:sync");
+
+        int before = AttachmentSyncService.appliedCount();
+        AttachmentSyncService.sendAttach(source, "probe-capability:sync", payload);
+        check("sync message applied to target owner",
+                AttachmentSyncService.appliedCount() == before + 1);
+
+        Optional<ProbeImpl> restored = svc.get(source, "probe-capability:sync");
+        check("applied attachment restored through serializer",
+                restored.isPresent() && "ProbeImpl[sync-probe]".equals(restored.get().toString()));
+
+        boolean unknown = AttachmentSyncService.apply(
+                new AttachmentSyncMessage("owner:unknown", "probe:x", "v"));
+        check("unknown owner ref is not applied", !unknown);
+    }
+
+    // ===================== K. graft compat surface =====================
+
+    private static void verifyGraftSurface() {
+        check("CapabilityMethodCompat appliesTo Entity",
+                dev.puzzle.compat.CapabilityMethodCompat.appliesTo("net.minecraft.world.entity.Entity"));
+        check("CapabilityMethodCompat appliesTo BlockEntity",
+                dev.puzzle.compat.CapabilityMethodCompat.appliesTo(
+                        "net.minecraft.world.level.block.entity.BlockEntity"));
+        check("CapabilityMethodCompat appliesTo ItemStack",
+                dev.puzzle.compat.CapabilityMethodCompat.appliesTo("net.minecraft.world.item.ItemStack"));
+        check("CapabilityMethodCompat appliesTo Level",
+                dev.puzzle.compat.CapabilityMethodCompat.appliesTo("net.minecraft.world.level.Level"));
+        check("CapabilityDetachHookCompat appliesTo Entity",
+                dev.puzzle.compat.CapabilityDetachHookCompat.appliesTo("net.minecraft.world.entity.Entity"));
+        check("CapabilityDetachHookCompat appliesTo BlockEntity",
+                dev.puzzle.compat.CapabilityDetachHookCompat.appliesTo(
+                        "net.minecraft.world.level.block.entity.BlockEntity"));
+        check("CapabilityDetachHookCompat appliesTo Level",
+                dev.puzzle.compat.CapabilityDetachHookCompat.appliesTo("net.minecraft.world.level.Level"));
+
+        try {
+            Method resolve = CapabilityAttachBridge.class.getMethod(
+                    "resolve", Object.class, Capability.class, Direction.class);
+            check("bridge resolve returns LazyOptional",
+                    LazyOptional.class.isAssignableFrom(resolve.getReturnType()));
+        } catch (NoSuchMethodException notFound) {
+            check("bridge resolve signature present", false);
+        }
     }
 
     private static boolean rejectsMutation(Runnable mutation) {

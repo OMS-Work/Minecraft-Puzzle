@@ -28,7 +28,6 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraftforge.impl.ForgeInputEvents;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -39,13 +38,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
 
+    /** Inherited accessor declared on the target class itself (not on its field shadow). */
     @Shadow
-    @Final
-    protected Minecraft minecraft;
-
-    @Shadow
-    @Final
-    protected Connection connection;
+    public abstract Connection getConnection();
 
     @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
     private void puzzle$dispatchPayload(CustomPacketPayload payload, CallbackInfo ci) {
@@ -58,15 +53,25 @@ public abstract class ClientPacketListenerMixin {
         }
     }
 
-    /** Posts Forge's {@code ClientPlayerNetworkEvent.LoggingIn} once the login payload is applied. */
+    /**
+     * Posts Forge's {@code ClientPlayerNetworkEvent.LoggingIn} once the login payload is applied.
+     *
+     * <p>1.21.1 Mojmap note: {@code minecraft} and {@code connection} are declared on the
+     * superclass {@code ClientCommonPacketListenerImpl}, not on {@code ClientPacketListener}; a
+     * {@code @Shadow} on the subclass mixin fails to locate them on the enter-world path. The
+     * public {@link #getConnection()} accessor and {@link Minecraft#getInstance()} are used
+     * instead, so no inherited shadow lookup is required.</p>
+     */
     @Inject(method = "handleLogin", at = @At("TAIL"))
     private void puzzle$forgeLoggingIn(ClientboundLoginPacket packet, CallbackInfo ci) {
-        ForgeInputEvents.playerLoggedIn(minecraft.gameMode, minecraft.player, connection);
+        Minecraft minecraft = Minecraft.getInstance();
+        ForgeInputEvents.playerLoggedIn(minecraft.gameMode, minecraft.player, this.getConnection());
     }
 
     /** Posts Forge's {@code ClientPlayerNetworkEvent.LoggingOut} when the listener closes. */
     @Inject(method = "close", at = @At("HEAD"))
     private void puzzle$forgeLoggingOut(CallbackInfo ci) {
-        ForgeInputEvents.playerLoggedOut(minecraft.gameMode, minecraft.player, connection);
+        Minecraft minecraft = Minecraft.getInstance();
+        ForgeInputEvents.playerLoggedOut(minecraft.gameMode, minecraft.player, this.getConnection());
     }
 }

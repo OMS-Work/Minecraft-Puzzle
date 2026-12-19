@@ -14,7 +14,7 @@
 
 **第六轮（P5 / Tier B）现状更新（2026-12-19）**：本轮未改平台默认行为、未删活跃旧代码。新增 [ADR-0005](adr/0005-platform-semantics-and-version-following.md)（平台语义差异表 + 版本跟随策略）、[兼容开关台账](COMPAT_SWITCHES.md)、[贡献指南](../CONTRIBUTING.md)、[P5 退役规划](P5_CLEANUP_PLAN.md)。Tier B 隔离服务端矩阵共 18 个样本（9 个 Modrinth 下载 + 9 个本地仓样本）：**9 个**构造/注册成功并随服务端进入世界，**4 个**构造失败（缺 MezzConfig API、Bookshelf 库、BoxLib GUI 类、Forge `PlayerXpEvent$PickupXp` 载荷），**5 个**客户端专属服务端跳过；原始 §8.3 目标中 7 个在 Modrinth 无 Forge 1.21.1 渠道（仅 neoforge/fabric/quilt 标签）。明细见 [docs/round6/tier-b-report.md](round6/tier-b-report.md)。
 
-**P5 清理第一批 / round8 更新（2026-12-19）**：删除阶段 D 旧注册表回退路径与 `puzzle.platform.family.registry` 开关，Forge `DeferredRegister`/`RegistryObject`/`RegisterEvent` 现只有 family `RegistryService` STAGED→land→freeze 一条路径；E/F/G 旧 shim 与其余 P5 候选项按门槛保留。详见 [round8/README.md](round8/README.md)、[P5_CLEANUP_PLAN.md](P5_CLEANUP_PLAN.md) §5。
+**第八轮（round8：P5 清理第一批 + 缺口补齐六工作流）现状更新（2026-12-19）**：两批工作先后落地并整合为 PR #7 当前 head，详见 [docs/round8/README.md](round8/README.md)。（1）P5 清理第一批：删除阶段 D 旧注册表回退路径与 `puzzle.platform.family.registry` 开关，Forge `DeferredRegister`/`RegistryObject`/`RegisterEvent`/`ForgeRegisterEventDriver` 只有 family `RegistryService` STAGED→land→freeze 一条路径；E/F/G 旧 shim 与其余 P5 候选项按门槛保留。（2）缺口补齐六工作流：能力侧补 `ICapabilitySerializable`/`INBTSerializable` 契约与附件序列化/loopback 同步、Entity/BlockEntity/ItemStack/Level 运行期 `getCapability(Capability, Direction)` graft、对象摘除/invalidate 监听、`AttachCapabilitiesEvent` 泛型监听过滤（attachment 自测 62→100）；网络侧补跨进程 TCP 传输 + 分侧派发 + 版本握手（network 自测 20→32，**真实 MC Netty 连接仍未桥接**）；资源/配置侧补 `ResourceManager` 数据包回读 + `AddReloadListenerEvent` + COMMON/CLIENT/SERVER 配置档（config 自测 22）；事件侧补 `BlockEvent.EntityPlaceEvent`/`EntityMultiPlaceEvent` 触发、`ScreenEvent.Opening#setNewScreen` 回写、`ClientPacketListenerMixin` shadow 修复、`@HasResult`/`enqueueWork` 语义（family 160→169）；Tier B 补 `PlayerXpEvent`（clumps 修复：18 样本进世界 18/18，ok 10 / 客户端跳过 5 / 失败 3）；P3 自研原生注入器落地（仅 HEAD 真实注入 + @Shadow/@Accessor/@Invoker，其余注解族未支持）。整合门禁 **546 checks / 0 failed**（registry 108）、conformance **8/8 PASS**。
 
 ## 1. 现状盘点（2026-12-18）
 
@@ -271,6 +271,8 @@ mods/*.jar
 ## 7. 剩余缺口清单（截至 PR #4）
 
 > 状态口径：✅ 已落地并实测；◐ 类形状/桩已就位但未接触发桥或语义不全；✗ 尚未实现。所有新增类仍遵循「真实模组报错触发、不做预防性大而全」。
+>
+> **round8（2026-12-19）进展注记**（逐项细节与诚实限制见 [round8/forge-events.md](round8/forge-events.md)、[round8/e-capability.md](round8/e-capability.md)、[round8/f-network.md](round8/f-network.md)、[round8/tier-b.md](round8/tier-b.md)）：`RightClickEmpty` 既有补丁链已核对完整；`EntityPlaceEvent`/`EntityMultiPlaceEvent` 已接放置触发点（`ForgePlayBlockPlaceCompat`，取消即 `FAIL`，运行期进服放置未实测）；`ScreenEvent.Opening` 替换经 `@ModifyVariable` 回写；`ClientPacketListenerMixin` shadow 字段问题已修；`GatherComponents` 右侧组件可保留读回但未进渲染列表；`@HasResult` 跨监听器不合并、`enqueueWork` 语义经自测确认；`RegisterClientCommandsEvent` 仍为形状桩；`PlayerXpEvent` 已补（`PickupXp` 触发点接上，取消尚不否决经验值）；§7.1 的「真实玩家进服/交互」运行期场景仍未覆盖；§7.4 能力/网络/流体已不再是整块空白（见各 round8 文档，真实 MC 连接/流体物品处理仍缺）。
 
 ### 7.1 进服场景未覆盖（无头矩阵测不到，需联机/进世界环境补测）
 

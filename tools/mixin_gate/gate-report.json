@@ -1,6 +1,6 @@
 {
   "gate": "mixin-engine-decision",
-  "root": "E:\\Minecraft-Puzzle",
+  "root": "E:\\Minecraft-Puzzle-wt\\r8-integration",
   "jdk": "D:\\forge\\runtime\\jdk-21.0.9+10",
   "probe": {
     "probe": "mixin-upstream-init",

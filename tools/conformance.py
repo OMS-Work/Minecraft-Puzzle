@@ -527,7 +527,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             cmd += ["--libraries-dir", os.path.join(meta, "libraries")]
     cmd += ["--", "--nogui", "--port", str(args.port)]
     # On Windows `puzzle` is a bash script expecting an MSYS/Git-Bash shell that mounts the
-    # repository. The WSL bash.exe (system32) cannot reach the Windows E: drive, so skip rather
+    # repository. The WSL bash.exe (system32) cannot reach Windows drive paths, so skip rather
     # than record a misleading crash.
     if os.name == "nt":
         bash = _find_git_bash()

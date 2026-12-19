@@ -66,7 +66,7 @@
 
 ### 2.6 尚未落地、不得提前退役的路径
 
-阶段 D 的旧注册表直写/Pending 回退路径已在 round8 删除（见 §5）；**E/F/G 的旧 shim/桥接仍是在役代码，不得提前删除**：E（capability/AttachmentService，ADR-0007）已落地对象创建钩子与 `AttachmentService`，但未向原版根类 graft `getCapability(Capability, Direction)`、无序列化/网络同步；F（网络 ChannelService，ADR-0008）仅同 JVM loopback，未接真实跨端/分侧派发；G（配置/资源包证据，ADR-0009）未接 ResourceManager 重载与 CLIENT/SERVER 配置档。阶段 B/C 旧 AW/EventBus 与 §2.1–2.5 候选项同样按各自门槛保留。
+阶段 D 的旧注册表直写/Pending 回退路径已在 round8 删除（见 §5）；**E/F/G 的旧 shim/桥接仍是在役代码，不得提前删除**。round8 缺口补齐已部分推进 E/F/G，但均未满足退役门槛：E（capability/AttachmentService，ADR-0007）已补对象创建钩子、原版根类 `getCapability(Capability, Direction)` graft、`AttachmentSerializer` 契约与 loopback 附件同步、对象摘除/invalidate 监听与事件总线泛型过滤，但无 NBT 存档持久化、跨端同步仅 loopback、能力事件阶段未完全对齐；F（网络 ChannelService，ADR-0008）已补跨进程 TCP 传输、分侧派发与版本握手，但**真实 MC 客户端/服务端 Netty 连接仍未桥接**，处理器线程/收件人路由仍为最小实现；G（配置/资源包证据，ADR-0009）已补 `ResourceManager` 数据包回读、`AddReloadListenerEvent` 与 COMMON/CLIENT/SERVER 配置档，但 SERVER→CLIENT 同步未实现、专用服务端无 `ReloadableResourceManager` 自动管线、`/reload` 未程序化触发。阶段 B/C 旧 AW/EventBus 与 §2.1–2.5 候选项同样按各自门槛保留。明细见 `docs/round8/README.md` 与各工作流文档。
 
 ## 3. Go / No-Go 通用门槛
 
@@ -91,5 +91,5 @@
 
 - **已删除**：阶段 D 旧注册表回退路径——`puzzle.platform.family.registry` 开关及 `ForgeRegistryBridge.enabled()/ENABLED_PROPERTY`；`DeferredRegister` 的 NeoForge `delegate`/`pending`/`registerHolder()`/`onRegisterEvent()` 旧分支；`RegistryObject` 的 supplier 回退构造器；`RegisterEvent.Helper`/`BridgeRegistry` 的旧直写原版注册表分支；`ForgeRegisterEventDriver` 的 `delegation disabled` 分支与条件判断；`probe-registry` 的 `enabled()` 条件分支。`DeferredRegister.register(IEventBus)` 保留为空实现以维持源码兼容。
 - **依据**：round7 默认参数 Tier B 18 样本 18/18 到 `Done (`、9/4/5 与 round6 逐样本一致无回归；默认 6 模组+BoxLib 服务端烟测 0 ERROR。本轮删除后复跑 `build` EXIT 0、`kernel_gate` 465 checks / 0 failed（registry 111→108，删 5 条旧开关断言换 2 条桥接服务断言）、conformance 8/8 PASS（`Done (5.818s)`）、默认烟测 0 ERROR（`Done (1.572s)`）。
-- **门槛勾选**：G1 边界 0 violations；G2 门禁全绿；G3 Tier A 8/8 PASS；G4 沿用 round7 默认 Tier B 基线（本轮删除仅限旧回退分支，未重跑完整 18 样本，风险记录见 round8 README §5）；G5 链接审计/边界未回退。
-- **偏差说明**：§3.6 原建议"回滚开关保留至少一个版本周期"；本批按项目负责人明确要求（"D 切默认 + Tier B 回归 + E 对象创建钩子"完成后"开始删"）提前移除 switch，旧实现仅能通过 revert 恢复，不能运行时回退。E/F/G 与 §2.1–2.5 其余候选项未动。
+- **门槛勾选**：G1 边界 0 violations；G2 门禁全绿；G3 Tier A 8/8 PASS；G4 删除后在合并树（P5 清理 + round8 缺口补齐）重跑默认参数 Tier B 18 样本：进世界 18/18、ok 10 / 客户端跳过 5 / 失败 3（clumps 因补齐 `PlayerXpEvent` 转 ok；jei/enchdesc/coordinatesdisplay 归因第三方依赖），无回归；G5 链接审计/边界未回退。`=false` 回退路径已删除，round8 开发期做过的对照结果仅作历史记录（`docs/round8/tier-b.md` §4），最终 `conformance/matrix-report.json` 仅保留 `tier_b_round8`。
+- **偏差说明**：§3.6 原建议"回滚开关保留至少一个版本周期"；本批按项目负责人明确要求（"D 切默认 + Tier B 回归 + E 对象创建钩子"完成后"开始删"）提前移除 switch，旧实现仅能通过 revert 恢复，不能运行时回退。E/F/G 与 §2.1–2.5 其余候选项未动（round8 缺口补齐只补功能缺口，不删旧 shim）。
