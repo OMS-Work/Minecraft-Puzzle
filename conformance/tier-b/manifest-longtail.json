@@ -1,0 +1,2038 @@
+{
+  "schema": "longtail-samples-v1",
+  "mc_version": "1.21.1",
+  "generated_at": "2026-12-19T13:24:49+00:00",
+  "summary": {
+    "total": 117,
+    "by_loader": {
+      "forge": 34,
+      "fabric": 32,
+      "neoforge": 49,
+      "unknown": 2
+    },
+    "by_side": {
+      "unknown": 11,
+      "client": 41,
+      "both": 65
+    },
+    "by_downloads_tier": {
+      "unknown": 93,
+      "high": 23,
+      "low": 1
+    },
+    "by_source": {
+      "tier-b-cache": 20,
+      "local-pool": 52,
+      "modrinth": 45
+    },
+    "skipped_prereq_libraries": 28,
+    "unreadable": [],
+    "notes": [
+      "tier enriched: 40 modrinth entries"
+    ]
+  },
+  "samples": [
+    {
+      "mod_id": "macrokeybinds",
+      "file": "1.21.1-macrokeybinds-1.3.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\1.21.1-macrokeybinds-1.3.1.jar",
+      "sha256": "4f66f61cb77848d6c9ea8288233424c33ebb92405e2b32471dace1d1c227b3a9",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "betterf3",
+      "file": "BetterF3-11.0.3-Forge-1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\BetterF3-11.0.3-Forge-1.21.1.jar",
+      "sha256": "0cbfbb44f6aff15d6202aee65c4dd81441fa128492cabf04707591076c7e7437",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "cloth_config"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "boxlib",
+      "file": "Boxlib-forge-14.4.2.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\Boxlib-forge-14.4.2.jar",
+      "sha256": "11ee8276d5be1a2f16732212cc0d6b1e1fc39a5bec94846dc9e0de43c62c725e",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "clumps",
+      "file": "Clumps-forge-1.21.1-19.0.0.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\Clumps-forge-1.21.1-19.0.0.1.jar",
+      "sha256": "e1de425ddd6f2b5c195c37a008d9fbc2c00c32fe1e214d76c63ab35446d13c19",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "controlling",
+      "file": "Controlling-forge-1.21.1-19.0.7.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\Controlling-forge-1.21.1-19.0.7.jar",
+      "sha256": "c8b1a283aa350d76f40d0a61756b01e014eb12ef33bc945eb404127f93842e7c",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "searchables"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "coordinatesdisplay",
+      "file": "CoordinatesDisplay-forge-13.2.0.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\CoordinatesDisplay-forge-13.2.0.jar",
+      "sha256": "6deb5b5870f66927b96034c44fbd1021f16e42761de5ba419beb43d3860e353e",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "boxlib"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "daycount",
+      "file": "DayCount-1.6.2-Forge-mc1.21.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\DayCount-1.6.2-Forge-mc1.21.jar",
+      "sha256": "9ae84def9be8175cf34a5c3d1f82d1cbe4a0e3784880a05984dc5c9693565f9d",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "dynamic_fps",
+      "file": "dynamic-fps-3.11.4+minecraft-1.21.0-forge.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\dynamic-fps-3.11.4+minecraft-1.21.0-forge.jar",
+      "sha256": "ab83d617faab2f7231a00634522c0c452b331206f4f76a9318c5e2578d0e671c",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "mixinextras-forge-0.4.1.jar",
+        "battery-2.0.0.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "enchdesc",
+      "file": "enchdesc-forge-1.21.1-21.1.11.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\enchdesc-forge-1.21.1-21.1.11.jar",
+      "sha256": "0e6f354a790b548ca93092ead68ae4eb8abb983c6720b9b61acd344799fe25ff",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "bookshelf",
+        "prickle"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "entityculling",
+      "file": "entityculling-forge-1.12.3-mc1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\entityculling-forge-1.12.3-mc1.21.1.jar",
+      "sha256": "13dcf9ecaaf4d3d419f3f3be5b1421138e9e33ae15e72bbd0b9a841839c8997e",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "TRender-1.0.18-1.21.1-forge-SNAPSHOT.jar",
+        "TRansition-1.0.29-1.21.1-forge-SNAPSHOT.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "fabdemo",
+      "file": "fabdemo.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\fabdemo.jar",
+      "sha256": "f0b119411d2ff8d2946dd247f4afa16bc0b02dd5ce797288cfdfecec7e230747",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": true,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "forgedemo",
+      "file": "forgedemo.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\forgedemo.jar",
+      "sha256": "853bb6ac6aa4e51d525e40a576d8e98df8a310b985645a557ac36777ae8cae01",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": true,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "guiscalekeys",
+      "file": "guiscalekeys-forge-1.21.1-1.0.0.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\guiscalekeys-forge-1.21.1-1.0.0.1.jar",
+      "sha256": "7f11530d7a3af014b17bc97c237133d75c73c580351cbf1ec6119a3450d0d833",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "jei",
+      "file": "jei-1.21.1-forge-19.76.1.484.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\jei-1.21.1-forge-19.76.1.484.jar",
+      "sha256": "f6b48751a774c5a7ac03522caab9181502704abb741d2a087cf9ed9b6d4237c7",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "mezz_config",
+        "mezz_config_gui"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "mousetweaks",
+      "file": "MouseTweaks-forge-mc1.21-2.26.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\MouseTweaks-forge-mc1.21-2.26.jar",
+      "sha256": "750dd1806a9e67ba23be58403648293bc1e936a068ba6d8184aac88fc3e0bc62",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "neodemo",
+      "file": "neodemo.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\neodemo.jar",
+      "sha256": "1cb9dd66b6e98bf4e4e8de60b0eced60eef87a648384e61007df5d59c1cf45d4",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": true,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "nochatreports",
+      "file": "NoChatReports-FORGE-1.21.1-v2.9.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\NoChatReports-FORGE-1.21.1-v2.9.1.jar",
+      "sha256": "7aad3852b0039d15b5614382bb04c1b29bd0e289adefd3853fca967960e0c89e",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "searchables",
+      "file": "Searchables-forge-1.21.1-1.0.2.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\Searchables-forge-1.21.1-1.0.2.jar",
+      "sha256": "b784112fc913ad7057c2114e7399db9c1278f8db721398ca3895ee17aff95a22",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "shulkerboxtooltip",
+      "file": "shulkerboxtooltip-forge-5.1.9+1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\shulkerboxtooltip-forge-5.1.9+1.21.1.jar",
+      "sha256": "10b40a6e8b2866079a12849a1a237af43fe0ec90ddb328e606b4c318b9d91a1f",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "tagtooltips",
+      "file": "tagtooltips-forge-1.21.1-1.2.0.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\r9-integration\\conformance\\build\\tier-b-mods\\tagtooltips-forge-1.21.1-1.2.0.jar",
+      "sha256": "64960291240cdc0b4507e598b782e2b3f3179443701113bcabc057e1798c4584",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "tier-b-cache",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "asteorbar",
+      "file": "[Asteor的状态栏和血量显示] asteorbar-neoforge-1.21.1-1.5.3.jar",
+      "path": "E:\\mods\\[Asteor的状态栏和血量显示] asteorbar-neoforge-1.21.1-1.5.3.jar",
+      "sha256": "cec7fa107cde6b8db7fcbef346ec8d08d36412d1a893a3b792fa6cc2cf3168b5",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "ftbteams",
+      "file": "[FTB 团队] ftb-teams-neoforge-2101.1.9.jar",
+      "path": "E:\\mods\\[FTB 团队] ftb-teams-neoforge-2101.1.9.jar",
+      "sha256": "c0e4fcb2e349dd24dd3bddb1bcda6c61dad3c1db38e3bf1100e5da9c2753e571",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "architectury",
+        "ftblibrary"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "ftbquests",
+      "file": "[FTB任务] ftb-quests-neoforge-2101.1.22.jar",
+      "path": "E:\\mods\\[FTB任务] ftb-quests-neoforge-2101.1.22.jar",
+      "sha256": "84a25cbfdcbb6d5b11e11707e109ea2ce363cfd024a94fc43ab487b151ca5e46",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "architectury",
+        "ftblibrary",
+        "ftbteams",
+        "ftbxmodcompat"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "lambdynlights",
+      "file": "[Lambd的动态光源] lambdynamiclights-4.8.7+1.21.1.jar",
+      "path": "E:\\mods\\[Lambd的动态光源] lambdynamiclights-4.8.7+1.21.1.jar",
+      "sha256": "30ce0c25f703d1a53540359447f11d35b411f5c75481555b0dc45ffa8d62006b",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "lambdynlights_runtime"
+      ],
+      "embedded_deps": [
+        "lambdynamiclights-4.8.7+1.21.1-neoforge.jar",
+        "lambdynamiclights-4.8.7+1.21.1.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "customskinloader",
+      "file": "[万用皮肤补丁] CustomSkinLoader_ForgeV3-14.27.jar",
+      "path": "E:\\mods\\[万用皮肤补丁] CustomSkinLoader_ForgeV3-14.27.jar",
+      "sha256": "046736973cb277e872119bf0a77a88eb4b6d5a39cf9e9c3a0e78540d8fdce22f",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "waystones",
+      "file": "[传送石碑／指路石] waystones-neoforge-1.21.1-21.1.22.jar",
+      "path": "E:\\mods\\[传送石碑／指路石] waystones-neoforge-1.21.1-21.1.22.jar",
+      "sha256": "1267bca4fa106523630a2cb34f36febd3045de729a9a52eed492d7daa22fa60d",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "balm"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "photon",
+      "file": "[光子] photon-neoforge-1.21.1-2.0.6.jar",
+      "path": "E:\\mods\\[光子] photon-neoforge-1.21.1-2.0.6.jar",
+      "sha256": "3db7398cad2ad6d000e7fbf7ee79da8ad409ad49e9d39a2d37bb766af0c5f849",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "ldlib2"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "visualworkbench",
+      "file": "[可视化工作台]VisualWorkbench-v21.1.1-1.21.1-NeoForge.jar",
+      "path": "E:\\mods\\[可视化工作台]VisualWorkbench-v21.1.1-1.21.1-NeoForge.jar",
+      "sha256": "a5bb002229e30a44237282371cff48baf6e889bc69b5753e70323e1d41c0616d",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "puzzleslib"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "rebind_narrator",
+      "file": "[复述功能按键]rebind_narrator-1.21.1-neoforge-2025.12.23.jar",
+      "path": "E:\\mods\\[复述功能按键]rebind_narrator-1.21.1-neoforge-2025.12.23.jar",
+      "sha256": "93289eb464ba2f8e2b80997c390cce18dd393b6ac27d78d4e2aa594c096ada94",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "modder_name_lib"
+      ],
+      "embedded_deps": [
+        "modder_name_lib-1.21.1-neoforge-2025.12.23.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "powerful_dummy",
+      "file": "[强力假人] powerful_dummy-21-0.0.7-hotfix-2.jar",
+      "path": "E:\\mods\\[强力假人] powerful_dummy-21-0.0.7-hotfix-2.jar",
+      "sha256": "499f72cc8fc21f96a30a4c348d426314b66859c8bfac87456a1f8ee4464fd1fd",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "server_expansion",
+      "file": "[扫地小狐]server_expansion-1.0.1.jar",
+      "path": "E:\\mods\\[扫地小狐]server_expansion-1.0.1.jar",
+      "sha256": "8f90ed672b9ea1a2090de5782e8c905669ca3b8ca61627a4e75b30759ec8f6e9",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "explorerscompass",
+      "file": "[探险者指南针] ExplorersCompass-1.21.1-3.0.3-neoforge.jar",
+      "path": "E:\\mods\\[探险者指南针] ExplorersCompass-1.21.1-3.0.3-neoforge.jar",
+      "sha256": "e092f671e7e7447e6ed7da6444da93d62d97c438f3e895d0ac3105cbce7958d8",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "better_climbing",
+      "file": "[更好的攀爬] better_climbing-neoforge-4.jar",
+      "path": "E:\\mods\\[更好的攀爬] better_climbing-neoforge-4.jar",
+      "sha256": "5b3467bab819272eebea599410e940736d302f18332097e9a2d34193b4189b80",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "aaa_particles",
+      "file": "[爆炸特效]aaa_particles-1.21-1.4.11-neoforge.jar",
+      "path": "E:\\mods\\[爆炸特效]aaa_particles-1.21-1.4.11-neoforge.jar",
+      "sha256": "b5a1c75405181e24c9cf30f72458ae3c153f8d77841efc3366c8c028356fcfb6",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "architectury-neoforge-13.0.8.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "aaa_particles_world",
+      "file": "[爆炸特效]aaa_particles_world-neoforge-1.21-1.0.3.jar",
+      "path": "E:\\mods\\[爆炸特效]aaa_particles_world-neoforge-1.21-1.0.3.jar",
+      "sha256": "82a8ea80a0a771ab1df37c1f39afae16c97fe66c98d7851823b4539a1f5caa6a",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "architectury",
+        "aaa_particles"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "jade",
+      "file": "[玉 🔍] Jade-1.21.1-NeoForge-15.10.3.jar",
+      "path": "E:\\mods\\[玉 🔍] Jade-1.21.1-NeoForge-15.10.3.jar",
+      "sha256": "7087a9672a208071e774571423793d499a56adc8dd09fabe36f8652a3bb9c418",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "playerrevive",
+      "file": "[玩家救援] PlayerRevive_NEOFORGE_v2.0.34_mc1.21.1.jar",
+      "path": "E:\\mods\\[玩家救援] PlayerRevive_NEOFORGE_v2.0.34_mc1.21.1.jar",
+      "sha256": "f40901bcdce0d7eee49d854093860f8575408981e51b45afe1a0c4565117e9c5",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "creativecore"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "voicechat",
+      "file": "[简单的语音聊天] voicechat-neoforge-1.21.1-2.6.11.jar",
+      "path": "E:\\mods\\[简单的语音聊天] voicechat-neoforge-1.21.1-2.6.11.jar",
+      "sha256": "9c3246d7496fac7d3cda7c5693848d8bb7582aa78099652b5fd56778b3d1bdb7",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "voicechat_api",
+        "cloth_config"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "sophisticatedbackpacks",
+      "file": "[精妙背包] sophisticatedbackpacks-1.21.1-3.25.20.1470.jar",
+      "path": "E:\\mods\\[精妙背包] sophisticatedbackpacks-1.21.1-3.25.20.1470.jar",
+      "sha256": "636bcbeb0f834de005ea363124cfff3849e09db39eabd2d2b3f2f971c5caeeaf",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "sophisticatedcore"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "structurecompass",
+      "file": "[结构指南针] StructureCompass-1.21.1-4.1.1.jar",
+      "path": "E:\\mods\\[结构指南针] StructureCompass-1.21.1-4.1.1.jar",
+      "sha256": "a0c6332a720ab6c66dba92b11c6ae7c7f48a9d8cdbb1d2aebed6d8b2d7a5d54f",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "lanserverproperties",
+      "file": "[自定义局域网联机] lanserverproperties-1.13.2-neoforge.jar",
+      "path": "E:\\mods\\[自定义局域网联机] lanserverproperties-1.13.2-neoforge.jar",
+      "sha256": "7a0a065c7412116d8202d48ed05a475e6ac096cff798c99948f17b7140afdb10",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "shouldersurfing",
+      "file": "[越肩视角重制] ShoulderSurfing-NeoForge-1.21.1-4.22.1.jar",
+      "path": "E:\\mods\\[越肩视角重制] ShoulderSurfing-NeoForge-1.21.1-4.22.1.jar",
+      "sha256": "57b1c103f260958f8d4dc468da2e2befadde8a8f756bda164e8eee921148f7ad",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "betterthirdperson",
+        "camerautils",
+        "nimble",
+        "valkyrienskies",
+        "customcameraview"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "imblocker",
+      "file": "[输入法冲突修复] IMBlocker-5.4.6.1-neoforge+1.20.6-1.21.8.jar",
+      "path": "E:\\mods\\[输入法冲突修复] IMBlocker-5.4.6.1-neoforge+1.20.6-1.21.8.jar",
+      "sha256": "7497358adc6de533ce9b5b55c984ebc47f3013f42731296eca813e39d0dee033",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "ftbultimine",
+      "file": "[连锁破坏] ftb-ultimine-neoforge-2101.1.12.jar",
+      "path": "E:\\mods\\[连锁破坏] ftb-ultimine-neoforge-2101.1.12.jar",
+      "sha256": "1e8d80d97057a25be6948029a0d9f46032fdf5f020c76e7834309a3e893b8109",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "architectury",
+        "ftblibrary"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "jecharacters",
+      "file": "[通用拼音搜索] jecharacters-1.21-neoforge-4.5.23.jar",
+      "path": "E:\\mods\\[通用拼音搜索] jecharacters-1.21-neoforge-4.5.23.jar",
+      "sha256": "bd61da17dab517fa06560d325f37a63853df275bae37d56572fef075b486d9f5",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "JustEnoughCharacters.coremod-neoforge.jar",
+        "PinIn-1.6.0.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "ruokmod",
+      "file": "[钌] ruok-neoforge_1.21.1-1.7.2fix.jar",
+      "path": "E:\\mods\\[钌] ruok-neoforge_1.21.1-1.7.2fix.jar",
+      "sha256": "73cbca1f12d6e160851e2d136c45077f52bb2c1dd798a0b7e3ca98d8506bfd5a",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "sodium",
+      "file": "[钠] sodium-neoforge-0.6.13+mc1.21.1.jar",
+      "path": "E:\\mods\\[钠] sodium-neoforge-0.6.13+mc1.21.1.jar",
+      "sha256": "7acd7af2ef75ec883a6872c17494ead65e38025151eb08a1d60e36d34377f403",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "embeddium"
+      ],
+      "embedded_deps": [
+        "fabric-rendering-data-attachment-v1-0.3.48+73761d2e19.jar",
+        "fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar",
+        "net.caffeinemc.sodium-neoforge-0.6.13+mc1.21.1-service.jar",
+        "fabric-renderer-api-v1-3.4.0+9c40919e19.jar",
+        "fabric-api-base-0.4.42+d1308ded19.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "lithium",
+      "file": "[锂] lithium-neoforge-0.15.2+mc1.21.1.jar",
+      "path": "E:\\mods\\[锂] lithium-neoforge-0.15.2+mc1.21.1.jar",
+      "sha256": "d1826a20cbd6f8df7566c677c72ccc4502b7eb98088b2b4d10f10b7170f7a6a0",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "prefab",
+      "file": "[预制建筑] prefab-neoforge-1.0.4.jar",
+      "path": "E:\\mods\\[预制建筑] prefab-neoforge-1.0.4.jar",
+      "sha256": "c62985588c049d0af257a5202223d486ca22c88ad9945329c782b34547436809",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "immediatelyfast",
+      "file": "ImmediatelyFast-NeoForge-1.6.5+1.21.1.jar",
+      "path": "E:\\mods\\ImmediatelyFast-NeoForge-1.6.5+1.21.1.jar",
+      "sha256": "5ad6c69140f04d802b206ccc95c3ce5ffa69c18f4562669cb86161372964feec",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "Reflect-1.3.4.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "iris",
+      "file": "iris-neoforge-1.8.12+mc1.21.1.jar",
+      "path": "E:\\mods\\iris-neoforge-1.8.12+mc1.21.1.jar",
+      "sha256": "3e3f94d2d5cdcb8145c4385d521974aa2d8669b2cc212351f70cf06488182e83",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "embeddium",
+        "sodium"
+      ],
+      "embedded_deps": [
+        "fabric-rendering-data-attachment-v1-0.3.48+73761d2e19.jar",
+        "glsl-transformer-2.0.1.jar",
+        "fabric-block-view-api-v2-1.0.10+9afaaf8c19.jar",
+        "fabric-api-base-0.4.42+d1308ded19.jar",
+        "fabric-renderer-api-v1-3.4.0+acb05a3919.jar",
+        "jcpp-1.4.14.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "lootr",
+      "file": "lootr-neoforge-1.21.1-1.11.36.104.jar",
+      "path": "E:\\mods\\lootr-neoforge-1.21.1-1.11.36.104.jar",
+      "sha256": "d9b3b3fbc6f9ff2baa63f30a2f9abc9e3bc57b6a2317e5a470dd54000b64292d",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "xaerominimap",
+      "file": "xaerominimap-neoforge-1.21.1-25.3.10 (1).jar",
+      "path": "E:\\mods\\xaerominimap-neoforge-1.21.1-25.3.10 (1).jar",
+      "sha256": "b28dd669e17d70be126b887845646ade10f2c9a2aed15a0750e7cc1c760e653d",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "openpartiesandclaims",
+        "xaeroworldmap",
+        "xaerolib"
+      ],
+      "embedded_deps": [
+        "xaerolib-neoforge-1.21.1-1.1.0.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "xaeroworldmap",
+      "file": "xaeroworldmap-neoforge-1.21.1-1.40.11 (1).jar",
+      "path": "E:\\mods\\xaeroworldmap-neoforge-1.21.1-1.40.11 (1).jar",
+      "sha256": "a00363399c1672e5bfa399889d128f5ba60f42200ee97312038924df6cbebcb6",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "openpartiesandclaims",
+        "xaerominimap",
+        "xaerobetterpvp",
+        "xaerolib"
+      ],
+      "embedded_deps": [
+        "xaerolib-neoforge-1.21.1-1.1.0.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "the_lost_city",
+      "file": "【废墟城市本体】the_lost_city-1.2.0-Lite-neoforge-1.21.1.jar",
+      "path": "E:\\mods\\【废墟城市本体】the_lost_city-1.2.0-Lite-neoforge-1.21.1.jar",
+      "sha256": "08db52ce684330f0e28ddc2098941fdfc280e9b15d2d848915a5bd3f96cabefa",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "berezka_api"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "abandoned_structures",
+      "file": "【废墟城市附属2】abandoned_structures-1.0.0-neoforge-1.21.1.jar",
+      "path": "E:\\mods\\【废墟城市附属2】abandoned_structures-1.0.0-neoforge-1.21.1.jar",
+      "sha256": "a4792d8ab7a30cb40bc3e22943c7ce15910bdd739174f9031bdcfb431b8d8e4a",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "abandoned_city_buildings",
+      "file": "【废墟城市附属】abandoned_city_buildings-1.0.0-fix-neoforge-1.21.1.jar",
+      "path": "E:\\mods\\【废墟城市附属】abandoned_city_buildings-1.0.0-fix-neoforge-1.21.1.jar",
+      "sha256": "175cfc42bbd23c88d0afc12dc92c2b1b8e72f6f3f4f8fe09b280d79e3796c9c9",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "subtle_effects",
+      "file": "【更多粒子&走路】SubtleEffects-neoforge-1.21.1-1.13.2-hotfix.1.jar",
+      "path": "E:\\mods\\【更多粒子&走路】SubtleEffects-neoforge-1.21.1-1.13.2-hotfix.1.jar",
+      "sha256": "fe21bcb245226de78ba9c12fe16d9c19d66e3126607af4fb7e0e3c18217e4187",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "fzzy_config"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "bettercombat",
+      "file": "【更好的战斗】bettercombat-neoforge-2.3.0+1.21.1.jar",
+      "path": "E:\\mods\\【更好的战斗】bettercombat-neoforge-2.3.0+1.21.1.jar",
+      "sha256": "78f7199f50db074b62ba186aeacaf8ce473bf2268090962b2941b961881ffe74",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "playeranimator",
+        "cloth_config"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "ultraman_mod",
+      "file": "【本体】ultraman_mod-1.0.0.jar",
+      "path": "E:\\mods\\【本体】ultraman_mod-1.0.0.jar",
+      "sha256": "f36e3c96f58d39fa5e87b94919f3e5dcbfe8780a1ce1ea4af4206616a1402370",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "mocha-3.0.1.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "robotultra",
+      "file": "【机动奥附属】robotultra-1.0.1-neoforge-1.21.1 (8).jar",
+      "path": "E:\\mods\\【机动奥附属】robotultra-1.0.1-neoforge-1.21.1 (8).jar",
+      "sha256": "8479878753a84cbd5c31ec58de503d6b805fa818eac873ef1513ac944bea4b01",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "geckolib",
+        "playeranimator"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "wakes",
+      "file": "【水花】wakes-1.21.1-NeoForge-1.0.4.jar",
+      "path": "E:\\mods\\【水花】wakes-1.21.1-NeoForge-1.0.4.jar",
+      "sha256": "5d078b31cca533c41a2c182fbf2a96fcc1d1e5941af883a68d224100de210323",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "particular",
+      "file": "【水花和树叶粒子】particular-1.21.1-NeoForge-1.1.7.jar",
+      "path": "E:\\mods\\【水花和树叶粒子】particular-1.21.1-NeoForge-1.1.7.jar",
+      "sha256": "2dd32f2104cd789773e43700c315eec3d2bc1b35f70d6c4f87a12abd50b6609d",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "pehkui",
+      "file": "【皮姆粒子】Pehkui-3.8.3+1.21-neoforge.jar",
+      "path": "E:\\mods\\【皮姆粒子】Pehkui-3.8.3+1.21-neoforge.jar",
+      "sha256": "50aab835b0f98dedf33383483b021789c2991786f02b00e6d1b7152dc43570ec",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "kogtyvtav",
+      "file": "【精致城市改村庄】kogtyv-TownyAndVillage-1.5.1-Neoforge-1.21.jar",
+      "path": "E:\\mods\\【精致城市改村庄】kogtyv-TownyAndVillage-1.5.1-Neoforge-1.21.jar",
+      "sha256": "e4cf8212ef9963c6a64fa148cfaed37d15f2883f7b96cbed91e3706d50d06dc3",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "xpbook",
+      "file": "【经验书】xptome-1.21.1-2.4.jar",
+      "path": "E:\\mods\\【经验书】xptome-1.21.1-2.4.jar",
+      "sha256": "9cc3fb2352f7024faacd081f4efe437bdb3e3af09ea4f2c0b2f8ca845de1125e",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "presencefootsteps",
+      "file": "【脚步】PresenceFootsteps-1.21.1-1.12.0-beta.1-1.21NeoForge.jar",
+      "path": "E:\\mods\\【脚步】PresenceFootsteps-1.21.1-1.12.0-beta.1-1.21NeoForge.jar",
+      "sha256": "ded9ea8677f407cbf280b0ee33866ae70859a7c476ef0f60fd35a9be2ee9b91a",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "ultraman_mod_configured",
+      "file": "【配置文件附属】ultraman_mod_configured-1.2(仅兼容UltramanMod(7)版本).jar",
+      "path": "E:\\mods\\【配置文件附属】ultraman_mod_configured-1.2(仅兼容UltramanMod(7)版本).jar",
+      "sha256": "3265a70dfe44d0640ba366c31ac94b121cf07b2723482dbc160bc51a3b19d2b2",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "ultraman_mod"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "curios",
+      "file": "【饰品】curios-neoforge-9.5.1+1.21.1.jar",
+      "path": "E:\\mods\\【饰品】curios-neoforge-9.5.1+1.21.1.jar",
+      "sha256": "a45df2125c26219974aba7507ffc9afe7b83acc941a386af3faacb1cc0056fde",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "sodium_extra",
+      "file": "双端[钠 · 扩展] sodium-extra-neoforge-0.6.0+mc1.21.1.jar",
+      "path": "E:\\mods\\双端[钠 · 扩展] sodium-extra-neoforge-0.6.0+mc1.21.1.jar",
+      "sha256": "c20fe1a554916cde5dd0ac72ba2b82ed04263026d4394ac51be6f7a300902443",
+      "loader": "neoforge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "sodium"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "",
+      "file": "demo.PulMod",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\run-test\\mods\\demo.PulMod",
+      "sha256": "fc0865ff477f44ea71ef25239b2a48fe7b66f4c4c32abef1ca90027f05343e45",
+      "loader": "unknown",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": true,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "",
+      "file": "mixindemo.PulMod",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\run-test\\mods\\mixindemo.PulMod",
+      "sha256": "0fa90ed23c0e8f9e5693b54ff45aa00d88c0f2d18312994082e528d713484daf",
+      "loader": "unknown",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "local-pool",
+      "demo": true,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "appleskin",
+      "file": "appleskin-fabric-mc1.21-3.0.6.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\appleskin-fabric-mc1.21-3.0.6.jar",
+      "sha256": "9a19cec1294b1bc708392a08e6926dcb85d7378ec5ad909a4b6fcb8bc3bfeaa2",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "cloth-config-fabric-15.0.127-fabric.jar"
+      ],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "betteradvancements",
+      "file": "BetterAdvancements-Forge-1.21.1-0.4.3.21.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\BetterAdvancements-Forge-1.21.1-0.4.3.21.jar",
+      "sha256": "bc106ef0a3d7ea61d99710b4078363c0fffe4455a2b96e30f044e3e7aaec0041",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "bookshelf",
+      "file": "bookshelf-fabric-1.21.1-21.1.81.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\bookshelf-fabric-1.21.1-21.1.81.jar",
+      "sha256": "df2dd3a3e75f2dbf56baf9bdb6cc0007f9c0efb0f2b2067f047ddf98ea1b49d8",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "java"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "carryon",
+      "file": "carryon-forge-1.21.1-2.2.6.13.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\carryon-forge-1.21.1-2.2.6.13.jar",
+      "sha256": "c113a91aa791f088022f85f1e5122e7c0f4eec8721d53520c599a39ee5a99984",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "mixinextras-forge-0.3.6.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "chat_heads",
+      "file": "chat_heads-0.15.7-fabric-1.21.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\chat_heads-0.15.7-fabric-1.21.jar",
+      "sha256": "9ac63ac359ed20b416e6d4bd0d7b314a5688470232de1a30c894418cd0b3b788",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "cherishedworlds",
+      "file": "cherishedworlds-forge-10.1.1+1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\cherishedworlds-forge-10.1.1+1.21.1.jar",
+      "sha256": "aa2b6c4e92345f624cc06d603c9cb5f2e53d1455dfc427bba5b8ed8d73cd64b1",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "collective",
+      "file": "collective-1.21.1-9.3.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\collective-1.21.1-9.3.jar",
+      "sha256": "37245d54ff648b15e89afcd1fac95a75b2cd70525df2e09eefd987d59f43f8f9",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "fabric",
+        "java"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "continuity",
+      "file": "continuity-3.0.0+1.21.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\continuity-3.0.0+1.21.jar",
+      "sha256": "99fd46b834874d167ea2349a9a72947cbfa7192f927aa99bbeb4b0637aa208d4",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "coroutil",
+      "file": "coroutil-forge-1.21.0-1.3.7.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\coroutil-forge-1.21.0-1.3.7.jar",
+      "sha256": "cef074f907ce653137e0be00414554e689fc765cf349f7e8f76cc7d0c4664713",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "customskinloader-bootstrap",
+      "file": "CustomSkinLoader_Universal-15.2.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\CustomSkinLoader_Universal-15.2.jar",
+      "sha256": "043d0828483746391209f948d36bed8d14b86b7aece87dca83e60fec6d802a6c",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "cwb",
+      "file": "cwb-5.0.1+1.21.0.forge.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\cwb-5.0.1+1.21.0.forge.jar",
+      "sha256": "4164b7592f7d1afb528be135e7d6a3d15226cdb54df69bd2b218ea13552eadb4",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "mixinextras-forge-0.5.0.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "entity_model_features",
+      "file": "entity_model_features-3.3.16-1.21-fabric.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\entity_model_features-3.3.16-1.21-fabric.jar",
+      "sha256": "c5cb26d53a6286a5eda7a10585d48ad91a49291dfd5e21b72117a1f220f9906b",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "entity_texture_features"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "entity_texture_features",
+      "file": "entity_texture_features-7.2.10-1.21-fabric.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\entity_texture_features-7.2.10-1.21-fabric.jar",
+      "sha256": "13d692613fa71efe50cb602461d3d45a632ea47bc0142d69a8345286c8aad832",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "euphoria_patcher",
+      "file": "EuphoriaPatcher-1.11.7-r5.10.1-forge.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\EuphoriaPatcher-1.11.7-r5.10.1-forge.jar",
+      "sha256": "cdf3a01e3c394b1501ab51c16e6b5f0ee3579ff6f22795388fb5881d00335d04",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "fabric-language-kotlin",
+      "file": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+      "sha256": "d26682a52384a51f63d5e052e62d18629c4465edaa39a6d2d094046a3add277b",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "kotlinx-serialization-core-jvm-1.13.0.jar",
+        "atomicfu-jvm-0.33.0.jar",
+        "kotlin-stdlib-jdk7-2.5.0.jar",
+        "kotlinx-serialization-cbor-jvm-1.13.0.jar",
+        "kotlin-stdlib-jdk8-2.5.0.jar",
+        "kotlinx-io-core-jvm-0.9.3.jar",
+        "kotlinx-coroutines-core-jvm-1.11.0.jar",
+        "kotlinx-coroutines-jdk8-1.11.0.jar",
+        "kotlinx-serialization-json-jvm-1.13.0.jar",
+        "kotlin-reflect-2.5.0.jar",
+        "kotlin-stdlib-2.5.0.jar",
+        "kotlinx-io-bytestring-jvm-0.9.3.jar",
+        "kotlinx-datetime-jvm-0.8.0.jar"
+      ],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "fancymenu",
+      "file": "fancymenu_forge_3.7.0_MC_1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\fancymenu_forge_3.7.0_MC_1.21.1.jar",
+      "sha256": "2b3120e52354e84a0ab8ffa391e5b0c145838039b62b0d72b3c85094fde9b7bb",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "konkrete",
+        "melody",
+        "findme",
+        "drippyloadingscreen",
+        "rrls"
+      ],
+      "embedded_deps": [
+        "mixinextras-forge-0.3.5.jar",
+        "animated-gif-lib-for-java-animated-gif-lib-1.7.jar",
+        "japng-0.5.3.jar"
+      ],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "fastipping",
+      "file": "fast-ip-ping-v1.0.13-mc1.21.1-forge.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\fast-ip-ping-v1.0.13-mc1.21.1-forge.jar",
+      "sha256": "20682d75be7c121dd7372e4f529edd67b2003385fcced4687f3ccac46b1fcd06",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "ferritecore",
+      "file": "ferritecore-7.0.3-fabric.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\ferritecore-7.0.3-fabric.jar",
+      "sha256": "98c3ab1d5aab8f14b5d082d3f1a467727fd335f02d124555c94339761c4c18f2",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "forgeconfigapiport",
+      "file": "ForgeConfigAPIPort-v21.1.6-1.21.1-Fabric.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\ForgeConfigAPIPort-v21.1.6-1.21.1-Fabric.jar",
+      "sha256": "2e3a8f0e3bda85a7d722720e7ce879cbd9d028d9395c6fc224d329b3c982d9b1",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "java"
+      ],
+      "embedded_deps": [
+        "core-3.8.0.jar",
+        "toml-3.8.0.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "iceberg",
+      "file": "Iceberg-1.21.1-forge-1.3.3.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\Iceberg-1.21.1-forge-1.3.3.jar",
+      "sha256": "45c8432357a605212106d34dae035062cc54176d51172d8495aadbf0514bf6dd",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "advancementplaques",
+        "legendarytooltips",
+        "equipmentcompare",
+        "merchantmarkers",
+        "itemborders"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "inventoryprofilesnext",
+      "file": "InventoryProfilesNext-forge-1.21.1-2.2.5.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\InventoryProfilesNext-forge-1.21.1-2.2.5.jar",
+      "sha256": "7cce5b25172a7495207437f82cc2c26b9b6c2c081390d312e54df2058940d4c0",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "unknown",
+      "third_party_deps": [
+        "libipn"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "konkrete",
+      "file": "konkrete_fabric_1.9.9_MC_1.21.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\konkrete_fabric_1.9.9_MC_1.21.jar",
+      "sha256": "06e912f99d59bf81c0676f1db936150ad4443d5674f59b3c55604540ba620841",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "fabric",
+        "java"
+      ],
+      "embedded_deps": [
+        "mixinextras-fabric-0.3.2.jar"
+      ],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "krypton",
+      "file": "krypton-0.2.8.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\krypton-0.2.8.jar",
+      "sha256": "94f195819b24e5da64effdc9da15cdd84836cc75e8ff0fd098bab6bc2f49e3fe",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "velocity-native-3.3.0-SNAPSHOT.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "libipn",
+      "file": "libIPN-forge-1.21-6.5.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\libIPN-forge-1.21-6.5.1.jar",
+      "sha256": "241e03623aae153b256cb3ae15fc727e661dbd1b296b851502412c294cd8692f",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "melody",
+      "file": "melody_fabric_1.0.10_MC_1.21.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\melody_fabric_1.0.10_MC_1.21.jar",
+      "sha256": "223ab859b9cc246d8d6e5cec5e734f97be3aac545de6cda7743750262428ed83",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "fabric",
+        "java"
+      ],
+      "embedded_deps": [
+        "mixinextras-fabric-0.3.2.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "modernfix",
+      "file": "modernfix-fabric-5.25.1+mc1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\modernfix-fabric-5.25.1+mc1.21.1.jar",
+      "sha256": "3ce5a9ce75066961b7fa5382692bb1387cc3536cc984b064ab7d70b97f3c674c",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "modmenu",
+      "file": "modmenu-11.0.5.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\modmenu-11.0.5.jar",
+      "sha256": "afa55fe4e7c48560126dbe654fa9647f141bc6ffd3ce35525b65dd65d88251b5",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "fabric-resource-loader-v0",
+        "fabric-screen-api-v1",
+        "fabric-key-binding-api-v1",
+        "fabric-lifecycle-events-v1"
+      ],
+      "embedded_deps": [
+        "placeholder-api-2.4.0-pre.2+1.21.jar",
+        "fabric-lifecycle-events-v1-2.3.9+98a7dbbb90.jar",
+        "fabric-screen-api-v1-2.0.24+b559734490.jar",
+        "fabric-resource-loader-v0-1.1.3+b559734490.jar",
+        "fabric-api-base-0.4.42+6573ed8c90.jar",
+        "fabric-key-binding-api-v1-1.0.47+0af3f5a790.jar"
+      ],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "moreculling",
+      "file": "moreculling-fabric-1.21.1-1.0.11.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\moreculling-fabric-1.21.1-1.0.11.jar",
+      "sha256": "a011424fffad3780b7f7480697f8c81aa513a7622d202ea95d852de3efdb06bc",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "java",
+        "cloth-config"
+      ],
+      "embedded_deps": [
+        "conditional-mixin-fabric-0.6.3.jar",
+        "mixinsquared-fabric-0.2.0.jar"
+      ],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "naturescompass",
+      "file": "NaturesCompass-1.21.1-1.11.7-forge.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\NaturesCompass-1.21.1-1.11.7-forge.jar",
+      "sha256": "740e25ebd48773df33aa178929376cceaef4745b388ce2ba79f45f5204e75883",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "netherportalfix",
+      "file": "netherportalfix-forge-1.21.1-21.1.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\netherportalfix-forge-1.21.1-21.1.1.jar",
+      "sha256": "ed5960ff36313af86124fb6ba0842ffc1506456ecd16ec365b68e47d212feb33",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "balm"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "notenoughanimations",
+      "file": "notenoughanimations-fabric-1.12.8-mc1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\notenoughanimations-fabric-1.12.8-mc1.21.1.jar",
+      "sha256": "c74c8583ebf659b9be72d26810f04d8e0f1aa0f75f81cf3344515a099636a8aa",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "TRansition-1.0.29-1.21.1-fabric-SNAPSHOT.jar",
+        "TRender-1.0.18-1.21.1-fabric-SNAPSHOT.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "owo",
+      "file": "owo-lib-0.13.0-alpha.15.1+1.21.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\owo-lib-0.13.0-alpha.15.1+1.21.jar",
+      "sha256": "c60ad46782e6ffad98e8f7f43f78891246f76c8066d432d9d15d55491174b46e",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "jankson-1.2.2.jar",
+        "netty-0.1.2.jar",
+        "endec-0.1.5.1.jar",
+        "gson-0.1.3.1.jar",
+        "jankson-0.1.3.1.jar"
+      ],
+      "downloads_tier": "low",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "placeholder-api",
+      "file": "placeholder-api-2.4.2+1.21.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\placeholder-api-2.4.2+1.21.jar",
+      "sha256": "c0187ee299527ac7a3e0b1e83601dcdc0de631e286fe41e6be1a75958ea8e443",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "polymorph",
+      "file": "polymorph-forge-1.2.0+1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\polymorph-forge-1.2.0+1.21.1.jar",
+      "sha256": "dcb0f968dd347942361e5aa8188c53847360e22540e2979a3d6cd7b8e62f4378",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "jei"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "reeses-sodium-options",
+      "file": "reeses-sodium-options-fabric-2.2.9+mc1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\reeses-sodium-options-fabric-2.2.9+mc1.21.1.jar",
+      "sha256": "ec5c0c1256ba942044c41a7b4ffc0c6f6dc0fc7f319cbcd5e3ff66b106509bb0",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "sodium"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "skinlayers3d",
+      "file": "skinlayers3d-fabric-1.12.0-mc1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\skinlayers3d-fabric-1.12.0-mc1.21.1.jar",
+      "sha256": "c5103d5542ee1d3d5e72c2bee07b989069c8cf6efb2ce17a476f07035d5bb9a5",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [],
+      "embedded_deps": [
+        "TRansition-1.0.29-1.21.1-fabric-SNAPSHOT.jar",
+        "TRender-1.0.18-1.21.1-fabric-SNAPSHOT.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "sodium-extra",
+      "file": "sodium-extra-fabric-0.9.7+mc1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\sodium-extra-fabric-0.9.7+mc1.21.1.jar",
+      "sha256": "384d2f6daa57aa3734c8e14c00705a437582ff043d44fe07c0769f1584ec2514",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "sodium"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "sound_physics_remastered",
+      "file": "sound-physics-remastered-fabric-1.21.1-1.5.5.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\sound-physics-remastered-fabric-1.21.1-1.5.5.jar",
+      "sha256": "fa258bf3eb8459ea2cba6cc768007e7dfed864bcc3078df7958a85ae4fe7d0e5",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "java"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "supermartijn642configlib",
+      "file": "supermartijn642configlib-1.1.8-forge-mc1.21.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\supermartijn642configlib-1.1.8-forge-mc1.21.jar",
+      "sha256": "951c6cf2018cf9536d34131b80bd2c6a966e00fefc6fa27dfc75d61e81dd0041",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "terrablender",
+      "file": "TerraBlender-forge-1.21.1-4.1.0.8.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\TerraBlender-forge-1.21.1-4.1.0.8.jar",
+      "sha256": "3809c3d05511e5ca7303c84ffaeed55cf383578e6f0eb890dbd44c062116a765",
+      "loader": "forge",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "terralith",
+      "file": "Terralith_1.21.x_v2.5.8.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\Terralith_1.21.x_v2.5.8.jar",
+      "sha256": "00333a130ac38b7b9ca93700098d5e02e0612bdc2d3522aada2f36e5600621bf",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "fabric-api-base"
+      ],
+      "embedded_deps": [],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "veinminer_client",
+      "file": "veinminer-client-fabric-2.14.1+1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\veinminer-client-fabric-2.14.1+1.21.1.jar",
+      "sha256": "e93b08565b348471a730e3b0857431fa63d650ec3aea8386d8dab8c8e5b41a7e",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "java",
+        "fabric-language-kotlin",
+        "veinminer"
+      ],
+      "embedded_deps": [
+        "fabric-permissions-api-0.3.1.jar",
+        "veinminer-client-common-2.14.1+1.21.1.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "veinminer",
+      "file": "veinminer-fabric-2.14.1+1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\veinminer-fabric-2.14.1+1.21.1.jar",
+      "sha256": "51e917e33521ea342ee4126ad42c460cb0449a972447f45dfcc2a346c7f08785",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "both",
+      "third_party_deps": [
+        "java",
+        "fabric-language-kotlin"
+      ],
+      "embedded_deps": [
+        "fabric-permissions-api-0.3.1.jar"
+      ],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "yet_another_config_lib_v3",
+      "file": "yet_another_config_lib_v3-3.8.2+1.21.1-fabric.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\yet_another_config_lib_v3-3.8.2+1.21.1-fabric.jar",
+      "sha256": "6ab420b7d1326fc9851b96a8967504bd644da421ed6438ceb9a9d9c993a408b1",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "java"
+      ],
+      "embedded_deps": [
+        "gson-0.2.1.jar",
+        "imageio-core-3.12.0.jar",
+        "imageio-webp-3.12.0.jar",
+        "common-lang-3.12.0.jar",
+        "imageio-metadata-3.12.0.jar",
+        "common-image-3.12.0.jar",
+        "json-0.2.1.jar",
+        "common-io-3.12.0.jar"
+      ],
+      "downloads_tier": "unknown",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    },
+    {
+      "mod_id": "zoomify",
+      "file": "zoomify-2.15.2+1.21.1.jar",
+      "path": "E:\\Minecraft-Puzzle-wt\\l0-ledger\\matrix\\mods\\zoomify-2.15.2+1.21.1.jar",
+      "sha256": "6c317987df28922e227ab3ac4e39090460d99b965bcb9c8da8f9a4493b705d00",
+      "loader": "fabric",
+      "mc_version": "1.21.1",
+      "side": "client",
+      "third_party_deps": [
+        "fabric-language-kotlin",
+        "java",
+        "yet_another_config_lib_v3"
+      ],
+      "embedded_deps": [
+        "ktoml-core-jvm-0.7.1.jar"
+      ],
+      "downloads_tier": "high",
+      "source": "modrinth",
+      "demo": false,
+      "is_prereq": false
+    }
+  ]
+}
