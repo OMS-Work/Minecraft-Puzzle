@@ -3,6 +3,7 @@
 > 基线：`forge-compat-p4-round6` HEAD `b632183`（round6 整合 `c1fc706` + 上游 `e054000`/`afba371` 许可证头统一）。
 > 本轮三条工作流：WS-1 阶段 D 注册表委托切默认、WS-2 阶段 E 对象创建钩子、WS-3 整合树默认参数 Tier B 回归。
 > 各工作流细节见：`d-default.md`、`e-creation-hooks.md`、`tier-b-report.md`；上一轮见 [round6/README.md](../round6/README.md)。
+> **后续进展见 [round8/README.md](../round8/README.md)**：P5 清理第一批已删除 `puzzle.platform.family.registry` 开关与旧注册表直写/Pending 回退路径（family `RegistryService` 成为唯一注册路径）；本文中 `=false` 回退记录为 round7 历史事实。
 
 ## 1. 工作流与提交
 
