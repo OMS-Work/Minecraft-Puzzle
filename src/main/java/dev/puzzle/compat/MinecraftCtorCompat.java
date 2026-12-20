@@ -57,18 +57,33 @@ public final class MinecraftCtorCompat {
                     || !"(Lnet/minecraft/client/main/GameConfig;)V".equals(method.desc)) {
                 continue;
             }
-            for (int i = 0; i < method.instructions.size(); i++) {
-                AbstractInsnNode insn = method.instructions.get(i);
-                if (insn instanceof org.objectweb.asm.tree.FieldInsnNode field
+            AbstractInsnNode earlyTarget = null;
+            AbstractInsnNode earlyFallback = null;
+            for (AbstractInsnNode insn : method.instructions) {
+                if (earlyTarget == null
+                        && insn instanceof MethodInsnNode call
+                        && call.getOpcode() == Opcodes.INVOKESTATIC
+                        && "java/lang/Thread".equals(call.owner)
+                        && "currentThread".equals(call.name)
+                        && "()Ljava/lang/Thread;".equals(call.desc)) {
+                    earlyTarget = insn;
+                }
+                if (earlyFallback == null
+                        && insn instanceof org.objectweb.asm.tree.FieldInsnNode field
                         && field.getOpcode() == Opcodes.PUTFIELD
                         && "Ljava/io/File;".equals(field.desc)) {
-                    InsnList hook = new InsnList();
-                    hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/puzzle/compat/ClientInit",
-                            "runEarly", "()V", false));
-                    method.instructions.insert(insn, hook);
-                    patched++;
-                    break;
+                    earlyFallback = insn;
                 }
+            }
+            InsnList earlyHook = new InsnList();
+            earlyHook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/puzzle/compat/ClientInit",
+                    "runEarly", "()V", false));
+            if (earlyTarget != null) {
+                method.instructions.insertBefore(earlyTarget, earlyHook);
+                patched++;
+            } else if (earlyFallback != null) {
+                method.instructions.insert(earlyFallback, earlyHook);
+                patched++;
             }
             for (int i = 0; i < method.instructions.size(); i++) {
                 AbstractInsnNode insn = method.instructions.get(i);
