@@ -410,3 +410,11 @@ python3 tools/reference_check.py --only matrix-server,world
 - 客户端 Mixin 配置约 12 份被剪除，accessor 注入失效（Jade `ThemeHelper` 等）；
 - 多人连接握手 `invalid packet`；单机 `quickPlay` 进世界正常；
 - 剩余客户端失败 38、服务端 16，多为上述两类外部原因。
+
+
+## 2026-12-20 · 跨平台脚本、贡献者整理与三加载器混合包
+
+- 补齐 `.sh` 入口对应的 PowerShell 版本（`build.ps1`、`puzzle.ps1`、`check.ps1`、`pdt.ps1`、`tools/*.ps1`），Windows 无需 Git Bash；macOS/Linux 继续使用 `.sh`。
+- 许可统一为 Apache-2.0（旧版本历史说明见 `COMMERCIAL.md`）；`CONTRIBUTORS.md` 更正为 `LJHs2`，并清除历史提交中的 `Co-Authored-By: Doubao` 误署名。
+- 新建本地混合测试包 `run-mixed-3way`（27 个 mod：Fabric 10 / NeoForge 10 / Forge 4，另有 3 个多加载器），服务端 `Done (27.565s)!`。
+- 实测发现：带真实 `fabric-api` jar 时 `RegistryEntryAddedCallback` 空 stub 报 `NoSuchMethodError`；`c2me`、`lithium` 依赖缺失字段 `ChunkHolder.currentlyLoading`。当前测试包按 Puzzle shim 路线不装真实 Fabric API。

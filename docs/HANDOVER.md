@@ -1,4 +1,4 @@
-<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete. -->
+<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — Apache-2.0 (see LICENSE). WIP / incomplete. -->
 
 # Minecraft Puzzle 交接文档
 

@@ -16,7 +16,7 @@ Minecraft Puzzle 的"参考镜像"是**行为快照**：每个场景把「必须
 | 场景 | 做什么 | 关键断言 |
 |---|---|---|
 | `server` | 启动专用服务端（5 个模组） | `Done (`、NeoForge 物品注册、Fabric 物品注册、`SERVER_STARTED`、Mixin tick 钩子 |
-| `client` | 启动客户端到主菜单（5 个模组） | `Sound engine started`、AppleSkin 初始化、客户端接收器注册；禁止崩溃/参数错误 |
+| `client` | 启动客户端到可交互主界面（5 个模组） | `[Puzzle] client-ready`、`Sound engine started`、AppleSkin 初始化、客户端接收器注册；禁止崩溃/参数错误 |
 | `network` | 服务端 + 客户端自动连接 | `joined the game`、`sent payload`、`received payload` |
 | `jij` | 离线跑适配器，扫 AppleSkin 的内嵌 jar | 发现 `appleskin` / `cloth-config`，`JIJ CHECK PASSED` |
 | `integrity` | 检查 `build/puzzle.jar` | Mixin service 文件、`puzzle.mixins.json`、内置映射、无签名、jar 体积 ≤ 1.5 MB |

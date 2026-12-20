@@ -2,42 +2,19 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
- *
- * Self-test for the Forge 1.21.1 modern payload channel (longtail round w2-13 / w2-13b):
- *   A. ChannelBuilder.payloadChannel() returns a PayloadConnection; every stage (configuration /
- *      login / play / any) opens a non-null PayloadProtocol.
- *   B. serverbound / clientbound flows register a payload type + codec + handler; build() produces
- *      a Channel preserving the name and protocol version.
- *   C. The public Forge payload bridge dispatches the registered payload to its handler with a
- *      CustomPayloadEvent.Context attached; payload content survives.
- *   D. The real Forge direction constants wrap the payload in the matching vanilla custom-payload
- *      packet.
- *   E. Handler protocol: protocol(AttributeKey<CTX>, NetworkProtocol) opens a PayloadHandlerProtocol;
- *      a SimplePacket<CTX> payload is dispatched through its handle(CTX, Context) with the
- *      connection-bound context resolved.
- *   F. addMain vs network-thread dispatch: addMain entries are queued to the main-thread dispatcher;
- *      plain add entries run inline on the inbound thread.
- *   G. NetworkProtocol.buildPacket wraps the payload by direction (clientbound / serverbound).
- *   H. Channel-list handshake exchange: isRemotePresent reflects the negotiated remote channel list;
- *      the VersionTest predicate accepts matching/present and rejects mismatching/present; an
- *      optional missing channel is accepted by its test.
- * Run: java -cp build/classes:libs/*:game.jar tools/kernel_selftest/PlatformForgeFamilyPayloadChannelSelfTest.java
  */
 import dev.puzzle.platform.forge.family.network.ChannelService;
 import dev.puzzle.platform.forge.family.network.LogicalSide;

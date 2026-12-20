@@ -2,21 +2,18 @@
 # Minecraft Puzzle
 # Copyright (C) 2026 OMS Work!
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU Affero General Public License for more details.
+#     http://www.apache.org/licenses/LICENSE-2.0
 #
-# You should have received a copy of the GNU Affero General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 #
-#
-# Commercial license: see COMMERCIAL.md.
 # WIP / experimental: this project is incomplete; do not use for daily play.
 """Mod matrix: fetch mods from Modrinth, scan them, and boot-test a sample.
 
@@ -347,8 +344,10 @@ def auto_pack(args):
             jars = [(s, j) for s, j in base_jars if j.name not in quarantine]
             print(f"[auto] attempt {attempt}: {len(jars)} mods, quarantined={len(quarantine)}", flush=True)
             ok, text, seconds = run_pack_trial(jars, pack_name, args.timeout, 25804)
+            discovered, initialized, failed_count = parse_mod_summary(text)
             results = {"attempts": attempt, "quarantined": sorted(quarantine), "booted": ok,
-                       "seconds": seconds, "loaded": count_loaded(text)}
+                       "seconds": seconds, "discovered": discovered,
+                       "loaded": initialized, "failed": failed_count}
             if ok:
                 print(f"[auto] booted after {attempt} attempt(s), loaded={results['loaded']}", flush=True)
                 break
@@ -382,9 +381,20 @@ def auto_pack(args):
         (MATRIX / "pack-auto.json").write_text(json.dumps(results, indent=2) + "\n")
 
 
+def parse_mod_summary(text):
+    summary = re.search(r"\[Puzzle\] mod-summary discovered=(\d+) initialized=(\d+) failed=(\d+)", text)
+    if summary:
+        return int(summary.group(1)), int(summary.group(2)), int(summary.group(3))
+    discovered_match = re.search(r"\| (\d+) mod\(s\)", text)
+    discovered = int(discovered_match.group(1)) if discovered_match else 0
+    failed_mods = set(m.group(1) for m in re.finditer(r"\[Puzzle\] mod (.+?) failed(?: in [^:]+)?:", text))
+    failed_mods |= set(re.findall(r"\[Puzzle\] subscriber registration failed for (\S+?):", text))
+    failed_mods |= set(re.findall(r"\[Puzzle\] entrypoint .+? of (\S+?) failed:", text))
+    return discovered, max(0, discovered - len(failed_mods)), len(failed_mods)
+
+
 def count_loaded(text):
-    match = re.search(r"\| (\d+) mod\(s\)", text)
-    return int(match.group(1)) if match else 0
+    return parse_mod_summary(text)[1]
 
 
 def run_pack_trial(jars, pack_name, timeout, port):
@@ -421,8 +431,10 @@ def run_pack_trial(jars, pack_name, timeout, port):
     while _time.time() < deadline:
         text = log.read_text(errors="ignore") if log.exists() else ""
         if "target=CLIENT" in text:
-            if "Sound engine started" in text and "Puzzle 0.1.0 |" in text:
-                ok = True
+            if "[Puzzle] client-ready" in text and "Puzzle 0.1.0 |" in text:
+                _time.sleep(4)
+                if process.poll() is None and "[Puzzle] client-ready" in log.read_text(errors="ignore"):
+                    ok = True
                 break
         elif "Done (" in text:
             ok = True
@@ -519,14 +531,18 @@ def pack(args):
         with open(log, "w") as out:
             process = subprocess.Popen(cmd, cwd=str(ROOT), stdout=out, stderr=subprocess.STDOUT,
                                        env=dev_env(), preexec_fn=os.setsid)
-        marker = "Sound engine started" if args.client else "Done ("
+        marker = "[Puzzle] client-ready" if args.client else "Done ("
         ok = False
         try:
             deadline = time.time() + args.timeout
             while time.time() < deadline:
                 text = log.read_text(errors="ignore") if log.exists() else ""
                 if marker in text:
-                    ok = True
+                    if args.client:
+                        time.sleep(4)
+                        ok = process.poll() is None and marker in log.read_text(errors="ignore")
+                    else:
+                        ok = True
                     break
                 if process.poll() is not None:
                     break
@@ -545,18 +561,20 @@ def pack(args):
                 except Exception:
                     pass
         text = log.read_text(errors="ignore") if log.exists() else ""
-        total_match = _re.search(r"\| (\d+) mod\(s\)", text)
-        loaded = int(total_match.group(1)) if total_match else 0
+        discovered, initialized, summary_failed = parse_mod_summary(text)
         failures = _re.findall(r"\[Puzzle\] mod (.+?) failed(?: in [^:]+)?: (.+)", text)
+        for mod_id in _re.findall(r"\[Puzzle\] subscriber registration failed for (\S+?):", text):
+            failures.append((mod_id, "subscriber registration failed"))
         if "without triggering mod initialisation" in text:
             failures.append(("(bootstrap)", "mod initialisation hook never fired"))
         results[pack_name] = {
             "mods": len(jars), "booted": ok, "seconds": round(time.time() - start, 1),
-            "loaded": loaded, "failed": len(failures),
+            "discovered": discovered, "loaded": initialized,
+            "failed": max(summary_failed, len(failures)),
             "first_failures": [{"mod": m, "reason": r[:160]} for m, r in failures[:8]],
         }
-        print(f"[pack:{pack_name}] booted={ok} loaded={loaded} failed={len(failures)} "
-              f"({results[pack_name]['seconds']}s)", flush=True)
+        print(f"[pack:{pack_name}] booted={ok} discovered={discovered} loaded={initialized} "
+              f"failed={results[pack_name]['failed']} ({results[pack_name]['seconds']}s)", flush=True)
         for m, r in failures[:5]:
             print(f"   - {m}: {r[:120]}", flush=True)
     (MATRIX / ("pack-client.json" if args.client else "pack-server.json")).write_text(

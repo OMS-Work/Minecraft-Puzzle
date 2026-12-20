@@ -2,21 +2,18 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
 package dev.puzzle.shim;
@@ -48,6 +45,37 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
                 @Override
                 public String getCurrentNamespace() {
                     return "named";
+                }
+
+                @Override
+                public String mapClassName(String namespace, String className) {
+                    if (!"intermediary".equals(namespace) || className == null) {
+                        return className;
+                    }
+                    boolean dotted = className.indexOf('.') >= 0;
+                    String mapped = dev.puzzle.aw.FabricMappingIndex.mapClass(className.replace('.', '/'));
+                    if (mapped == null) {
+                        return className;
+                    }
+                    return dotted ? mapped.replace('/', '.') : mapped;
+                }
+
+                @Override
+                public String mapMethodName(String namespace, String owner, String name, String descriptor) {
+                    if (!"intermediary".equals(namespace) || owner == null || name == null || descriptor == null) {
+                        return name;
+                    }
+                    return dev.puzzle.aw.FabricMappingIndex.mapMethod(
+                            owner.replace('.', '/'), name, descriptor.replace('.', '/'));
+                }
+
+                @Override
+                public String mapFieldName(String namespace, String owner, String name, String descriptor) {
+                    if (!"intermediary".equals(namespace) || owner == null || name == null || descriptor == null) {
+                        return name;
+                    }
+                    return dev.puzzle.aw.FabricMappingIndex.mapField(
+                            owner.replace('.', '/'), name, descriptor.replace('.', '/'));
                 }
             };
 
@@ -95,7 +123,7 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
             return Optional.of(new MinecraftContainer());
         }
         if ("fabricloader".equals(id) || "fabric-loader".equals(id)) {
-            return Optional.of(new MinecraftContainer());
+            return Optional.of(FABRIC_LOADER_CONTAINER);
         }
         java.util.List<ModInfo> live = Puzzle.getLoader().mods();
         if (live.isEmpty()) {
@@ -220,6 +248,46 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
     }
 
     private static volatile java.util.List<ModInfo> nestedCache;
+
+    private static final ModContainer FABRIC_LOADER_CONTAINER = new FabricLoaderContainer();
+
+    private static final class FabricLoaderContainer implements ModContainer {
+        @Override
+        public ModMetadata getMetadata() {
+            String version = System.getProperty("puzzle.fabricLoaderVersion", "0.17.3");
+            return new dev.puzzle.shim.ShimMetadata("fabricloader", "Fabric Loader", version, null);
+        }
+
+        @Override
+        public List<Path> getRootPaths() {
+            try {
+                var location = FabricLoaderShim.class.getProtectionDomain().getCodeSource().getLocation();
+                return location == null ? List.of() : List.of(Path.of(location.toURI()));
+            } catch (Throwable ignored) {
+                return List.of();
+            }
+        }
+
+        @Override
+        public Optional<Path> findPath(String path) {
+            return Optional.empty();
+        }
+
+        @Override
+        public net.fabricmc.loader.api.metadata.ModOrigin getOrigin() {
+            return new net.fabricmc.loader.api.metadata.ModOrigin() {
+                @Override
+                public Kind getKind() {
+                    return Kind.PATH;
+                }
+
+                @Override
+                public List<Path> getPaths() {
+                    return getRootPaths();
+                }
+            };
+        }
+    }
 
     private static final class MinecraftContainer implements ModContainer {
         @Override
@@ -373,13 +441,15 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
         for (ModInfo mod : loader().mods()) {
             for (String value : mod.entrypoints(key)) {
                 try {
-                    Object instance = Entrypoints.instantiate(value, loader().gameClassLoader());
+                    ModContainer container = new SimpleModContainer(canonicalId(mod.id()));
+                    Object instance = Entrypoints.instantiate(value, loader().gameClassLoader(),
+                            container, mod.entrypointAdapter(key, value));
                     if (type.isInstance(instance)) {
                         if (Boolean.getBoolean("puzzle.debug.yumi")) {
                             System.out.println("[Puzzle] yumi entrypoint " + key + " provider="
                                     + canonicalId(mod.id()) + " class=" + value);
                         }
-                        containers.add(new SimpleContainer<>((T) instance, new SimpleModContainer(canonicalId(mod.id()))));
+                        containers.add(new SimpleContainer<>((T) instance, container));
                     }
                 } catch (Throwable t) {
                     System.out.println("[Puzzle] entrypoint " + value + " of " + mod.id() + " failed: " + t);

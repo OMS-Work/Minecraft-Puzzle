@@ -95,6 +95,14 @@
       "status": "skeleton",
       "blockedBy": [],
       "assertion": "探针自带数据包内容在服务器资源重载后可定位，SERVER_DATA 数据包/资源包内容路径不遗漏探针命名空间。"
+    },
+    {
+      "id": "probe-eventbridge",
+      "dir": "probe-eventbridge",
+      "loader": "forge",
+      "status": "active",
+      "blockedBy": [],
+      "assertion": "编译期五个声明式事件桥事件类型（PickupXp/RightClickEmpty/LeftClickBlock/EntityInteract/EntityInteractSpecific）形状可解析；运行期各事件监听器注册并在桥接触发后打印命中标记。"
     }
   ]
 }

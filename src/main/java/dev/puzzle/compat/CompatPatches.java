@@ -2,21 +2,18 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
 package dev.puzzle.compat;
@@ -88,6 +85,9 @@ public final class CompatPatches {
         // entitytype-get-tags, commandsourcestack-get-unsided-level, guigraphics-drawstring-float.
         // See dev.puzzle.kernel.patch.PatchRules (id@version attribution on every rule).
         stages.addAll(dev.puzzle.kernel.patch.PatchRules.transformers());
+        // Declarative event-bridge rules (kernel-patch.eventbridge): xp pickup, right-click empty,
+        // left-click block, entity interact / interact-specific. See EventBridgeRules.
+        stages.addAll(dev.puzzle.kernel.patch.eventbridge.EventBridgeRules.transformers());
         stages.add(new PatchTransformer("RegistryBootstrapCompat", RegistryBootstrapCompat::appliesTo,
                 (n, b) -> RegistryBootstrapCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ArgumentTypeInfosCompat", ArgumentTypeInfosCompat::appliesTo, ArgumentTypeInfosCompat::patch));
@@ -335,20 +335,11 @@ public final class CompatPatches {
                 ModelRotationCompat::appliesTo, (n, b) -> ModelRotationCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ReloadListenerContextCompat",
                 ReloadListenerContextCompat::appliesTo, ReloadListenerContextCompat::patch));
-        stages.add(new PatchTransformer("ForgePlayInteractCompat", ForgePlayInteractCompat::appliesTo,
-                (n, b) -> ForgePlayInteractCompat.patch(n, b, loader)));
-        stages.add(new PatchTransformer("ForgePlayLeftClickCompat", ForgePlayLeftClickCompat::appliesTo,
-                (n, b) -> ForgePlayLeftClickCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ForgePlayLootTableCompat", ForgePlayLootTableCompat::appliesTo,
                 (n, b) -> ForgePlayLootTableCompat.patch(n, b, loader)));
-        stages.add(new PatchTransformer("ForgePlayRightClickEmptyCompat",
-                ForgePlayRightClickEmptyCompat::appliesTo,
-                (n, b) -> ForgePlayRightClickEmptyCompat.patch(n, b, loader)));
 stages.add(new PatchTransformer("ForgePlayBlockPlaceCompat",
                 ForgePlayBlockPlaceCompat::appliesTo,
                 (n, b) -> ForgePlayBlockPlaceCompat.patch(n, b, loader)));
-        stages.add(new PatchTransformer("ForgeXpEventCompat", ForgeXpEventCompat::appliesTo,
-                (n, b) -> ForgeXpEventCompat.patch(n, b, loader)));
         return stages;
     }
 

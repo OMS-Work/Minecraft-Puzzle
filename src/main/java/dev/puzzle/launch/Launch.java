@@ -2,24 +2,24 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
 package dev.puzzle.launch;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import java.io.File;
 import java.io.IOException;
@@ -46,8 +46,8 @@ public final class Launch {
                                 : options.versionJson.resolveSibling(
                                         options.versionJson.getFileName().toString()
                                                 .replace(".json", ".jar")),
-                        options.librariesDir != null ? options.librariesDir : metaDirectory().resolve("libraries"),
-                        options.assetsDir != null ? options.assetsDir : gameDir.resolve("assets"),
+                        resolveLibrariesDir(options),
+                        resolveAssetsDir(options, gameDir),
                         cache, options.mcVersion,
                         new MinecraftInstall.Account(options.username, options.uuid,
                                 options.accessToken, options.userType))
@@ -178,6 +178,59 @@ public final class Launch {
         }
         return Path.of(System.getProperty("user.home"),
                 "Library", "Application Support", "ModrinthApp", "meta");
+    }
+
+    private static Path metaRootFromVersion(Path versionJson) {
+        Path parent = versionJson.toAbsolutePath().normalize().getParent();
+        if (parent == null || parent.getParent() == null) {
+            return null;
+        }
+        Path versions = parent.getParent();
+        return "versions".equals(String.valueOf(versions.getFileName())) ? versions.getParent() : null;
+    }
+
+    private static Path resolveLibrariesDir(Options options) {
+        if (options.librariesDir != null) {
+            return options.librariesDir;
+        }
+        Path metaRoot = metaRootFromVersion(options.versionJson);
+        if (metaRoot != null && Files.isDirectory(metaRoot.resolve("libraries"))) {
+            return metaRoot.resolve("libraries");
+        }
+        return metaDirectory().resolve("libraries");
+    }
+
+    private static Path resolveAssetsDir(Options options, Path gameDir) throws IOException {
+        if (options.assetsDir != null) {
+            return options.assetsDir;
+        }
+        String assetIndex = versionAssetIndex(options.versionJson);
+        List<Path> candidates = new ArrayList<>();
+        candidates.add(gameDir.resolve("assets"));
+        Path metaRoot = metaRootFromVersion(options.versionJson);
+        if (metaRoot != null) {
+            candidates.add(metaRoot.resolve("assets"));
+        }
+        candidates.add(metaDirectory().resolve("assets"));
+        if (assetIndex != null) {
+            for (Path candidate : candidates) {
+                if (Files.isRegularFile(candidate.resolve("indexes").resolve(assetIndex + ".json"))) {
+                    return candidate;
+                }
+            }
+        }
+        for (Path candidate : candidates) {
+            if (Files.isDirectory(candidate.resolve("indexes"))) {
+                return candidate;
+            }
+        }
+        return candidates.get(0);
+    }
+
+    private static String versionAssetIndex(Path versionJson) throws IOException {
+        JsonObject root = JsonParser.parseString(Files.readString(versionJson, StandardCharsets.UTF_8)).getAsJsonObject();
+        return root.has("assetIndex") && root.getAsJsonObject("assetIndex").has("id")
+                ? root.getAsJsonObject("assetIndex").get("id").getAsString() : null;
     }
 
     enum Target {

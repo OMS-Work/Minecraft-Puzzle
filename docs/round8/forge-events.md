@@ -1,13 +1,13 @@
 # Round8 / WS-EV：Forge 进服场景与事件语义缺口补齐
 
 > 工作流：WS-EV（事件桩 / 桥接 / 语义）。
-> 独立 worktree：`E:\Minecraft-Puzzle-wt\r8-forge-events`，分支 `p4/r8-forge-events`，基线 commit `1922352`。
+> 独立 worktree，分支 `p4/r8-forge-events`，基线 commit `1922352`。
 > 依据：`docs/FORGE_COMPAT.md` §7.1 / §7.2 / §7.3 / §1.3、`docs/HANDOVER.md` §0。
 > 范围排除：§7.4 能力 / 网络 / 流体；Tier B 模组采样；`PlayerXpEvent`（归并行 Tier B 流，本批未新增）。
 
 ## 0. 环境与基线
 
-- Windows + Git Bash；`PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`；`PUZZLE_META` / `PUZZLE_VERSION_JSON` 指向本机 1.21.1-NeoForge 21.1.268；先 `unset _JAVA_OPTIONS`。
+- Windows + Git Bash；`PUZZLE_JAVA_HOME` 指向本机 JDK 21；`PUZZLE_META` / `PUZZLE_VERSION_JSON` 指向本机 1.21.1-NeoForge 21.1.268；先 `unset _JAVA_OPTIONS`。
 - 游戏 jar（`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`）用于 `javap` 核对 1.21.1 Mojmap 字段 / 方法名，不凭记忆 shadow。
 - 对照真实事件总线字节码：`eventbus-6.2.33.jar`，`EventBusEngine` 不持有任何 `Result` 引用（结果存在事件对象上，不跨监听器合并）。
 
@@ -117,7 +117,7 @@
 
 ## 3. 实测命令与关键输出
 
-环境：见 §0。命令均在独立 worktree 执行；主检出 `E:\Minecraft-Puzzle` 未读写 / 构建 / 提交。
+环境：见 §0。命令均在独立 worktree 执行，未改动主检出。
 
 | 验收项 | 命令 | 结果 |
 |---|---|---|

@@ -1,4 +1,4 @@
-<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete. -->
+<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — Apache-2.0 (see LICENSE). WIP / incomplete. -->
 
 # Forge 兼容方案（Minecraft 1.21.1 / Forge 52.x）
 

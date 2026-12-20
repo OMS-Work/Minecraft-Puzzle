@@ -2,21 +2,18 @@
 # Minecraft Puzzle
 # Copyright (C) 2026 OMS Work!
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU Affero General Public License for more details.
+#     http://www.apache.org/licenses/LICENSE-2.0
 #
-# You should have received a copy of the GNU Affero General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 #
-#
-# Commercial license: see COMMERCIAL.md.
 # WIP / experimental: this project is incomplete; do not use for daily play.
 # 平台适配层，供脚本 source 使用：`. tools/shell/portable.sh`
 #
@@ -82,9 +79,19 @@ puzzle_native_path() {
 }
 
 # POSIX classpath 列表（':' 分隔）→ 本机 classpath（Windows 为 ';' 分隔 + 正斜杠路径）
+# 注意：cygpath -p 一次性接收整串 classpath 时，长 classpath（>~32KB）会触发其内部
+# 缓冲区上限并返回 error -1；这里逐条目转换，每条 argv 都很短，绕开该限制。
 puzzle_path_list() {
     if [ "$PUZZLE_OS" = windows ] && command -v cygpath >/dev/null 2>&1; then
-        cygpath -m -p "${1:-}"
+        local _oldifs="$IFS" _entry _win _list=""
+        IFS=':'
+        for _entry in ${1:-}; do
+            [ -n "$_entry" ] || continue
+            _win="$(cygpath -m "$_entry")"
+            _list="${_list:+$_list;}$_win"
+        done
+        IFS="$_oldifs"
+        printf '%s' "$_list"
     else
         printf '%s' "${1:-}"
     fi

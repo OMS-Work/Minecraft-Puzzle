@@ -2,21 +2,18 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
 package dev.puzzle.compat;
@@ -59,6 +56,34 @@ public final class MinecraftCtorCompat {
             if (!"<init>".equals(method.name)
                     || !"(Lnet/minecraft/client/main/GameConfig;)V".equals(method.desc)) {
                 continue;
+            }
+            AbstractInsnNode earlyTarget = null;
+            AbstractInsnNode earlyFallback = null;
+            for (AbstractInsnNode insn : method.instructions) {
+                if (earlyTarget == null
+                        && insn instanceof MethodInsnNode call
+                        && call.getOpcode() == Opcodes.INVOKESTATIC
+                        && "java/lang/Thread".equals(call.owner)
+                        && "currentThread".equals(call.name)
+                        && "()Ljava/lang/Thread;".equals(call.desc)) {
+                    earlyTarget = insn;
+                }
+                if (earlyFallback == null
+                        && insn instanceof org.objectweb.asm.tree.FieldInsnNode field
+                        && field.getOpcode() == Opcodes.PUTFIELD
+                        && "Ljava/io/File;".equals(field.desc)) {
+                    earlyFallback = insn;
+                }
+            }
+            InsnList earlyHook = new InsnList();
+            earlyHook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/puzzle/compat/ClientInit",
+                    "runEarly", "()V", false));
+            if (earlyTarget != null) {
+                method.instructions.insertBefore(earlyTarget, earlyHook);
+                patched++;
+            } else if (earlyFallback != null) {
+                method.instructions.insert(earlyFallback, earlyHook);
+                patched++;
             }
             for (int i = 0; i < method.instructions.size(); i++) {
                 AbstractInsnNode insn = method.instructions.get(i);

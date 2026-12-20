@@ -2,7 +2,7 @@
 
 > 分支：`p4/r8-tierb`（从 `1922352` 检出）；收尾合并 P5 清理第一批（`e33d2e2`）后做语义适配
 > 范围：Tier B 18 个真实 Forge/NeoForge 1.21.1 模组样本的服务端矩阵、离屏客户端回归、第二批抽样、pdt/Go 工具链。
-> 基线只读：`E:\Minecraft-Puzzle-wt\d7-tierb\conformance\build\tier-b-run-r7\`；缓存 jar：`E:\Minecraft-Puzzle-wt\d7-tierb\conformance\build\tier-b-mods\`（未修改）。
+> 基线只读：上一轮 `conformance/build/tier-b-run-r7/` 与 `conformance/build/tier-b-mods/` 缓存（未修改）。
 > **语义说明**：`puzzle.platform.family.registry` 开关与旧注册表回退路径已在 P5 清理第一批删除，最终树只有 family `RegistryService` 一条路径；§4 保留的 `=false` 对照为 round8 开发期历史记录，当前不可复现。
 
 ## 1. 验收门槛（本轮实测）
@@ -16,28 +16,28 @@
 ## 2. 环境与复现命令
 
 - JDK：`D:\forge\runtime\jdk-21.0.9+10`（`PUZZLE_JAVA_HOME`）。
-- 版本 JSON / 库 / 资源：`PUZZLE_META=E:\我的世界整合包\最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)\.minecraft`。
+- 版本 JSON / 库 / 资源：`PUZZLE_META=<本机整合包>/.minecraft`。
 - 服务端样本：隔离 game-dir 位于 `conformance/build/tier-b-run-r8/<slug>/`，端口 `27650+`（family registry 为唯一路径，无开关；round8 开发期曾用 `=false` 做历史对照，该开关已在 P5 清理第一批删除）。
 - 客户端离屏样本：隔离 game-dir 位于 `conformance/build/tier-b-run-r8-client/<slug>/`，`--target client`，`JAVA_TOOL_OPTIONS="-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true"`，`--assets-dir $PUZZLE_META/assets`。
 
-runner 脚本不在仓库内：`E:\_puzzle-scratch\tier_b_run_r8.py`（服务端）、`E:\_puzzle-scratch\client_run_r8.py`（客户端）、`E:\_puzzle-scratch\build_report_r8.py`（报告装配）。
+runner 脚本不在仓库内：`tier_b_run_r8.py`（服务端）、`client_run_r8.py`（客户端）、`build_report_r8.py`（报告装配）。
 
 ### 2.1 复现服务端单样本
 
 ```bash
-export PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10
-export PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"
+export PUZZLE_JAVA_HOME=<JDK 21 路径>
+export PUZZLE_META="<本机整合包>/.minecraft"
 export PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"
 unset _JAVA_OPTIONS
 # 单样本（`--legacy` 对应的旧回退路径已在 P5 清理第一批删除，不再可用）
-python /e/_puzzle-scratch/tier_b_run_r8.py --filter <slug>
+python tier_b_run_r8.py --filter <slug>
 ```
 
 ### 2.2 复现离屏客户端
 
 ```bash
-python /e/_puzzle-scratch/client_run_r8.py                 # 全批（含一次预热）
-python /e/_puzzle-scratch/client_run_r8.py --filter <slug>
+python client_run_r8.py                 # 全批（含一次预热）
+python client_run_r8.py --filter <slug>
 ```
 
 ## 3. Tier B 默认矩阵（18 样本，family registry 开启）
@@ -105,7 +105,7 @@ round7 基线（`tier_b_round7`）：entered_world 18/18；ok 9；client-skip 5�
 ### 6.1 clumps —— 已修复（本轮主要增量）
 
 - 现象（round7）：`java.lang.NoClassDefFoundError: net/minecraftforge/event/entity/player/PlayerXpEvent$PickupXp`，在类装载阶段即中断，模组 bus 尚未建立，因此 Forge 注册驱动不触发。
-- 核对方式：JDK21 `javap` 反编译参考件 `E:\_puzzle-scratch\forge-universal.jar` 中 `PlayerXpEvent` 及其内部类；并反编译 clumps jar 确认引用点为 `new PlayerXpEvent$PickupXp(player, orb)`（构造器 `(Player, ExperienceOrb)` + `getOrb()`）。
+- 核对方式：JDK21 `javap` 反编译参考件 forge-universal.jar 中 `PlayerXpEvent` 及其内部类；并反编译 clumps jar 确认引用点为 `new PlayerXpEvent$PickupXp(player, orb)`（构造器 `(Player, ExperienceOrb)` + `getOrb()`）。
 - 真实形状（与参考件一致）：
   - `PlayerXpEvent(Player)` 继承 `PlayerEvent`；
   - `@Cancelable PickupXp(Player, ExperienceOrb)` + `getOrb()`；
@@ -147,7 +147,7 @@ round7 基线（`tier_b_round7`）：entered_world 18/18；ok 9；client-skip 5�
 
 - 六个样本均完成客户端生命周期事件与 Forge late 生命周期投递；DayCount、tagtooltips 的 `KeyMapping` 已注册。
 - 停滞位置：资源管理器重载（`Reloading ResourceManager`）→ 图集/着色器编译完成后，**未进入 `screen init post` / TitleScreen**；Render 线程停在 `glfwWaitEventsTimeout`（主循环事件等待），未见 Java 异常栈。
-- 环境可达性证据：同一环境复用已预热 game-dir 二次启动时，可到达 `title screen reached at tick 41`（`E:\_puzzle-scratch\manual-client2.log`），说明离屏 GL 环境本身可用；隔离全新目录下的首次资源重载未在超时窗口内完成，是本轮客户端回归的主要阻塞点。
+- 环境可达性证据：同一环境复用已预热 game-dir 二次启动时，可到达 `title screen reached at tick 41`（`manual-client2.log`），说明离屏 GL 环境本身可用；隔离全新目录下的首次资源重载未在超时窗口内完成，是本轮客户端回归的主要阻塞点。
 - 未决：资源重载完成信号在隔离目录下的衔接、离屏 GL 上下文/帧缓冲初始化，需要后续在客户端路径专项排查；本轮未改动客户端兼容补丁以规避该问题。
 
 ### 7.2 客户端样本未触发驱动的根因归类（对应任务 7 样本）
@@ -183,12 +183,12 @@ round7 日志中仅有 NeoForge 驱动、无 Forge 驱动的 7 个样本，本�
 
 ### 9.1 Go 探测
 
-- PATH 无 `go`；浅层搜索 `C:\`、`D:\`、`E:\` 常见位置（`C:\Go`、`D:\Go`、`E:\Go`、`D:\forge\Go`、`C:\Program Files\Go` 等）未发现安装。
-- 网络可达 `https://go.dev`（200）。下载便携 Go **1.27.5 windows-amd64** 到 worktree 外：`E:\_puzzle-scratch\go\go\bin\go.exe`；SHA-256 `d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847` 与官方清单一致。未入库。
+- PATH 无 `go`；检查常见安装位置（`C:\Go`、`Program Files\Go`、其他盘符的 Go 目录）未发现安装。
+- 网络可达 `https://go.dev`（200）。下载便携 Go **1.27.5 windows-amd64** 到 worktree 外的临时目录；SHA-256 `d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847` 与官方清单一致。未入库。
 
 ### 9.2 重建 pdt
 
-- 构建：`GOROOT=E:\_puzzle-scratch\go\go GOCACHE=E:\_puzzle-scratch\go-cache GOPATH=E:\_puzzle-scratch\go-gopath CGO_ENABLED=0 go build -trimpath -o build/pdt/pdt-windows-amd64.exe .`（源码目录 `tools/pdt-go`，`go.mod` 要求 `go 1.22`）。
+- 构建：`CGO_ENABLED=0 go build -trimpath -o build/pdt/pdt-windows-amd64.exe .`（源码目录 `tools/pdt-go`，`go.mod` 要求 `go 1.22`）。
 - 产物：`build/pdt/pdt-windows-amd64.exe`（约 6 MB）。
 - `./pdt audit`：tools 82 项、Java 源 1076 文件、compat 类 214、未用 import 启发式 76、**problems 0**；`forge-shim/src` 扫描生效。
 - `./pdt issues --fail-on P0`：P0=0，退出 0；对 clumps 服务端日志试跑，P2 告警正常列出，`--fail-on P0` 不阻断。

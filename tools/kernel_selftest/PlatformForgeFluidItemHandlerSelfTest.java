@@ -2,37 +2,19 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
- *
- * Self-test for Forge fluid / item handler real semantics (FORGE_COMPAT §7.4):
- *   A. FluidStack: amount normalization, grow/shrink/setAmount, tag accessors, independent copy,
- *      fluid/tag equality, contains/identical match, equals/hashCode, NBT round-trip.
- *   B. FluidType: Properties builder defaults and stored getters, BUCKET_VOLUME.
- *   C. FluidTank: fill/drain simulate vs execute, capacity/space, fluid rejection, validator,
- *      NBT round-trip.
- *   D. FluidUtil: tryFluidTransfer execute commits both sides, simulate mutates nothing;
- *      getFluidContained on a bare stack is empty; getFilledBucket placeholder.
- *   E. ItemStackHandler: insert/extract simulate vs execute, slot limit, same-item requirement,
- *      direct slot write.
- *   F. ItemHandlerHelper: multi-slot insert, stackability match, copy-with-size, redstone level.
- *   G. Capability wiring: ITEM_HANDLER / FLUID_HANDLER tokens resolve through the attached-provider
- *      bridge; an unmatched token stays empty.
- * Run: java -cp build/classes:libs/*:<game jar> tools/kernel_selftest/PlatformForgeFluidItemHandlerSelfTest.java
  */
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;

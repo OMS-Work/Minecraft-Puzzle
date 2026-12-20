@@ -17,8 +17,10 @@ matrix/
 # conformance private verification compile scratch (rebuilt by tools/conformance.py)
 build_verify_conf/
 
-# local mixed-loader test instance
+# local mixed-loader test instances
 run-mixed/
+run-mixed-*/
+run-mixed-mods-noap/
 
 # brand/trademark assets are kept outside the repository
 /docs/logo/

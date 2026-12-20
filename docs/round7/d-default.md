@@ -1,6 +1,6 @@
 # Round7 · P4 阶段 D：注册表委托切默认（d-default）
 
-- 分支：`p4/d-default`（worktree `E:\Minecraft-Puzzle-wt\d-default`，基线 `b632183`）
+- 分支：`p4/d-default`（独立 worktree，基线 `b632183`）
 - 依据：《Forge 块路线纠正与重构方案》§3.3 / §4.1 阶段 D；[ADR-0006](../adr/0006-forge-family-registry.md)；[round6/d-registry.md](../round6/d-registry.md)
 - 结论：family `RegistryService` 委托路径由 opt-in 翻为**默认启用**；显式 `-Dpuzzle.platform.family.registry=false` 保留为临时退回旧路径（NeoForge Pending 队列 + 直写原版注册表）的口子。`RegisterEvent.getForgeRegistry()` 由 null 改为最小真实 `IForgeRegistry` 视图；family 路径仍构造绑定 NeoForge `DeferredHolder`，但不镜像进 NeoForge Pending 队列。
 
@@ -54,8 +54,8 @@
 
 ## 4. 验证命令与关键输出（本机实测）
 
-环境：Windows + Git Bash `E:\Git\bin\bash.exe`；`PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`；
-`PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"`；
+环境：Windows + Git Bash；`PUZZLE_JAVA_HOME` 指向本机 JDK 21；
+`PUZZLE_META="/path/to/.minecraft"`；
 `PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"`；`unset _JAVA_OPTIONS`。
 
 ### 4.1 构建 `./build.sh`

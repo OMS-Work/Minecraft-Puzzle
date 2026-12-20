@@ -2,21 +2,18 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
 package main
@@ -85,6 +82,7 @@ var (
 	reBashLine   = regexp.MustCompile(`(?m)^(.+?):\s*line\s+(\d+):\s*(.+)$`)
 	rePyFile     = regexp.MustCompile(`^File "([^"]+)", line (\d+), in (.+)$`)
 	reJavaExc    = regexp.MustCompile(`\b((?:[A-Za-z_$][\w$]*\.)+[A-Z][\w$]*(?:Exception|Error|Throwable))\b(?::\s*(.*))?`)
+	reStubHit    = regexp.MustCompile(`\[Puzzle\]\s+stub\s+hit:\s+mod=(\S+)\s+stub=(\S+)`)
 )
 
 type logKind int
@@ -778,7 +776,7 @@ var interestingKeywords = []string{
 	"done (", "dedicated server took", "couldn't", "unknown", "parse error", "unable to load",
 	"not all defined tags", "warning:", ".java:", ".go:", ": line ", "crash", "verifyerror",
 	"illegalaccesserror", "abstractmethoderror", "incompatibleclasschange", "outofmemory",
-	"stackoverflow", "sprite", "resource location", "deprecat", "duplicate",
+	"stackoverflow", "sprite", "resource location", "deprecat", "duplicate", "stub hit",
 }
 
 func interestingLine(lower string) bool {
@@ -914,6 +912,16 @@ func analyzeLines(a *analyzer, lines []string, file, side string, kind logKind) 
 			(strings.Contains(lower, "error loading class:") || strings.Contains(lower, "catching java.lang.") ||
 				strings.Contains(lower, "classnotfoundexception")) {
 			a.add(issueKey{"P2", "MixinProbe", side, "", "optional mixin target class not present"}, clean, file, i+1)
+			continue
+		}
+		// P2: generated shape stub was invoked (shape present, behavior not wired; LONGTAIL_PLAN §2.2).
+		if m := reStubHit.FindStringSubmatch(line); m != nil {
+			mod := m[1]
+			if mod == "unknown" {
+				mod = ""
+			}
+			a.addDetail(issueKey{"P2", "StubHit", side, mod, "shape stub invoked: " + m[2]},
+				clean, "", file, i+1)
 			continue
 		}
 		// P1: Mixin apply / injection failures in regular logs (crash reports are handled separately).
