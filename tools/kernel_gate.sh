@@ -122,3 +122,6 @@ echo "[gate] platform-forge reload listeners self-test (reload lifecycle)"
 
 echo "[gate] platform-forge fluid/item handler self-test (FORGE_COMPAT 7.4)"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFluidItemHandlerSelfTest.java
+
+echo "[gate] platform-forge eventbus lifecycle/builder/dispatch self-test (FORGE_COMPAT 7.5)"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeEventBusSemanticsSelfTest.java

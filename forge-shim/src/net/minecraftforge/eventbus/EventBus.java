@@ -53,6 +53,13 @@ import java.util.function.Consumer;
  * {@code receiveCanceled = true} are called; {@code @SubscribeEvent(priority / receiveCanceled)}
  * controls the same fields for annotated methods; {@link #unregister(Object)} removes every
  * listener owned by the given instance (or static subscriber class).</p>
+ *
+ * <p>Lifecycle mirrors the real {@code eventbus-6.2.33} bytecode: {@link #shutdown()} flips the
+ * bus shut, after which {@link #post(Event)} returns {@code false} without invoking any listener;
+ * {@link #start()} re-opens the bus. A bus built through {@code BusBuilder.startShutdown()} starts
+ * shut down. When {@code checkTypesOnDispatch} is enabled, every posted event must be an
+ * instance of the configured marker type, otherwise {@link IllegalArgumentException} is thrown
+ * before dispatch.</p>
  */
 public final class EventBus implements IEventBus {
 
@@ -76,7 +83,16 @@ public final class EventBus implements IEventBus {
 
     private IEventExceptionHandler exceptionHandler;
 
-    private static final class Listener {
+    /** Real bus flag: once shut down, future posts are ignored (verified against eventbus-6.2.33). */
+    private volatile boolean shutdown;
+
+    /** Guard enabled through {@code BusBuilder.checkTypesOnDispatch()}. */
+    private final boolean checkTypesOnDispatch;
+
+    /** Marker type the dispatch check tests against; defaults to {@link Event}. */
+    private final Class<?> baseType;
+
+    private static final class Listener implements IEventListener {
         final EventPriority priority;
         final boolean receiveCanceled;
         final Consumer<Event> consumer;
@@ -127,6 +143,24 @@ public final class EventBus implements IEventBus {
 
     private final Map<Class<?>, Bucket> listeners = new ConcurrentHashMap<>();
 
+    /** Default bus: open for dispatch, no marker-type check. */
+    public EventBus() {
+        this(null, false, false, Event.class);
+    }
+
+    /**
+     * Wires the builder options verified against {@code eventbus-6.2.33}: the exception handler, the
+     * initial shut-down state ({@code BusBuilder.startShutdown()}), the dispatch marker-type check
+     * and the marker type itself.
+     */
+    public EventBus(IEventExceptionHandler exceptionHandler, boolean startShutdown,
+             boolean checkTypesOnDispatch, Class<?> markerType) {
+        this.exceptionHandler = exceptionHandler;
+        this.shutdown = startShutdown;
+        this.checkTypesOnDispatch = checkTypesOnDispatch;
+        this.baseType = markerType == null ? Event.class : markerType;
+    }
+
     @Override
     public void register(Object target) {
         if (target != null) {
@@ -173,7 +207,7 @@ public final class EventBus implements IEventBus {
                         try {
                             fallback.invoke(receiver, event);
                         } catch (Throwable t) {
-                            reportListenerFailure(event, t);
+                            reportListenerFailure(event, null, 0, t);
                         }
                     };
                 }
@@ -207,9 +241,16 @@ public final class EventBus implements IEventBus {
         this.exceptionHandler = exceptionHandler;
     }
 
-    private void reportListenerFailure(Event event, Throwable t) {
+    /**
+     * Reports a listener failure to the configured {@link IEventExceptionHandler} with the real
+     * listener array and failing-listener index, mirroring the real eventbus dispatch catch block.
+     * When no handler is installed the bus's own default handler logs the failure to stdout.
+     */
+    private void reportListenerFailure(Event event, Listener listener, int index, Throwable t) {
+        IEventListener[] listeners = listener == null
+                ? new IEventListener[0] : new IEventListener[]{listener};
         if (exceptionHandler != null) {
-            exceptionHandler.handleException(this, event, new IEventListener[0], 0, t);
+            exceptionHandler.handleException(this, event, listeners, index, t);
             return;
         }
         Throwable cause = t.getCause() != null ? t.getCause() : t;
@@ -331,23 +372,46 @@ public final class EventBus implements IEventBus {
 
     @Override
     public boolean post(Event event) {
+        // Real bus: a shut-down bus ignores every future post (verified against eventbus-6.2.33
+        // bytecode: `shutdown` checked first, post returns false before any listener runs).
+        if (shutdown) {
+            return false;
+        }
+        if (checkTypesOnDispatch && !baseType.isInstance(event)) {
+            throw new IllegalArgumentException(event.getClass().getSimpleName()
+                    + " is not an instance of bus marker type " + baseType.getSimpleName());
+        }
         // Real eventbus inserts a per-priority phase marker that stamps the event's phase before
         // each listener group; mirror that so post-MONITOR cancellation reports the real
         // IllegalStateException. The shim flattens the superclass listener chain in separate
         // passes, so the phase only advances (never rewinds): the second ancestor pass reuses the
         // already-stamped later phase instead of re-stamping HIGHEST.
+        //
+        // Snapshot every priority list once, before dispatching any listener, mirroring the real
+        // bus which fetches its listener array per post: listeners added or unregistered during
+        // this dispatch do not change the set the current post sees.
         EventPriority stamped = null;
+        Map<Class<?>, Listener[][]> snapshots = new java.util.LinkedHashMap<>();
         for (Class<?> type : HIERARCHY.get(event.getClass())) {
             Bucket bucket = listeners.get(type);
             if (bucket == null || bucket.isEmpty()) {
                 continue;
             }
+            Listener[][] perPriority = new Listener[ORDER.length][];
+            for (int p = 0; p < ORDER.length; p++) {
+                perPriority[p] = bucket.byPriority[ORDER[p].ordinal()].toArray(new Listener[0]);
+            }
+            snapshots.put(type, perPriority);
+        }
+        for (Listener[][] perPriority : snapshots.values()) {
             for (EventPriority current : ORDER) {
                 if (stamped == null || current.ordinal() > stamped.ordinal()) {
                     event.setPhase(current);
                     stamped = current;
                 }
-                for (Listener listener : bucket.byPriority[current.ordinal()]) {
+                Listener[] prioritySnapshot = perPriority[current.ordinal()];
+                for (int index = 0; index < prioritySnapshot.length; index++) {
+                    Listener listener = prioritySnapshot[index];
                     if (event.isCanceled() && !listener.receiveCanceled) {
                         continue;
                     }
@@ -360,13 +424,13 @@ public final class EventBus implements IEventBus {
                         try {
                             listener.handle.invokeExact(event);
                         } catch (Throwable t) {
-                            reportListenerFailure(event, t);
+                            reportListenerFailure(event, listener, index, t);
                         }
                     } else {
                         try {
                             listener.consumer.accept(event);
                         } catch (Throwable t) {
-                            reportListenerFailure(event, t);
+                            reportListenerFailure(event, listener, index, t);
                         }
                     }
                 }
@@ -383,10 +447,14 @@ public final class EventBus implements IEventBus {
 
     @Override
     public void shutdown() {
+        // Real bus: future posts are dropped (verified against eventbus-6.2.33 bytecode).
+        shutdown = true;
     }
 
     @Override
     public void start() {
+        // Real bus: clears the shut-down flag so posts dispatch again.
+        shutdown = false;
     }
 
     /** Debug helper: how many listeners are registered for a concrete event type. */
