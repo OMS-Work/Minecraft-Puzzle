@@ -227,3 +227,10 @@ Forge 50+（1.20.6 起）运行时使用 Mojmap，1.21.1 Forge 模组与 Puzzle 
 - **字节码口径**：交互/左键补丁为布尔取消 + 固定 `FAIL` + `ClassWriter(0)` + `F_SAME` 帧，不新增局部（`FrameSafeWriter` + COMPUTE_FRAMES 不接纳新局部）。
 - **验证**：统一构建 EXIT=0；服务端六模组 + BoxLib `Done (1.361s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端已知 NPE，不变）；三个新 compat 补丁加载期干净落表，无 `VerifyError` / `NegativeArraySizeException` / `NoClassDef` / `NoSuchMethod` / `NoSuchField`；离屏客户端六模组 + BoxLib 全部构造、注册事件 post、实体渲染器事件逐家派发、13 个按键注册，F1 探针全部在跑，`title screen reached at tick 41`，0 ERROR。
 - **仍空白/限制**：交互事件按决策固定 `FAIL`，不接 `cancellationResult` 三态映射（理由见 `FORGE_COMPAT.md` §1.3）；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；`RenderGuiOverlayEvent` / `RenderLevelStageEvent` / `RegisterClientCommandsEvent` 未接；能力/网络/流体/物品处理整块。
+
+### 真实 Fabric API 共存与 Lithium 字段补丁（2026-12-20 晚）
+
+- **问题**：puzzle.jar 自动生成的 Fabric API 空桩优先级高于嵌套的真实模块，`fabric-api-0.116.12+1.21.1.jar` 启动时先后触发 `RegistryEntryAddedCallback` 的 `NoSuchMethodError`、`CommonLifecycleEvents.TAGS_LOADED` 与 `ResourceCondition.CODEC` 缺失；Lithium / C2ME 则需要 `ChunkHolder.currentlyLoading`，原版 Mojmap 没有该字段。
+- **修复**：将手写 `ListenableRegistry` 改为可用的事件桥接，新增 `RegistryEntryAddedCallback`、`RegistryIdRemapCallback`、`RegistryAttribute`、`RegistryAttributeHolder`、`FabricRegistry`、`CommonLifecycleEvents` 六个手写 shim，并从生成桩与 `puzzle-stubs.json` 移除对应空桩；`ClasspathBuilder` 把 shim jar 放到模组与嵌套模块之后，`GameClassLoader` 仅对网络与 `ArgumentTypeRegistry` 保留 shim 优先。新增 `ChunkHolderCompat` 注入 `currentlyLoading` 字段。
+- **验证**：27 个三加载器混合模组加真实 `fabric-api-0.116.12+1.21.1.jar` 专用服务端启动到 `Done (28.879s)! For help`，无 Fabric API 字段 / 方法缺失错误；仅 Lithium 包日志确认 `[Puzzle] compat: added ChunkHolder.currentlyLoading` 且继续初始化，未再出现 `NoSuchFieldError`。C2ME 尚未单独实测。
+- **限制**：`run-mixed-3way` 里 `framedblocks` Mixin 注入失败、`mechanicals` 缺 `net/createmod/catnip/lang/Lang` 等仍是无害警告；`gen_shims.py --eco fabric` 需要 `.puzzle-cache/refs/fabric-api-0.116.7+1.21.1.jar` 才能重生成，缺失时会清空 `src-gen`。
