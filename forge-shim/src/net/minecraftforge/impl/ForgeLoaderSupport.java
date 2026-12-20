@@ -144,34 +144,43 @@ public final class ForgeLoaderSupport {
                     // The mod entrypoint reaches an absent vanilla client type; real Forge would not
                     // construct a client-only mod on a dedicated server. Skip construction here and
                     // record the reason instead of letting the reflective load blow up mid-bootstrap.
-                    System.out.println("[Puzzle] forge mod " + modId + " entrypoint " + className
+                    System.out.println("[Puzzle] forge mod " + modId + " client-only entrypoint " + className
                             + " skipped on dedicated server: " + analysis.reason());
-                    ModContainer container = ModList.register(modId);
-                    if (container.getEventBus() == null) {
-                        EventBus bus = new EventBus();
-                        container.setEventBus(bus);
-                        MOD_BUSES.add(bus);
-                    }
+                    registerContainer(modId);
                     return null;
                 }
             }
         }
-        Class<?> type = Class.forName(className, true, loader);
-        if (Boolean.getBoolean("puzzle.debug.events")) {
-            System.out.println("[Puzzle] forge instantiate " + className);
-        }
-        ModContainer container = ModList.register(modId);
-        if (container.getEventBus() == null) {
-            EventBus bus = new EventBus();
-            container.setEventBus(bus);
-            MOD_BUSES.add(bus);
-        }
+        Class<?> type;
+        Object instance;
+        ModContainer container = registerContainer(modId);
         IEventBus bus = container.getEventBus();
         FMLJavaModLoadingContext context = new FMLJavaModLoadingContext(container, bus);
         FMLJavaModLoadingContext.push(context);
-        Object instance;
         try {
+            type = Class.forName(className, true, loader);
+            if (Boolean.getBoolean("puzzle.debug.events")) {
+                System.out.println("[Puzzle] forge instantiate " + className);
+            }
             instance = construct(type, container, bus, context);
+        } catch (Throwable failure) {
+            // A client-only entrypoint can still slip past the pre-load guard when its client types
+            // ship in the game jar but a mod-local client screen fails to link here. Reclassify that
+            // as a dedicated-server skip instead of a sample-level mod failure; anything else is
+            // rethrown so a real server-side defect is still reported.
+            String reason = ClientOnlyClassGuard.clientOnlyFailureReason(failure);
+            if (reason == null) {
+                if (failure instanceof Exception exception) {
+                    throw exception;
+                }
+                if (failure instanceof Error error) {
+                    throw error;
+                }
+                throw new RuntimeException(failure);
+            }
+            System.out.println("[Puzzle] forge mod " + modId + " client-only entrypoint " + className
+                    + " skipped on dedicated server: " + reason);
+            return null;
         } finally {
             FMLJavaModLoadingContext.pop();
         }
@@ -180,6 +189,17 @@ public final class ForgeLoaderSupport {
         // lifecycle driver already ran: deliver the pre-client lifecycle events to this late container.
         net.minecraftforge.fml.event.lifecycle.ForgeLifecycleDriver.fireLate(container);
         return instance;
+    }
+
+    /** Registers the mod container and ensures a mod event bus exists; returns the container. */
+    private static ModContainer registerContainer(String modId) {
+        ModContainer container = ModList.register(modId);
+        if (container.getEventBus() == null) {
+            EventBus bus = new EventBus();
+            container.setEventBus(bus);
+            MOD_BUSES.add(bus);
+        }
+        return container;
     }
 
     private static Object construct(Class<?> type, ModContainer container, IEventBus bus,
