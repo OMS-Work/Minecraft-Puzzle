@@ -2,21 +2,18 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
 package dev.puzzle.aw;
@@ -79,6 +76,24 @@ public final class AccessWidener {
                         }
                     }
                 }
+                var quiltEntry = zip.getEntry("quilt.mod.json");
+                if (quiltEntry != null) {
+                    String json = new String(zip.getInputStream(quiltEntry).readAllBytes(),
+                            java.nio.charset.StandardCharsets.UTF_8);
+                    var root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+                    var loader = root.has("quilt_loader") && root.get("quilt_loader").isJsonObject()
+                            ? root.getAsJsonObject("quilt_loader") : root;
+                    String key = loader.has("access_widener") ? "access_widener"
+                            : loader.has("accessWidener") ? "accessWidener" : null;
+                    if (key != null && loader.get(key).isJsonPrimitive()) {
+                        String path = loader.get(key).getAsString();
+                        var entry = zip.getEntry(path);
+                        if (entry != null) {
+                            register(new String(zip.getInputStream(entry).readAllBytes(),
+                                    java.nio.charset.StandardCharsets.UTF_8));
+                        }
+                    }
+                }
             } catch (Throwable ignored) {
                 // a single broken mod must not abort the scan
             }
@@ -130,7 +145,8 @@ public final class AccessWidener {
                 if (entry.isDirectory()) {
                     continue;
                 }
-                if (name.endsWith(".accesswidener")) {
+                String lowerName = name.toLowerCase(java.util.Locale.ROOT);
+                if (lowerName.endsWith(".accesswidener") || lowerName.endsWith(".classtweaker")) {
                     // Fabric-style metadata sometimes points at a root-level widener; widening it is harmless and matches what Fabric Loader would apply.
                     try (var stream = zip.getInputStream(entry)) {
                         register(new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
@@ -203,17 +219,17 @@ public final class AccessWidener {
             if (line.isEmpty() || line.startsWith("#")) {
                 continue;
             }
-            if (line.startsWith("accessWidener")) {
+            if (line.startsWith("accessWidener") || line.startsWith("classTweaker")) {
                 String[] header = line.split("\\s+");
                 if (header.length >= 3) {
-                    namespace = header[2];
+                    namespace = header[2].toLowerCase(java.util.Locale.ROOT);
                 }
                 continue;
             }
             String[] parts = line.split("\\s+");
             String action = parts[0];
-            while (action.endsWith("-")) {
-                action = action.substring(0, action.length() - 1);
+            if (action.startsWith("transitive-")) {
+                action = action.substring("transitive-".length());
             }
             if (parts.length < 3) {
                 continue;

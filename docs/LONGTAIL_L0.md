@@ -1,4 +1,4 @@
-<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete. -->
+<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — Apache-2.0 (see LICENSE). WIP / incomplete. -->
 # 长尾兼容 L0：API 缺口账本 + 首批样本矩阵
 
 > 对应方案稿 `docs/LONGTAIL_PLAN.md` §2.1（缺口账本）与 §2.4（长尾样本矩阵）的 **L0 里程碑**。

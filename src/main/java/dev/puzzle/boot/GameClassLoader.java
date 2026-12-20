@@ -2,21 +2,18 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
 package dev.puzzle.boot;
@@ -43,7 +40,8 @@ public final class GameClassLoader extends URLClassLoader {
     private final Set<String> loadedClasses = ConcurrentHashMap.newKeySet();
     private final java.util.Map<String, byte[]> compatOutput = new java.util.concurrent.ConcurrentHashMap<>();
     private final TransformPipeline compatTransformer;
-    private final TransformPipeline postGenerate;
+    private volatile TransformPipeline postGenerate;
+    private final java.util.List<dev.puzzle.kernel.ClassTransformer> basePostStages;
     private volatile IMixinTransformer transformer;
     private volatile Boolean architecturyInMods;
 
@@ -73,11 +71,24 @@ public final class GameClassLoader extends URLClassLoader {
             System.out.println("[Puzzle] platform-forge-family ACCESS transformer enabled (-D"
                     + dev.puzzle.platform.forge.family.FamilyRuntime.ACCESS_PROPERTY + "=true)");
         }
+        this.basePostStages = java.util.List.copyOf(postStages);
         this.postGenerate = new TransformPipeline("post", postStages, this, side, platform);
         if (dev.puzzle.kernel.Diag.enabled("transform")) {
             reportPipelineConflicts(compatTransformer);
             reportPipelineConflicts(postGenerate);
         }
+    }
+
+    public synchronized void registerExternalTransformers(java.util.List<dev.puzzle.kernel.ClassTransformer> extra) {
+        if (extra == null || extra.isEmpty()) {
+            return;
+        }
+        java.util.List<dev.puzzle.kernel.ClassTransformer> combined = new java.util.ArrayList<>(basePostStages);
+        combined.addAll(extra);
+        this.postGenerate = new TransformPipeline("post", combined, this,
+                dev.puzzle.kernel.TransformSide.current(), System.getProperty("puzzle.platform", "unknown"));
+        System.out.println("[Puzzle] registered " + extra.size() + " mod ASM transformer(s): "
+                + extra.stream().map(t -> t.owner() + ":" + t.name()).toList());
     }
 
     private static void reportPipelineConflicts(TransformPipeline pipeline) {
@@ -492,10 +503,12 @@ public final class GameClassLoader extends URLClassLoader {
             }
         }
         if (bytes == null && name.startsWith("net.minecraft.class_")
-                && !"false".equalsIgnoreCase(System.getProperty("puzzle.plus", "true"))) {
+                && dev.puzzle.plus.PuzzlePlus.translatedAny()
+                && !"false".equalsIgnoreCase(System.getProperty("puzzle.plus.stubRemoved", "true"))) {
             bytes = stubRemovedClass(name);
             if (bytes != null) {
-                System.out.println("[Puzzle+] synthesized compat stub for removed class " + name);
+                System.out.println("[Puzzle+] synthesized empty compat stub for removed intermediary class " + name
+                        + " (set -Dpuzzle.plus.stubRemoved=false to fail on missing classes)");
             }
         }
         if (bytes == null) {

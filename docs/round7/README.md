@@ -32,7 +32,7 @@
 
 ## 3. 整合后实测（本机，2026-12-19）
 
-环境：Windows + Git Bash；`PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`；`PUZZLE_META` / `PUZZLE_VERSION_JSON` 指向本机 1.21.1-NeoForge 21.1.268；`unset _JAVA_OPTIONS`。
+环境：Windows + Git Bash；`PUZZLE_JAVA_HOME` 指向本机 JDK 21；`PUZZLE_META` / `PUZZLE_VERSION_JSON` 指向本机 1.21.1-NeoForge 21.1.268；`unset _JAVA_OPTIONS`。
 
 | 项 | 结果 |
 |---|---|

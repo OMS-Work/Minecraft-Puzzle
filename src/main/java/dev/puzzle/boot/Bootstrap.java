@@ -2,21 +2,18 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
 package dev.puzzle.boot;
@@ -163,10 +160,17 @@ public final class Bootstrap {
         System.setProperty("puzzle.mcVersion", mcVersion);
         System.setProperty("puzzle.mappingsTiny", gameDir.resolve(".puzzle").resolve("mappings")
                 .resolve("fabric-" + mcVersion + "-intermediary-named.tiny").toString());
+        if ("client".equals(target)) {
+            EarlyLoadingScreen.open("0.1.0");
+            EarlyLoadingScreen.status("Discovering mods...", 10);
+        }
 
         BootstrapContext ctx = new BootstrapContext(gameJar, modsDir, gameDir, mainClass, target,
                 mcVersion, gameArgs);
         LaunchPlan plan = LaunchPlanner.plan(ctx);
+        if ("client".equals(target)) {
+            EarlyLoadingScreen.status("Discovered " + plan.mods().size() + " mods, preparing transforms...", 38);
+        }
         // Publish the active platform set for TransformContext / pipeline caching. Mixed packs load
         // several ecosystems in one class loader, so the value is a '+' joined, stable id list.
         java.util.LinkedHashSet<String> activePlatforms = new java.util.LinkedHashSet<>();
@@ -185,15 +189,18 @@ public final class Bootstrap {
         for (dev.puzzle.adapter.ModDescriptor descriptor : plan.mods()) {
             earlyInfos.add(new dev.puzzle.api.ModInfo(descriptor.id(), descriptor.version(),
                     descriptor.name(), descriptor.platform().id(), descriptor.jar(),
-                    descriptor.entrypoints(), descriptor.depends()));
+                    descriptor.entrypoints(), descriptor.depends(), descriptor.entrypointAdapters()));
         }
         dev.puzzle.shim.FabricLoaderShim.registerModJars(earlyInfos);
-        // ModernFix's early config expects its own mixins to have been prepared; with the mixin engine active its bootstrap throws.
+        // ModernFix's bootstrap conflicts with its own mixins when the engine is active; skip only its configs so other mods keep theirs.
         if (System.getProperty("puzzle.mixins.apply") == null) {
             for (dev.puzzle.adapter.ModDescriptor descriptor : plan.mods()) {
                 if ("modernfix".equals(descriptor.id())) {
-                    System.setProperty("puzzle.mixins.apply", "false");
-                    System.out.println("[Puzzle] modernfix present: mod mixins default to off");
+                    String skip = System.getProperty("puzzle.mixins.skip", "").trim();
+                    if (!java.util.Arrays.stream(skip.split(",")).map(String::trim).anyMatch("modernfix"::equals)) {
+                        System.setProperty("puzzle.mixins.skip", skip.isEmpty() ? "modernfix" : skip + ",modernfix");
+                    }
+                    System.out.println("[Puzzle] modernfix present: skipped modernfix mixin configs only");
                     break;
                 }
             }
@@ -203,6 +210,12 @@ public final class Bootstrap {
 
         GameClassLoader classLoader = new GameClassLoader(plan.urls().toArray(URL[]::new),
                 Bootstrap.class.getClassLoader(), plan.localClasses());
+        try {
+            classLoader.registerExternalTransformers(dev.puzzle.transform.ModAsmTransformers.discover(
+                    plan.mods(), plan.nested(), classLoader));
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] mod ASM transformer discovery failed: " + failure);
+        }
         // The NeoForge shim (FMLLoader/LoadingModList) is child-first, so the game loader defines its own copy: publish the mod list against that copy as well or getModFileById() is empty.
         publishModList(classLoader, plan, "game");
 
@@ -246,6 +259,7 @@ public final class Bootstrap {
             }
         }
         if (!plan.mixinConfigs().isEmpty()) {
+            EarlyLoadingScreen.status("Starting mixin engine (" + plan.mixinConfigs().size() + " configs)...", 58);
             if (Boolean.getBoolean("puzzle.debug.mixin.configs")) {
                 System.out.println("[Puzzle] plan mixin configs: " + plan.mixinConfigs().size()
                         + " shape=" + plan.mixinConfigs().stream()
@@ -284,6 +298,8 @@ public final class Bootstrap {
 
         ModLoaderImpl loader = new ModLoaderImpl("0.1.0", gameDir, plan.mods(), classLoader, target);
         Puzzle.setLoader(loader);
+        EarlyLoadingScreen.status("Dispatching preLaunch and mod entrypoints...", 78);
+        loader.dispatchPreLaunch();
         // Registry-safe window: run mod initialisers inside BuiltInRegistries.bootStrap (see mixin).
         ModBootstrap.scheduleEnumExtensions(() -> EnumExtensionLoader.apply(plan.mods(), classLoader, target));
         ModBootstrap.schedule(() -> {
@@ -307,6 +323,9 @@ public final class Bootstrap {
             loader.log("client entrypoints will run during Minecraft construction");
         }
 
+        if ("client".equals(target)) {
+            dev.puzzle.compat.ClientReadyProbe.start(classLoader);
+        }
         String referenceShot = System.getProperty("puzzle.referenceScreenshot");
         if (referenceShot != null && !referenceShot.isBlank() && "client".equals(target)) {
             dev.puzzle.compat.AutoConnectSupport.startReference(classLoader, referenceShot,
@@ -321,6 +340,10 @@ public final class Bootstrap {
         if ("client".equals(target) && devSilent) {
             muteClient(gameDir);
         }
+        if ("client".equals(target)) {
+            EarlyLoadingScreen.status("Starting Minecraft...", 96);
+            EarlyLoadingScreen.close();
+        }
         loader.log("invoking " + mainClass);
         try {
             Class<?> main = Class.forName(mainClass, true, classLoader);
@@ -329,6 +352,7 @@ public final class Bootstrap {
                 loader.log("warning: game main returned without triggering mod initialisation");
             }
         } catch (InvocationTargetException e) {
+            EarlyLoadingScreen.close();
             Throwable cause = e.getCause() == null ? e : e.getCause();
             loader.log("game exited with " + cause);
             cause.printStackTrace(System.out);

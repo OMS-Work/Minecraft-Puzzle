@@ -1,4 +1,4 @@
-<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — AGPL-3.0-or-later + commercial license (see COMMERCIAL.md). WIP / incomplete. -->
+<!-- Minecraft Puzzle — Copyright (C) 2026 OMS Work! — Apache-2.0 (see LICENSE). WIP / incomplete. -->
 
 # Minecraft Puzzle 交接文档
 
@@ -12,12 +12,16 @@
 >
 > **2026-12-19（P4 第五波 / round8：P5 清理第一批 + 阶段 E/F/G 遗留缺口 + Tier B 缺口与工具链 + FORGE_COMPAT §7 事件/形状桩 + P3 自研注入器）**：两批工作已合入 PR #7 当前 head（基线 `1922352`）。（1）**P5 清理第一批**：删除阶段 D 旧注册表回退路径与 `puzzle.platform.family.registry` 开关，`DeferredRegister`/`RegistryObject`/`RegisterEvent`/`ForgeRegisterEventDriver` 只保留 family `RegistryService` STAGED→land→freeze 唯一路径（NeoForge Pending 镜像与旧直写分支已删；`DeferredRegister.register(IEventBus)` 空实现保持源码兼容）。（2）**缺口补齐六工作流**：E 补 `AttachmentSerializer` 持久化契约 + loopback 附件同步 + 根类 `getCapability(Capability, Direction)` graft + 对象摘除/`LazyOptional` invalidate 监听 + 事件总线泛型过滤（attachment 自测 62→100）；F 补跨进程 TCP `SocketTransport` + 分侧派发 + 版本握手（network 自测 20→32，`tools/network_transport_check.sh` 两进程往返 PASS；**真实 MC Netty 连接仍未桥接**）；G 补 `ResourceManager` 数据包回读 + `AddReloadListenerEvent` 监听 + COMMON/CLIENT/SERVER 配置档（config 自测 22，已入门禁）；EV 补 `BlockEvent.EntityPlaceEvent`/`EntityMultiPlaceEvent` 触发、`ScreenEvent.Opening#setNewScreen` 回写、`ClientPacketListenerMixin` shadow 修复、`@HasResult`/`enqueueWork` 语义（family 160→169）；TB 补 `PlayerXpEvent`（clumps 修复；Tier B 默认参数重跑进世界 18/18、ok 10/跳过 5/失败 3）、离屏客户端 6 样本回归、便携 Go 1.27.5 重建 `pdt`（audit 0 problems）；P3 自研原生注入器落地（HEAD 真实注入 + @Shadow/@Accessor/@Invoker，`self-applied=1`）与 P5 门槛评估（§2.1 维持 NO-GO）。E/F/G 旧 shim 与 §2.1–2.5 候选继续按 P5 门槛保留。合并后门禁 **546 checks / 0 failed**（registry 108）、conformance **8/8 PASS**；详见 `docs/round8/README.md`、`docs/P5_CLEANUP_PLAN.md` §5 与各工作流文档。
 >
+> **2026-12-19（issue #9/#10 修复批次，本地提交 `108cee3` + 后续收尾）**：模组统计改为 `[Puzzle] mod-summary discovered/initialized/failed` 真实值（`ModLoaderImpl` / `mod_matrix.py` / `pdt-go`）；`FabricLoaderShim.MappingResolver` 接 `FabricMappingIndex`，`fabricloader` 独立容器；`GameClassLoader` 缺失 intermediary 空类兜底改为 opt-in（`puzzle.plus.stubRemoved=false` 可关）；NeoForge `EventBus` 真正按优先级/取消/注销工作，`ICondition` 实现真实条件 codec；modernfix 不再全局关闭 `puzzle.mixins.apply`，改为只把 `modernfix` 加入 `puzzle.mixins.skip` 并保留其他 mod mixin；客户端就绪改用 `[Puzzle] client-ready`（主界面稳定后输出），`mod_matrix.py` / `reference_check.py` / `pdt-go matrix` 等待该标记并留 4s 稳定期再结束进程。验证：build EXIT=0；kernel_gate 546 checks / 0 failed；pdt audit 0 problems；`go test ./...` PASS；43 模组确认 modernfix 初始化成功且仅跳过 1 个 mixin config；离屏客户端确认 `client-ready` 出现在 `Sound engine started` 之后。文档中旧的“361 模组双端 0 失败”口径已更正为“双端可启动，成功数看 mod-summary”。
+
+> **2026-12-19（加载器缺口补齐：`f8f23cf` + 后续批次）**：补上 `preLaunch` entrypoint（Fabric / PulMod 接口，`Bootstrap` 在模组初始化前派发）；`AccessWidener` 支持 `classTweaker` v1/v2 头、`transitive-` 前缀和 Quilt `quilt.mod.json` 的 `access_widener`，并扫描 `.classtweaker`；新增 Fabric `LanguageAdapter` / `LanguageAdapterException` 与 `languageAdapters` 元数据解析，entrypoint 对象按 `adapter` 走适配器；新增 `dev.puzzle.api.transform.AsmTransformer` SPI，`ModAsmTransformers` 在构建 `GameClassLoader` 后、任何模组类加载前扫描 `META-INF/services`，注册到 post 转换管线；新增 NeoForge/Forge `ICoreMod` 服务发现与 ModLauncher `ITransformer` 桥接（`dev.puzzle.transform` 包，避免 kernel 边界依赖平台包）；新增客户端 Swing 早期加载窗 `EarlyLoadingScreen`（离屏、headless 或 `-Dpuzzle.earlyScreen=false` 时跳过）。验证：build EXIT=0；kernel_gate 通过（边界 I1/I2 通过）；pdt audit 0 problems。仍待处理：完整 NeoForge SPI（`IModLanguageLoader` / `IModFileReader` / locator）和 `ITransformationService` 尚未实现，`MCML_SPI` 含义/接口未在仓库或上游确认。
+
 > **2026-12-19（P4 第二波：阶段 B/C/H + conformance 运行期）**：`platform-forge-family` 新增事件模型与分发语义（`EventBus` 优先级/取消/结果/反射注解、`DualBus` 阶段事件）、AT 统一访问变更表与 ACCESS 阶段 `AccessChangeTransformer`、`FamilyProfile`/`ForgeProfile`/`NeoForgeProfile` 配置档（opt-in 系统属性 `puzzle.platform.family.access` / `puzzle.platform.family.at.file` / `puzzle.platform.family.profiles`，默认全关）；`tools/conformance.py run` 在 Windows 解锁；自测 160/0、门禁 275 checks、默认/opt-in 服务端烟测 0 ERROR、conformance `run: pass`。详见 `docs/adr/0004-forge-family-dispatch-and-access.md` 与《重构落地报告》第五轮。
 
 ## 0. 一句话现状
 
 - **项目**：Minecraft Puzzle —— 从零实现的 Minecraft 1.21.1 独立模组加载器，原生承载 Fabric / Forge / NeoForge 与自有格式 **PulMod（`.PulMod`）**；**不修改模组文件**（mods 字节级只读，靠运行时 ASM/AT/AW/compat 适配）。
-- **许可/版权**：AGPL-3.0-or-later + 商业双许可（`LICENSE` / `COMMERCIAL.md` / `NOTICE.md`），版权 **OMS Work!**；所有源码文件头带 AGPL + WIP 标注，请保持。
+- **许可/版权**：Apache License 2.0（`LICENSE`），版权 **OMS Work!**；2026-12-19 前发布的旧版本仍为 AGPL-3.0-or-later + 商业许可（见 `COMMERCIAL.md` / `NOTICE.md`）；所有源码文件头带 Apache-2.0 + WIP 标注，请保持。
 - **仓库**：fork `origin https://github.com/Xmfjuejing-1145/Minecraft-Puzzle.git`；`upstream https://github.com/SodiumMC/Minecraft-Puzzle.git`（push DISABLED）。当前分支 `forge-compat-1.21.1`（跟踪 `origin/forge-compat-1.21.1`）；对外贡献 draft PR `SodiumMC/Minecraft-Puzzle#4`。
   - 本轮全部改动已本地提交；**fork 推送此前 `github.com:443` 不可达**（TLS 握手失败 / 空回复 / 超时），本地提交安全保留，待网络恢复后补推。
 - **当前阶段**：Forge 1.21.1 兼容层开发，批次 1–5 已落地（见 §15–§21）。主线在 `forge-shim/` 提供 `net.minecraftforge.*` 最小 API，`compat/` 做运行时字节码补丁；依赖方向只能 forge-shim → neoforge-shim。
@@ -57,15 +61,15 @@
 
 ### 当前 Windows 开发机实测（Forge 分支，2026-12-18）
 
-- 仓库：`E:\Minecraft-Puzzle`；分支 `forge-compat-1.21.1`。Shell 用 PowerShell（Bash 工具禁用）；Git Bash 可执行 `E:\Git\bin\bash.exe`。
-- JDK 21：`D:\AgentsMod项目\runtime\jdk-21.0.9+10`（`javap.exe` 在其 `bin\`）。本机无 Go 工具链（`pdt` 需在有 Go 环境重建）。
-- 环境变量（构建/启动前）：
+- 在仓库根目录开发；Shell 用 PowerShell 或 Git Bash（如 `C:\Program Files\Git\bin\bash.exe`）。
+- JDK 21：用 `PUZZLE_JAVA_HOME` 指向本机 JDK 21 安装目录。
+- 环境变量（构建/启动前，路径按本机调整）：
   ```
   unset _JAVA_OPTIONS          # 否则库去重选到 authlib-7.0.63，neoforge-shim 两处既有代码编译失败
-  PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"
-  PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"
+  PUZZLE_META="/path/to/.minecraft"
+  PUZZLE_VERSION_JSON="$PUZZLE_META/versions/<1.21.1-NeoForge>/<版本>.json"
   ```
-- 回归脚本与日志（主代理 agent 工作区 scratch）：`build_unified.sh`（统一构建）、`run_server.sh`（服务端矩阵，`timeout 40`）、`run_client.sh`（离屏客户端矩阵，`timeout 180`，`JAVA_TOOL_OPTIONS=-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true -Dpuzzle.debug.forge.screen=true`）；日志 `server_forge.log` / `client_matrix.log`。
+- 回归脚本与日志（本机 scratch）：`build_unified.sh`（统一构建）、`run_server.sh`（服务端矩阵，`timeout 40`）、`run_client.sh`（离屏客户端矩阵，`timeout 180`，`JAVA_TOOL_OPTIONS=-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true -Dpuzzle.debug.forge.screen=true`）；日志 `server_forge.log` / `client_matrix.log`。
 - 矩阵模组（`run-test/mods`，不入库）：MouseTweaks、GuiScaleKeys、TagTooltips、MacroKeybinds、DayCount、CoordinatesDisplay + BoxLib，另 4 个 demo。
 - 游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`；Forge 参考件：`.puzzle-cache/forge-ref/`（sources / eventbus-6.2.31 / fmlcore / forgespi / javafml）。
 
@@ -169,7 +173,7 @@
 ## 6. 已知限制 / 硬约束（必须遵守）
 
 - **禁止修改任何 mod jar**；也不要为了让测试通过去改用户实例里的 mods（只读）。兼容必须落在 `compat/`、shim、AW/AT、运行时桥接。
-- 禁止删除/改掉 AGPL + WIP 头与 `LICENSE`/`COMMERCIAL.md`/`NOTICE.md` 版权（OMS Work!）。
+- 禁止删除/改掉 Apache-2.0 + WIP 头与 `LICENSE`/`NOTICE.md` 版权（OMS Work!）；历史版本许可说明见 `COMMERCIAL.md`。
 - 不要并发跑 devkit（共享 `/tmp/puzzle-devkit` 与 `session.log`，并发会互相覆盖日志/抢存档锁 → 看似“卡标题/无输出”）。先清理残留进程再启动。
 - 不要把 `build/`、`run-test/`、`logs/`、`dist/`、`matrix/` 提交进 git（`.gitignore` 已覆盖大部分；`puzzle.jar`/`plus-shim.jar` 也在 gitignore）。
 - `matrix/`、`run-*/logs/` 等为生成物不入库；临时测试文件在 `/tmp`（如 `/tmp/patch-test`、`/tmp/logo/`、`/tmp/puzzle-devkit/session.log`），不在仓库内。
@@ -177,7 +181,7 @@
 
 ## 7. 关键文件 / 目录索引
 
-- `README.md`、`docs/HANDOVER.md`（本文档）、`docs/ARCHITECTURE.md`、`docs/MATRIX.md`、`docs/PROGRESS.md`、`docs/ROADMAP.md`、`docs/COMPATIBILITY.md`、`docs/PDT.md`、`docs/SCL.md`、`docs/afdian/*`、`docs/media/fonts/*`。
+- `README.md`、`docs/HANDOVER.md`（本文档）、`docs/ARCHITECTURE.md`、`docs/MATRIX.md`、`docs/PROGRESS.md`、`docs/ROADMAP.md`、`docs/COMPATIBILITY.md`、`docs/PDT.md`、`docs/SCL.md`、`docs/media/fonts/*`。
 - 入口：`src/main/java/dev/puzzle/launch/Launch.java`、`src/main/java/dev/puzzle/boot/{Bootstrap,GameClassLoader,ModLoaderImpl,ModBootstrap,EnumExtensionLoader}.java`、`src/main/java/dev/puzzle/boot/plan/*`。
 - 平台适配：`src/main/java/dev/puzzle/adapter/{fabric,neoforge,forge,nativeformat}/*`。
 - 补丁/桥：`src/main/java/dev/puzzle/compat/*`（`CompatPatches.java` 集中注册；本轮涉及 `ItemCodecCompat`、`NeoForgeVanillaMembersCompat`、`StaticAccessorBridge`）、`neoforge-shim/src/**`、`fabric-api-shim/src/**`、`plus-shim/src/**`。
@@ -190,7 +194,7 @@
 - **Forge 兼容层重点（当前主线）**：
   - `forge-shim/src/net/minecraftforge/**`：`eventbus.api`（`Event`/`IEventBus`/`EventPriority`/`SubscribeEvent`）、`eventbus.EventBus`、`fml`（`@Mod`/`ModContainer`/`ModList`/生命周期/`ForgeLifecycleDriver`）、`registries`、`impl/ForgeEvents` 桥、`client.event.*`、`event.*`。
   - `src/main/java/dev/puzzle/compat/`：运行时 ASM 补丁，集中登记在 `CompatPatches.stages`；批次5 新增 `ForgePlayInteractCompat` / `ForgePlayLeftClickCompat` / `ForgePlayLootTableCompat`。已验证可用的对象返回补丁参考 `PlayerInteractEventCompat`（`ClassWriter(0)` + `F_SAME` 帧，不新增局部）。
-  - 参考件缓存：`E:\Minecraft-Puzzle\.puzzle-cache\forge-ref\`（forge sources / eventbus / fmlcore / forgespi / javafml）；游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`。
+  - 参考件缓存：`.puzzle-cache/forge-ref/`（forge sources / eventbus / fmlcore / forgespi / javafml）；游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`。
 - 构建/启动：`build.sh`、`puzzle`、`pdt`+`tools/pdt-go/`、`check.sh`。
 - 测试/工具：`tools/devkit/{run.py,scripts/*}`、`tools/autopuzzle/*`、`tools/reference_check.py`、`tools/mod_matrix.py`、`tools/compat_scan.py`、`tools/missing_apis.py`。
 

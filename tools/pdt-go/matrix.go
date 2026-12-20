@@ -2,21 +2,18 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
 package main
@@ -39,6 +36,7 @@ type packResult struct {
 	Mods          int               `json:"mods"`
 	Booted        bool              `json:"booted"`
 	Seconds       float64           `json:"seconds"`
+	Discovered    int               `json:"discovered"`
 	Loaded        int               `json:"loaded"`
 	Failed        int               `json:"failed"`
 	Invalid       []string          `json:"invalid_jars,omitempty"`
@@ -53,6 +51,7 @@ type packFailureItem struct {
 
 var (
 	rePuzzleFailure = regexp.MustCompile(`\[Puzzle\]\s+mod\s+(.+?)\s+failed(?:\s+in\s+[^:]+)?:\s+(.+)`)
+	reModSummary    = regexp.MustCompile(`\[Puzzle\]\s+mod-summary\s+discovered=(\d+)\s+initialized=(\d+)\s+failed=(\d+)`)
 	reLoadedCount   = regexp.MustCompile(`\|\s*(\d+)\s+mod\(s\)`)
 )
 
@@ -384,7 +383,7 @@ func runPackTrial(packName string, jars []struct {
 	go func() { waitCh <- cmd.Wait() }()
 	marker := "Done ("
 	if client {
-		marker = "Sound engine started"
+		marker = "[Puzzle] client-ready"
 	}
 	ok := false
 	exited := false
@@ -393,8 +392,18 @@ func runPackTrial(packName string, jars []struct {
 		if data, err := os.ReadFile(logPath); err == nil {
 			text := string(data)
 			if strings.Contains(text, marker) {
-				if !client || (strings.Contains(text, "Sound engine started") && strings.Contains(text, "Puzzle 0.1.0 |")) {
-					ok = true
+				if !client || (strings.Contains(text, marker) && strings.Contains(text, "Puzzle 0.1.0 |")) {
+					if client {
+						time.Sleep(4 * time.Second)
+						select {
+						case <-waitCh:
+							exited = true
+						default:
+							ok = true
+						}
+					} else {
+						ok = true
+					}
 					break
 				}
 			}
@@ -423,12 +432,21 @@ func runPackTrial(packName string, jars []struct {
 	if data, err := os.ReadFile(logPath); err == nil {
 		text = string(data)
 	}
-	loaded := 0
-	if m := reLoadedCount.FindStringSubmatch(text); m != nil {
-		fmt.Sscanf(m[1], "%d", &loaded)
+	discovered, loaded, summaryFailed := 0, 0, 0
+	if m := reModSummary.FindStringSubmatch(text); m != nil {
+		fmt.Sscanf(m[1], "%d", &discovered)
+		fmt.Sscanf(m[2], "%d", &loaded)
+		fmt.Sscanf(m[3], "%d", &summaryFailed)
+	} else if m := reLoadedCount.FindStringSubmatch(text); m != nil {
+		fmt.Sscanf(m[1], "%d", &discovered)
 	}
 	var failures []packFailureItem
+	seenFailed := map[string]bool{}
 	for _, m := range rePuzzleFailure.FindAllStringSubmatch(text, -1) {
+		if seenFailed[m[1]] {
+			continue
+		}
+		seenFailed[m[1]] = true
 		reason := m[2]
 		if len(reason) > 160 {
 			reason = reason[:160]
@@ -438,6 +456,16 @@ func runPackTrial(packName string, jars []struct {
 	if strings.Contains(text, "without triggering mod initialisation") {
 		failures = append(failures, packFailureItem{Mod: "(bootstrap)", Reason: "mod initialisation hook never fired"})
 	}
+	failed := len(failures)
+	if summaryFailed > failed {
+		failed = summaryFailed
+	}
+	if discovered > 0 && summaryFailed == 0 {
+		loaded = discovered - len(seenFailed)
+		if loaded < 0 {
+			loaded = 0
+		}
+	}
 	first := failures
 	if len(first) > 8 {
 		first = first[:8]
@@ -446,8 +474,8 @@ func runPackTrial(packName string, jars []struct {
 		first = []packFailureItem{}
 	}
 	return packResult{
-		Mods: len(jars), Booted: ok, Seconds: seconds,
-		Loaded: loaded, Failed: len(failures), Invalid: invalid, Log: logPath,
+		Mods: len(jars), Booted: ok, Seconds: seconds, Discovered: discovered,
+		Loaded: loaded, Failed: failed, Invalid: invalid, Log: logPath,
 		FirstFailures: first,
 	}
 }

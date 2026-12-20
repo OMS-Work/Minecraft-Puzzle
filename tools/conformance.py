@@ -2,21 +2,18 @@
 # Minecraft Puzzle
 # Copyright (C) 2026 OMS Work!
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU Affero General Public License for more details.
+#     http://www.apache.org/licenses/LICENSE-2.0
 #
-# You should have received a copy of the GNU Affero General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 #
-#
-# Commercial license: see COMMERCIAL.md.
 # WIP / experimental: this project is incomplete; do not use for daily play.
 """
 Conformance harness for the Forge 块路线纠正与重构方案 §8.2 / §8.3.
@@ -483,8 +480,11 @@ def _find_git_bash() -> str | None:
         r"C:\Program Files\Git\bin\bash.exe",
         r"C:\Program Files\Git\usr\bin\bash.exe",
         r"D:\Git\bin\bash.exe",
-        r"E:\Git\bin\bash.exe",
     ])
+    git = shutil.which("git")
+    if git:
+        git_root = Path(git).resolve().parent.parent
+        candidates.extend([str(git_root / "bin" / "bash.exe"), str(git_root / "usr" / "bin" / "bash.exe")])
     for candidate in candidates:
         if not candidate or not os.path.isfile(candidate):
             continue
@@ -525,7 +525,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             cmd += ["--libraries-dir", os.path.join(meta, "libraries")]
     cmd += ["--", "--nogui", "--port", str(args.port)]
     # On Windows `puzzle` is a bash script expecting an MSYS/Git-Bash shell that mounts the
-    # repository. The WSL bash.exe (system32) cannot reach the Windows E: drive, so skip rather
+    # repository. The WSL bash.exe (system32) cannot reach Windows drive paths, so skip rather
     # than record a misleading crash.
     if os.name == "nt":
         bash = _find_git_bash()

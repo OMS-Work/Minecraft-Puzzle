@@ -2,21 +2,18 @@
 # Minecraft Puzzle
 # Copyright (C) 2026 OMS Work!
 #
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU Affero General Public License for more details.
+#     http://www.apache.org/licenses/LICENSE-2.0
 #
-# You should have received a copy of the GNU Affero General Public License
-# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 #
-#
-# Commercial license: see COMMERCIAL.md.
 # WIP / experimental: this project is incomplete; do not use for daily play.
 """Reference Image checks for Puzzle.
 
@@ -506,7 +503,7 @@ def run_server(scenario="server"):
     return run, log
 
 
-def run_client(scenario="client", extra_jvm=None, connect_port=None, wait_pattern=r"Sound engine started",
+def run_client(scenario="client", extra_jvm=None, connect_port=None, wait_pattern=r"\[Puzzle\] client-ready",
                wait_timeout=120, settle=6):
     run = Run(scenario)
     game = ROOT / "build" / "reference" / scenario
@@ -716,7 +713,7 @@ PATTERNS = {
         "forbid": [r"matrix booted=False", r"booted=False"],
     },
     "matrix-client": {
-        "expect": [r"matrix booted=True", r"matrix .* loaded=\d+", r"Sound engine started"],
+        "expect": [r"matrix booted=True", r"matrix .* loaded=\d+", r"\[Puzzle\] client-ready"],
         "forbid": [r"matrix booted=False", r"booted=False"],
     },
     "server": {
@@ -732,6 +729,7 @@ PATTERNS = {
     "client": {
         "expect": [
             r"Sound engine started",
+            r"\[Puzzle\] client-ready",
             r"initialised appleskin",
             r"\[FabDemo\] client receiver registered",
             r"client assets: .* index 17",
@@ -895,8 +893,8 @@ def run_matrix(scenario, client):
     if game_log.is_file():
         text = game_log.read_text(errors="ignore")
         markers = [line for line in text.splitlines()
-                   if "Sound engine started" in line or "Done (" in line
-                   or "Puzzle 0.1.0" in line]
+                   if "[Puzzle] client-ready" in line or "Sound engine started" in line
+                   or "Done (" in line or "Puzzle 0.1.0" in line]
         lines.append("--- game markers ---")
         lines.extend(markers[:20])
         lines.append("--- game log tail ---")
