@@ -82,6 +82,9 @@ public final class CompatPatches {
         // entitytype-get-tags, commandsourcestack-get-unsided-level, guigraphics-drawstring-float.
         // See dev.puzzle.kernel.patch.PatchRules (id@version attribution on every rule).
         stages.addAll(dev.puzzle.kernel.patch.PatchRules.transformers());
+        // Declarative event-bridge rules (kernel-patch.eventbridge): xp pickup, right-click empty,
+        // left-click block, entity interact / interact-specific. See EventBridgeRules.
+        stages.addAll(dev.puzzle.kernel.patch.eventbridge.EventBridgeRules.transformers());
         stages.add(new PatchTransformer("RegistryBootstrapCompat", RegistryBootstrapCompat::appliesTo,
                 (n, b) -> RegistryBootstrapCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ArgumentTypeInfosCompat", ArgumentTypeInfosCompat::appliesTo, ArgumentTypeInfosCompat::patch));
@@ -326,20 +329,11 @@ public final class CompatPatches {
                 ModelRotationCompat::appliesTo, (n, b) -> ModelRotationCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ReloadListenerContextCompat",
                 ReloadListenerContextCompat::appliesTo, ReloadListenerContextCompat::patch));
-        stages.add(new PatchTransformer("ForgePlayInteractCompat", ForgePlayInteractCompat::appliesTo,
-                (n, b) -> ForgePlayInteractCompat.patch(n, b, loader)));
-        stages.add(new PatchTransformer("ForgePlayLeftClickCompat", ForgePlayLeftClickCompat::appliesTo,
-                (n, b) -> ForgePlayLeftClickCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ForgePlayLootTableCompat", ForgePlayLootTableCompat::appliesTo,
                 (n, b) -> ForgePlayLootTableCompat.patch(n, b, loader)));
-        stages.add(new PatchTransformer("ForgePlayRightClickEmptyCompat",
-                ForgePlayRightClickEmptyCompat::appliesTo,
-                (n, b) -> ForgePlayRightClickEmptyCompat.patch(n, b, loader)));
 stages.add(new PatchTransformer("ForgePlayBlockPlaceCompat",
                 ForgePlayBlockPlaceCompat::appliesTo,
                 (n, b) -> ForgePlayBlockPlaceCompat.patch(n, b, loader)));
-        stages.add(new PatchTransformer("ForgeXpEventCompat", ForgeXpEventCompat::appliesTo,
-                (n, b) -> ForgeXpEventCompat.patch(n, b, loader)));
         return stages;
     }
 

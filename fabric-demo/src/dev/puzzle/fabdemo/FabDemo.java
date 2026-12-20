@@ -45,6 +45,11 @@ public final class FabDemo implements ModInitializer {
     public void onInitialize() {
         System.out.println("[FabDemo] game dir = " + FabricLoader.getInstance().getGameDir());
         PayloadTypeRegistry.playS2C().register(DemoPayload.TYPE, DemoPayload.CODEC);
+        // C2S receiver: the client replies with a hello once the S2C payload lands.
+        ServerPlayNetworking.registerGlobalReceiver(DemoPayload.TYPE, (payload, context) -> {
+            System.out.println("[FabDemo] got C2S: " + payload.text()
+                    + " mainThread=" + Thread.currentThread().getName());
+        });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             System.out.println("[FabDemo] SERVER_STARTED fired");
             // Deterministic scene for Reference Image: flat world, noon, clear, no ticking.

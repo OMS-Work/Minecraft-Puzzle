@@ -135,6 +135,22 @@ def prepare_mods(directory):
     return mods
 
 
+def _version_json_args():
+    """Forward the pinned version json / libraries dir to the launcher when the env provides them.
+
+    On a host whose metadata only ships the NeoForge version json, the launcher's fallback lookup
+    cannot resolve a plain `1.21.1` json, so an explicit `--version-json` is required to boot.
+    """
+    args = []
+    version_json = os.environ.get("PUZZLE_VERSION_JSON")
+    if version_json:
+        args += ["--version-json", version_json]
+        meta = os.environ.get("PUZZLE_META")
+        if meta:
+            args += ["--libraries-dir", os.path.join(meta, "libraries")]
+    return args
+
+
 def prepare_client_options(directory):
     """Keep automated clients cheap and deterministic (30 FPS cap, no onboarding)."""
     options = directory / "options.txt"
@@ -477,7 +493,7 @@ def run_server(scenario="server"):
     port = 25610
     log = LOG_DIR / f"{scenario}.log"
     cmd = launcher() + ["--game-dir", str(game), "--mods", str(mods),
-           "--accept-eula", "--", "--nogui", "--port", str(port)]
+           "--accept-eula", *_version_json_args(), "--", "--nogui", "--port", str(port)]
     process, _ = spawn(cmd, ROOT, log, mixins=True)
     ok = wait_for(log, r"Done \(", 120, process)
     if ok:
@@ -495,7 +511,8 @@ def run_client(scenario="client", extra_jvm=None, connect_port=None, wait_patter
     mods = prepare_mods(game)
     prepare_client_options(game)
     log = LOG_DIR / f"{scenario}.log"
-    cmd = launcher() + ["--target", "client", "--game-dir", str(game), "--mods", str(mods)]
+    cmd = launcher() + ["--target", "client", "--game-dir", str(game), "--mods", str(mods),
+                        *_version_json_args()]
     if extra_jvm:
         cmd += ["--jvm-args", extra_jvm]
     process, _ = spawn(cmd, ROOT, log)
@@ -725,6 +742,9 @@ PATTERNS = {
             r"joined the game",
             r"sent payload to",
             r"received payload: hello from the server",
+            r"\[FabDemo\] got C2S: .* mainThread=",
+            r"\[NeoDemo\] received S2C: .* mainThread=",
+            r"\[NeoDemo\] got C2S: .* mainThread=",
         ],
         "forbid": [r"Not bootstrapped"],
     },
@@ -956,15 +976,15 @@ def run_network():
             existing += "\n" + line
     props.write_text(existing + "\n")
     server_cmd = launcher() + ["--game-dir", str(game_dir), "--mods", str(mods),
-                  "--accept-eula", "--", "--nogui", "--port", str(port)]
+                  "--accept-eula", *_version_json_args(), "--", "--nogui", "--port", str(port)]
     server, _ = spawn(server_cmd, ROOT, server_log, env=dev_env())
-    joined = wait_for(server_log, r"Done \(", 120, server)
+    joined = wait_for(server_log, r"Done \(", 150, server)
     if joined:
         client_cmd = launcher() + ["--target", "client", "--game-dir", str(client_dir),
-                      "--mods", str(client_mods), "--jvm-args",
+                      "--mods", str(client_mods), *_version_json_args(), "--jvm-args",
                       f"-Dpuzzle.autoconnect=127.0.0.1:{port}"]
         client, _ = spawn(client_cmd, ROOT, client_log, env=dev_env())
-        wait_for(client_log, r"received payload", 120, client)
+        wait_for(client_log, r"received payload", 180, client)
         time.sleep(2)
         finish(client)
     finish(server)

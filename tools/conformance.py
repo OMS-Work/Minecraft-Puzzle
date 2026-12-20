@@ -80,6 +80,7 @@ NETWORK_SHIM_SRC = ROOT / "forge-shim" / "src" / "net" / "minecraftforge" / "net
 PROBE_IDS = [
     "probe-linkage", "probe-at", "probe-mixin", "probe-lifecycle",
     "probe-registry", "probe-capability", "probe-network", "probe-resource",
+    "probe-eventbridge",
 ]
 
 GAME_JAR_CANDIDATES = [

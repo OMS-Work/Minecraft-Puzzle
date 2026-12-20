@@ -178,7 +178,7 @@ if [ -f "$GAME_JAR_FOR_SHIMS" ]; then
     echo "[build] game jar: $GAME_JAR_FOR_SHIMS"
     SHIM_CP="build/classes:$CP:$GAME_JAR_FOR_SHIMS${MCLIBS:+:$MCLIBS}"
     mkdir -p build/fabric-api-classes
-    find fabric-api-shim/src neoforge-shim/src forge-shim/src -name '*.java' > build/fabric-api-sources.txt
+    find fabric-api-shim/src fabric-api-shim/src-gen neoforge-shim/src neoforge-shim/src-gen forge-shim/src -name '*.java' > build/fabric-api-sources.txt
     javac_build "$SHIM_CP" --release 21 -proc:none -encoding UTF-8 \
         -d build/fabric-api-classes @build/fabric-api-sources.txt
     cp -R build/fabric-api-classes/. build/classes/

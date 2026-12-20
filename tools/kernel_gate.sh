@@ -56,6 +56,12 @@ fi
 echo "[gate] patch rule set self-test (kernel-patch)"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PatchRulesSelfTest.java
 
+echo "[gate] event-bridge rule self-test (kernel-patch.eventbridge)"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/EventBridgeRuleSelfTest.java
+
+echo "[gate] stub tracker self-test (stub runtime hit counter)"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/StubTrackerSelfTest.java
+
 echo "[gate] kernel mapping self-test (kernel-mapping)"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/KernelMappingSelfTest.java
 

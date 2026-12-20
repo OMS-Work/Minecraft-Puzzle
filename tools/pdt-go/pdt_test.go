@@ -38,6 +38,8 @@ func TestAnalyzeLinesBroadRules(t *testing.T) {
 		"[12:00:04] [Worker/ERROR]: Couldn't parse recipe foo:bar",
 		"[12:00:05] [main/WARN]: Can't keep up! Running 2500ms behind",
 		"[12:00:06] [main/INFO]: Done (12.345s)! For help, type \"help\"",
+		"[12:00:08] [main/INFO]: [Puzzle] stub hit: mod=foo stub=net/neoforged/neoforge/common/Foo#bar()V calls=3",
+		"[12:00:09] [main/INFO]: [Puzzle] stub hit: mod=unknown stub=net/neoforged/neoforge/common/Bar#baz(I)Z calls=1",
 		"[12:00:07] [main/INFO]: just chatter that should be skipped",
 	}
 	a := newAnalyzer()
@@ -58,6 +60,7 @@ func TestAnalyzeLinesBroadRules(t *testing.T) {
 		"DataPackParse":    1,
 		"TickLag":          1,
 		"StartupTime":      1,
+		"StubHit":          2,
 		"Error":            0,
 	}
 	for cat, n := range want {

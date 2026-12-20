@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.DirectionalPayloadHandler;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
+import net.neoforged.neoforge.network.handling.MainThreadPayloadHandler;
 import net.neoforged.neoforge.network.handling.ServerPayloadContext;
 import net.neoforged.neoforge.network.handling.SimplePayloadContext;
 
@@ -42,7 +43,12 @@ public final class NeoForgePayloads {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void register(CustomPacketPayload.Type<?> type, StreamCodec<?, ?> codec, IPayloadHandler<?> handler) {
         PayloadChannel.registerCodec(type, codec);
-        HANDLERS.put(type, handler);
+        // Default main-thread execution: the handler runs through the context's enqueueWork, matching
+        // NeoForge MainThreadPayloadHandler semantics. Directional handlers keep their own side split.
+        IPayloadHandler<?> wrapped = handler instanceof DirectionalPayloadHandler
+                ? handler
+                : new MainThreadPayloadHandler<>(handler);
+        HANDLERS.put(type, wrapped);
     }
 
     /** Client-side dispatch (payload arrived on the client). */
