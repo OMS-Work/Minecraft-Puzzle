@@ -127,10 +127,15 @@ public final class SocketTransport implements NetworkTransport {
     private void readLoop() {
         while (!closed.get()) {
             try {
-                int messageId = readVarInt(in);
+                int messageId = readMessageId(in);
+                if (messageId < 0) {
+                    // Peer closed at a frame boundary: this is the normal teardown path, not a
+                    // truncated frame. Treat it as a clean stop instead of a reader exception.
+                    break;
+                }
                 int directionOrdinal = in.read();
                 if (directionOrdinal < 0) {
-                    break;
+                    throw new EOFException("direction truncated");
                 }
                 int payloadLen = readVarInt(in);
                 byte[] payload = new byte[payloadLen];
@@ -153,6 +158,33 @@ public final class SocketTransport implements NetworkTransport {
                     close();
                 }
                 break;
+            }
+        }
+    }
+
+    /**
+     * Read the leading message-id varint. Returns {@code -1} when the peer closed at a frame
+     * boundary; any other short read after the first byte is reported as a truncated frame.
+     */
+    private static int readMessageId(InputStream in) throws IOException {
+        int b = in.read();
+        if (b < 0) {
+            return -1;
+        }
+        int value = 0;
+        int shift = 0;
+        while (true) {
+            value |= (b & 0x7F) << shift;
+            if ((b & 0x80) == 0) {
+                return value;
+            }
+            shift += 7;
+            if (shift >= 35) {
+                throw new IOException("varint too long");
+            }
+            b = in.read();
+            if (b < 0) {
+                throw new EOFException("varint truncated");
             }
         }
     }

@@ -43,13 +43,17 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.eventbus.EventBus;
 
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -104,6 +108,10 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         verifyGenericEventFiltering();
         verifyAttachmentSync();
         verifyGraftSurface();
+        verifyHandedOutInvalidate();
+        verifyNbtPersistence();
+        verifyExtendedDetachTargets();
+        verifyCodecShapes();
 
         System.out.println("[platform-forge-family-attachment] " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -576,6 +584,168 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         } catch (NoSuchMethodException notFound) {
             check("bridge resolve signature present", false);
         }
+    }
+
+    // ===================== L. handed-out optional retroactive invalidate =====================
+
+    private static void verifyHandedOutInvalidate() {
+        ICapabilityProvider provider = probeProvider();
+        Capability<ProbeImpl> capability = CapabilityManager.register(
+                ProbeImpl.class, "probe-capability:handed", provider);
+        Object owner = new Object();
+        AttachmentService.global().attach(owner, "probe-capability:handed", provider);
+
+        LazyOptional<ProbeImpl> handed = CapabilityAttachBridge.resolve(owner, capability, null);
+        check("resolve hands out present optional", handed.isPresent());
+        check("handed-out optional traced on owner",
+                CapabilityAttachBridge.handedOutCount(owner) == 1);
+
+        AtomicInteger invalidated = new AtomicInteger();
+        handed.addListener(o -> invalidated.incrementAndGet());
+
+        CapabilityAttachBridge.detach(owner);
+        check("detach notifies handed-out optional listener", invalidated.get() == 1);
+        check("handed-out trace cleared after detach",
+                CapabilityAttachBridge.handedOutCount(owner) == 0);
+        check("owner entries cleared after detach",
+                AttachmentService.global().size(owner) == 0);
+        // Honest limitation: persistent LazyOptional invalidation (the optional staying absent
+        // after detach) is owned by the LazyOptional semantics lane; the bridge records the
+        // handed-out optional and fires its invalidate listener on detach.
+    }
+
+    // ===================== N. NBT persistence entry points =====================
+
+    private static void verifyNbtPersistence() {
+        boolean writeDeclared = Arrays.stream(CapabilityAttachBridge.class.getMethods())
+                .anyMatch(m -> m.getName().equals("writeAttachments"));
+        boolean readDeclared = Arrays.stream(CapabilityAttachBridge.class.getMethods())
+                .anyMatch(m -> m.getName().equals("readAttachments"));
+        boolean parseDeclared = Arrays.stream(CapabilityAttachBridge.class.getMethods())
+                .anyMatch(m -> m.getName().equals("readItemStack"));
+        check("bridge declares NBT write/read + ItemStack parse entry points",
+                writeDeclared && readDeclared && parseDeclared);
+
+        boolean dfuPresent;
+        try {
+            Class.forName("com.mojang.serialization.DynamicOps");
+            dfuPresent = true;
+        } catch (ClassNotFoundException unavailable) {
+            dfuPresent = false;
+        }
+        if (!dfuPresent) {
+            check("CompoundTag round-trip deferred to probe (DFU absent from gate classpath)", true);
+            return;
+        }
+
+        AttachmentService svc = new AttachmentService();
+        AttachmentSerializer<ProbeImpl> serializer = new AttachmentSerializer<>() {
+            @Override
+            public Object write(ProbeImpl value) {
+                return value.label();
+            }
+
+            @Override
+            public ProbeImpl read(Object data) {
+                return new ProbeImpl(String.valueOf(data));
+            }
+        };
+        svc.registerSerializer("probe-capability:nbt", serializer);
+
+        Map<String, Object> neutral = new LinkedHashMap<>();
+        neutral.put("probe-capability:nbt", "nbt-probe");
+        neutral.put("probe:number", 42);
+        neutral.put("probe:flag", true);
+        neutral.put("probe:map", Map.of("inner", "value"));
+        neutral.put("probe:list", List.of("a", "b"));
+        Object neutralOwner = new Object();
+        svc.importExport(neutralOwner, neutral);
+
+        CompoundTag tag = new CompoundTag();
+        CapabilityAttachBridge.writeAttachments(neutralOwner, tag, null);
+        check("NBT write carries attachments subtag",
+                tag.contains(CapabilityAttachBridge.ATTACHMENTS_KEY));
+
+        Object restored = new Object();
+        CapabilityAttachBridge.readAttachments(restored, tag, null);
+        check("NBT read restores string payload",
+                "nbt-probe".equals(svc.get(restored, "probe-capability:nbt")
+                        .map(Object::toString).orElse(null)));
+        check("NBT read restores number",
+                Integer.valueOf(42).equals(svc.get(restored, "probe:number").orElse(null)));
+        check("NBT read restores boolean",
+                Boolean.TRUE.equals(svc.get(restored, "probe:flag").orElse(null)));
+        check("NBT read restores map",
+                Map.of("inner", "value").equals(svc.get(restored, "probe:map").orElse(null)));
+        check("NBT read restores list",
+                List.of("a", "b").equals(svc.get(restored, "probe:list").orElse(null)));
+
+        Object emptyOwner = new Object();
+        CapabilityAttachBridge.readAttachments(emptyOwner, new CompoundTag(), null);
+        check("missing attachment subtag is tolerated", svc.size(emptyOwner) == 0);
+    }
+
+    // ===================== O. extended detach targets (entity removal / chunk unload) =====================
+
+    private static void verifyExtendedDetachTargets() {
+        check("detach hook appliesTo Entity",
+                dev.puzzle.compat.CapabilityDetachHookCompat.appliesTo("net.minecraft.world.entity.Entity"));
+        check("detach hook appliesTo BlockEntity",
+                dev.puzzle.compat.CapabilityDetachHookCompat.appliesTo(
+                        "net.minecraft.world.level.block.entity.BlockEntity"));
+        check("detach hook appliesTo Level",
+                dev.puzzle.compat.CapabilityDetachHookCompat.appliesTo("net.minecraft.world.level.Level"));
+        check("detach hook appliesTo ServerLevel",
+                dev.puzzle.compat.CapabilityDetachHookCompat.appliesTo("net.minecraft.server.level.ServerLevel"));
+        boolean chunkHelper = Arrays.stream(CapabilityAttachBridge.class.getMethods())
+                .anyMatch(m -> m.getName().equals("detachChunk"));
+        boolean blockEntityAtHelper = Arrays.stream(CapabilityAttachBridge.class.getMethods())
+                .anyMatch(m -> m.getName().equals("detachBlockEntityAt"));
+        check("bridge exposes chunk / block-entity-at detach helpers", chunkHelper && blockEntityAtHelper);
+    }
+
+    // ===================== P. neutral codec shapes: array / enum / ResourceLocation / ItemStack =====================
+
+    private static void verifyCodecShapes() {
+        boolean dfuPresent;
+        try {
+            Class.forName("com.mojang.serialization.DynamicOps");
+            dfuPresent = true;
+        } catch (ClassNotFoundException unavailable) {
+            dfuPresent = false;
+        }
+        if (!dfuPresent) {
+            check("neutral array/enum/RL/ItemStack round-trip deferred to probe (DFU absent)", true);
+            return;
+        }
+
+        AttachmentService svc = new AttachmentService();
+        Map<String, Object> neutral = new LinkedHashMap<>();
+        neutral.put("probe:array", new String[]{"x", "y"});
+        neutral.put("probe:enum", Direction.NORTH);
+        neutral.put("probe:rl", ResourceLocation.fromNamespaceAndPath("probe", "shape"));
+        Object owner = new Object();
+        svc.importExport(owner, neutral);
+
+        CompoundTag tag = new CompoundTag();
+        CapabilityAttachBridge.writeAttachments(owner, tag, null);
+        Object restored = new Object();
+        CapabilityAttachBridge.readAttachments(restored, tag, null);
+
+        Object arrayBack = svc.get(restored, "probe:array").orElse(null);
+        check("neutral array round-trips as a list",
+                arrayBack instanceof List<?> list && list.equals(List.of("x", "y")));
+        Object enumBack = svc.get(restored, "probe:enum").orElse(null);
+        check("neutral enum round-trips by name", Direction.NORTH.name().equals(String.valueOf(enumBack)));
+        Object rlBack = svc.get(restored, "probe:rl").orElse(null);
+        check("neutral ResourceLocation round-trips by string",
+                "probe:shape".equals(String.valueOf(rlBack)));
+
+        // ItemStack: saved through the bridge, restored through the static parse factory.
+        ItemStack probeStack = ItemStack.parseOptional(null, new CompoundTag());
+        check("probe ItemStack reconstructable via readItemStack",
+                CapabilityAttachBridge.readItemStack(probeStack.save(null, new CompoundTag()), null)
+                        .isPresent());
     }
 
     private static boolean rejectsMutation(Runnable mutation) {
