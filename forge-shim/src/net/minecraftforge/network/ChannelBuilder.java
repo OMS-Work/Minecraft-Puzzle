@@ -21,7 +21,9 @@
  */
 package net.minecraftforge.network;
 
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.payload.PayloadConnection;
 
 /**
  * Forge {@code ChannelBuilder}（1.21.1 形状）。
@@ -109,5 +111,19 @@ public final class ChannelBuilder {
         return NetworkRegistry.ChannelBuilder.named(name)
                 .networkProtocolVersion(String.valueOf(networkProtocolVersion))
                 .simpleChannel();
+    }
+
+    /**
+     * Build the modern payload connection ({@code PayloadConnection<CustomPacketPayload>}).
+     *
+     * <p>Mirrors Forge 1.21.1 {@code ChannelBuilder.payloadChannel()}: the returned connection
+     * opens protocol stages (configuration / login / play / any) whose flows register
+     * {@link CustomPacketPayload} types with their stream codecs and handlers. The materialized
+     * channel is backed by the shim payload registry, bridged inbound through
+     * {@link ForgePayloadBridge}.</p>
+     */
+    public PayloadConnection<CustomPacketPayload> payloadChannel() {
+        return new PayloadConnectionImpl(name, networkProtocolVersion, optional,
+                clientAcceptedVersions, serverAcceptedVersions);
     }
 }

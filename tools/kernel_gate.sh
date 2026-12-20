@@ -111,6 +111,9 @@ echo "[gate] platform-forge-family attachment self-test (phase E)"
 echo "[gate] platform-forge-family network self-test (phase F)"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilyNetworkSelfTest.java
 
+echo "[gate] platform-forge-family payload channel self-test (w2-13)"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilyPayloadChannelSelfTest.java
+
 echo "[gate] platform-forge-family config self-test (phase G)"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilyConfigSelfTest.java
 

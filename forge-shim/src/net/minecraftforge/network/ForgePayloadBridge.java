@@ -26,6 +26,7 @@ import dev.puzzle.platform.forge.family.network.NetworkDirection;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 
 /**
  * Forge {@code SimpleChannel} 第三路入站桥接（真实连接）。
@@ -109,6 +110,20 @@ public final class ForgePayloadBridge {
             }
             return accepted;
         }
+        // Modern payload channel: resolve the owning channel by payload type id first.
+        PayloadChannelShim payloadChannel = PayloadChannelShim.byType(payload.type().id());
+        if (payloadChannel != null) {
+            InboundPeer.Peer previous = InboundPeer.swap(
+                    new InboundPeer.Peer(connection, player));
+            try {
+                CustomPayloadEvent.Context context = CustomPayloadEvent.Context.fromMessageContext(
+                        PayloadChannelShim.inboundContext(arrived), connection, player);
+                return payloadChannel.dispatch(payload, context);
+            } finally {
+                InboundPeer.swap(previous);
+            }
+        }
+        // Legacy SimpleChannel path: service keyed by channel id string.
         String channelId = payload.type().id().toString();
         ChannelService service = ChannelService.find(channelId);
         if (service == null) {
