@@ -1,5 +1,7 @@
 # Forge w3-3 — CoordinatesDisplay / BoxLib dedicated-server收口 evidence
 
+> **最终收尾注记（2026-12-20，PR 分支 `longtail/forge`）**：本文为分支阶段证据，保留当时实测数据（如 8/8 conformance、961 checks、86 tools 等历史快照）；合并 `upstream/main` @ `266b771` 后最终门禁为 `./build.sh` EXIT 0、`kernel_gate` **1011 checks / 0 failed**（含上游 event-bridge 40、stub-tracker 10）、conformance **9/9 PASS**（含 `probe-eventbridge`）、`pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）、Tier B round12 合并树复跑 `entered_world` 23/23 / success 17 / skipped 6 / failed 0；Forge delta 文件头已统一 Apache-2.0。最终缺口与样本名单见 `docs/FORGE_COMPAT.md` §7 与 `docs/HANDOVER.md` §24。
+
 Branch: `longtail/forge-w3-3`
 Base integration commit: `6b38d8b5f935eb6593e624b19f6fa2128e3c78bb`
 Scope: round11 Tier B 中两个专用服务端失败样本的收口 —— 纯客户端模组 CoordinatesDisplay（未声明 `clientSideOnly`）在专用服务端的归类跳过，以及带 BoxLib 场景下 `ClientUtils.getClient() is null` 的服务端安全降级。

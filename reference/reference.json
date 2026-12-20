@@ -20,7 +20,8 @@
         "Sound engine started",
         "initialised appleskin",
         "\\[FabDemo\\] client receiver registered",
-        "client assets: .* index 17"
+        "client assets: .* index 17",
+        "\\[Puzzle\\] client-ready"
       ],
       "forbid": [
         "Game crashed",
@@ -42,7 +43,10 @@
         "\\[ForgeDemo\\] world-probe player-tick-post",
         "\\[ForgeDemo\\] world-probe chat-overlay",
         "\\[ForgeDemo\\] world-probe render-gui-overlay count=[1-9][0-9]*",
-        "\\[ForgeDemo\\] world-probe render-level-stage count=[1-9][0-9]*"
+        "\\[ForgeDemo\\] world-probe render-level-stage count=[1-9][0-9]*",
+        "\\[FabDemo\\] got C2S: .* mainThread=",
+        "\\[NeoDemo\\] received S2C: .* mainThread=",
+        "\\[NeoDemo\\] got C2S: .* mainThread="
       ],
       "forbid": [
         "Not bootstrapped"
@@ -116,7 +120,8 @@
       "expect": [
         "matrix booted=True",
         "matrix .* loaded=\\d+",
-        "Sound engine started"
+        "Sound engine started",
+        "\\[Puzzle\\] client-ready"
       ],
       "forbid": [
         "matrix booted=False",

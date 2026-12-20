@@ -1,5 +1,7 @@
 # Forge W3-2 客户端专属类专用服务端跳过/降级证据（分支 longtail/forge-w3-2）
 
+> **最终收尾注记（2026-12-20，PR 分支 `longtail/forge`）**：本文为分支阶段证据，保留当时实测数据（如 8/8 conformance、961 checks、86 tools 等历史快照）；合并 `upstream/main` @ `266b771` 后最终门禁为 `./build.sh` EXIT 0、`kernel_gate` **1011 checks / 0 failed**（含上游 event-bridge 40、stub-tracker 10）、conformance **9/9 PASS**（含 `probe-eventbridge`）、`pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）、Tier B round12 合并树复跑 `entered_world` 23/23 / success 17 / skipped 6 / failed 0；Forge delta 文件头已统一 Apache-2.0。最终缺口与样本名单见 `docs/FORGE_COMPAT.md` §7 与 `docs/HANDOVER.md` §24。
+
 范围：上一轮样本复测中 `CoordinatesDisplay-forge-13.2.0.jar`（依赖 BoxLib，w2-4b 已补
 `BOptionScreen` 等回退形状）在专用服务端从进入世界前进到失败于
 `java.lang.NoClassDefFoundError: net/minecraft/client/gui/screens/Screen`，transform attribution

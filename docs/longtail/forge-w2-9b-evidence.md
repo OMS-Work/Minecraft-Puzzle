@@ -1,5 +1,7 @@
 # Forge W2-9b 事件语义余项证据（基线 267f5cc）
 
+> **最终收尾注记（2026-12-20，PR 分支 `longtail/forge`）**：本文为分支阶段证据，保留当时实测数据（如 8/8 conformance、961 checks、86 tools 等历史快照）；合并 `upstream/main` @ `266b771` 后最终门禁为 `./build.sh` EXIT 0、`kernel_gate` **1011 checks / 0 failed**（含上游 event-bridge 40、stub-tracker 10）、conformance **9/9 PASS**（含 `probe-eventbridge`）、`pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）、Tier B round12 合并树复跑 `entered_world` 23/23 / success 17 / skipped 6 / failed 0；Forge delta 文件头已统一 Apache-2.0。最终缺口与样本名单见 `docs/FORGE_COMPAT.md` §7 与 `docs/HANDOVER.md` §24。
+
 范围：forge-shim 事件总线「生命周期 / 构建器选项 / 异常回调 / 派发快照」余项补齐。
 基线分支 `longtail/forge-w2-9b`，集成 commit `267f5cc14e2ca0553482572ed33c448705a93382`。
 所有改动均落在 forge-shim 与 kernel selftest 工具链，**未改共享内核 `src/main/**`**。

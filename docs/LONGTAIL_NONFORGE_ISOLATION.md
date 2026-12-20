@@ -2,13 +2,13 @@
 
 > 时间：2026-12-19（用户最新口径：**非 Forge 部分越少越好**——上游可能已实现或持续更新，非 Forge 改动会与上游冲突 / 重复劳动）。
 >
-> 本文件仅作归档记录，**不合入 Forge 交付**；2026-12-20 最终收尾时已随 9 份待提交文档一起审阅并提交到 `forge-compat-p4-round6`（§5.5）。
+> 本文件仅作归档记录，**旧非 Forge 归档分支不合入 Forge 交付**；2026-12-20 最终收尾时已随 9 份待提交文档一起审阅并提交到 `forge-compat-p4-round6`（§5.5），随后在 PR 分支 `longtail/forge` 合并 `upstream/main` 时保留上游已合并的 PR #15 内容（§5.6）。注意：PR #15（原 `longtail/non-forge`）已合入 `upstream/main`（merge `9afa5fd`），其 L0/L3/L1 改动现在是上游主线的一部分，不是从旧归档分支合入的。
 
 ## 1. 口径
 
 - 停止并隔离：L0 缺口账本主线、L3 的 Fabric/NeoForge/通用生成与事件桥、L1 的 Fabric/NeoForge 及通用网络主线、L2 客户端主线与 Fabric rendering。
 - 只继续 `@Forge` 范围：W0-2/W0-1 的 Forge 侧、W0-5 Forge 部分，以及 §0.7 中 `@Forge` 主责项；改动限于 `forge-shim/`、Forge 兼容层 / Forge 探针 / 文档，最小共享挂点单列。
-- 已产出的非 Forge 分支全部原样留在各自分支/工作树，不删不改、不并入 Forge 交付；Forge 交付基于独立分支 `longtail/forge-w0`（基线 `26c91ab` + 仅 Forge 子集，commit `2719738`）。
+- 已产出的非 Forge 分支全部原样留在各自分支/工作树，不删不改、不并入 Forge 交付；Forge-only 交付从 `longtail/forge-w0`（基线 `26c91ab` + 仅 Forge 子集，commit `2719738`）演进到 `forge-compat-p4-round6` @ `693e7c1`，最终 PR 分支 `longtail/forge` 合并 `upstream/main` @ `266b771`（PR #15 已在上游，不是本分支合入旧非 Forge 分支）。
 
 ## 2. 非 Forge 分支 / 提交 / 文件清单
 
@@ -38,6 +38,8 @@ git -C E:\Minecraft-Puzzle-wt\l2-world status --short
 - **L3 整体不移植**：`src-gen/` 三生态生成物、`@PuzzleStub`/`StubTracker`、`EventBridgeRule` 与 4 个 compat 样板删除、`probe-eventbridge`、`pdt-go` P2 规则、`build.sh`/`conformance.py`/`kernel_gate.sh` 改动等全部留在 `longtail/l3-gen`。
 - **L0 整体不移植**：账本工具与 117 样本清单留在 `longtail/l0-ledger`。
 
+> 口径更新（2026-12-20）：以上第 3 节是 Forge-only 分支阶段的裁剪记录。PR #15 合并进 `upstream/main`（`9afa5fd`）后，合并 `upstream/main` 的 `longtail/forge` 会自动带上这些上游改动（`gen_shims.py` / `src-gen` / `StubTracker` / `EventBridgeRules` / `probe-eventbridge` / `world` 场景等）；它们来源是上游 `main`，不是旧 `longtail/non-forge` 归档分支。
+
 ## 4. Forge 交付保留的「最小共享改动」（单独列明）
 
 - `fabric-api-shim/src/net/fabricmc/fabric/impl/networking/ClientPayloadBridge.java`：+7 行 Forge 入站 fall-through（Forge 入站必经的现有唯一客户端 custom payload 入口）。
@@ -50,17 +52,17 @@ git -C E:\Minecraft-Puzzle-wt\l2-world status --short
 除以上最小挂点外，Forge 交付的其余改动均落在 `forge-shim/`、`forge-demo/`、`src/main/java/dev/puzzle/platform/forge/family/network/`（Forge 家族网络内核）与 `docs/FORGE_COMPAT.md`。
 ## 5. 最终状态（2026-12-20 收尾，非 Forge PR 与 Forge 交付彻底分离）
 
-### 5.1 非 Forge 独立 PR（面向上游 SodiumMC/Minecraft-Puzzle）
+### 5.1 非 Forge 独立 PR（已合入 upstream/main）
 
 - 分支：fork `Xmfjuejing-1145/Minecraft-Puzzle` 分支 `longtail/non-forge`（已把 `upstream/main` `385e71f` 合并进来；head `b2b4b23`；相对 `upstream/main` 的 diff 190 files，+17665/−479，无 Forge-only 文件）
   - 原始三个功能提交（经合并保留在历史中）：L0 `d7569d8bd6b8e153a6f27831eeaf90b0aece4ab7` — feat(longtail): L0 API gap ledger + 117-sample long-tail matrix；L3 `47dd38b5f6e0cf5af4f4b084e8bf289df2d60010` — feat(longtail): L3 gen_shims shape stubs + declarative EventBridgeRule + probe-eventbridge；L1 `672236760494a6d284b4692b3f3b8a725a20eb4a` — feat(network): real-connection dispatch, main-thread queue, version expressions, Fabric/NeoForge live round trip
   - 合并后追加：`52ab73e` Merge upstream/main (385e71f) into longtail/non-forge（冲突：旧谱系无关文件取 main、保留 L0/L3/L1、删除被 EventBridgeRules 取代的 4 个 compat 类、PR 新增文件改 Apache-2.0 头）；`4b70614` fix(transform): import TransformStage in ModAsmTransformers（上游编译修复）；`b2b4b23` chore(conformance): refresh report.json after merge（9/9）
-- PR（已就绪，非草稿）：**https://github.com/SodiumMC/Minecraft-Puzzle/pull/15**（number=15，open，draft=false，mergeable=true，head `Xmfjuejing-1145:longtail/non-forge` → base `main`）
+- PR：**https://github.com/SodiumMC/Minecraft-Puzzle/pull/15**（head `Xmfjuejing-1145:longtail/non-forge` → base `main`）**已合并进 `upstream/main`**（merge commit `9afa5fd Merge pull request #15 from Xmfjuejing-1145/longtail/non-forge`）；其后 upstream 还有 `8e75ffb`、`8447e1c`、`0e97808`、`b8f65af`、`466efb3`、`8c6cb00`、`6566346`、`266b771` 等提交。
 - 门禁（合并后 HEAD `b2b4b23`，`E:\Minecraft-Puzzle-wt\pr15-merge` 实跑，全绿）：`./build.sh` EXIT 0；`kernel_gate.sh` 606 checks / 0 failures（36+35+40+10+44+169+108+100+42+22）；conformance `build` compiled=9 → `run --port 27196` pass → `verify` 9/9（含 probe-eventbridge）；`pdt audit` 0 problems（92 tools / 1123 java / 215 compat）；`go vet` EXIT 0、`go test` ok（puzzle/pdt 0.019s）；`git diff --name-status upstream/main...longtail/non-forge` 无 Forge-only 路径；`git merge-base --is-ancestor upstream/main HEAD` 成立。
-- PR 描述已于 2026-12-20 更新为合并后口径（标题加「已合入 upstream/main 385e71f」；正文含合并提交表、合并后验证证据、诚实限制、按需取舍与 Forge-only 排除清单；提醒 PR commit 列表会带上旧谱系提交，实际改动以 `git diff upstream/main...longtail/non-forge` 为准）。
+- PR 描述曾更新为合并后口径（标题加「已合入 upstream/main 385e71f」；正文含合并提交表、合并后验证证据、诚实限制、按需取舍与 Forge-only 排除清单）；PR 现已合并，不再为 open。
 - 说明：L2（`l2-world` 半成品）未纳入本 PR，仍在原工作树未提交保留。
 
-### 5.2 Forge 交付（主 checkout `E:\Minecraft-Puzzle`，分支 `forge-compat-p4-round6`）— round10/11 历史快照
+### 5.2 Forge 交付（主 checkout `E:\Minecraft-Puzzle`，分支 `forge-compat-p4-round6`）— round10/11 历史快照（已合入上游前的记录）
 
 > 以下为 2026-12-20 mid-round 快照（当时 `kernel_gate` 556 checks、9 份文档仍 dirty）；最终收尾状态以 §5.5 为准。
 
@@ -93,7 +95,7 @@ git -C E:\Minecraft-Puzzle-wt\l2-world status --short
   - `asteorbar` 1.5.3：ChannelBuilder 缺类消失、进世界；仍 `status=failed`，下一 blocker 为范围外缺类 `net/minecraftforge/event/network/CustomPayloadEvent$Context`（`NetworkHandler.init:41`）。
 - 限制：三类按形状补齐，握手版本协商/交易事件派发/ForgeTier 在配方中的实际行为未端到端验证；`VillagerTradesEvent` 的 `@Cancelable` 为任务口径标注（上游 1.21.1 未标可取消）。
 
-### 5.5 最终收尾（2026-12-20，Forge 长尾块 round10–round12）
+### 5.5 最终收尾（2026-12-20，Forge 长尾块 round10–round12；`693e7c1` 历史快照）
 
 - **分支/工作树**：`forge-compat-p4-round6`（主 checkout `E:\Minecraft-Puzzle`），最终收尾提交基于 `6b38d8b`；集成分支 `longtail/forge-integration-4` 由主检出经 `--ff-only` 合入（无合并提交）。
 - **集成内容**：
@@ -104,3 +106,12 @@ git -C E:\Minecraft-Puzzle-wt\l2-world status --short
 - **最终文档**：主检出工作区此前 5 个 M（`README.md`、`docs/CHANGELOG.md`、`docs/FORGE_COMPAT.md`、`docs/HANDOVER.md`、`docs/ROADMAP.md`）+ 4 个 ??（`docs/LOADER_FEATURES.md`、`docs/LONGTAIL_FORGE_W0.md`、`docs/LONGTAIL_NONFORGE_ISOLATION.md`、`docs/LONGTAIL_PLAN.md`）已审阅更新到与最终集成一致，并连同 `docs/longtail/` 9 份证据文档一起提交；最终主检出工作区 clean。
 - **推送**：最终完整收尾状态正常 push（非 force）到 fork `origin/forge-compat-p4-round6`，可从 `origin/forge-compat-p4-round6` 旧 tip `26c91ab` fast-forward。
 - **最小共享挂点（本轮新增）**：`src/main/java/dev/puzzle/kernel/ClientOnlyClassGuard.java`、`src/main/java/dev/puzzle/boot/GameClassLoader.java`、`src/main/java/dev/puzzle/compat/CompatPatches.java`、`src/main/java/dev/puzzle/compat/BoxLibClientCompat.java`、`src/main/java/dev/puzzle/platform/forge/family/config/ConfigSyncService.java`（均在各自分支证据文档单列并做全量回归）。
+
+### 5.6 Forge 上游 PR 分支最终状态（2026-12-20，`longtail/forge`）
+
+- **位置 / 分支**：worktree `E:\Minecraft-Puzzle-wt\forge-pr`，分支 `longtail/forge`；从主检出 `forge-compat-p4-round6` @ `693e7c1` 起步，合并 `upstream/main` @ `266b77125596e2bf03bf36cc351d890e89eed0d2`，合并提交 `4ff1c27`；后续提交为收尾文档 + 最终矩阵报告。主检出 `E:\Minecraft-Puzzle` 保持 `forge-compat-p4-round6` @ `693e7c1` clean，未修改；`origin/forge-compat-p4-round6` 未动。
+- **合并范围**：`git diff --name-only upstream/main..HEAD` 仅 191 个 Forge 长尾块相关文件，无旧谱系噪声；保留上游 PR #15 的非 Forge L0/L3/L1、`EventBridgeRules`、加载器扩展、跨平台入口与 Apache-2.0 许可；删除被 PR #15 取代的 4 个旧 compat 类（`ForgePlayInteractCompat` / `ForgePlayLeftClickCompat` / `ForgePlayRightClickEmptyCompat` / `ForgeXpEventCompat`），事件触发由 `EventBridgeRules` 5 条规则承载；Forge delta 内 169 个旧头文件改写 Apache-2.0，diff 内无旧许可证头残留（上游既有历史说明文件保留）。
+- **最终门禁（合并树实测）**：`./build.sh` EXIT 0；`./tools/kernel_gate.sh` **1011 checks / 0 failed**；conformance `build` compiled=9 → `run --port 27416` pass → `verify` **9/9 PASS**（含 `probe-eventbridge`）；`./pdt issues --fail-on P0` EXIT 0；`./pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）。
+- **最终矩阵（合并树复跑，`tier_b_round12_forge`）**：样本 23，`entered_world` 23/23，success 17，skipped 6，failed 0（仅专用服务端，无玩家进服交互；样本名单见 `docs/FORGE_COMPAT.md` §7.6）。
+- **收尾文档**：主检出 5 个 M（`README.md`、`docs/CHANGELOG.md`、`docs/FORGE_COMPAT.md`、`docs/HANDOVER.md`、`docs/ROADMAP.md`）+ 4 个 ??（`docs/LOADER_FEATURES.md`、`docs/LONGTAIL_FORGE_W0.md`、`docs/LONGTAIL_NONFORGE_ISOLATION.md`、`docs/LONGTAIL_PLAN.md`）+ `docs/longtail/` 9 份证据均已审阅更新并随 `longtail/forge` 提交；`LOADER_FEATURES` 按合并后代码重判为 12 已有/等价、4 半有、1 没有（不建议 1:1）。
+- **推送**：正常 push（非 force）到 fork `origin/longtail/forge`；不修改 `origin/forge-compat-p4-round6`；不自行创建 GitHub PR（由用户创建）。残余缺口与诚实限制见 `docs/FORGE_COMPAT.md` §7、`docs/HANDOVER.md` §24.4 与 `docs/LOADER_FEATURES.md` §3。

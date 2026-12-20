@@ -2,7 +2,7 @@
 
 # Longtail Forge W0-5：Forge-only 基线矩阵复测（round10）
 
-> **2026-12-20 最终状态注记**：本文档是 round10 基线记录（`longtail/forge-matrix` @ `2719738`），现作为 `docs/LONGTAIL_FORGE_W0.md` 随最终收尾文档提交入库；round11（集成树 `forge-integration-3` @ `6b38d8b`）与 round12（最终集成树 `forge-integration-4`）的最终矩阵数据见 §9、`docs/FORGE_COMPAT.md` §7.6 与 `conformance/matrix-report.json` 的 `tier_b_round11_forge` / `tier_b_round12_forge`。§7.1「工作区未提交」仅描述 round10 当时状态。
+> **2026-12-20 最终状态注记**：本文档是 round10 基线记录（`longtail/forge-matrix` @ `2719738`），现作为 `docs/LONGTAIL_FORGE_W0.md` 随最终收尾文档提交入库；round11（集成树 `forge-integration-3` @ `6b38d8b`）与 round12（合入上游前的 `forge-integration-4` @ `cc7d4a4`）为历史快照；**最终证据**是 PR 分支 `longtail/forge`（`693e7c1` + `upstream/main` @ `266b771`，合并树门禁 1011 checks / 9/9 conformance / 92 tools·1242 java·218 compat）上复跑的 `tier_b_round12_forge`，见 §9.3、`docs/FORGE_COMPAT.md` §7.6 与 `conformance/matrix-report.json`。§7.1「工作区未提交」仅描述 round10 当时状态；文中 8/8、86 tools 等为分支阶段历史数据；Forge 长尾文件头已统一 Apache-2.0。
 >
 > 范围：工作树 `E:\Minecraft-Puzzle-wt\forge-matrix`，分支 `longtail/forge-matrix`，HEAD `2719738`（Forge-only 基线）。
 > 本轮只复跑 Tier B 18 个真实 Forge 模组 + 第二批 5 个样本的**专用服务端**结果，记录三级指标并刷新 [FORGE_COMPAT.md](FORGE_COMPAT.md) §7。
@@ -171,3 +171,10 @@ Tier B runner（build 输出目录，**不入库**）：
   - round11→round12：`CoordinatesDisplay` failed→skipped、`Bookshelf` failed→success；其余 21 个不变。
 - 实施证据：`docs/longtail/forge-w2-2-evidence.md`、`forge-w2-13b-evidence.md`、`forge-w2-15-evidence.md`、`forge-w3-3-evidence.md`、`forge-w2-16-evidence.md`；逐样本矩阵数据在 `conformance/matrix-report.json` 的 `tier_b_round12_forge`。
 - 诚实限制：只跑专用服务端、无玩家进服交互；样本级探针 N/A；`success` 不代表客户端功能/渲染已验证；Bookshelf 仍有自身 mixin 告警（quarantine/accessor `IllegalClassLoadError`），CoordinatesDisplay 的 `ClientUtils.getClient()` 真实实例未提供；runner 首轮将 sponge `[mixin/FATAL]` 横幅误判为 fatal 导致 Bookshelf 假阴性，修正后完整重跑 23 样本得到上述结果。完整残余缺口见 `docs/FORGE_COMPAT.md` §7 与 `docs/HANDOVER.md` §24.4。
+
+### 9.3 最终合并树复跑（PR 分支 `longtail/forge` = `693e7c1` + `upstream/main` @ `266b771`）
+
+- 代码状态：合并提交 `4ff1c27`（后续提交仅文档/矩阵报告）；worktree `E:\Minecraft-Puzzle-wt\forge-pr`；runner `E:\_puzzle-scratch\forge-pr\tier_b_run_forge_pr.py`（端口 28200+，日志 `E:\_puzzle-scratch\forge-pr\matrix_final.log`）。
+- 合并树最终门禁：`./build.sh` EXIT 0；`./tools/kernel_gate.sh` **1011 checks / 0 failed**（在 961 基础上增加上游 `EventBridgeRuleSelfTest` 40 与 `StubTrackerSelfTest` 10）；conformance `build` compiled=9 → `run --port 27416` pass → `verify` **9/9 PASS**（含 `probe-eventbridge`）；`./pdt issues --fail-on P0` EXIT 0；`./pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）。
+- 最终矩阵（`tier_b_round12_forge`）：样本 23，**`entered_world` 23/23**，**success 17**，**skipped 6**，**failed 0**，`level1_constructed` 16/23（`BuildGuide` / `outerjardemo` / `wthit` 3 个 success 样本 `constructed=false`）；success 17：`1.21.1-macrokeybinds-1.3.1`、`BetterF3-11.0.3-Forge-1.21.1`、`Boxlib-forge-14.4.2`、`cloth-config-15.0.166-forge`、`Clumps-forge-1.21.1-19.0.0.1`、`dynamic-fps-3.11.4+minecraft-1.21.0-forge`、`enchdesc-forge-1.21.1-21.1.11`、`guiscalekeys-forge-1.21.1-1.0.0.1`、`jei-1.21.1-forge-19.76.1.484`、`NoChatReports-FORGE-1.21.1-v2.9.1`、`Searchables-forge-1.21.1-1.0.2`、`shulkerboxtooltip-forge-5.1.9+1.21.1`、`asteorbar-forge-1.21.1-1.5.3`、`Bookshelf-forge-1.21.1-21.1.60`、`BuildGuide-1.21-0.4.9`、`outerjardemo`、`wthit-1.21.1-forge-12.11.0`；skipped 6：`Controlling-forge-1.21.1-19.0.7`、`DayCount-1.6.2-Forge-mc1.21`、`entityculling-forge-1.12.3-mc1.21.1`、`MouseTweaks-forge-mc1.21-2.26`、`tagtooltips-forge-1.21.1-1.2.0`（专用服务端 `clientSideOnly`）、`CoordinatesDisplay-forge-13.2.0`（客户端专属入口在专用服务端跳过、`constructed=true`、`entered_world=true`、无样本失败链）；failed 0。
+- 限制：仅专用服务端、无玩家进服交互；样本级探针 N/A；`success` 不代表客户端功能/渲染已验证；上游同步后 4 个旧 compat 类已删并由 `EventBridgeRules` 规则取代，详见 `docs/FORGE_COMPAT.md` §7。

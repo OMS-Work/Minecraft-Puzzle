@@ -163,7 +163,7 @@
         ],
         "missing": [],
         "lines": [
-          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@1e3f9e44"
+          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@5a354611"
         ]
       },
       "probe-at": {
@@ -184,8 +184,7 @@
         "missing": [],
         "lines": [
           "[probe-mixin] initialised",
-          "[16:49:58] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=25800171090100",
-          "[16:50:03] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 100, nextTickTimeNanos=25805121090100"
+          "[17:20:26] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=27628452934600"
         ]
       },
       "probe-lifecycle": {
@@ -200,7 +199,7 @@
           "[probe-lifecycle] constructed",
           "[probe-lifecycle] common setup",
           "[probe-lifecycle] load complete",
-          "[16:49:58] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
+          "[17:20:26] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
         ]
       },
       "probe-registry": {
@@ -266,23 +265,23 @@
           "[probe-capability] graft getCapability present=true type=ItemStack",
           "[probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
           "[probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@2055376 direction=CLIENT_TO_SERVER applied=true",
+          "[probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@3d42d1ce direction=CLIENT_TO_SERVER applied=true",
           "[probe-capability] item-handler present=true slots=2 stored=16",
           "[probe-capability] fluid-handler present=true capacity=1000 stored=250",
-          "[16:49:52] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ServerLevel",
-          "[16:49:52] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
-          "[16:49:52] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[16:49:52] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@12cd891a dire",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ChestBlockEntity",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@5b3b2156 dir",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=SpawnerBlockEntity",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@5a7721d2 dir",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=MinecartChest",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]"
+          "[17:20:23] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ServerLevel",
+          "[17:20:23] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+          "[17:20:23] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[17:20:23] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@2ac908b9 dire",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ChestBlockEntity",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@a3465f4 direc",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=SpawnerBlockEntity",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@663bdc3a dire",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=BeehiveBlockEntity",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=BeehiveBlockEntity resolve present=true instance=ProbeImpl[probe]"
         ]
       },
       "probe-network": {
@@ -329,17 +328,17 @@
           "[probe-resource] constructed",
           "[probe-resource] config event=Loading type=COMMON mod=probe-resource file=probe-resource-common.toml",
           "[probe-resource] config event=Loading type=SERVER mod=probe-resource file=probe-resource-server.toml",
-          "[probe-resource] config common enabled=true ticksPerSecond=20",
+          "[probe-resource] config common enabled=true ticksPerSecond=21",
           "[probe-resource] config client showOverlay=true clientVolume=0.5",
           "[probe-resource] config server maxProbes=4 announceJoin=true",
-          "[probe-resource] config roundtrip ticksPerSecond=21",
+          "[probe-resource] config roundtrip ticksPerSecond=22",
           "[probe-resource] config event=Reloading type=SERVER mod=probe-resource file=probe-resource-server.toml",
           "[probe-resource] config server reloadTriggered=true maxProbes=4",
           "[probe-resource] config sync server->client entries=1",
-          "[probe-resource] config sync entry mod=probe-resource type=SERVER fileName=probe-resource-server.toml keys=[announceJoin, maxProbes]",
+          "[probe-resource] config sync entry mod=probe-resource type=SERVER fileName=probe-resource-server.toml keys=[maxProbes, announceJoin]",
           "[probe-resource] config event=Loading type=SERVER mod=probe-resource file=probe-resource-server.toml",
           "[probe-resource] config sync applied=1",
-          "[16:49:58] [Server thread/INFO]: [STDOUT]: [probe-resource] manager reload #1 probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json"
+          "[17:20:26] [Server thread/INFO]: [STDOUT]: [probe-resource] manager reload #1 probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json"
         ]
       },
       "probe-eventbridge": {
@@ -5565,12 +5564,12 @@
     "tier_b_round12_forge": {
       "meta": {
         "label": "tier_b_round12_forge",
-        "tree": "E:\\Minecraft-Puzzle-wt\\forge-integration-4",
-        "branch": "longtail/forge-integration-4",
-        "head": "cc7d4a4cd7214962d989d74d01c34f23701287fd",
-        "generatedAt": "2026-12-20T06:34:10Z",
-        "runner": "E:\\_puzzle-scratch\\int4\\tier_b_run_forge_int4.py (scratch, not committed)",
-        "scope": "\u6700\u7ec8 Forge-only \u96c6\u6210\u6811\uff08W2-2 / W2-13b / W2-15 / W3-3 / W2-16 \u5408\u5165 6b38d8b \u4e4b\u4e0a\uff09\u4e13\u7528\u670d\u52a1\u7aef 23 \u6837\u672c\u77e9\u9635\uff1b\u6837\u672c jar \u53ea\u8bfb\u3002",
+        "tree": "E:\\Minecraft-Puzzle-wt\\forge-pr",
+        "branch": "longtail/forge",
+        "head": "4ff1c27db7ba4d71dd442223fb0d46307d8266a0",
+        "generatedAt": "2026-12-20T09:11:58Z",
+        "runner": "E:\\_puzzle-scratch\\forge-pr\\tier_b_run_forge_pr.py (scratch, not committed)",
+        "scope": "\u6700\u7ec8 Forge \u4e0a\u6e38 PR \u5206\u652f longtail/forge\uff08693e7c1 + upstream/main @ 266b771\uff0c\u5408\u5e76\u63d0\u4ea4 4ff1c27\uff09\u4e13\u7528\u670d\u52a1\u7aef 23 \u6837\u672c\u77e9\u9635\uff1b\u6837\u672c jar \u53ea\u8bfb\uff1b\u5408\u5e76\u4e0a\u6e38\u540e\u4ee3\u7801\u72b6\u6001\u4e0e\u5408\u5e76\u63d0\u4ea4\u4e00\u81f4\uff08\u540e\u7eed\u63d0\u4ea4\u4ec5\u6587\u6863/\u77e9\u9635\u62a5\u544a\uff09\u3002",
         "environment": {
           "javaHome": "D:\\forge\\runtime\\jdk-21.0.9+10",
           "meta": "E:\\_puzzle-scratch\\mcmeta (ASCII junction to the Chinese integration pack .minecraft)",
@@ -5579,18 +5578,18 @@
           "note": "Git Bash \u5185 unset _JAVA_OPTIONS\uff1bPUZZLE_META/PUZZLE_VERSION_JSON \u7531 runner \u6ce8\u5165\u5b50\u8fdb\u7a0b\u3002"
         },
         "ports": {
-          "sampleBase": 28000,
-          "conformance": 27404
+          "sampleBase": 28200,
+          "conformance": 27416
         },
         "timeout_s": 120,
         "gates": {
           "build": "./build.sh EXIT 0",
-          "kernel_gate": "./tools/kernel_gate.sh EXIT 0 (961 checks / 0 failed)",
-          "conformance_build": "8 probes compiled",
-          "conformance_run": "pass (ok, port 27404)",
-          "conformance_verify": "8/8 PASS (pass=8 skip=0 fail=0)",
+          "kernel_gate": "./tools/kernel_gate.sh EXIT 0 (1011 checks / 0 failed; incl. upstream event-bridge 40 + stub-tracker 10)",
+          "conformance_build": "9 probes compiled",
+          "conformance_run": "pass (ok, port 27416)",
+          "conformance_verify": "9/9 PASS (pass=9 skip=0 fail=0; incl. probe-eventbridge)",
           "pdt_issues": "EXIT 0 (no sample logs fed; P0=0 P1=0 P2=0)",
-          "pdt_audit": "0 problems (86 tools, 1223 java, 221 compat)"
+          "pdt_audit": "0 problems (92 tools, 1242 java, 218 compat)"
         }
       },
       "summary": {
@@ -5600,7 +5599,7 @@
         "skipped": 6,
         "failed": 0,
         "level1_constructed": 16,
-        "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+        "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
         "ok_slugs": [
           "1.21.1-macrokeybinds-1.3.1",
           "BetterF3-11.0.3-Forge-1.21.1",
@@ -5661,7 +5660,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 46.4,
+          "elapsed_s": 46.7,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -5670,12 +5669,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 46.4,
+              "elapsed_s": 46.7,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\1.21.1-macrokeybinds-1.3.1\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\1.21.1-macrokeybinds-1.3.1\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -5688,13 +5687,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 46.4,
+            "elapsed_s": 46.7,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -5725,7 +5724,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 50.5,
+          "elapsed_s": 48.8,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -5734,12 +5733,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 50.5,
+              "elapsed_s": 48.8,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\BetterF3-11.0.3-Forge-1.21.1\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\BetterF3-11.0.3-Forge-1.21.1\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -5752,13 +5751,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 50.5,
+            "elapsed_s": 48.8,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -5789,7 +5788,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 46.4,
+          "elapsed_s": 50.8,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -5798,12 +5797,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 46.4,
+              "elapsed_s": 50.8,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\Boxlib-forge-14.4.2\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\Boxlib-forge-14.4.2\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -5817,13 +5816,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 46.4,
+            "elapsed_s": 50.8,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -5854,7 +5853,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 46.4,
+          "elapsed_s": 54.5,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -5863,12 +5862,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 46.4,
+              "elapsed_s": 54.5,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\cloth-config-15.0.166-forge\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\cloth-config-15.0.166-forge\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -5881,13 +5880,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 46.4,
+            "elapsed_s": 54.5,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -5918,7 +5917,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 48.5,
+          "elapsed_s": 47.0,
           "attribution": "[Puzzle] mixin failed on com.blamejared.clumps.mixin.ExperienceOrbAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for com.blamejared.clumps.mixin.ExperienceOrbAccess. Mixin is defined in clumps.mixins.json and cannot ",
           "error_lines": [
             "[Puzzle] mixin failed on com.blamejared.clumps.mixin.ExperienceOrbAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for com.blamejared.clumps.mixin.ExperienceOrbAccess. Mixin is defined in clumps.mixins.json and cannot be referenced directly"
@@ -5929,12 +5928,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 48.5,
+              "elapsed_s": 47.0,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\Clumps-forge-1.21.1-19.0.0.1\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\Clumps-forge-1.21.1-19.0.0.1\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -5947,13 +5946,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 48.5,
+            "elapsed_s": 47.0,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -5984,7 +5983,7 @@
           "skipped": true,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 48.5,
+          "elapsed_s": 46.6,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -5996,12 +5995,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 48.5,
+              "elapsed_s": 46.6,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\Controlling-forge-1.21.1-19.0.7\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\Controlling-forge-1.21.1-19.0.7\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": false,
@@ -6012,13 +6011,13 @@
             "entered_world": true,
             "status": "skipped",
             "server_ready": true,
-            "elapsed_s": 48.5,
+            "elapsed_s": 46.6,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "skipped",
@@ -6049,7 +6048,7 @@
           "skipped": true,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 46.8,
+          "elapsed_s": 47.0,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6061,12 +6060,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 46.8,
+              "elapsed_s": 47.0,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\CoordinatesDisplay-forge-13.2.0\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\CoordinatesDisplay-forge-13.2.0\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6080,13 +6079,13 @@
             "entered_world": true,
             "status": "skipped",
             "server_ready": true,
-            "elapsed_s": 46.8,
+            "elapsed_s": 47.0,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "failed",
@@ -6117,23 +6116,23 @@
           "skipped": true,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 52.7,
+          "elapsed_s": 48.4,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
           "skip_lines": [
-            "[14:19:37] [Server thread/INFO]: client side mod, ignoring server side"
+            "[16:57:41] [Server thread/INFO]: client side mod, ignoring server side"
           ],
           "attempts": [
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 52.7,
+              "elapsed_s": 48.4,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\DayCount-1.6.2-Forge-mc1.21\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\DayCount-1.6.2-Forge-mc1.21\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6147,13 +6146,13 @@
             "entered_world": true,
             "status": "skipped",
             "server_ready": true,
-            "elapsed_s": 52.7,
+            "elapsed_s": 48.4,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "skipped",
@@ -6184,7 +6183,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 50.4,
+          "elapsed_s": 48.5,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6193,12 +6192,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 50.4,
+              "elapsed_s": 48.5,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\dynamic-fps-3.11.4+minecraft-1.21.0-forge\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\dynamic-fps-3.11.4+minecraft-1.21.0-forge\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6211,13 +6210,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 50.4,
+            "elapsed_s": 48.5,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -6248,7 +6247,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 50.4,
+          "elapsed_s": 50.3,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6257,12 +6256,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 50.4,
+              "elapsed_s": 50.3,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\enchdesc-forge-1.21.1-21.1.11\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\enchdesc-forge-1.21.1-21.1.11\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6275,13 +6274,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 50.4,
+            "elapsed_s": 50.3,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -6312,7 +6311,7 @@
           "skipped": true,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 53.2,
+          "elapsed_s": 50.4,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6325,12 +6324,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 53.2,
+              "elapsed_s": 50.4,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\entityculling-forge-1.12.3-mc1.21.1\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\entityculling-forge-1.12.3-mc1.21.1\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": false,
@@ -6341,13 +6340,13 @@
             "entered_world": true,
             "status": "skipped",
             "server_ready": true,
-            "elapsed_s": 53.2,
+            "elapsed_s": 50.4,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "skipped",
@@ -6378,7 +6377,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 54.4,
+          "elapsed_s": 46.4,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6387,12 +6386,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 54.4,
+              "elapsed_s": 46.4,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\guiscalekeys-forge-1.21.1-1.0.0.1\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\guiscalekeys-forge-1.21.1-1.0.0.1\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6405,13 +6404,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 54.4,
+            "elapsed_s": 46.4,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -6442,7 +6441,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 46.4,
+          "elapsed_s": 44.8,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6451,12 +6450,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 46.4,
+              "elapsed_s": 44.8,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\jei-1.21.1-forge-19.76.1.484\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\jei-1.21.1-forge-19.76.1.484\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6470,13 +6469,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 46.4,
+            "elapsed_s": 44.8,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -6507,7 +6506,7 @@
           "skipped": true,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 50.5,
+          "elapsed_s": 51.3,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6519,12 +6518,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 50.5,
+              "elapsed_s": 51.3,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\MouseTweaks-forge-mc1.21-2.26\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\MouseTweaks-forge-mc1.21-2.26\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": false,
@@ -6535,13 +6534,13 @@
             "entered_world": true,
             "status": "skipped",
             "server_ready": true,
-            "elapsed_s": 50.5,
+            "elapsed_s": 51.3,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "skipped",
@@ -6572,10 +6571,10 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 46.6,
-          "attribution": "[14:25:48] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to mdc9087d$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)",
+          "elapsed_s": 57.5,
+          "attribution": "[17:03:31] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to mdf0428b$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)",
           "error_lines": [
-            "[14:25:48] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to mdc9087d$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)"
+            "[17:03:31] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to mdf0428b$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)"
           ],
           "mod_fail_lines": [],
           "skip_lines": [],
@@ -6583,12 +6582,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 46.6,
+              "elapsed_s": 57.5,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\NoChatReports-FORGE-1.21.1-v2.9.1\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\NoChatReports-FORGE-1.21.1-v2.9.1\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6601,13 +6600,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 46.6,
+            "elapsed_s": 57.5,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -6638,7 +6637,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 60.8,
+          "elapsed_s": 50.4,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6647,12 +6646,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 60.8,
+              "elapsed_s": 50.4,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\Searchables-forge-1.21.1-1.0.2\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\Searchables-forge-1.21.1-1.0.2\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6665,13 +6664,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 60.8,
+            "elapsed_s": 50.4,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -6702,7 +6701,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 46.9,
+          "elapsed_s": 50.5,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6711,12 +6710,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 46.9,
+              "elapsed_s": 50.5,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\shulkerboxtooltip-forge-5.1.9+1.21.1\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\shulkerboxtooltip-forge-5.1.9+1.21.1\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6729,13 +6728,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 46.9,
+            "elapsed_s": 50.5,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -6766,7 +6765,7 @@
           "skipped": true,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 54.4,
+          "elapsed_s": 46.5,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6778,12 +6777,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 54.4,
+              "elapsed_s": 46.5,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\tagtooltips-forge-1.21.1-1.2.0\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\tagtooltips-forge-1.21.1-1.2.0\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": false,
@@ -6794,13 +6793,13 @@
             "entered_world": true,
             "status": "skipped",
             "server_ready": true,
-            "elapsed_s": 54.4,
+            "elapsed_s": 46.5,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "skipped",
@@ -6831,7 +6830,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 53.4,
+          "elapsed_s": 48.4,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6840,12 +6839,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 53.4,
+              "elapsed_s": 48.4,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\asteorbar-forge-1.21.1-1.5.3\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\asteorbar-forge-1.21.1-1.5.3\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
@@ -6858,13 +6857,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 53.4,
+            "elapsed_s": 48.4,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -6895,7 +6894,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 46.8,
+          "elapsed_s": 50.4,
           "attribution": "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity. Mixin is defined i",
           "error_lines": [
             "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
@@ -6911,32 +6910,32 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 46.8,
+              "elapsed_s": 50.4,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\Bookshelf-forge-1.21.1-21.1.60\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\Bookshelf-forge-1.21.1-21.1.60\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": true,
             "lifecycle": true,
             "evidence": [
               "[Puzzle] initialised bookshelf",
-              "[14:30:43] [Worker-Main-2/INFO]: [STDOUT]: [14:30:43] [mixin/INFO] Renaming synthetic method lambda$registerCommands$0(Lnet/minecraft/commands/CommandBuildContext;Lnet/minecraft/commands/Commands$CommandSelection;Lnet/darkhax/bookshelf/common/api/registry/IContentProvider;)V to mdee747b$lambda$registerCommands$0$0 in bookshelf.mixins.json:patch.commands.MixinCommands from mod (unknown)"
+              "[17:08:03] [Worker-Main-2/INFO]: [STDOUT]: [17:08:03] [mixin/INFO] Renaming synthetic method lambda$registerCommands$0(Lnet/minecraft/commands/CommandBuildContext;Lnet/minecraft/commands/Commands$CommandSelection;Lnet/darkhax/bookshelf/common/api/registry/IContentProvider;)V to md12e968$lambda$registerCommands$0$0 in bookshelf.mixins.json:patch.commands.MixinCommands from mod (unknown)"
             ]
           },
           "level2_world": {
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 46.8,
+            "elapsed_s": 50.4,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "failed",
@@ -6967,7 +6966,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 50.5,
+          "elapsed_s": 42.3,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -6976,12 +6975,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 50.5,
+              "elapsed_s": 42.3,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\BuildGuide-1.21-0.4.9\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\BuildGuide-1.21-0.4.9\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": false,
@@ -6992,13 +6991,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 50.5,
+            "elapsed_s": 42.3,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -7029,7 +7028,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 47.3,
+          "elapsed_s": 46.8,
           "attribution": "",
           "error_lines": [],
           "mod_fail_lines": [],
@@ -7038,12 +7037,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 47.3,
+              "elapsed_s": 46.8,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\outerjardemo\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\outerjardemo\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": false,
@@ -7054,13 +7053,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 47.3,
+            "elapsed_s": 46.8,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -7091,7 +7090,7 @@
           "skipped": false,
           "entered_world": true,
           "returncode": "1",
-          "elapsed_s": 46.3,
+          "elapsed_s": 48.8,
           "attribution": "[Puzzle] mixin failed on mcp.mobius.waila.mixin.EntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.EntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
           "error_lines": [
             "[Puzzle] mixin failed on mcp.mobius.waila.mixin.EntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.EntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
@@ -7107,12 +7106,12 @@
             {
               "attempt": 1,
               "rc": "1",
-              "elapsed_s": 46.3,
+              "elapsed_s": 48.8,
               "world": true,
               "mod_fail": false
             }
           ],
-          "log": "conformance\\build\\tier-b-run-forge-int4\\wthit-1.21.1-forge-12.11.0\\server.log",
+          "log": "conformance\\build\\tier-b-run-forge-pr\\wthit-1.21.1-forge-12.11.0\\server.log",
           "level1_construct": {
             "recognized": true,
             "instantiated": false,
@@ -7123,13 +7122,13 @@
             "entered_world": true,
             "status": "success",
             "server_ready": true,
-            "elapsed_s": 46.3,
+            "elapsed_s": 48.8,
             "returncode": "1"
           },
           "level3_probe": {
-            "system_probe": "kernel_gate PASS (961 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+            "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
             "sample_probe": "N/A",
-            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 961 checks + conformance 8/8\u3002"
+            "sample_probe_note": "\u672c harness \u672a\u6302\u6837\u672c\u7ea7\u63a2\u9488\uff1b\u7cfb\u7edf\u7ea7\u63a2\u9488\u4e3a kernel_gate 1011 checks + conformance 9/9\u3002"
           },
           "comparison_round11": {
             "round11_status": "success",
@@ -7148,14 +7147,14 @@
   "run": {
     "status": "pass",
     "reason": "ok",
-    "seconds": 55.2,
+    "seconds": 22.8,
     "log": "conformance\\run.log",
     "probeLines": [
       "[probe-at] constructed",
       "[probe-capability] constructed",
       "[probe-eventbridge] constructed; listeners registered for pickup-xp, right-click-empty, left-click-block, entity-interact, entity-interact-specific",
       "[probe-lifecycle] constructed",
-      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@1e3f9e44",
+      "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@5a354611",
       "[probe-mixin] initialised",
       "[probe-network] roundtrip ok seq=1 greeting=puzzle-loopback serverSide=true clientSide=false handled=true",
       "[probe-network] constructed, channel=SimpleChannel[probe-network:main]",
@@ -7186,7 +7185,7 @@
         ],
         "missing": [],
         "lines": [
-          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@1e3f9e44"
+          "[probe-linkage] constructed, props=net.minecraft.world.item.Item$Properties@5a354611"
         ]
       },
       "probe-at": {
@@ -7207,8 +7206,7 @@
         "missing": [],
         "lines": [
           "[probe-mixin] initialised",
-          "[16:49:58] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=25800171090100",
-          "[16:50:03] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 100, nextTickTimeNanos=25805121090100"
+          "[17:20:26] [Server thread/INFO]: [STDOUT]: [probe-mixin] tickServer hook reached 1, nextTickTimeNanos=27628452934600"
         ]
       },
       "probe-lifecycle": {
@@ -7223,7 +7221,7 @@
           "[probe-lifecycle] constructed",
           "[probe-lifecycle] common setup",
           "[probe-lifecycle] load complete",
-          "[16:49:58] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
+          "[17:20:26] [Server thread/INFO]: [STDOUT]: [probe-lifecycle] server started"
         ]
       },
       "probe-registry": {
@@ -7289,23 +7287,23 @@
           "[probe-capability] graft getCapability present=true type=ItemStack",
           "[probe-capability] real-attach type=ItemStack resolve present=true instance=ProbeImpl[probe]",
           "[probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@2055376 direction=CLIENT_TO_SERVER applied=true",
+          "[probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@3d42d1ce direction=CLIENT_TO_SERVER applied=true",
           "[probe-capability] item-handler present=true slots=2 stored=16",
           "[probe-capability] fluid-handler present=true capacity=1000 stored=250",
-          "[16:49:52] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ServerLevel",
-          "[16:49:52] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
-          "[16:49:52] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[16:49:52] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@12cd891a dire",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ChestBlockEntity",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@5b3b2156 dir",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=SpawnerBlockEntity",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@5a7721d2 dir",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=MinecartChest",
-          "[16:49:54] [Worker-Main-10/INFO]: [STDOUT]: [probe-capability] real-attach type=MinecartChest resolve present=true instance=ProbeImpl[probe]"
+          "[17:20:23] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ServerLevel",
+          "[17:20:23] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ServerLevel resolve present=true instance=ProbeImpl[probe]",
+          "[17:20:23] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[17:20:23] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@2ac908b9 dire",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=ChestBlockEntity",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=ChestBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@a3465f4 direc",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=SpawnerBlockEntity",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=SpawnerBlockEntity resolve present=true instance=ProbeImpl[probe]",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] serialization roundtrip present=true instance=ProbeImpl[probe]",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] attachment-sync roundtrip key=probe-capability:probe payload=dev.puzzle.conformance.capability.ProbeCapability$ProbeProvider@663bdc3a dire",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] graft getCapability present=true type=BeehiveBlockEntity",
+          "[17:20:24] [Server thread/INFO]: [STDOUT]: [probe-capability] real-attach type=BeehiveBlockEntity resolve present=true instance=ProbeImpl[probe]"
         ]
       },
       "probe-network": {
@@ -7352,17 +7350,17 @@
           "[probe-resource] constructed",
           "[probe-resource] config event=Loading type=COMMON mod=probe-resource file=probe-resource-common.toml",
           "[probe-resource] config event=Loading type=SERVER mod=probe-resource file=probe-resource-server.toml",
-          "[probe-resource] config common enabled=true ticksPerSecond=20",
+          "[probe-resource] config common enabled=true ticksPerSecond=21",
           "[probe-resource] config client showOverlay=true clientVolume=0.5",
           "[probe-resource] config server maxProbes=4 announceJoin=true",
-          "[probe-resource] config roundtrip ticksPerSecond=21",
+          "[probe-resource] config roundtrip ticksPerSecond=22",
           "[probe-resource] config event=Reloading type=SERVER mod=probe-resource file=probe-resource-server.toml",
           "[probe-resource] config server reloadTriggered=true maxProbes=4",
           "[probe-resource] config sync server->client entries=1",
-          "[probe-resource] config sync entry mod=probe-resource type=SERVER fileName=probe-resource-server.toml keys=[announceJoin, maxProbes]",
+          "[probe-resource] config sync entry mod=probe-resource type=SERVER fileName=probe-resource-server.toml keys=[maxProbes, announceJoin]",
           "[probe-resource] config event=Loading type=SERVER mod=probe-resource file=probe-resource-server.toml",
           "[probe-resource] config sync applied=1",
-          "[16:49:58] [Server thread/INFO]: [STDOUT]: [probe-resource] manager reload #1 probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json"
+          "[17:20:26] [Server thread/INFO]: [STDOUT]: [probe-resource] manager reload #1 probe=probe-resource bytes=200 path=data/probe-resource/probe.json packType=SERVER_DATA location=probe-resource:probe.json"
         ]
       },
       "probe-eventbridge": {

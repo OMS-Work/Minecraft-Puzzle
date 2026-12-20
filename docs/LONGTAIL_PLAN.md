@@ -4,7 +4,9 @@
 
 > 对照基线：主 checkout `E:\Minecraft-Puzzle` `26c91ab`（round8 汇总，分支 `forge-compat-p4-round6`）+ `docs/round8/*` + `docs/FORGE_COMPAT.md` §7，2026-12-19 整理。**本文是方案稿，不是已完成状态**；落地后按 §6 复核并更新 §1 现状表。
 >
-> **2026-12-20 最终口径（Forge 长尾块收尾）**：按「非 Forge 越少越好」，完整 L0–L3 方案拆成两条线——**非 Forge 部分**（L0 账本、L3 形状生成器/声明式事件桥、L1 通用/其他生态网络、L2 客户端 `world` 场景）留在 `longtail/non-forge` PR #15，**不并入本分支**；**Forge 分支 `forge-compat-p4-round6`** 只落地 Forge-only 子集并完成 round10→round12 23 样本矩阵，收尾结论与残余缺口见 §8。
+> **2026-12-20 最终口径（Forge 长尾块收尾，合并上游前）**：按「非 Forge 越少越好」，完整 L0–L3 方案拆成两条线——**非 Forge 部分**（L0 账本、L3 形状生成器/声明式事件桥、L1 通用/其他生态网络、L2 客户端 `world` 场景）留在 `longtail/non-forge` PR #15；**Forge 分支 `forge-compat-p4-round6`** 只落地 Forge-only 子集并完成 round10→round12 23 样本矩阵。
+>
+> **2026-12-20 上游同步后的最终口径（PR 分支 `longtail/forge`）**：`longtail/forge` 已从 `693e7c1` 合并 `upstream/main` @ `266b771`。上游已合入 PR #15（`9afa5fd`），因此「非 Forge 部分留在 `longtail/non-forge` 未合入」的旧表述已过时：`tools/gen_shims.py`、`src-gen/`、`StubTracker`、`EventBridgeRules`、`probe-eventbridge`、Fabric/NeoForge 真连接 payload 派发与 `reference_check.py world` 场景均已在合并树中；Forge 长尾只保留 Forge-only 改动（含最小共享挂点），旧非 Forge 归档分支不合入。下文 §1–§7 保留初版 / Forge-only 过程记录，最终结论以 §8 为准。
 
 ## 1. 背景与总判断
 
@@ -18,7 +20,7 @@
 | 网络 | 平台抽象和三家 API 的 shim 都在，跨进程 TCP 自测 PASS；**真实 MC 连接没接** | `family/network/ChannelService`（16 KB）+ `NetworkTransport`/`LoopbackTransport`/`SocketTransport`；`forge-shim` `SimpleChannel`/`NetworkRegistry`/`PacketDistributor`；`neoforge-shim` `PayloadRegistrar`/`NeoForgePayloads`/`ServerPayloadBridge`；`fabric-api-shim` `ServerPlayNetworking`/`ClientPlayNetworking`/`PayloadChannel` | `docs/round8/f-network.md` §5 五条未完成；入站桥只接 Fabric + NeoForge payload，**Forge `SimpleChannel` 不在任何入站派发链里** |
 | 客户端 | 离屏客户端能到标题屏（6 模组 + BoxLib，13 键位），**没进过世界** | `-Dpuzzle.offscreen=true` 离屏 harness、`tools/reference_check.py`（server/client/network/image 场景）、`tools/ImageDiff.java`、`pdt issues`、`tools/kernel_gate.sh` | 进世界 / 交互 / 渲染事件无运行期证据（`docs/round8/README.md` 诚实限制段）；Fabric `rendering-v1` 未建模块；Forge `RenderGuiOverlayEvent`/`RenderLevelStageEvent` 仍是形状桩 |
 
-> **2026-12-20 Forge-only 更新**：API 长尾侧 compat 类增至 221，新增 Bookshelf 21.1.60 service/registry/ingredient、Architectury 13.x starter、能量 `IEnergyStorage`、`FluidUtil` 容器子集、`ItemStackHandler` NBT、`EventBus` 语义余项；网络侧新增 payload handler 协议、`addMain` 入站排队、`NetworkProtocol.buildPacket`、跨端频道握手与 loopback TCP 往返，**仍非真实 MC Netty**；客户端侧 Forge `RenderGuiOverlayEvent`/`RenderLevelStageEvent` 已去桩（W0-1），另补 `ClientOnlyClassGuard`/客户端专属入口跳过与 BoxLib 配置目录服务端回退；`reference_check.py world` 与 Fabric rendering 主线仍在非 Forge PR #15，不在本分支。
+> **2026-12-20 Forge-only 更新（合入上游前快照）**：API 长尾侧 compat 类增至 221，新增 Bookshelf 21.1.60 service/registry/ingredient、Architectury 13.x starter、能量 `IEnergyStorage`、`FluidUtil` 容器子集、`ItemStackHandler` NBT、`EventBus` 语义余项；网络侧新增 payload handler 协议、`addMain` 入站排队、`NetworkProtocol.buildPacket`、跨端频道握手与 loopback TCP 往返，**仍非真实 MC Netty**；客户端侧 Forge `RenderGuiOverlayEvent`/`RenderLevelStageEvent` 已去桩（W0-1），另补 `ClientOnlyClassGuard`/客户端专属入口跳过与 BoxLib 配置目录服务端回退。合并上游后：`reference_check.py world` 场景已由 upstream 提供；Fabric `client/rendering/v1` 仍未建；Forge `ForgePayloadBridge` 已是 `ClientPayloadBridge`/`ServerPayloadBridge` 第三路入站 fall-through，但完整 Netty 管线仍未验证。
 
 验收总口径：**样本构造成功 / 进世界成功 / 探针通过** 三级指标按轮上升，而不是「补了多少个类」。
 
@@ -131,22 +133,26 @@ Select-String -Path "docs\FORGE_COMPAT.md" -Pattern "RenderGuiOverlayEvent|Rende
 - 2026-12-19 初版：基于 `26c91ab` + `docs/round8/*` + `docs/FORGE_COMPAT.md` §7 整理；纯方案稿，未改代码。同步 `README.md`、`docs/ROADMAP.md`、`docs/HANDOVER.md`、`docs/FORGE_COMPAT.md` §7、`docs/CHANGELOG.md`。
 - 2026-12-20 最终收尾：补 Forge-only 落地口径与 §8 收尾结论；本文档随最终收尾文档提交入库。
 
-## 8. 最终收尾结论（2026-12-20，Forge-only 子集）
 
-### 8.1 已落地（本 Forge 分支）
+## 8. 最终收尾结论（2026-12-20，PR 分支 `longtail/forge` 合并 `upstream/main` @ `266b771`）
+
+### 8.1 已落地
 
 | 方向 | 已落地 | 证据 |
 |---|---|---|
-| API 长尾 | Bookshelf 21.1.60 service/registry/ingredient 形状（`Services`/`CachedSupplier`/`ConditionType`/`ForgeRegistries.INGREDIENT_SERIALIZERS` 等）；Architectury 13.x starter（事件/网络/注册/Utils 19 个 shim）；能量 `IEnergyStorage`/`EnergyStorage`/`EmptyEnergyStorage`；`FluidUtil` 容器↔tank 子集；`ItemStackHandler` NBT 快照；`EventBus` shutdown/start、`checkTypesOnDispatch`/`markerType`、异常回调参数、派发快照、`@Cancelable` 父类链 | `docs/longtail/forge-w2-2-evidence.md`、`forge-w2-15-evidence.md`、`forge-w2-16-evidence.md`、`forge-w2-9b-evidence.md`；kernel_gate 961 checks / 0 failed |
-| 网络 | payload handler 协议（`SimplePacket`/`PayloadHandlerProtocol`/`PayloadHandlerFlow`）、`addMain` 入站排队、`NetworkProtocol.buildPacket` 两重载、每连接远端频道握手与 `VersionTest`、`SocketTransport` 本地 TCP loopback 往返自测；旧整数 id `ChannelService` 保留兜底 | `docs/longtail/forge-w2-13b-evidence.md`；payload-channel 自测 41、config-socket 自测 13 |
-| 客户端 | Forge `RenderGuiOverlayEvent`/`RenderLevelStageEvent` 去桩（W0-1，`reference_check.py --only network` 曾 PASS）；`ClientOnlyClassGuard.clientOnlyFailureReason` 失败链归因；`ForgeLoaderSupport` 客户端专属入口安全跳过；`BoxLibClientCompat` 配置目录回退到服务端 `config` | `docs/longtail/forge-w3-3-evidence.md`；CoordinatesDisplay/BoxLib 两场景日志 |
-| 样本矩阵 | Tier B 23 样本专用服务端矩阵 round10（基线）→ round11（W2-13/W3-2/W2-9b）→ round12（最终五分支集成）：**entered_world 23/23，success 17，skipped 6，failed 0**（round11 为 22/23、16/5/2） | `conformance/matrix-report.json` 的 `tier_b_round10_forge` / `tier_b_round11_forge` / `tier_b_round12_forge`；`docs/FORGE_COMPAT.md` §7.6 |
+| 上游同步 | `longtail/forge` 从 `693e7c1` 合并 `upstream/main` @ `266b771`（含 PR #15 `9afa5fd` 及后续提交）；保留上游 PR #15 的非 Forge L0/L3/L1、`EventBridgeRules`、加载器扩展、Apache-2.0 许可与跨平台入口；删除被 PR #15 取代的 4 个旧 compat 类；Forge delta 169 个旧头文件改写 Apache-2.0；`git diff upstream/main..HEAD` 仅 191 个 Forge 长尾块相关文件 | `docs/FORGE_COMPAT.md` §0、`docs/HANDOVER.md` §24、`docs/CHANGELOG.md` |
+| 通用长尾（随上游 PR #15 保留） | `tools/gen_shims.py` + 三生态 `src-gen/`、`@PuzzleStub`/`StubTracker`、`EventBridgeRules`（5 条规则取代 4 个旧 compat 类）、`probe-eventbridge`、`tools/api_ledger.py` 与 117 样本长尾清单、Fabric/NeoForge 真连接 payload 收发/主线程队列/版本表达式、`reference_check.py world` 场景 | `kernel_gate` 1011 checks（含 event-bridge 40、stub-tracker 10）；conformance 9/9 PASS |
+| Forge API 长尾 | Bookshelf 21.1.60 service/registry/ingredient 形状（`Services` / `CachedSupplier` / `ConditionType` / `ForgeRegistries.INGREDIENT_SERIALIZERS` 等）；Architectury 13.x starter（19 个 shim，55 断言）；能量 `IEnergyStorage` / `EnergyStorage` / `EmptyEnergyStorage`；`FluidUtil` 容器↔tank 子集；`ItemStackHandler` NBT 快照；`EventBus` shutdown/start、`checkTypesOnDispatch`/`markerType`、异常回调参数、派发快照、`@Cancelable` 父类链（28 断言）；AT SRG→Mojmap `AtSrgMapper`（34 断言） | `docs/longtail/forge-w2-2-evidence.md`、`forge-w2-15-evidence.md`、`forge-w2-16-evidence.md`、`forge-w2-9b-evidence.md`；`kernel_gate` 1011 checks / 0 failed |
+| 网络 | payload handler 协议（`SimplePacket` / `PayloadHandlerProtocol` / `PayloadHandlerFlow`）、`addMain` 入站排队、`NetworkProtocol.buildPacket` 两重载、每连接远端频道握手与 `VersionTest`、`SocketTransport` 本地 TCP loopback 往返自测；`ForgePayloadBridge` 已作为 `ClientPayloadBridge` / `ServerPayloadBridge` 第三路入站 fall-through 并接配置阶段原始 `Connection` 握手钩子；旧整数 id `ChannelService` 保留兜底 | `docs/longtail/forge-w2-13b-evidence.md`；payload-channel 自测 41、config-socket 自测 13；`docs/FORGE_COMPAT.md` §7.4 |
+| 客户端 | Forge `RenderGuiOverlayEvent` / `RenderLevelStageEvent` 去桩（W0-1）；`ClientOnlyClassGuard.clientOnlyFailureReason` 失败链归因；`ForgeLoaderSupport` 客户端专属入口安全跳过；`BoxLibClientCompat` 配置目录回退到服务端 `config` | `docs/longtail/forge-w3-3-evidence.md`、`forge-w3-2-evidence.md`；CoordinatesDisplay / BoxLib 场景日志 |
+| 样本矩阵 | Tier B 23 样本专用服务端矩阵 round10（基线）→ round11（22/23，success 16 / skipped 5 / failed 2）→ round12（合并树 `longtail/forge` 复跑，最终证据）：**`entered_world` 23/23，success 17，skipped 6，failed 0** | `conformance/matrix-report.json` 的 `tier_b_round10_forge` / `tier_b_round11_forge` / `tier_b_round12_forge`；`docs/FORGE_COMPAT.md` §7.6 |
+| 收尾文档 | 主检出 5 个 M + 4 个未跟踪文档 + `docs/longtail/` 9 份证据全部审阅更新并提交到 `longtail/forge`；`LOADER_FEATURES` 按合并后代码重判为 12 已有/等价、4 半有、1 没有（不建议 1:1）；`LONGTAIL_NONFORGE_ISOLATION` 更新 PR #15 已合并事实 | `README.md`、`docs/CHANGELOG.md`、`docs/FORGE_COMPAT.md`、`docs/HANDOVER.md`、`docs/ROADMAP.md`、`docs/LOADER_FEATURES.md`、`docs/LONGTAIL_FORGE_W0.md`、`docs/LONGTAIL_NONFORGE_ISOLATION.md`、`docs/longtail/` |
 
 ### 8.2 残余缺口与诚实限制
 
-- **API 长尾**：无统一缺口账本与自动生成器（L0/L3 在 PR #15，不在本分支）；Bookshelf `Ingredient` 为 final/private 无法继承，shim 仅表面建模；Architectury 只 starter slice，事件总线桥接/网络入站/注册落地回调未接；能量无存档/网络同步；`FluidUtil` 无世界/方块实体查询、无桶音效；`ItemStackHandler` 仅 standalone NBT。
-- **网络**：loopback TCP 是家族中性 `SocketTransport`，**不是真实 MC Netty custom-payload 管线**；`buildPacket` RawPayload 无接收侧 codec；`PacketDistributor` 真实收件人路由（PLAYER/ALL/EXCEPT/TRACKING/CHUNK/DIMENSION）与真实登录取重连握手未接；旧整数 id 通道为保留兜底。
-- **客户端**：进服后交互/渲染事件运行期场景未覆盖（无头/专用服务端矩阵不覆盖）；BoxLib `ClientUtils.getClient()` 未提供真实客户端实例，仅配置目录回退；场景 B 中 CoordinatesDisplay 未被显式标为 client-only 跳过（静态「引用即跳过」会误伤 `dynamic-fps` 类混合模组）；Fabric `client/rendering/v1` 与 `reference_check.py world` 场景不在本分支（PR #15）。
-- **样本矩阵**：只跑专用服务端 23 个真实样本，无玩家进服交互；样本级行为探针 N/A（L3 仅系统级 kernel_gate + conformance 8/8）；`BuildGuide` 识别为 Fabric 重映射样本、`outerjardemo` 为 JarJar 探针样本，二者 `constructed=false`，计入 success 仅表示 `Done` 且无样本失败链；`success` 不代表客户端功能/渲染已验证。
-- **机制层 17 项扩展机制**：本轮 Forge 长尾不改变判定（7 已有/等价、3 半有、7 没有），详见 `docs/LOADER_FEATURES.md`。
-- **非 Forge 交付**：L0/L3/L1/L2 完整方案与代码在 `longtail/non-forge` PR #15，未合入本分支；本分支 `forge-compat-p4-round6` 只含 Forge-only 交付与最小共享挂点（详见 `docs/LONGTAIL_NONFORGE_ISOLATION.md` §5）。
+- **API 长尾**：Bookshelf `Ingredient` 为 final/private 无法继承，shim 仅表面建模；Architectury 只 starter slice，事件总线桥接 / 网络入站 / 注册落地回调 / 其余 API 面未接；能量无存档 / 网络同步 / 第三方桥接；`FluidUtil` 无世界或方块实体查询、无桶音效；`ItemStackHandler` 仅 standalone NBT，无玩家背包 `ITEM_HANDLER` / 溢出收纳；`EventBusEngine` / `IEventListenerFactory` 插件式装配未建。通用 L0 账本 / L3 生成器与声明式事件桥已随上游 PR #15 进入合并树，但未继续为 Forge 长尾扩大自动骨架覆盖面。
+- **网络**：payload-channel 自测走家族中性 `SocketTransport` loopback TCP，**不是真实 MC Netty 管线**；`ForgePayloadBridge` 入站第三路已在 `ClientPayloadBridge` / `ServerPayloadBridge` 与配置阶段钩子接上，但真实 MC Netty 完整路径、`buildPacket` RawPayload 接收侧 codec、`PacketDistributor` 真实收件人路由（PLAYER/ALL/EXCEPT/TRACKING/CHUNK/DIMENSION）与真实登录阶段握手全路径验证仍缺；旧整数 id 通道为保留兜底。
+- **客户端**：进服后交互 / 渲染运行期矩阵仍未建立（round12 只跑专用服务端）；BoxLib `ClientUtils.getClient()` 未提供真实客户端实例，仅配置目录回退；CoordinatesDisplay 未被显式标为 client-only skip（静态「引用即跳过」会误伤 `dynamic-fps` 类混合模组）；Forge 渲染事件已去桩并有 `reference_check.py network` 历史观测，但未进入 round12 样本矩阵；Fabric `client/rendering/v1` 仍未建（上游既有缺口）。
+- **样本矩阵**：只跑专用服务端 23 个真实样本，无玩家进服交互；样本级行为探针 N/A（L3 仅系统级 kernel_gate 1011 checks + conformance 9/9）；`BuildGuide` 识别为 Fabric 重映射样本、`outerjardemo` 为 JarJar 探针样本，二者 `constructed=false`；`wthit` 亦为 success 但 `constructed=false`（未由生命周期标记确认入口点构造）；`level1_constructed` 16/23，3 个 success 样本 `constructed=false`，计入 success 仅表示 `Done` 且无样本失败链；`success` 不代表客户端功能 / 渲染已验证。
+- **机制层 17 项扩展机制**：合并上游后最新判定为 **12 已有/等价、4 半有、1 没有（不建议 1:1）**，详见 `docs/LOADER_FEATURES.md`。
+- **非 Forge 交付**：PR #15 已合并进 `upstream/main`（`9afa5fd`）；最终合并树中的非 Forge L0/L3/L1 与 world 场景随上游保留，旧 `longtail/non-forge` 等归档分支不合入 `longtail/forge`（详见 `docs/LONGTAIL_NONFORGE_ISOLATION.md` §5.1 / §5.6）。

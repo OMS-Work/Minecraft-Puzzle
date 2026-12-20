@@ -452,7 +452,8 @@ public final class ForgeEvents {
 
     /**
      * Posts {@link PlayerXpEvent.PickupXp} from the {@code ExperienceOrb#playerTouch} injection.
-     * A canceled event is not honored by the vanilla XP application yet (see {@code ForgeXpEventCompat}).
+     * A canceled event is not honored by the vanilla XP application yet (injection wired by
+     * {@code EventBridgeRules} rule {@code forge-xp-pickup}).
      */
     public static void playerPickupXp(ExperienceOrb orb, Player player) {
         if (orb == null || player == null) {

@@ -1,5 +1,7 @@
 # Forge W2-2 Architectury 支持起步 — 证据文档
 
+> **最终收尾注记（2026-12-20，PR 分支 `longtail/forge`）**：本文为分支阶段证据，保留当时实测数据（如 8/8 conformance、961 checks、86 tools 等历史快照）；合并 `upstream/main` @ `266b771` 后最终门禁为 `./build.sh` EXIT 0、`kernel_gate` **1011 checks / 0 failed**（含上游 event-bridge 40、stub-tracker 10）、conformance **9/9 PASS**（含 `probe-eventbridge`）、`pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）、Tier B round12 合并树复跑 `entered_world` 23/23 / success 17 / skipped 6 / failed 0；Forge delta 文件头已统一 Apache-2.0。最终缺口与样本名单见 `docs/FORGE_COMPAT.md` §7 与 `docs/HANDOVER.md` §24。
+
 - 分支：`longtail/forge-w2-2`
 - 基线集成 commit：`6b38d8b5f935eb6593e624b19f6fa2128e3c78bb`（`longtail/forge-integration-3` ff 入主检出）
 - 工作树：`E:\Minecraft-Puzzle-wt\forge-w2-2`（独立 worktree；未触碰主检出 `E:\Minecraft-Puzzle` 及其它 worktree）
@@ -205,4 +207,4 @@ Architectury 门面类全部位于 `neoforge-shim`（与既有 `Platform` / `Mod
 - 全部改动提交到分支 `longtail/forge-w2-2`，未 push。
 - 工作树提交后保持 clean；未修改主检出 `E:\Minecraft-Puzzle` 或其它 worktree。
 - 未改动顶层 `README` / `CHANGELOG.md` / `docs/FORGE_COMPAT.md` / `docs/HANDOVER.md` / `docs/ROADMAP.md`。
-- 新增 shim 文件保留 AGPL-3.0-or-later + WIP 头注释，与同目录既有文件一致。
+- 新增 shim 文件头已随 `longtail/forge` 合并统一为 Apache-2.0 + WIP 头注释，与同目录既有文件一致。

@@ -2,8 +2,8 @@
 
 # Minecraft Puzzle 交接文档
 
-> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍是早期开发版本，功能不完整、已知问题很多，**请勿用于日常游玩**。
-> 本文档最初更新于 2026-12-15 20:05（Round 22 进行中），后续进展见 §10（客户端离屏）与 §11（2026-12-17 PDT 通用化）；记录现状、最近改动、未决问题、调试手段与踩坑，供后续开发者无缝接手。
+> **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍是早期开发版本，功能不完整、已知问题很多，**请勿用于日常游玩**。
+> 本文档最初更新于 2026-12-15 20:05（Round 22 进行中），后续进展见顶部各批次记录与 §10（客户端离屏）、§11（2026-12-17 PDT 通用化）；记录现状、最近改动、未决问题、调试手段与踩坑，供后续开发者无缝接手。
 > **2026-12-18（Forge 块路线纠正 P1/P2）**：内核变换流水线升级为 `stage/priority/owner` 可归因原语（`dev.puzzle.kernel.TransformPipeline`、`TransformStage`、`TransformContext`），平台 SPI 薄层 `dev.puzzle.kernel.spi.PlatformAdapter`，边界门禁 `tools/check_boundaries.py` + `tools/kernel_gate.sh`（接入 `check.sh`），链接审计器 `dev.puzzle.diag.LinkageAuditMain`；详见 `docs/KERNEL_REWRITE.md §9` 与 `docs/adr/0001-kernel-invariants.md`。原有兼容层行为与批次 6 事项未改动。
 
 > **2026-12-19（P4 第三波 / round6：阶段 D/E/F/G + P3 差分 + P5 文档 + Tier B）**：`platform-forge-family` 落地注册表委托 `RegistryService`（D，opt-in `puzzle.platform.family.registry`）、`AttachmentService` + capability shim（E）、`ChannelService` + `SimpleChannel` loopback 往返（F）、数据包/配置证据与 `tools/tier_a_gate.sh` 逐探针契约断言（G，8/8 PASS）；`probe-mixin` 修复并跑通（`[probe-mixin] initialised` + tickServer hook），G4 差分 11/11；P5 文档（ADR-0005、`CONTRIBUTING.md`、`COMPAT_SWITCHES.md`、`P5_CLEANUP_PLAN.md`）与 Tier B 报告。门禁 459 checks（含新自测 Registry 106 / Attachment 58 / Network 20），详见 `docs/round6/README.md`、ADR-0005–0010。
@@ -12,23 +12,26 @@
 >
 > **2026-12-19（P4 第五波 / round8：P5 清理第一批 + 阶段 E/F/G 遗留缺口 + Tier B 缺口与工具链 + FORGE_COMPAT §7 事件/形状桩 + P3 自研注入器）**：两批工作已合入 PR #7 当前 head（基线 `1922352`）。（1）**P5 清理第一批**：删除阶段 D 旧注册表回退路径与 `puzzle.platform.family.registry` 开关，`DeferredRegister`/`RegistryObject`/`RegisterEvent`/`ForgeRegisterEventDriver` 只保留 family `RegistryService` STAGED→land→freeze 唯一路径（NeoForge Pending 镜像与旧直写分支已删；`DeferredRegister.register(IEventBus)` 空实现保持源码兼容）。（2）**缺口补齐六工作流**：E 补 `AttachmentSerializer` 持久化契约 + loopback 附件同步 + 根类 `getCapability(Capability, Direction)` graft + 对象摘除/`LazyOptional` invalidate 监听 + 事件总线泛型过滤（attachment 自测 62→100）；F 补跨进程 TCP `SocketTransport` + 分侧派发 + 版本握手（network 自测 20→32，`tools/network_transport_check.sh` 两进程往返 PASS；**真实 MC Netty 连接仍未桥接**）；G 补 `ResourceManager` 数据包回读 + `AddReloadListenerEvent` 监听 + COMMON/CLIENT/SERVER 配置档（config 自测 22，已入门禁）；EV 补 `BlockEvent.EntityPlaceEvent`/`EntityMultiPlaceEvent` 触发、`ScreenEvent.Opening#setNewScreen` 回写、`ClientPacketListenerMixin` shadow 修复、`@HasResult`/`enqueueWork` 语义（family 160→169）；TB 补 `PlayerXpEvent`（clumps 修复；Tier B 默认参数重跑进世界 18/18、ok 10/跳过 5/失败 3）、离屏客户端 6 样本回归、便携 Go 1.27.5 重建 `pdt`（audit 0 problems）；P3 自研原生注入器落地（HEAD 真实注入 + @Shadow/@Accessor/@Invoker，`self-applied=1`）与 P5 门槛评估（§2.1 维持 NO-GO）。E/F/G 旧 shim 与 §2.1–2.5 候选继续按 P5 门槛保留。合并后门禁 **546 checks / 0 failed**（registry 108）、conformance **8/8 PASS**；详见 `docs/round8/README.md`、`docs/P5_CLEANUP_PLAN.md` §5 与各工作流文档。
 >
-> **2026-12-19（加载器扩展机制对照）**：新增 `docs/LOADER_FEATURES.md`，把 Fabric / Quilt / Forge / NeoForge / ModLauncher / Mixin 六家的 17 项扩展机制逐条对照主 checkout `26c91ab`（round8 汇总）：**7 条已有/等价**（AccessWidener、Mixin、IMixinConfigPlugin、JarInJar、EventBus、自定义入口点、GamePatch 等价）、**3 条半有**（AccessTransformer 解析有了但无 SRG→Mojmap 映射、Interface Injection、Extensible Enum 仅 NeoForge）、**7 条没有**（ClassTweaker 新格式、对外 ASMTransformer/coremod SPI、preLaunch、NeoSPI、LanguageAdapter、早期加载画面、MCML SPI；其中 MCML SPI / GamePatch 不必 1:1 复刻）。文档含逐条代码依据、6 条落地路径（ClassTweaker 连带 AW `transitive-*`、AT 的 SRG 名、ASM 扩展点 + NeoSPI 适配、preLaunch + Loader API、LanguageAdapter、早期加载画面）、连带缺口与复核命令。
->
-> **2026-12-19（长尾攻坚方案）**：新增 `docs/LONGTAIL_PLAN.md`，针对机制层补齐后剩下的三条瓶颈给出落地方案与里程碑（L0–L3）：**API 长尾**＝缺口账本（`compat_scan.py` / `pdt missing` / `LinkageAuditMain` 按命中排序）+ `tools/gen_shims.py` 自动生成 `*-shim/src-gen/` 形状桩（`@PuzzleStub` 打点、禁静默 no-op）+ `PatchRules` 声明式事件桥 + Tier B 18→100–300 样本矩阵；**网络**＝把已有 `family.network.ChannelService` 接到真实 MC 连接（`ClientPayloadBridge`/`ServerPayloadBridge` 现只接 Fabric + NeoForge，补第三路 Forge `SimpleChannel`、主线程切回、`PacketDistributor` 收件人路由、登录/配置阶段握手与版本区间、真 join 的 network 场景验收）；**客户端**＝`reference_check.py` 新增 `world` 场景（真 join + 交互断言 + `ImageDiff` 黄金图）、Fabric `client/rendering/v1` 最小集、NeoForge/Forge 渲染事件去桩、`Controlling`/`dynamic-fps` 遗留归因、真窗口周级冒烟。纯方案稿，未改代码。
->
+> **2026-12-19（issue #9/#10 修复批次，本地提交 `108cee3` + 后续收尾）**：模组统计改为 `[Puzzle] mod-summary discovered/initialized/failed` 真实值（`ModLoaderImpl` / `mod_matrix.py` / `pdt-go`）；`FabricLoaderShim.MappingResolver` 接 `FabricMappingIndex`，`fabricloader` 独立容器；`GameClassLoader` 缺失 intermediary 空类兜底改为 opt-in（`puzzle.plus.stubRemoved=false` 可关）；NeoForge `EventBus` 真正按优先级/取消/注销工作，`ICondition` 实现真实条件 codec；modernfix 不再全局关闭 `puzzle.mixins.apply`，改为只把 `modernfix` 加入 `puzzle.mixins.skip` 并保留其他 mod mixin；客户端就绪改用 `[Puzzle] client-ready`（主界面稳定后输出），`mod_matrix.py` / `reference_check.py` / `pdt-go matrix` 等待该标记并留 4s 稳定期再结束进程。验证：build EXIT=0；kernel_gate 546 checks / 0 failed；pdt audit 0 problems；`go test ./...` PASS；43 模组确认 modernfix 初始化成功且仅跳过 1 个 mixin config；离屏客户端确认 `client-ready` 出现在 `Sound engine started` 之后。文档中旧的“361 模组双端 0 失败”口径已更正为“双端可启动，成功数看 mod-summary”。
+
+> **2026-12-19（加载器缺口补齐：`f8f23cf` + 后续批次）**：补上 `preLaunch` entrypoint（Fabric / PulMod 接口，`Bootstrap` 在模组初始化前派发）；`AccessWidener` 支持 `classTweaker` v1/v2 头、`transitive-` 前缀和 Quilt `quilt.mod.json` 的 `access_widener`，并扫描 `.classtweaker`；新增 Fabric `LanguageAdapter` / `LanguageAdapterException` 与 `languageAdapters` 元数据解析，entrypoint 对象按 `adapter` 走适配器；新增 `dev.puzzle.api.transform.AsmTransformer` SPI，`ModAsmTransformers` 在构建 `GameClassLoader` 后、任何模组类加载前扫描 `META-INF/services`，注册到 post 转换管线；新增 NeoForge/Forge `ICoreMod` 服务发现与 ModLauncher `ITransformer` 桥接（`dev.puzzle.transform` 包，避免 kernel 边界依赖平台包）；新增客户端 Swing 早期加载窗 `EarlyLoadingScreen`（离屏、headless 或 `-Dpuzzle.earlyScreen=false` 时跳过）。验证：build EXIT=0；kernel_gate 通过（边界 I1/I2 通过）；pdt audit 0 problems。仍待处理：完整 NeoForge SPI（`IModLanguageLoader` / `IModFileReader` / locator）和 `ITransformationService` 尚未实现，`MCML_SPI` 含义/接口未在仓库或上游确认。
+
+> **2026-12-20（跨平台入口收尾、贡献者/许可整理、三加载器混合包实测）**：补齐全部 `.sh` 入口对应的 PowerShell 版本（`build.ps1`、`puzzle.ps1`、`check.ps1`、`pdt.ps1` 与 `tools/*.ps1`，共用 `tools/shell/portable.ps1`），Windows 不需要 Git Bash，macOS/Linux 保留 `.sh` 路线；已验证构建、`kernel_gate.ps1`、`network_transport_check.ps1`、`linkage_audit.ps1`、`pdt.ps1`、`conformance.ps1` 等入口。许可统一为 Apache-2.0（旧版本说明保留在 `COMMERCIAL.md` 与 `NOTICE.md`）；`CONTRIBUTORS.md` 收录 `SodiumMC`、`XG-cyhilu`、`LJHs2`、`Xmfjuejing-1145`、`Autotto`；清理了历史提交里的 `Co-Authored-By: Doubao` 误署名与 `LJH2s` 拼写。新建本地三加载器测试包 `run-mixed-3way`（27 个 mod：Fabric 10 / NeoForge 10 / Forge 4，另有 3 个多加载器），服务端实测 `Done (27.565s)`；同时暴露两个兼容问题：带真实 `fabric-api` jar 时 `RegistryEntryAddedCallback` 空 stub 触发 `NoSuchMethodError`，`c2me` / `lithium` 依赖缺失字段 `ChunkHolder.currentlyLoading`。当前测试包按 Puzzle 自带 shim 路线不装真实 Fabric API。
+
+> **2026-12-20（Forge 长尾块上游 PR 同步：`longtail/forge`）**：从 `forge-compat-p4-round6` @ `693e7c1` 新建独立 worktree `E:\Minecraft-Puzzle-wt\forge-pr` / 分支 `longtail/forge`，合并 `upstream/main` @ `266b771`（含 PR #15、`EventBridgeRules`、加载器扩展、Apache-2.0 许可与跨平台入口）。保留 Forge 长尾块（W2-2 / W2-13b / W2-15 / W3-3 / W2-16）与上游最新内容；删除被 PR #15 取代的 4 个旧 compat 类；Forge delta 169 个旧头文件统一 Apache-2.0；`git diff upstream/main..HEAD` 仅 191 个 Forge 长尾块相关文件。合并树最终门禁：`./build.sh` EXIT 0；`./tools/kernel_gate.sh` **1011 checks / 0 failed**（含上游 `EventBridgeRuleSelfTest` 40、`StubTrackerSelfTest` 10）；conformance **9/9 PASS**（含 `probe-eventbridge`）；`./pdt issues --fail-on P0` EXIT 0；`./pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）；Tier B round12 在合并树复跑：`entered_world` 23/23，success 17，skipped 6，failed 0。详见 §24。
+
+
 > **2026-12-19（P4 第二波：阶段 B/C/H + conformance 运行期）**：`platform-forge-family` 新增事件模型与分发语义（`EventBus` 优先级/取消/结果/反射注解、`DualBus` 阶段事件）、AT 统一访问变更表与 ACCESS 阶段 `AccessChangeTransformer`、`FamilyProfile`/`ForgeProfile`/`NeoForgeProfile` 配置档（opt-in 系统属性 `puzzle.platform.family.access` / `puzzle.platform.family.at.file` / `puzzle.platform.family.profiles`，默认全关）；`tools/conformance.py run` 在 Windows 解锁；自测 160/0、门禁 275 checks、默认/opt-in 服务端烟测 0 ERROR、conformance `run: pass`。详见 `docs/adr/0004-forge-family-dispatch-and-access.md` 与《重构落地报告》第五轮。
->
-> **2026-12-20（Forge 长尾块最终收尾：round10 → round12）**：主检出分支 `forge-compat-p4-round6` 在 `6b38d8b` 基础上以 `longtail/forge-integration-4` 集成上一轮 5 条 Forge-only 分支（W2-2 Architectury starter、W2-13b payload 余项、W2-15 Bookshelf、W3-3 CoordinatesDisplay/BoxLib、W2-16 能量/FluidUtil/ItemStackHandler/配置同步），最终门禁 **961 checks / 0 failed**、conformance **8/8 PASS**、`pdt issues` P0=0、`pdt audit` 0 problems；Tier B 23 样本矩阵 `tier_b_round12_forge` 为最终证据。此前 5 个 M + 4 个 ?? 文档已审阅更新到最终状态并与 `docs/longtail/` 证据文档一起提交，主检出工作区 clean，最终状态已正常 push 到 `origin/forge-compat-p4-round6`。详见 §24、`docs/FORGE_COMPAT.md` §7 与 `docs/LONGTAIL_PLAN.md` §8。
 
 ## 0. 一句话现状
 
 - **项目**：Minecraft Puzzle —— 从零实现的 Minecraft 1.21.1 独立模组加载器，原生承载 Fabric / Forge / NeoForge 与自有格式 **PulMod（`.PulMod`）**；**不修改模组文件**（mods 字节级只读，靠运行时 ASM/AT/AW/compat 适配）。
-- **许可/版权**：AGPL-3.0-or-later + 商业双许可（`LICENSE` / `COMMERCIAL.md` / `NOTICE.md`），版权 **OMS Work!**；所有源码文件头带 AGPL + WIP 标注，请保持。
-- **仓库**：fork `origin https://github.com/Xmfjuejing-1145/Minecraft-Puzzle.git`；`upstream https://github.com/SodiumMC/Minecraft-Puzzle.git`（push DISABLED）。当前分支 `forge-compat-p4-round6`（最终收尾状态正常 push 到 `origin/forge-compat-p4-round6`，可从旧 tip `26c91ab` fast-forward）；对外贡献 draft PR `SodiumMC/Minecraft-Puzzle#4`；非 Forge 长尾方案在独立 PR #15（未合入本分支）。
-- **当前阶段**：Forge 1.21.1 兼容层开发，批次 1–5、P4 第二波至 round8、Forge-only 长尾 round10–12 已落地（见 §15–§24）。主线在 `forge-shim/` 提供 `net.minecraftforge.*` API，`compat/` 做运行时字节码补丁；依赖方向只能 forge-shim → neoforge-shim。
-- **当前构建状态**：2026-12-20 JDK 21 执行 `./build.sh` **EXIT 0**（仅既有 Unsafe/deprecation 告警，非错误）。构建前 `unset _JAVA_OPTIONS`，并设 `PUZZLE_VERSION_JSON` 指向 1.21.1-NeoForge 版本 json（否则库去重选到 authlib-7.0.63，导致 neoforge-shim 两处既有代码编译失败，属环境问题）。
-- **最近一次回归基线（最终集成 `longtail/forge-integration-4`，Windows 本机）**：kernel_gate **961 checks / 0 failed**；conformance **8/8 PASS**（端口 27404）；`pdt issues --fail-on P0` P0=0、`pdt audit` 0 problems（86 tools / 1223 java / 221 compat）；Tier B 23 样本专用服务端矩阵 `tier_b_round12_forge`：entered_world 23/23，success 17，skipped 6，failed 0（明细见 §24 与 `docs/FORGE_COMPAT.md` §7.6）。矩阵只覆盖专用服务端，不代表客户端渲染或玩家进服交互已验证。
-- **当前未决（详见 §5 与 `docs/FORGE_COMPAT.md` §7）**：交互/左键事件维持布尔 + 固定 `FAIL`（`cancellationResult` 三态映射按 mod 驱动再补）；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；网络只到 family payload handler + loopback TCP，**真实 MC Netty 连接/收件人路由未桥接**；能量/FluidUtil/ItemStackHandler 只落 Forge-only 子集（世界流体查询/桶音效/能量存档同步仍缺）；Architectury 只 starter slice（事件总线桥接/网络入站/注册落地回调未接）；Bookshelf `Ingredient` final/private 无法继承；`ClientUtils.getClient()` 真实实例未提供；进服场景交互实测未覆盖。
+- **许可/版权**：Apache License 2.0（`LICENSE`），版权 **OMS Work!**；2026-12-19 前发布的旧版本仍为 AGPL-3.0-or-later + 商业许可（见 `COMMERCIAL.md` / `NOTICE.md`）；所有源码文件头带 Apache-2.0 + WIP 标注，请保持。
+- **仓库**：上游 `https://github.com/SodiumMC/Minecraft-Puzzle`；当前交付 PR 分支 `longtail/forge`（worktree `E:\Minecraft-Puzzle-wt\forge-pr`，fork `origin` = `https://github.com/Xmfjuejing-1145/Minecraft-Puzzle.git`），从 `forge-compat-p4-round6` @ `693e7c1` 合并 `upstream/main` @ `266b771` 得到；推送只到 fork `origin/longtail/forge`，不动 `origin/forge-compat-p4-round6`，不推 upstream。PR #4 / #7 / #8 / #15 已合并。
+- **当前阶段**：主线维护与多加载器兼容（Fabric / NeoForge / Forge / PulMod）；上游 `main` 已含 PR #15（非 Forge L0/L3/L1、`EventBridgeRules`、Apache-2.0 许可、加载器扩展）；当前 PR 分支专注 Forge 长尾块（W2-2 / W2-13b / W2-15 / W3-3 / W2-16）与上游同步后的全量回归。
+- **当前构建状态**：2026-12-20 在本机 Windows + Temurin JDK 21（Git Bash，`PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`）下 `./build.sh` EXIT 0；`build/puzzle.jar` 已更新。构建前需 `unset _JAVA_OPTIONS` 并设置 `PUZZLE_META` / `PUZZLE_VERSION_JSON`，否则库去重可能选到不兼容的 authlib 版本。
+- **最近一次回归基线**：合并树（`longtail/forge`）实测 `./build.sh` EXIT 0、`./tools/kernel_gate.sh` **1011 checks / 0 failed**、conformance **9/9 PASS**（含 `probe-eventbridge`）、`./pdt issues --fail-on P0` EXIT 0、`./pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）；Tier B round12 专用服务端矩阵进世界 23/23（success 17 / skipped 6 / failed 0）；详见顶部 Forge 同步记录与 §24。
+- **当前未决**：上游记录的 `fabric-api` 真实 jar 冲突与 `c2me` / `lithium` 字段缺口仍按上游状态保留；Forge 方面真实玩家进服交互、真实 MC Netty 管线、客户端渲染运行期矩阵仍缺；Bookshelf / Architectury / 能量 / 流体 / ItemStackHandler 的诚实限制见 `docs/FORGE_COMPAT.md` §7 与 §24.4。
 
 > 历史快照：§1 及 §5 前段为更早 Round 22（NeoForge ingredient / 数据包路线）记录，属历史状态，不代表当前 Forge 分支；Forge 时间线见 §15 起。
 
@@ -62,15 +65,15 @@
 
 ### 当前 Windows 开发机实测（Forge 分支，2026-12-18）
 
-- 仓库：`E:\Minecraft-Puzzle`；分支 `forge-compat-1.21.1`。Shell 用 PowerShell（Bash 工具禁用）；Git Bash 可执行 `E:\Git\bin\bash.exe`。
-- JDK 21：`D:\AgentsMod项目\runtime\jdk-21.0.9+10`（`javap.exe` 在其 `bin\`）。本机无 Go 工具链（`pdt` 需在有 Go 环境重建）。
-- 环境变量（构建/启动前）：
+- 在仓库根目录开发；Shell 用 PowerShell 或 Git Bash（如 `C:\Program Files\Git\bin\bash.exe`）。
+- JDK 21：用 `PUZZLE_JAVA_HOME` 指向本机 JDK 21 安装目录。
+- 环境变量（构建/启动前，路径按本机调整）：
   ```
   unset _JAVA_OPTIONS          # 否则库去重选到 authlib-7.0.63，neoforge-shim 两处既有代码编译失败
-  PUZZLE_META="/e/我的世界整合包/最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)/.minecraft"
-  PUZZLE_VERSION_JSON="$PUZZLE_META/versions/1.21.1-NeoForge_21.1.268/1.21.1-NeoForge_21.1.268.json"
+  PUZZLE_META="/path/to/.minecraft"
+  PUZZLE_VERSION_JSON="$PUZZLE_META/versions/<1.21.1-NeoForge>/<版本>.json"
   ```
-- 回归脚本与日志（主代理 agent 工作区 scratch）：`build_unified.sh`（统一构建）、`run_server.sh`（服务端矩阵，`timeout 40`）、`run_client.sh`（离屏客户端矩阵，`timeout 180`，`JAVA_TOOL_OPTIONS=-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true -Dpuzzle.debug.forge.screen=true`）；日志 `server_forge.log` / `client_matrix.log`。
+- 回归脚本与日志（本机 scratch）：`build_unified.sh`（统一构建）、`run_server.sh`（服务端矩阵，`timeout 40`）、`run_client.sh`（离屏客户端矩阵，`timeout 180`，`JAVA_TOOL_OPTIONS=-Dpuzzle.offscreen=true -Dpuzzle.debug.timing=true -Dpuzzle.debug.events=true -Dpuzzle.debug.forge.screen=true`）；日志 `server_forge.log` / `client_matrix.log`。
 - 矩阵模组（`run-test/mods`，不入库）：MouseTweaks、GuiScaleKeys、TagTooltips、MacroKeybinds、DayCount、CoordinatesDisplay + BoxLib，另 4 个 demo。
 - 游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`；Forge 参考件：`.puzzle-cache/forge-ref/`（sources / eventbus-6.2.31 / fmlcore / forgespi / javafml）。
 
@@ -174,7 +177,7 @@
 ## 6. 已知限制 / 硬约束（必须遵守）
 
 - **禁止修改任何 mod jar**；也不要为了让测试通过去改用户实例里的 mods（只读）。兼容必须落在 `compat/`、shim、AW/AT、运行时桥接。
-- 禁止删除/改掉 AGPL + WIP 头与 `LICENSE`/`COMMERCIAL.md`/`NOTICE.md` 版权（OMS Work!）。
+- 禁止删除/改掉 Apache-2.0 + WIP 头与 `LICENSE`/`NOTICE.md` 版权（OMS Work!）；历史版本许可说明见 `COMMERCIAL.md`。
 - 不要并发跑 devkit（共享 `/tmp/puzzle-devkit` 与 `session.log`，并发会互相覆盖日志/抢存档锁 → 看似“卡标题/无输出”）。先清理残留进程再启动。
 - 不要把 `build/`、`run-test/`、`logs/`、`dist/`、`matrix/` 提交进 git（`.gitignore` 已覆盖大部分；`puzzle.jar`/`plus-shim.jar` 也在 gitignore）。
 - `matrix/`、`run-*/logs/` 等为生成物不入库；临时测试文件在 `/tmp`（如 `/tmp/patch-test`、`/tmp/logo/`、`/tmp/puzzle-devkit/session.log`），不在仓库内。
@@ -182,7 +185,8 @@
 
 ## 7. 关键文件 / 目录索引
 
-- `README.md`、`docs/HANDOVER.md`（本文档）、`docs/ARCHITECTURE.md`、`docs/MATRIX.md`、`docs/PROGRESS.md`、`docs/ROADMAP.md`、`docs/LOADER_FEATURES.md`、`docs/LONGTAIL_PLAN.md`、`docs/COMPATIBILITY.md`、`docs/PDT.md`、`docs/SCL.md`、`docs/afdian/*`、`docs/media/fonts/*`。
+- `README.md`、`docs/HANDOVER.md`（本文档）、`docs/ARCHITECTURE.md`、`docs/MATRIX.md`、`docs/PROGRESS.md`、`docs/ROADMAP.md`、`docs/COMPATIBILITY.md`、`docs/PDT.md`、`docs/SCL.md`、`docs/media/fonts/*`。
+- Forge 长尾：`docs/FORGE_COMPAT.md`、`docs/LOADER_FEATURES.md`、`docs/LONGTAIL_PLAN.md`、`docs/LONGTAIL_FORGE_W0.md`、`docs/LONGTAIL_NONFORGE_ISOLATION.md`、`docs/longtail/*-evidence.md`。
 - 入口：`src/main/java/dev/puzzle/launch/Launch.java`、`src/main/java/dev/puzzle/boot/{Bootstrap,GameClassLoader,ModLoaderImpl,ModBootstrap,EnumExtensionLoader}.java`、`src/main/java/dev/puzzle/boot/plan/*`。
 - 平台适配：`src/main/java/dev/puzzle/adapter/{fabric,neoforge,forge,nativeformat}/*`。
 - 补丁/桥：`src/main/java/dev/puzzle/compat/*`（`CompatPatches.java` 集中注册；本轮涉及 `ItemCodecCompat`、`NeoForgeVanillaMembersCompat`、`StaticAccessorBridge`）、`neoforge-shim/src/**`、`fabric-api-shim/src/**`、`plus-shim/src/**`。
@@ -194,8 +198,8 @@
   - `neoforge-shim/src/dev/puzzle/bridge/NonNullListBridge.java` + `src/main/java/dev/puzzle/compat/NeoForgeVanillaMembersCompat.java`
 - **Forge 兼容层重点（当前主线）**：
   - `forge-shim/src/net/minecraftforge/**`：`eventbus.api`（`Event`/`IEventBus`/`EventPriority`/`SubscribeEvent`）、`eventbus.EventBus`、`fml`（`@Mod`/`ModContainer`/`ModList`/生命周期/`ForgeLifecycleDriver`）、`registries`、`impl/ForgeEvents` 桥、`client.event.*`、`event.*`。
-  - `src/main/java/dev/puzzle/compat/`：运行时 ASM 补丁，集中登记在 `CompatPatches.stages`；批次5 新增 `ForgePlayInteractCompat` / `ForgePlayLeftClickCompat` / `ForgePlayLootTableCompat`。已验证可用的对象返回补丁参考 `PlayerInteractEventCompat`（`ClassWriter(0)` + `F_SAME` 帧，不新增局部）。
-  - 参考件缓存：`E:\Minecraft-Puzzle\.puzzle-cache\forge-ref\`（forge sources / eventbus / fmlcore / forgespi / javafml）；游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`。
+  - `src/main/java/dev/puzzle/compat/`：运行时 ASM 补丁集中登记在 `CompatPatches.stages`；上游 PR #15 已用 `EventBridgeRules`（`kernel/patch/eventbridge/`）取代 `ForgePlayInteractCompat` / `ForgePlayLeftClickCompat` / `ForgePlayRightClickEmptyCompat` / `ForgeXpEventCompat` 并删除这四个旧类——**不要重新带回引用**；Forge 长尾新增最小共享挂点 `AttachmentNbtHookCompat` / `ConfigPhaseCompat` / `BoxLibClientCompat`。已验证可用的对象返回补丁参考 `PlayerInteractEventCompat`（`ClassWriter(0)` + `F_SAME` 帧，不新增局部）。
+  - 参考件缓存：`.puzzle-cache/forge-ref/`（forge sources / eventbus / fmlcore / forgespi / javafml）；游戏 mojmap jar：`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`。
 - 构建/启动：`build.sh`、`puzzle`、`pdt`+`tools/pdt-go/`、`check.sh`。
 - 测试/工具：`tools/devkit/{run.py,scripts/*}`、`tools/autopuzzle/*`、`tools/reference_check.py`、`tools/mod_matrix.py`、`tools/compat_scan.py`、`tools/missing_apis.py`。
 
@@ -438,47 +442,35 @@
 - **doctor**：`PUZZLE_JDK_ROOTS`（支持 Windows 盘符与多根）扫描 JDK 21；Git Bash 在 PATH 缺失时从 git 安装目录旁路发现；`libs/*.jar` 为空时按需拉取语义报告 WARN 而非 FAIL。
 - **测试与验证**：新增 `tools/pdt-go/pdt_test.go`（规则覆盖、合并确定性、嵌套 jar 扫描、路径边界、日志基准），`go test ./...` 通过；`pdt issues` 样本运行正常；`pdt audit` 报告 0 problems（含缓存复用）；`pdt doctor` 在本机自动选中 JDK 21 与 Git Bash。
 
-## 24. 2026-12-20 Forge 长尾块收尾：round10 → round12 集成、最终矩阵与文档提交
+## 24. 2026-12-20 Forge 长尾块上游 PR 分支收尾（`longtail/forge`）
 
-### 24.1 集成与门禁
+### 24.1 上游同步与许可证
 
-- **round10 基线**（`longtail/forge-matrix` @ `2719738`）：Tier B 23 样本专用服务端矩阵，进世界 22/23，success 12 / skipped 5 / failed 6；失败归因全部记录于 `docs/FORGE_COMPAT.md` §7.6 与 `docs/LONGTAIL_FORGE_W0.md`。
-- **round11 集成**（`longtail/forge-integration-3`，已 ff 合入主检出 `6b38d8b`）：cherry-pick `forge-w2-13`（`2d2d58c`）、`forge-w3-2`（`464e6e5` 及其实现提交 `ef2a3e0`/`bd17690`/`88150c5`）、`forge-w2-9b`（`90c0b91`）；冲突仅在 `conformance/report.json`（取被合入分支版本后重跑刷新）与 `tools/kernel_gate.sh`（保留 payload-channel/eventbus-semantics/client-only-guard 全部自测栏）；为保持主检出脏 `docs/FORGE_COMPAT.md` 字节不变，集成树以 `f0c9889` 回退该文件单行改动（内容保留在 `longtail/forge-w2-9b` 与证据文档）。门禁 792 checks / 0 failed，conformance 8/8（端口 27403），pdt 0；矩阵 `tier_b_round11_forge`：进世界 22/23，success 16 / skipped 5 / failed 2。
-- **round12 最终集成**（`longtail/forge-integration-4` @ `cc7d4a4` 及最终收尾提交）：依次 cherry-pick 上一轮 5 条分支全部提交：
-  - `longtail/forge-w2-2` `c176d08` → `0d2e04d`（Architectury 13.x starter，19 shim + 55 断言）
-  - `longtail/forge-w2-13b` `21f791a` → `fca6e31`（payload handler 协议/`addMain`/`buildPacket`/握手，payload-channel 18→41）
-  - `longtail/forge-w2-15` `533c6a2`+`ed56a19` → `a252447`+`94d14ea`（Bookshelf 21.1.60 service/registry/ingredient，bookshelf-shim 23）
-  - `longtail/forge-w3-3` `64b21fb`/`7f8e939`/`c620ac0`/`58c0acd`/`8b97b9c`/`31700a0` → `60e3d49`/`1a32471`/`499e4a1`/`7455138`/`b15c5a8`/`6508763`（ClientOnlyClassGuard 失败链归因 + ForgeLoaderSupport 客户端专属入口跳过 + GameClassLoader degrade 诊断收窄 + BoxLibClientCompat 配置目录回退；client-only-guard 11→14）
-  - `longtail/forge-w2-16` `a8f1219`+`3e21962` → `ebb4127`+`2a1b469`（能量 `IEnergyStorage`/`EnergyStorage`/`EmptyEnergyStorage`、`FluidUtil` 容器子集、`ItemStackHandler` NBT 快照；`ConfigSyncService` side-aware 端点 + socket 自测；fluid-item-handler 106→158、config-socket 13）
-  - 冲突处理：`conformance/report.json` 每次取被合入分支版本，最终重跑 conformance 生成 `cc7d4a4` 刷新提交；`tools/kernel_gate.sh` 自动合并后核对 17 个自测全部登记（pipeline、patch-rules、mapping、family、at-srg、registry、attachment、network、payload-channel、config、config-socket、reload-listeners、fluid-item-handler、eventbus-semantics、architectury-support、client-only-guard、bookshelf-shim）。
-- **最终门禁（在 round12 集成树实跑）**：
-  - `./build.sh` → **EXIT 0**（仅既有 Unsafe/deprecation 告警）
-  - `./tools/kernel_gate.sh` → **EXIT 0，961 checks / 0 failed**（分项：pipeline 36、patch-rules 35、mapping 44、family 169、at-srg 34、registry 108、attachment 122、network 44、payload-channel 41、config 33、config-socket 13、reload-listeners 4、fluid-item-handler 158、eventbus-semantics 28、architectury-support 55、client-only-guard 14、bookshelf-shim 23）
-  - conformance `build` compiled=8 → `run --port 27404` pass → `verify` **8/8 PASS**（pass=8 skip=0 fail=0）
-  - `./pdt issues --fail-on P0` → **EXIT 0**（P0=0 P1=0 P2=0）
-  - `./pdt audit` → **EXIT 0，0 problems**（86 tools / 1223 java / 221 compat）
-- **最小共享挂点（round12 新增，均单列并全量回归）**：`src/main/java/dev/puzzle/kernel/ClientOnlyClassGuard.java`、`src/main/java/dev/puzzle/boot/GameClassLoader.java`、`src/main/java/dev/puzzle/compat/CompatPatches.java`、`src/main/java/dev/puzzle/compat/BoxLibClientCompat.java`、`src/main/java/dev/puzzle/platform/forge/family/config/ConfigSyncService.java`；其余改动在 `forge-shim/`、`neoforge-shim/`、自测与文档。
+- 从主检出 `forge-compat-p4-round6` @ `693e7c1` 新建独立 worktree `E:\Minecraft-Puzzle-wt\forge-pr` / 分支 `longtail/forge`；合并 `upstream/main` @ `266b77125596e2bf03bf36cc351d890e89eed0d2`（含 PR #15 `9afa5fd` 及后续提交），合并提交 `4ff1c27`。主检出 `E:\Minecraft-Puzzle` 保持 `693e7c1` clean，未修改；`origin/forge-compat-p4-round6` 未动。
+- 冲突策略：非 Forge delta 冲突（旧谱系大范围头注释/文件差异）一律取 `upstream/main`；50 个与 Forge delta 相交的文件逐个语义合并：`GameClassLoader`（上游外部 transformer / `puzzle.plus.stubRemoved` + `ClientOnlyClassGuard`）、`AccessWidener`（上游 Quilt AW / `classTweaker` 头 / `transitive-*` + `AtSrgMapper` SRG→Mojmap）、`CompatPatches`（上游 `EventBridgeRules` + `AttachmentNbtHookCompat`/`ConfigPhaseCompat`/`BoxLibClientCompat`，删除 4 个上游已删旧 compat 类）、`tools/kernel_gate.sh`（保留上游 `EventBridgeRuleSelfTest`/`StubTrackerSelfTest` + Forge 长尾自测）、`tools/reference_check.py`（上游 `client-ready`/`_version_json_args` + ForgeDemo/network-version/渲染探针期望）。其余 Forge 长尾 shim/自测/文档取 Forge 最新内容并统一 Apache-2.0 头。
+- 许可证：Forge delta 内 169 个旧头文件改写为 Apache-2.0 + WIP；`git diff upstream/main..HEAD` 无旧许可证头残留（上游既有历史说明文件保留）。
+- 范围：`git diff --name-only upstream/main..HEAD` 共 191 文件，全部属于 Forge 长尾块（`forge-shim/src` 106、`neoforge-shim/src` 21、`src/main` 17、`tools/kernel_selftest` 13、`docs/longtail` 9、`conformance/tier-a` 5、`forge-demo/src` 3、`fabric-api-shim/src` 3、文档/报告/参考等 14），无旧谱系噪声、无上游 PR #15 已删文件被带回。
 
-### 24.2 最终 Tier B 矩阵（round12，`tier_b_round12_forge`）
+### 24.2 最终门禁（合并树实测）
 
-- 运行方式：`E:\_puzzle-scratch\int4\tier_b_run_forge_int4.py`，样本 jar 只读（cohort A 18 + cohort B 5），隔离目录 `conformance/build/tier-b-run-forge-int4/`，端口 28000+，单样本超时 120s，结果写入 `conformance/matrix-report.json`。
-- **汇总**：样本 23，**entered_world 23/23**，**success 17**，**skipped 6**，**failed 0**。
-- **success 17**：`1.21.1-macrokeybinds-1.3.1`、`BetterF3-11.0.3-Forge-1.21.1`、`Boxlib-forge-14.4.2`、`cloth-config-15.0.166-forge`、`Clumps-forge-1.21.1-19.0.0.1`、`dynamic-fps-3.11.4+minecraft-1.21.0-forge`、`enchdesc-forge-1.21.1-21.1.11`、`guiscalekeys-forge-1.21.1-1.0.0.1`、`jei-1.21.1-forge-19.76.1.484`、`NoChatReports-FORGE-1.21.1-v2.9.1`、`Searchables-forge-1.21.1-1.0.2`、`shulkerboxtooltip-forge-5.1.9+1.21.1`、`asteorbar-forge-1.21.1-1.5.3`、`Bookshelf-forge-1.21.1-21.1.60`、`BuildGuide-1.21-0.4.9`、`outerjardemo`、`wthit-1.21.1-forge-12.11.0`。
-- **skipped 6**：`Controlling-forge-1.21.1-19.0.7`、`DayCount-1.6.2-Forge-mc1.21`、`entityculling-forge-1.12.3-mc1.21.1`、`MouseTweaks-forge-mc1.21-2.26`、`tagtooltips-forge-1.21.1-1.2.0`（专用服务端 `clientSideOnly` 跳过）；`CoordinatesDisplay-forge-13.2.0`（harness 依 skip 行归类；日志含 `degrade client-only class ...ConfigScreen` 与 `forge mod coordinatesdisplay client-only entrypoint ... skipped on dedicated server: client-only type .../Screen`，`constructed=true`、`entered_world=true`、无异常/无 mod failed，`Done (5.137s)!`）。
-- **failed 0**：无样本级失败链。
-- **round11 → round12**：`CoordinatesDisplay` failed→skipped、`Bookshelf` failed→success，其余 21 个状态不变；round10 的 6 个失败样本全部收敛（enchdesc/jei/asteorbar/wthit 在 round11 修复，CoordinatesDisplay/Bookshelf 在 round12 修复）。
-- **harness 备注**：首次全量运行时旧 runner 将 sponge `[mixin/FATAL]` 横幅误判为进程级 fatal 而早停 Bookshelf；修正 runner 致命判断后完整重跑 23 样本得到上述结果（日志 `E:\_puzzle-scratch\int4\matrix_final.log`）。
+| 门禁 | 结果 |
+|---|---|
+| `./build.sh` | EXIT 0 |
+| `./tools/kernel_gate.sh` | **1011 checks / 0 failed**（pipeline 36、patch-rules 35、event-bridge 40、stub-tracker 10、mapping 44、family 169、at-srg 34、registry 108、attachment 122、network 44、payload-channel 41、config 33、config-socket 13、reload 4、fluid-item-handler 158、eventbus-semantics 28、architectury-support 55、client-only-guard 14、bookshelf-shim 23） |
+| conformance | `build` compiled=9 → `run --port 27416` pass → `verify` **9/9 PASS**（linkage / at / mixin / lifecycle / registry / capability / network / resource / eventbridge） |
+| `./pdt issues --fail-on P0` | EXIT 0（P0=0；基于 conformance 运行日志） |
+| `./pdt audit` | **0 problems**（92 tools / 1242 java / 218 compat） |
 
-### 24.3 收尾文档与提交/推送
+### 24.3 Tier B round12 最终矩阵（合并树复跑）
 
-- 主检出工作区此前的 5 个 M（`README.md`、`docs/CHANGELOG.md`、`docs/FORGE_COMPAT.md`、`docs/HANDOVER.md`、`docs/ROADMAP.md`）与 4 个 ??（`docs/LOADER_FEATURES.md`、`docs/LONGTAIL_FORGE_W0.md`、`docs/LONGTAIL_NONFORGE_ISOLATION.md`、`docs/LONGTAIL_PLAN.md`）已审阅并更新到最终集成状态；`docs/longtail/` 9 份证据文档（W2-2、W2-13、W2-13b、W2-15、W2-16、W2-4b、W2-9b、W3-2、W3-3）一并纳入最终提交。
-- 最终收尾提交在 `longtail/forge-integration-4` 上追加，主检出 `forge-compat-p4-round6` 以 `--ff-only` 合入；最终工作区 clean、无未提交/未跟踪文件；最终 HEAD 正常 push（非 force）到 `origin/forge-compat-p4-round6`，可从旧 tip `26c91ab` fast-forward。
+- 最终证据：`conformance/matrix-report.json` 的 `tier_b_round12_forge`（runner 端口 28200+，日志 `E:\_puzzle-scratch\forge-pr\matrix_final.log`，逐样本日志 `conformance/build/tier-b-run-forge-pr/<sample>/server.log`）。
+- 汇总：样本 23，**`entered_world` 23/23**，**success 17**，**skipped 6**，**failed 0**。
+  - success 17：`1.21.1-macrokeybinds-1.3.1`、`BetterF3-11.0.3-Forge-1.21.1`、`Boxlib-forge-14.4.2`、`cloth-config-15.0.166-forge`、`Clumps-forge-1.21.1-19.0.0.1`、`dynamic-fps-3.11.4+minecraft-1.21.0-forge`、`enchdesc-forge-1.21.1-21.1.11`、`guiscalekeys-forge-1.21.1-1.0.0.1`、`jei-1.21.1-forge-19.76.1.484`、`NoChatReports-FORGE-1.21.1-v2.9.1`、`Searchables-forge-1.21.1-1.0.2`、`shulkerboxtooltip-forge-5.1.9+1.21.1`、`asteorbar-forge-1.21.1-1.5.3`、`Bookshelf-forge-1.21.1-21.1.60`、`BuildGuide-1.21-0.4.9`、`outerjardemo`、`wthit-1.21.1-forge-12.11.0`。
+  - skipped 6：`Controlling-forge-1.21.1-19.0.7`、`DayCount-1.6.2-Forge-mc1.21`、`entityculling-forge-1.12.3-mc1.21.1`、`MouseTweaks-forge-mc1.21-2.26`、`tagtooltips-forge-1.21.1-1.2.0`（专用服务端 `clientSideOnly`）；`CoordinatesDisplay-forge-13.2.0`（客户端专属入口在专用服务端跳过；`constructed=true`、`entered_world=true`、无样本失败链）。
+- 口径：仅专用服务端 23 个真实样本，无玩家进服交互；样本级探针 N/A（L3 仅系统级 kernel_gate 1011 + conformance 9/9）；`success` 不代表客户端渲染/交互已验证；`level1_constructed` 16/23：success 中 `BuildGuide`、`outerjardemo`、`wthit` 的 `constructed=false`（未由生命周期标记确认入口点构造）。
 
-### 24.4 残余缺口与诚实限制（最终）
+### 24.4 收尾文档、commit、push 与残余缺口
 
-- 矩阵仅覆盖专用服务端，不覆盖玩家进服交互/客户端渲染；样本级行为探针 N/A（L3 仅系统级 kernel_gate + conformance 8/8）；`success` 表示服务端 `Done` 且无样本失败链，不等于模组全部功能已验证；`BuildGuide`、`outerjardemo` 的 `constructed=false` 口径保持。
-- `CoordinatesDisplay` 在 round12 为 skipped 归类，且日志仍保留有意 `degrade client-only class` 与 `client-only entrypoint skipped` 行；`ClientUtils.getClient()` 真实客户端实例未提供；场景 B 中 CoordinatesDisplay 未被显式标为 client-only 跳过（静态「引用即跳过」会误伤 `dynamic-fps` 类混合模组）。
-- `Bookshelf` 已进入世界但日志仍有自身 `patch.loot.MixinLootPool @Shadow CONDITIONAL_CODEC` 被内核 quarantine 跳过与 accessor mixin `IllegalClassLoadError` 告警；`Bookshelf` 自定义 `Ingredient` 因 vanilla `Ingredient` final/private 无法继承，`AbstractIngredient` 仅表面建模。
-- 网络仅到 family payload handler + loopback TCP，**真实 MC Netty 连接、`buildPacket` RawPayload 接收侧 codec、`PacketDistributor` 收件人路由、真实登录取重连握手未接**；Architectury 仅 starter slice（事件总线桥接/网络入站/注册落地回调/其余 API 面未接）；能量无存档/网络同步；`FluidUtil` 无世界/方块实体查询与桶音效；`ItemStackHandler` 仅 standalone NBT；`EventBusEngine` 插件式 ASM 装配未建；异常后派发策略与真实 eventbus 不同（shim 隔离继续派发）。
-- 非 Forge 的 L0/L3/L1/L2 完整长尾方案与代码隔离在 `longtail/non-forge` PR #15，不并入本分支；17 项加载器扩展机制判定未变（7 已有/等价、3 半有、7 没有），详见 `docs/LOADER_FEATURES.md`。
-- 复现环境依赖：`PUZZLE_META` 走 ASCII junction（`E:\_puzzle-scratch\mcmeta`），构建前 `unset _JAVA_OPTIONS` 并设 `PUZZLE_VERSION_JSON`；runner/证据日志在 `E:\_puzzle-scratch\int4\`（scratch，不入库）。
+- 文档：主检出 5 个 M（`README.md`、`docs/CHANGELOG.md`、`docs/FORGE_COMPAT.md`、`docs/HANDOVER.md`、`docs/ROADMAP.md`）+ 4 个 ??（`docs/LOADER_FEATURES.md`、`docs/LONGTAIL_FORGE_W0.md`、`docs/LONGTAIL_NONFORGE_ISOLATION.md`、`docs/LONGTAIL_PLAN.md`）+ `docs/longtail/` 9 份证据，均以合并后代码/门禁/矩阵复核并提交到 `longtail/forge`；`LOADER_FEATURES` 更新为 12 已有/等价、4 半有、1 没有（不建议 1:1）；`FORGE_COMPAT` §7 更新为最终现状/矩阵/缺口，§7.5 更新 EventBus 与 AT SRG 映射。
+- 分支/推送：`longtail/forge` 正常 push（非 force）到 fork `origin`；不动 `origin/forge-compat-p4-round6`；不自行调用 GitHub 创建 PR（留给用户）。合并提交后的文档与矩阵报告在独立提交中，最终工作区 clean。
+- 残余缺口（诚实限制）：真实玩家进服交互与客户端渲染运行期覆盖；Forge `SimpleChannel` 真实 MC Netty 完整管线、收件人路由、登录阶段握手；Architectury 仅 starter（事件总线桥接/网络入站/注册回放未接）；Bookshelf `Ingredient` 仅表面建模；能量无存档/网络同步；`FluidUtil` 无世界/方块实体查询与桶音效；`ItemStackHandler` 仅 standalone NBT；`EventBusEngine`/`IEventListenerFactory` 插件式装配未建；完整缺口见 `docs/FORGE_COMPAT.md` §7 与 `docs/LOADER_FEATURES.md` §3。
