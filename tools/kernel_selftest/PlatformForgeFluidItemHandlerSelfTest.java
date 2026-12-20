@@ -36,6 +36,7 @@
  */
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
@@ -49,10 +50,15 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.impl.CapabilityAttachBridge;
+import net.minecraftforge.energy.EnergyStorage;
+import net.minecraftforge.energy.EmptyEnergyStorage;
+import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -85,8 +91,10 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         verifyFluidType();
         verifyFluidTank();
         verifyFluidUtil();
+        verifyFluidContainerActions();
         verifyItemStackHandler();
         verifyItemHandlerHelper();
+        verifyEnergyStorage();
         verifyCapabilityWiring();
 
         System.out.println("[platform-forge-fluid-item-handler] " + passed + " passed, " + failed + " failed");
@@ -308,11 +316,40 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         ItemStack empty = handler.extractItem(2, 100, false);
         check("extract beyond count empties slot", empty.getCount() == 10 && handler.getStackInSlot(2).isEmpty());
 
-        CompoundTag nbt = handler.serializeNBT(RegistryAccess.EMPTY);
+        // Real registry provider so ItemStack.parseOptional resolves vanilla items and components.
+        RegistryAccess registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        CompoundTag nbt = handler.serializeNBT(registries);
         check("NBT records item list", nbt.contains("Items"));
         ItemStackHandler restored = new ItemStackHandler(3);
-        restored.deserializeNBT(RegistryAccess.EMPTY, nbt);
+        restored.deserializeNBT(registries, nbt);
         check("NBT restore keeps slot count", restored.getSlots() == 3);
+        check("NBT restore keeps slot 0 item", restored.getStackInSlot(0).is(Items.DIRT));
+        check("NBT restore keeps slot 0 count", restored.getStackInSlot(0).getCount() == 32);
+        check("NBT restore keeps slot 1 item", restored.getStackInSlot(1).is(Items.STONE));
+        check("NBT restore keeps slot 1 count", restored.getStackInSlot(1).getCount() == 16);
+        check("NBT restore leaves empty slot 2 empty", restored.getStackInSlot(2).isEmpty());
+
+        // Slots absent from the saved snapshot must come back empty: no stale stacks linger.
+        ItemStackHandler stale = new ItemStackHandler(3);
+        stale.setStackInSlot(2, new ItemStack(Items.STONE, 5));
+        stale.deserializeNBT(registries, nbt);
+        check("NBT restore clears stale slot 2", stale.getStackInSlot(2).isEmpty());
+
+        // Round-trip a stack carrying a data component (damaged tool-like stack) and keep identity.
+        ItemStackHandler components = new ItemStackHandler(1);
+        ItemStack damaged = new ItemStack(Items.STONE, 7);
+        damaged.set(net.minecraft.core.component.DataComponents.DAMAGE, 3);
+        components.setStackInSlot(0, damaged);
+        CompoundTag componentNbt = components.serializeNBT(registries);
+        ItemStackHandler componentsBack = new ItemStackHandler(1);
+        componentsBack.deserializeNBT(registries, componentNbt);
+        ItemStack back = componentsBack.getStackInSlot(0);
+        check("component stack round-trips item", back.is(Items.STONE));
+        check("component stack round-trips count", back.getCount() == 7);
+        check("component stack round-trips component",
+                back.has(net.minecraft.core.component.DataComponents.DAMAGE));
+        check("component stack round-trips component value",
+                back.get(net.minecraft.core.component.DataComponents.DAMAGE) == 3);
     }
 
     // ===================== F. ItemHandlerHelper =====================
@@ -338,7 +375,233 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         check("populated inventory redstone > 0", ItemHandlerHelper.calcRedstoneFromInventory(emptyHandler) > 0);
     }
 
+    // ===================== D2. Container ↔ tank actions =====================
+
+    private static void verifyFluidContainerActions() {
+        // tryEmptyContainer: drain the held container into a destination tank.
+        FluidTank bucketTank = new FluidTank(1000);
+        bucketTank.fill(new FluidStack(Fluids.WATER, 400), IFluidHandler.FluidAction.EXECUTE);
+        ItemStack bucket = new ItemStack(Items.BUCKET);
+        AttachCapabilitiesEvent<ItemStack> emptyEvent =
+                new AttachCapabilitiesEvent<>(ItemStack.class, bucket);
+        TestItemFluidHandler bucketHandler = new TestItemFluidHandler(bucket, bucketTank);
+        emptyEvent.addCapability(ResourceLocation.fromNamespaceAndPath("selftest", "bucket"),
+                new SimpleItemProvider(bucketHandler));
+        FluidTank dest = new FluidTank(1000);
+
+        FluidActionResult emptied = FluidUtil.tryEmptyContainer(bucket, dest, 1000, null, true);
+        check("empty container succeeds", emptied.isSuccess());
+        check("empty container fills destination", dest.getFluidAmount() == 400);
+        check("empty container drains source", bucketTank.getFluidAmount() == 0);
+
+        // Simulation: neither side mutates.
+        FluidTank bucketTank2 = new FluidTank(1000);
+        bucketTank2.fill(new FluidStack(Fluids.WATER, 300), IFluidHandler.FluidAction.EXECUTE);
+        ItemStack bucket2 = new ItemStack(Items.BUCKET);
+        AttachCapabilitiesEvent<ItemStack> simEvent =
+                new AttachCapabilitiesEvent<>(ItemStack.class, bucket2);
+        TestItemFluidHandler bucketHandler2 = new TestItemFluidHandler(bucket2, bucketTank2);
+        simEvent.addCapability(ResourceLocation.fromNamespaceAndPath("selftest", "bucket2"),
+                new SimpleItemProvider(bucketHandler2));
+        FluidTank dest2 = new FluidTank(1000);
+
+        FluidActionResult emptySim = FluidUtil.tryEmptyContainer(bucket2, dest2, 1000, null, false);
+        check("empty simulation reports feasible receipt", emptySim.isSuccess());
+        check("empty simulation leaves destination unchanged", dest2.getFluidAmount() == 0);
+        check("empty simulation leaves source unchanged", bucketTank2.getFluidAmount() == 300);
+
+        // tryFillContainer: drain the source tank into an empty held container.
+        FluidTank source = new FluidTank(1000);
+        source.fill(new FluidStack(Fluids.WATER, 600), IFluidHandler.FluidAction.EXECUTE);
+        ItemStack emptyBucket = new ItemStack(Items.BUCKET);
+        AttachCapabilitiesEvent<ItemStack> fillEvent =
+                new AttachCapabilitiesEvent<>(ItemStack.class, emptyBucket);
+        TestItemFluidHandler emptyHandler = new TestItemFluidHandler(emptyBucket, new FluidTank(1000));
+        fillEvent.addCapability(ResourceLocation.fromNamespaceAndPath("selftest", "empty-bucket"),
+                new SimpleItemProvider(emptyHandler));
+
+        FluidActionResult filled = FluidUtil.tryFillContainer(emptyBucket, source, 1000, null, true);
+        check("fill container succeeds", filled.isSuccess());
+        check("fill container empties source", source.getFluidAmount() == 0);
+        check("fill container holds source fluid",
+                FluidUtil.getFluidContained(emptyBucket).map(FluidStack::getAmount).orElse(0) == 600);
+
+        // Fill simulation: source and container both unchanged.
+        FluidTank source2 = new FluidTank(1000);
+        source2.fill(new FluidStack(Fluids.WATER, 300), IFluidHandler.FluidAction.EXECUTE);
+        ItemStack bucket4 = new ItemStack(Items.BUCKET);
+        AttachCapabilitiesEvent<ItemStack> fillSimEvent =
+                new AttachCapabilitiesEvent<>(ItemStack.class, bucket4);
+        TestItemFluidHandler bucketHandler4 = new TestItemFluidHandler(bucket4, new FluidTank(1000));
+        fillSimEvent.addCapability(ResourceLocation.fromNamespaceAndPath("selftest", "bucket4"),
+                new SimpleItemProvider(bucketHandler4));
+
+        FluidActionResult fillSim = FluidUtil.tryFillContainer(bucket4, source2, 1000, null, false);
+        check("fill simulation reports feasible receipt", fillSim.isSuccess());
+        check("fill simulation leaves source unchanged", source2.getFluidAmount() == 300);
+        check("fill simulation leaves container empty",
+                FluidUtil.getFluidContained(bucket4).isEmpty());
+
+        // Empty-and-stow: drained container lands in the supplied inventory.
+        ItemStackHandler inventory = new ItemStackHandler(2);
+        FluidTank stowBucketTank = new FluidTank(1000);
+        stowBucketTank.fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
+        ItemStack lavaBucket = new ItemStack(Items.BUCKET);
+        AttachCapabilitiesEvent<ItemStack> stowEvent =
+                new AttachCapabilitiesEvent<>(ItemStack.class, lavaBucket);
+        TestItemFluidHandler lavaHandler = new TestItemFluidHandler(lavaBucket, stowBucketTank);
+        stowEvent.addCapability(ResourceLocation.fromNamespaceAndPath("selftest", "lava-bucket"),
+                new SimpleItemProvider(lavaHandler));
+        FluidTank stowDest = new FluidTank(1000);
+
+        FluidActionResult stowed = FluidUtil.tryEmptyContainerAndStow(lavaBucket, stowDest, inventory,
+                1000, null, true);
+        check("empty-and-stow succeeds", stowed.isSuccess());
+        check("stow destination holds lava", stowDest.getFluidAmount() == 1000);
+        check("stow inventory holds empty bucket",
+                !inventory.getStackInSlot(0).isEmpty() && inventory.getStackInSlot(0).getItem() == Items.BUCKET);
+
+        // Bucket item resolution.
+        check("water fills to WATER_BUCKET",
+                FluidUtil.getFilledBucket(new FluidStack(Fluids.WATER, 1000)).getItem() == Items.WATER_BUCKET);
+        check("lava fills to LAVA_BUCKET",
+                FluidUtil.getFilledBucket(new FluidStack(Fluids.LAVA, 1000)).getItem() == Items.LAVA_BUCKET);
+        check("empty fluid bucket is empty", FluidUtil.getFilledBucket(FluidStack.EMPTY).isEmpty());
+        FluidStack tagged = new FluidStack(Fluids.WATER, 1000, new CompoundTag());
+        tagged.getOrCreateTag().putString("probe", "x");
+        check("tagged fluid falls back to generic bucket",
+                FluidUtil.getFilledBucket(tagged).getItem() == Items.BUCKET);
+    }
+
+    // ===================== H. Energy storage =====================
+
+    private static void verifyEnergyStorage() {
+        EnergyStorage storage = new EnergyStorage(1000, 100, 50);
+        check("fresh storage empty", storage.getEnergyStored() == 0);
+        check("storage capacity", storage.getMaxEnergyStored() == 1000);
+        check("storage can receive", storage.canReceive());
+        check("storage can extract", storage.canExtract());
+
+        int received = storage.receiveEnergy(300, false);
+        check("receive capped by maxReceive", received == 100);
+        check("stored after receive", storage.getEnergyStored() == 100);
+
+        int simulatedReceive = storage.receiveEnergy(50, true);
+        check("simulated receive reports 50", simulatedReceive == 50);
+        check("simulated receive does not mutate", storage.getEnergyStored() == 100);
+
+        int extracted = storage.extractEnergy(40, false);
+        check("extract reports 40", extracted == 40);
+        check("stored after extract", storage.getEnergyStored() == 60);
+
+        int simulatedExtract = storage.extractEnergy(30, true);
+        check("simulated extract reports 30", simulatedExtract == 30);
+        check("simulated extract does not mutate", storage.getEnergyStored() == 60);
+
+        EnergyStorage passive = new EnergyStorage(1000, 0, 0);
+        check("passive cannot receive", !passive.canReceive());
+        check("passive cannot extract", !passive.canExtract());
+        check("passive receive zero", passive.receiveEnergy(100, false) == 0);
+        check("passive extract zero", passive.extractEnergy(100, false) == 0);
+
+        check("empty storage singleton empty", EmptyEnergyStorage.INSTANCE.getEnergyStored() == 0);
+        check("empty storage cannot receive", !EmptyEnergyStorage.INSTANCE.canReceive());
+        check("empty storage cannot extract", !EmptyEnergyStorage.INSTANCE.canExtract());
+
+        // NBT round-trip: stored energy survives serialize/deserialize.
+        EnergyStorage source = new EnergyStorage(500, 200, 100);
+        source.receiveEnergy(175, false);
+        net.minecraft.nbt.Tag serialized = source.serializeNBT(RegistryAccess.EMPTY);
+        EnergyStorage restored = new EnergyStorage(500, 200, 100);
+        restored.deserializeNBT(RegistryAccess.EMPTY, serialized);
+        check("energy NBT round-trip stored", restored.getEnergyStored() == 175);
+        check("energy NBT round-trip capacity", restored.getMaxEnergyStored() == 500);
+
+        // Capability token resolves through the attached-provider bridge.
+        Object owner = new Object();
+        AttachCapabilitiesEvent<Object> energyEvent =
+                new AttachCapabilitiesEvent<>(Object.class, owner);
+        EnergyStorage bridged = new EnergyStorage(1000, 100, 50);
+        energyEvent.addCapability(ResourceLocation.fromNamespaceAndPath("selftest", "energy"),
+                new EnergyProvider(bridged));
+        LazyOptional<IEnergyStorage> energyOpt =
+                CapabilityAttachBridge.resolve(owner, ForgeCapabilities.ENERGY, null);
+        check("ENERGY token resolves present", energyOpt.isPresent());
+        check("resolved energy receives up to allowance",
+                energyOpt.resolve().receiveEnergy(120, false) == 100);
+    }
+
     // ===================== G. Capability wiring =====================
+
+    private record SimpleItemProvider(IFluidHandlerItem handler) implements ICapabilityProvider {
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
+            if (capability == ForgeCapabilities.FLUID_HANDLER_ITEM) {
+                return LazyOptional.of(handler).cast();
+            }
+            return LazyOptional.empty();
+        }
+    }
+
+    private record EnergyProvider(IEnergyStorage storage) implements ICapabilityProvider {
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
+            if (capability == ForgeCapabilities.ENERGY) {
+                return LazyOptional.of(storage).cast();
+            }
+            return LazyOptional.empty();
+        }
+    }
+
+    private static final class TestItemFluidHandler implements IFluidHandlerItem {
+        private final ItemStack container;
+        private final FluidTank tank;
+
+        TestItemFluidHandler(ItemStack container, FluidTank tank) {
+            this.container = container;
+            this.tank = tank;
+        }
+
+        @Override
+        public ItemStack getContainer() {
+            return container;
+        }
+
+        @Override
+        public int getTanks() {
+            return tank.getTanks();
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            return this.tank.getFluidInTank(tank);
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return this.tank.getTankCapacity(tank);
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return this.tank.isFluidValid(tank, stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return tank.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return tank.drain(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return tank.drain(maxDrain, action);
+        }
+    }
 
     private static final class TestProvider implements ICapabilityProvider {
         private final ItemStackHandler itemHandler = new ItemStackHandler(2);

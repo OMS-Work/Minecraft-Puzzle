@@ -184,6 +184,11 @@ public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable, I
         if (tag == null) {
             return;
         }
+        // The saved list is the authoritative snapshot: drop any stacks left over from a previous
+        // fill so slots absent from the NBT come back empty (matches vanilla ContainerHelper load).
+        for (int slot = 0; slot < stacks.size(); slot++) {
+            stacks.set(slot, ItemStack.EMPTY);
+        }
         ListTag items = tag.getList("Items", CompoundTag.TAG_COMPOUND);
         for (int i = 0; i < items.size(); i++) {
             CompoundTag entry = items.getCompound(i);

@@ -21,6 +21,7 @@
  */
 package net.minecraftforge.common.capabilities;
 
+import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.items.IItemHandler;
@@ -32,9 +33,6 @@ import net.minecraftforge.items.IItemHandler;
  * ForgeCapabilities.ITEM_HANDLER}). The static descriptors carry no default provider; instances
  * are resolved from the providers attached to the owning object through the capability bridge
  * ({@code CapabilityAttachBridge.resolve}).</p>
- *
- * <p><b>诚实限制</b>：真实 Forge 还暴露 {@code ENERGY}（{@code IEnergyStorage}）；本 lane 尚未
- * 建模 Forge 能量仓储，故未声明该字段。</p>
  */
 public final class ForgeCapabilities {
 
@@ -47,10 +45,14 @@ public final class ForgeCapabilities {
     /** Standard item handler capability. */
     public static final Capability<IItemHandler> ITEM_HANDLER;
 
+    /** Standard energy handler capability (Forge {@code IEnergyStorage}). */
+    public static final Capability<IEnergyStorage> ENERGY;
+
     static {
         FLUID_HANDLER = new Capability<>("ForgeCapabilities.FLUID_HANDLER", IFluidHandler.class, null, null);
         FLUID_HANDLER_ITEM = new Capability<>("ForgeCapabilities.FLUID_HANDLER_ITEM", IFluidHandlerItem.class, null, null);
         ITEM_HANDLER = new Capability<>("ForgeCapabilities.ITEM_HANDLER", IItemHandler.class, null, null);
+        ENERGY = new Capability<>("ForgeCapabilities.ENERGY", IEnergyStorage.class, null, null);
     }
 
     private ForgeCapabilities() {
