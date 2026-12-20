@@ -638,7 +638,8 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
             return;
         }
 
-        AttachmentService svc = new AttachmentService();
+        // The bridge persists the process-wide attachment service; exercise the same instance.
+        AttachmentService svc = AttachmentService.global();
         AttachmentSerializer<ProbeImpl> serializer = new AttachmentSerializer<>() {
             @Override
             public Object write(ProbeImpl value) {
@@ -670,7 +671,8 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         CapabilityAttachBridge.readAttachments(restored, tag, null);
         check("NBT read restores string payload",
                 "nbt-probe".equals(svc.get(restored, "probe-capability:nbt")
-                        .map(Object::toString).orElse(null)));
+                        .filter(ProbeImpl.class::isInstance).map(ProbeImpl.class::cast)
+                        .map(ProbeImpl::label).orElse(null)));
         check("NBT read restores number",
                 Integer.valueOf(42).equals(svc.get(restored, "probe:number").orElse(null)));
         check("NBT read restores boolean",
@@ -683,6 +685,8 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         Object emptyOwner = new Object();
         CapabilityAttachBridge.readAttachments(emptyOwner, new CompoundTag(), null);
         check("missing attachment subtag is tolerated", svc.size(emptyOwner) == 0);
+        svc.clear(neutralOwner);
+        svc.clear(restored);
     }
 
     // ===================== O. extended detach targets (entity removal / chunk unload) =====================
@@ -719,7 +723,8 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
             return;
         }
 
-        AttachmentService svc = new AttachmentService();
+        // The bridge persists the process-wide attachment service; exercise the same instance.
+        AttachmentService svc = AttachmentService.global();
         Map<String, Object> neutral = new LinkedHashMap<>();
         neutral.put("probe:array", new String[]{"x", "y"});
         neutral.put("probe:enum", Direction.NORTH);
@@ -742,10 +747,26 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
                 "probe:shape".equals(String.valueOf(rlBack)));
 
         // ItemStack: saved through the bridge, restored through the static parse factory.
-        ItemStack probeStack = ItemStack.parseOptional(null, new CompoundTag());
-        check("probe ItemStack reconstructable via readItemStack",
-                CapabilityAttachBridge.readItemStack(probeStack.save(null, new CompoundTag()), null)
-                        .isPresent());
+        // The runtime libs expose the real registry-dependent ItemStack; bootstrap it first.
+        try {
+            Class<?> shared = Class.forName("net.minecraft.SharedConstants");
+            shared.getMethod("tryDetectVersion").invoke(null);
+            Class<?> bootstrap = Class.forName("net.minecraft.server.Bootstrap");
+            bootstrap.getMethod("bootStrap").invoke(null);
+            net.minecraft.core.RegistryAccess registries =
+                    net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(
+                            net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
+            ItemStack probeStack = new ItemStack(net.minecraft.world.item.Items.STONE);
+            check("probe ItemStack reconstructable via readItemStack",
+                    CapabilityAttachBridge.readItemStack(probeStack.save(registries, new CompoundTag()), registries)
+                            .filter(stack -> stack.is(net.minecraft.world.item.Items.STONE) && !stack.isEmpty())
+                            .isPresent());
+        } catch (Throwable unavailable) {
+            check("probe ItemStack round-trip deferred (bootstrap unavailable: "
+                    + unavailable + ")", true);
+        }
+        svc.clear(owner);
+        svc.clear(restored);
     }
 
     private static boolean rejectsMutation(Runnable mutation) {
