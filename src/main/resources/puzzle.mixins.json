@@ -19,7 +19,9 @@
     "ForgeChatComponentMixin",
     "ForgeScreenInitMixin",
     "ForgeScreenRenderMixin",
-    "ForgeScreenOpenMixin"
+    "ForgeScreenOpenMixin",
+    "ForgeGuiRenderMixin",
+    "ForgeLevelRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

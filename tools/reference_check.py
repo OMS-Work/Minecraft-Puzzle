@@ -987,11 +987,22 @@ def run_network():
     server, _ = spawn(server_cmd, ROOT, server_log, env=dev_env())
     joined = wait_for(server_log, r"Done \(", 150, server)
     if joined:
+        meta = os.environ.get("PUZZLE_META")
+        assets_dir = os.path.join(meta, "assets") if meta and os.path.isdir(os.path.join(meta, "assets")) else None
         client_cmd = launcher() + ["--target", "client", "--game-dir", str(client_dir),
-                      "--mods", str(client_mods), *_version_json_args(), "--jvm-args",
-                      f"-Dpuzzle.autoconnect=127.0.0.1:{port}"]
+                      "--mods", str(client_mods), *_version_json_args()]
+        if assets_dir:
+            client_cmd += ["--assets-dir", assets_dir]
+        client_cmd += ["--jvm-args",
+                      f"-Dpuzzle.autoconnect=127.0.0.1:{port} -Dpuzzle.offscreen=true"]
         client, _ = spawn(client_cmd, ROOT, client_log, env=dev_env())
         wait_for(client_log, r"received payload", 180, client)
+        # Forge render-event probes (RenderGuiOverlayEvent / RenderLevelStageEvent) only fire once the
+        # client has left the receiving-level screen and is drawing real world frames, which lags
+        # behind the first payload; when the scenario expects those markers, wait (bounded) for them.
+        network_ref = json.loads((REF_DIR / "reference.json").read_text()).get("scenarios", {}).get(scenario, {})
+        if any("world-probe render-level-stage" in pattern for pattern in network_ref.get("expect", [])):
+            wait_for(client_log, r"\[ForgeDemo\] world-probe render-level-stage count=[1-9]", 30, client)
         time.sleep(2)
         finish(client)
     finish(server)

@@ -98,6 +98,9 @@ public final class ForgeDemo {
         registerServerBridgeProbes();
         registerNetworkProbes();
 
+        forgedemo.worldprobe.WorldProbe.registerServerProbes(MinecraftForge.EVENT_BUS);
+        forgedemo.worldprobe.WorldProbe.registerModBusProbes(modBus);
+
         System.out.println("[ForgeDemo] constructed");
     }
 

@@ -33,8 +33,9 @@ import net.minecraftforge.eventbus.api.Event;
  * the reference Forge source is itself commented out. The {@code overlay} payload is kept as an
  * {@link Object} because vanilla's overlay descriptor is package-private in the Mojang jar.
  *
- * <p>No clean HUD render hook exists in Puzzle yet, so this class is a shape stub: the Pre/Post
- * phases are not fired on any bus, and an overlay that is not active cannot be forced to render.</p>
+ * <p>The Pre/Post phases are fired once per HUD frame from the {@code Gui#render} HEAD/RETURN
+ * mixin (see {@code ForgeGuiRenderMixin}); the bridge passes {@code null} for the overlay payload
+ * because this hook mirrors the whole HUD render rather than one named overlay.</p>
  */
 public abstract class RenderGuiOverlayEvent extends Event {
 
