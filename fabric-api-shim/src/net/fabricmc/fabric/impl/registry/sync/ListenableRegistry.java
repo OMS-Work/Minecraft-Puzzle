@@ -18,51 +18,66 @@
  */
 package net.fabricmc.fabric.impl.registry.sync;
 
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
+import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
+import net.fabricmc.fabric.api.event.registry.RegistryIdRemapCallback;
 import net.minecraft.core.Registry;
 
-/** Shim replacement for the registry-sync mixin-backed listener registry. Registries do not get the mixin here, so a no-op wrapper keeps callers working instead of throwing "Unsupported registry". */
+/** Event bridge for registries that do not get fabric-registry-sync's mixin. */
 public interface ListenableRegistry<T> {
 
-    Event<?> fabric_getAddObjectEvent();
+    Event<RegistryEntryAddedCallback<T>> fabric_getAddObjectEvent();
 
-    Event<?> fabric_getRemapEvent();
+    Event<RegistryIdRemapCallback<T>> fabric_getRemapEvent();
 
+    Map<Registry<?>, ListenableRegistry<?>> FALLBACK = new WeakHashMap<>();
+
+    @SuppressWarnings("unchecked")
     static <T> ListenableRegistry<T> get(Registry<T> registry) {
-        return new Simple<>();
+        if (registry instanceof ListenableRegistry<?> listenable) {
+            return (ListenableRegistry<T>) listenable;
+        }
+        synchronized (FALLBACK) {
+            return (ListenableRegistry<T>) FALLBACK.computeIfAbsent(registry, ignored -> new Simple<>());
+        }
     }
 
     final class Simple<T> implements ListenableRegistry<T> {
 
-        private final Event<Object> add = new Event<>() {
-            @Override
-            public void register(Object listener) {
-            }
+        private final Event<RegistryEntryAddedCallback<T>> add = createAddEvent();
 
-            @Override
-            public Object invoker() {
-                return null;
-            }
-        };
+        private final Event<RegistryIdRemapCallback<T>> remap = createRemapEvent();
 
-        private final Event<Object> remap = new Event<>() {
-            @Override
-            public void register(Object listener) {
-            }
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private static <T> Event<RegistryEntryAddedCallback<T>> createAddEvent() {
+            return (Event) EventFactory.createArrayBacked(RegistryEntryAddedCallback.class,
+                    (RegistryEntryAddedCallback[] listeners) -> (rawId, id, object) -> {
+                        for (RegistryEntryAddedCallback listener : listeners) {
+                            listener.onEntryAdded(rawId, id, object);
+                        }
+                    });
+        }
 
-            @Override
-            public Object invoker() {
-                return null;
-            }
-        };
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private static <T> Event<RegistryIdRemapCallback<T>> createRemapEvent() {
+            return (Event) EventFactory.createArrayBacked(RegistryIdRemapCallback.class,
+                    (RegistryIdRemapCallback[] listeners) -> state -> {
+                        for (RegistryIdRemapCallback listener : listeners) {
+                            listener.onRemap(state);
+                        }
+                    });
+        }
 
         @Override
-        public Event<?> fabric_getAddObjectEvent() {
+        public Event<RegistryEntryAddedCallback<T>> fabric_getAddObjectEvent() {
             return add;
         }
 
         @Override
-        public Event<?> fabric_getRemapEvent() {
+        public Event<RegistryIdRemapCallback<T>> fabric_getRemapEvent() {
             return remap;
         }
     }

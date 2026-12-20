@@ -4772,27 +4772,6 @@
       "note": "generated shape stub; behavior not wired"
     },
     {
-      "owner": "net/fabricmc/fabric/api/event/lifecycle/v1/CommonLifecycleEvents",
-      "member": "",
-      "desc": "",
-      "source": "CommonLifecycleEvents.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/lifecycle/v1/CommonLifecycleEvents",
-      "member": "lambda$static$1",
-      "desc": "([Lnet/fabricmc/fabric/api/event/lifecycle/v1/CommonLifecycleEvents$TagsLoaded;)Lnet/fabricmc/fabric/api/event/lifecycle/v1/CommonLifecycleEvents$TagsLoaded;",
-      "source": "CommonLifecycleEvents.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/lifecycle/v1/CommonLifecycleEvents",
-      "member": "lambda$static$0",
-      "desc": "([Lnet/fabricmc/fabric/api/event/lifecycle/v1/CommonLifecycleEvents$TagsLoaded;Lnet/minecraft/class_5455;Z)V",
-      "source": "CommonLifecycleEvents.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
       "owner": "net/fabricmc/fabric/api/event/lifecycle/v1/ServerBlockEntityEvents",
       "member": "",
       "desc": "",
@@ -5220,20 +5199,6 @@
       "note": "generated shape stub; behavior not wired"
     },
     {
-      "owner": "net/fabricmc/fabric/api/event/registry/FabricRegistry",
-      "member": "",
-      "desc": "",
-      "source": "FabricRegistry.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/FabricRegistry",
-      "member": "addAlias",
-      "desc": "(Lnet/minecraft/class_2960;Lnet/minecraft/class_2960;)V",
-      "source": "FabricRegistry.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
       "owner": "net/fabricmc/fabric/api/event/registry/FabricRegistryBuilder",
       "member": "",
       "desc": "",
@@ -5287,125 +5252,6 @@
       "member": "buildAndRegister",
       "desc": "()Lnet/minecraft/class_2385;",
       "source": "FabricRegistryBuilder.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryAttribute",
-      "member": "",
-      "desc": "",
-      "source": "RegistryAttribute.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryAttribute",
-      "member": "values",
-      "desc": "()[Lnet/fabricmc/fabric/api/event/registry/RegistryAttribute;",
-      "source": "RegistryAttribute.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryAttribute",
-      "member": "valueOf",
-      "desc": "(Ljava/lang/String;)Lnet/fabricmc/fabric/api/event/registry/RegistryAttribute;",
-      "source": "RegistryAttribute.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryAttribute",
-      "member": "$values",
-      "desc": "()[Lnet/fabricmc/fabric/api/event/registry/RegistryAttribute;",
-      "source": "RegistryAttribute.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryAttributeHolder",
-      "member": "",
-      "desc": "",
-      "source": "RegistryAttributeHolder.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryAttributeHolder",
-      "member": "get",
-      "desc": "(Lnet/minecraft/class_5321;)Lnet/fabricmc/fabric/api/event/registry/RegistryAttributeHolder;",
-      "source": "RegistryAttributeHolder.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryAttributeHolder",
-      "member": "get",
-      "desc": "(Lnet/minecraft/class_2378;)Lnet/fabricmc/fabric/api/event/registry/RegistryAttributeHolder;",
-      "source": "RegistryAttributeHolder.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryAttributeHolder",
-      "member": "addAttribute",
-      "desc": "(Lnet/fabricmc/fabric/api/event/registry/RegistryAttribute;)Lnet/fabricmc/fabric/api/event/registry/RegistryAttributeHolder;",
-      "source": "RegistryAttributeHolder.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryAttributeHolder",
-      "member": "hasAttribute",
-      "desc": "(Lnet/fabricmc/fabric/api/event/registry/RegistryAttribute;)Z",
-      "source": "RegistryAttributeHolder.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryEntryAddedCallback",
-      "member": "",
-      "desc": "",
-      "source": "RegistryEntryAddedCallback.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryEntryAddedCallback",
-      "member": "onEntryAdded",
-      "desc": "(ILnet/minecraft/class_2960;Ljava/lang/Object;)V",
-      "source": "RegistryEntryAddedCallback.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryEntryAddedCallback",
-      "member": "event",
-      "desc": "(Lnet/minecraft/class_2378;)Lnet/fabricmc/fabric/api/event/Event;",
-      "source": "RegistryEntryAddedCallback.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryEntryAddedCallback",
-      "member": "allEntries",
-      "desc": "(Lnet/minecraft/class_2378;Ljava/util/function/Consumer;)V",
-      "source": "RegistryEntryAddedCallback.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryEntryAddedCallback",
-      "member": "lambda$allEntries$0",
-      "desc": "(Ljava/util/function/Consumer;Lnet/minecraft/class_2378;ILnet/minecraft/class_2960;Ljava/lang/Object;)V",
-      "source": "RegistryEntryAddedCallback.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryIdRemapCallback",
-      "member": "",
-      "desc": "",
-      "source": "RegistryIdRemapCallback.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryIdRemapCallback",
-      "member": "onRemap",
-      "desc": "(Lnet/fabricmc/fabric/api/event/registry/RegistryIdRemapCallback$RemapState;)V",
-      "source": "RegistryIdRemapCallback.class",
-      "note": "generated shape stub; behavior not wired"
-    },
-    {
-      "owner": "net/fabricmc/fabric/api/event/registry/RegistryIdRemapCallback",
-      "member": "event",
-      "desc": "(Lnet/minecraft/class_2378;)Lnet/fabricmc/fabric/api/event/Event;",
-      "source": "RegistryIdRemapCallback.class",
       "note": "generated shape stub; behavior not wired"
     },
     {
