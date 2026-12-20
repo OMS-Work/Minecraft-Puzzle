@@ -116,6 +116,23 @@ public final class Platform {
         return false;
     }
 
+    /** Whether this runtime is any Forge-like (Forge / NeoForge) family. */
+    public static boolean isForgeLike() {
+        return true;
+    }
+
+    /** Whether this runtime is vanilla Minecraft Forge specifically (false on the NeoForge family). */
+    public static boolean isMinecraftForge() {
+        return false;
+    }
+
+    /** Ids of the mods loaded in this runtime. */
+    public static java.util.Collection<String> getModIds() {
+        return net.neoforged.fml.ModList.get().getMods().stream()
+                .map(net.neoforged.fml.ModContainer::getModId)
+                .toList();
+    }
+
     public static Path getGameFolder() {
         return Path.of(System.getProperty("puzzle.gameDir", "."));
     }

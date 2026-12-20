@@ -431,6 +431,9 @@ public final class ForgeEvents {
         }
         try {
             MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
+            // Forge semantics: the dedicated server pushes its active SERVER configs to the joining
+            // client over the config-sync channel; the client applies them to the local spec.
+            ForgeConfigRegistry.syncServerConfigsToPlayer(player);
         } catch (Throwable failure) {
             report("PlayerLoggedInEvent", failure);
         }
@@ -449,7 +452,8 @@ public final class ForgeEvents {
 
     /**
      * Posts {@link PlayerXpEvent.PickupXp} from the {@code ExperienceOrb#playerTouch} injection.
-     * A canceled event is not honored by the vanilla XP application yet (see {@code ForgeXpEventCompat}).
+     * A canceled event is not honored by the vanilla XP application yet (injection wired by
+     * {@code EventBridgeRules} rule {@code forge-xp-pickup}).
      */
     public static void playerPickupXp(ExperienceOrb orb, Player player) {
         if (orb == null || player == null) {

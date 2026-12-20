@@ -25,15 +25,14 @@ import dev.puzzle.platform.forge.family.network.PacketBuffer;
 import dev.puzzle.platform.forge.family.network.SocketTransport;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.SimpleChannel;
 
 import java.net.ServerSocket;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 
 /**
  * Tier A probe: Forge SimpleChannel register / encode / decode / handler round-trip, plus stage F
@@ -58,12 +57,13 @@ public final class ProbeNetwork {
 
     public ProbeNetwork() {
         CHANNEL.registerMessage(0, ProbePing.class, ProbePing::encode, ProbePing::decode,
-                (ping, ctxSupplier) -> {
-                    NetworkEvent.Context ctx = ctxSupplier.get();
+                (ping, ctx) -> {
+                    ctx.setPacketHandled(true);
                     System.out.println("[probe-network] roundtrip ok seq=" + ping.sequence()
                             + " greeting=" + ping.greeting()
-                            + " direction=" + ctx.getDirection()
-                            + " origin=" + ctx.getOrigin());
+                            + " serverSide=" + ctx.isServerSide()
+                            + " clientSide=" + ctx.isClientSide()
+                            + " handled=" + ctx.getPacketHandled());
                 });
 
         CHANNEL.sendToServer(new ProbePing(1, "puzzle-loopback"));

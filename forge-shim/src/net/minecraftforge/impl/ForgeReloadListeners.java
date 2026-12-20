@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -39,6 +40,13 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
  * run explicitly by the dedicated-server bridge once the resource pipeline has completed
  * (ServerStartedEvent). On any {@code ReloadableResourceManager} that does exist (e.g. the client),
  * the listener is registered through the normal {@code registerReloadListener} path instead.</p>
+ *
+ * <p><b>Reload lifecycle</b>: a datapack reload can replace the resource manager. Every previously
+ * registered listener is re-installed onto the replacement manager (deduplicated per manager); the
+ * collector keeps no "installed once" cursor that would drop listeners on the second manager.
+ * Network channels and configs are mod-construction-time registrations that persist across a vanilla
+ * reload (mods are not reconstructed); the config registry re-reads persisted values through
+ * {@code reloadRegistered} rather than being re-registered.</p>
  */
 public final class ForgeReloadListeners {
 
@@ -46,10 +54,10 @@ public final class ForgeReloadListeners {
     }
 
     private static final List<Entry> ENTRIES = new ArrayList<>();
-    private static final Set<PreparableReloadListener> INSTALLED =
-            Collections.newSetFromMap(new IdentityHashMap<>());
+    /** Listeners already installed per manager identity, so a replacement manager does not duplicate them. */
+    private static final Map<ResourceManager, Set<PreparableReloadListener>> INSTALLED_BY_MANAGER =
+            new IdentityHashMap<>();
     private static ResourceManager manager;
-    private static int installed;
 
     private ForgeReloadListeners() {
     }
@@ -61,21 +69,21 @@ public final class ForgeReloadListeners {
         }
         ENTRIES.add(new Entry(id, listener));
         if (manager != null) {
-            installPending(manager);
+            installAll(manager);
         }
     }
 
-    /** Attaches the live manager and installs pending listeners, without triggering a reload. */
+    /** Attaches the live manager and (re)installs all registered listeners, without triggering a reload. */
     public static synchronized void attach(ResourceManager value) {
         if (value == null) {
             return;
         }
         manager = value;
-        installPending(value);
+        installAll(value);
     }
 
     /**
-     * Installs pending listeners onto the given manager and runs each
+     * Installs all registered listeners onto the given manager and runs each
      * {@link ResourceManagerReloadListener} callback once against it. This is the dedicated-server
      * bridge entry: vanilla does not wrap the server manager in a reloadable manager here, so the
      * bridge triggers the reload after the resource pipeline completes.
@@ -85,7 +93,7 @@ public final class ForgeReloadListeners {
             return;
         }
         manager = value;
-        installPending(value);
+        installAll(value);
         for (Entry entry : ENTRIES) {
             if (entry.listener() instanceof ResourceManagerReloadListener reloadListener) {
                 try {
@@ -98,16 +106,20 @@ public final class ForgeReloadListeners {
         }
     }
 
-    private static void installPending(ResourceManager value) {
-        while (installed < ENTRIES.size()) {
-            Entry entry = ENTRIES.get(installed++);
-            if (!INSTALLED.add(entry.listener())) {
-                continue;
+    /** (Re)installs every registered listener onto the given manager, deduplicated per manager. */
+    private static void installAll(ResourceManager value) {
+        Set<PreparableReloadListener> installed = INSTALLED_BY_MANAGER.computeIfAbsent(value,
+                key -> Collections.newSetFromMap(new IdentityHashMap<>()));
+        if (value instanceof ReloadableResourceManager reloadable) {
+            for (Entry entry : ENTRIES) {
+                if (installed.add(entry.listener())) {
+                    register(reloadable, entry.listener());
+                }
             }
-            if (value instanceof ReloadableResourceManager reloadable) {
-                register(reloadable, entry.listener());
-            }
-            // MultiPackResourceManager has no listener list; the bridge invokes the callback directly.
+        } else {
+            // MultiPackResourceManager has no listener list; the bridge invokes the callback
+            // directly. Record the manager identity so a later replacement manager is tracked.
+            installed.addAll(ENTRIES.stream().map(Entry::listener).toList());
         }
     }
 
@@ -124,8 +136,18 @@ public final class ForgeReloadListeners {
         return ENTRIES.size();
     }
 
-    /** Listeners already installed (for diagnostics / self-tests). */
+    /** Listeners installed on the currently attached manager (for diagnostics / self-tests). */
     public static synchronized int installedCount() {
-        return installed;
+        if (manager == null) {
+            return 0;
+        }
+        Set<PreparableReloadListener> installed = INSTALLED_BY_MANAGER.get(manager);
+        return installed == null ? 0 : installed.size();
+    }
+
+    /** Listeners installed on the given manager (for diagnostics / self-tests). */
+    public static synchronized int installedOn(ResourceManager value) {
+        Set<PreparableReloadListener> installed = INSTALLED_BY_MANAGER.get(value);
+        return installed == null ? 0 : installed.size();
     }
 }

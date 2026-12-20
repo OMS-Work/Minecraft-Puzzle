@@ -26,6 +26,8 @@ import dev.puzzle.platform.forge.family.network.MessageHandler;
 import dev.puzzle.platform.forge.family.network.NetworkDirection;
 import dev.puzzle.platform.forge.family.network.NetworkTransport;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.function.BiConsumer;
@@ -53,6 +55,7 @@ public final class SimpleChannel {
         this.name = name;
         this.protocolVersion = protocolVersion;
         this.service = ChannelService.channel(name.toString(), protocolVersion);
+        this.service.setInboundDispatcher(RealConnectionDispatcher.INSTANCE);
     }
 
     SimpleChannel(ResourceLocation name, String protocolVersion, LogicalSide side,
@@ -61,6 +64,7 @@ public final class SimpleChannel {
         this.protocolVersion = protocolVersion;
         this.service = ChannelService.endpoint(name.toString(), protocolVersion, side,
                 clientAccepted, serverAccepted);
+        this.service.setInboundDispatcher(RealConnectionDispatcher.INSTANCE);
     }
 
     public ResourceLocation getName() {
@@ -96,7 +100,7 @@ public final class SimpleChannel {
                                      Class<MSG> type,
                                      BiConsumer<MSG, FriendlyByteBuf> encoder,
                                      Function<FriendlyByteBuf, MSG> decoder,
-                                     BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
+                                     BiConsumer<MSG, CustomPayloadEvent.Context> handler) {
         registerMessage(id, type, encoder, decoder, handler, NetworkDirection.BIDIRECTIONAL);
     }
 
@@ -105,13 +109,16 @@ public final class SimpleChannel {
                                      Class<MSG> type,
                                      BiConsumer<MSG, FriendlyByteBuf> encoder,
                                      Function<FriendlyByteBuf, MSG> decoder,
-                                     BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler,
+                                     BiConsumer<MSG, CustomPayloadEvent.Context> handler,
                                      NetworkDirection direction) {
         MessageEncoder<MSG> familyEncoder = ChannelBridge.wrapEncoder(encoder);
         MessageDecoder<MSG> familyDecoder = ChannelBridge.wrapDecoder(decoder);
         MessageHandler<MSG> familyHandler = (message, context) -> {
             if (handler != null) {
-                handler.accept(message, () -> new NetworkEvent.Context(context));
+                InboundPeer.Peer peer = InboundPeer.current();
+                handler.accept(message, CustomPayloadEvent.Context.fromMessageContext(context,
+                        peer == null ? null : peer.connection(),
+                        peer == null ? null : peer.sender()));
             }
         };
         service.registerMessage(id, type, familyEncoder, familyDecoder, familyHandler, direction);
@@ -149,13 +156,27 @@ public final class SimpleChannel {
         service.send(message, NetworkDirection.BIDIRECTIONAL);
     }
 
-    /** Send a message client -> server. */
+    /**
+     * Send a message client -> server. A {@link CustomPacketPayload} traverses the live
+     * connection when the client is connected; non-payload messages keep the family transport.
+     */
     public <MSG> void sendToServer(MSG message) {
+        if (message instanceof CustomPacketPayload payload) {
+            PacketDistributor.sendToServer(payload);
+            return;
+        }
         service.sendToServer(message);
     }
 
-    /** Send a message server -> client. */
+    /**
+     * Send a message server -> client. A {@link CustomPacketPayload} traverses the live
+     * connection to all connected players; non-payload messages keep the family transport.
+     */
     public <MSG> void sendToClient(MSG message) {
+        if (message instanceof CustomPacketPayload payload) {
+            PacketDistributor.send(this, PacketDistributor.PacketTarget.ALL, payload);
+            return;
+        }
         service.sendToClient(message);
     }
 
@@ -184,7 +205,7 @@ public final class SimpleChannel {
         private final int id;
         private BiConsumer<MSG, FriendlyByteBuf> encoder;
         private Function<FriendlyByteBuf, MSG> decoder;
-        private BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer;
+        private BiConsumer<MSG, CustomPayloadEvent.Context> consumer;
         private NetworkDirection direction = NetworkDirection.BIDIRECTIONAL;
 
         private MessageBuilder(SimpleChannel channel, Class<MSG> type, int id) {
@@ -204,13 +225,13 @@ public final class SimpleChannel {
         }
 
         public MessageBuilder<MSG> consumerMainThread(
-                BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer) {
+                BiConsumer<MSG, CustomPayloadEvent.Context> consumer) {
             this.consumer = consumer;
             return this;
         }
 
         public MessageBuilder<MSG> consumerNetworkThread(
-                BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer) {
+                BiConsumer<MSG, CustomPayloadEvent.Context> consumer) {
             this.consumer = consumer;
             return this;
         }
@@ -222,8 +243,9 @@ public final class SimpleChannel {
         }
 
         /** Finish registration and add the message to the channel. */
-        public void add() {
+        public SimpleChannel add() {
             channel.registerMessage(id, type, encoder, decoder, consumer, direction);
+            return channel;
         }
     }
 }

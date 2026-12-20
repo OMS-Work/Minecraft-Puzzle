@@ -85,7 +85,8 @@ def dev_env():
 REF_DIR = ROOT / "reference"
 LOG_DIR = ROOT / "build" / "reference" / "logs"
 MOD_SOURCE = ROOT / "run-test" / "mods"
-MODS = ["demo.PulMod", "mixindemo.PulMod", "fabdemo.jar", "neodemo.jar", "appleskin.jar"]
+MODS = ["demo.PulMod", "mixindemo.PulMod", "fabdemo.jar", "neodemo.jar", "forgedemo.jar",
+        "appleskin.jar"]
 JAVA_HOME = _find_java_home()
 RUNTIME = "dev"
 SUSPEND_ON_FAILURE = False
@@ -742,11 +743,14 @@ PATTERNS = {
             r"joined the game",
             r"sent payload to",
             r"received payload: hello from the server",
-            r"\[FabDemo\] got C2S: .* mainThread=",
-            r"\[NeoDemo\] received S2C: .* mainThread=",
-            r"\[NeoDemo\] got C2S: .* mainThread=",
+            r"\[ForgeDemo\] received S2C: .* mainThread=",
+            r"\[ForgeDemo\] got C2S: .* mainThread=",
         ],
         "forbid": [r"Not bootstrapped"],
+    },
+    "network-version": {
+        "expect": [r"handshake rejected"],
+        "forbid": [r"joined the game"],
     },
     "jij": {
         "expect": [
@@ -781,6 +785,7 @@ SCENARIOS = {
     "server": lambda: run_server("server"),
     "client": lambda: run_client("client"),
     "network": lambda: run_network(),
+    "network-version": lambda: run_network_version(),
     "jij": lambda: run_jij("jij"),
     "integrity": lambda: run_integrity("integrity"),
     "world": lambda: run_world("world"),
@@ -894,7 +899,8 @@ def run_matrix(scenario, client):
         text = game_log.read_text(errors="ignore")
         markers = [line for line in text.splitlines()
                    if "[Puzzle] client-ready" in line or "Sound engine started" in line
-                   or "Done (" in line or "Puzzle 0.1.0" in line]
+                   or "Done (" in line
+                   or "Puzzle 0.1.0" in line]
         lines.append("--- game markers ---")
         lines.extend(markers[:20])
         lines.append("--- game log tail ---")
@@ -980,15 +986,78 @@ def run_network():
     server, _ = spawn(server_cmd, ROOT, server_log, env=dev_env())
     joined = wait_for(server_log, r"Done \(", 150, server)
     if joined:
+        meta = os.environ.get("PUZZLE_META")
+        assets_dir = os.path.join(meta, "assets") if meta and os.path.isdir(os.path.join(meta, "assets")) else None
         client_cmd = launcher() + ["--target", "client", "--game-dir", str(client_dir),
-                      "--mods", str(client_mods), *_version_json_args(), "--jvm-args",
-                      f"-Dpuzzle.autoconnect=127.0.0.1:{port}"]
+                      "--mods", str(client_mods), *_version_json_args()]
+        if assets_dir:
+            client_cmd += ["--assets-dir", assets_dir]
+        client_cmd += ["--jvm-args",
+                      f"-Dpuzzle.autoconnect=127.0.0.1:{port} -Dpuzzle.offscreen=true"]
         client, _ = spawn(client_cmd, ROOT, client_log, env=dev_env())
         wait_for(client_log, r"received payload", 180, client)
+        # Forge render-event probes (RenderGuiOverlayEvent / RenderLevelStageEvent) only fire once the
+        # client has left the receiving-level screen and is drawing real world frames, which lags
+        # behind the first payload; when the scenario expects those markers, wait (bounded) for them.
+        network_ref = json.loads((REF_DIR / "reference.json").read_text()).get("scenarios", {}).get(scenario, {})
+        if any("world-probe render-level-stage" in pattern for pattern in network_ref.get("expect", [])):
+            wait_for(client_log, r"\[ForgeDemo\] world-probe render-level-stage count=[1-9]", 30, client)
         time.sleep(2)
         finish(client)
     finish(server)
     # merge server markers into the scenario log for checking
+    with open(client_log, "a") as out:
+        out.write("\n--- server ---\n")
+        out.write(server_log.read_text(errors="ignore") if server_log.exists() else "")
+    return run, client_log
+
+
+def run_network_version():
+    """Version-mismatch handshake probe: the client accepts only v2 while the server advertises v1.
+
+    The server announces its version on player login; the client rejects it against its accepted
+    expression and disconnects with a readable reason, before ever entering the world. The local
+    advertised/accepted versions are driven by system properties so the mismatch is deterministic.
+    """
+    scenario = "network-version"
+    run = Run(scenario)
+    game_dir = ROOT / "build" / "reference" / "net-server-v"
+    client_dir = ROOT / "build" / "reference" / "net-client-v"
+    game_dir.mkdir(parents=True, exist_ok=True)
+    client_dir.mkdir(parents=True, exist_ok=True)
+    mods = prepare_mods(game_dir)
+    client_mods = prepare_mods(client_dir)
+    prepare_client_options(client_dir)
+    port = 25612
+    server_log = LOG_DIR / "network-version-server.log"
+    client_log = LOG_DIR / f"{scenario}.log"
+    props = game_dir / "server.properties"
+    existing = props.read_text() if props.exists() else ""
+    for line in ("online-mode=false", "enforce-secure-profile=false"):
+        key = line.split("=")[0]
+        if re.search(rf"(?m)^{re.escape(key)}=", existing):
+            existing = re.sub(rf"(?m)^{re.escape(key)}=.*$", line, existing)
+        else:
+            existing += "\n" + line
+    props.write_text(existing + "\n")
+
+    # Server: advertise/accept v1 (defaults).
+    server_cmd = launcher() + ["--game-dir", str(game_dir), "--mods", str(mods),
+                  "--accept-eula", *_version_json_args(), "--", "--nogui", "--port", str(port)]
+    server, _ = spawn(server_cmd, ROOT, server_log, env=dev_env())
+    wait_for(server_log, r"Done \(", 150, server)
+
+    # Client: accept only v2, so the server's v1 announcement is rejected pre-world.
+    client_jvm = ("-Dpuzzle.side=client "
+                  "-Dpuzzle.handshake.localVersion=2 -Dpuzzle.handshake.accepted=2 "
+                  f"-Dpuzzle.autoconnect=127.0.0.1:{port}")
+    client_cmd = launcher() + ["--target", "client", "--game-dir", str(client_dir),
+                  "--mods", str(client_mods), *_version_json_args(), "--jvm-args", client_jvm]
+    client, _ = spawn(client_cmd, ROOT, client_log, env=dev_env())
+    wait_for(client_log, r"handshake rejected|joined the game", 180, client)
+    time.sleep(2)
+    finish(client)
+    finish(server)
     with open(client_log, "a") as out:
         out.write("\n--- server ---\n")
         out.write(server_log.read_text(errors="ignore") if server_log.exists() else "")

@@ -20,11 +20,14 @@ package net.minecraftforge.impl;
 
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.datafixers.util.Either;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.InteractionHand;
@@ -34,11 +37,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.EventBus;
+import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -379,6 +385,63 @@ public final class ForgeClientEvents {
                     new ScreenEvent.Render.Post(screen, graphics, mouseX, mouseY, partialTick));
         } catch (Throwable failure) {
             report("ScreenEvent.Render.Post", failure);
+        }
+    }
+
+    // ---- HUD render (RenderGuiOverlayEvent.Pre / Post) ----
+
+    /** HEAD of {@code Gui#render}: posts the Forge {@link RenderGuiOverlayEvent.Pre}. */
+    public static void onGuiRenderPre(GuiGraphics graphics, DeltaTracker tickCounter) {
+        if (graphics == null) {
+            return;
+        }
+        if (listenerCount(RenderGuiOverlayEvent.Pre.class) == 0) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        Window window = minecraft != null ? minecraft.getWindow() : null;
+        float partialTick = tickCounter != null ? tickCounter.getGameTimeDeltaPartialTick(false) : 0.0F;
+        try {
+            MinecraftForge.EVENT_BUS.post(
+                    new RenderGuiOverlayEvent.Pre(window, graphics, partialTick, null));
+        } catch (Throwable failure) {
+            report("RenderGuiOverlayEvent.Pre", failure);
+        }
+    }
+
+    /** RETURN of {@code Gui#render}: posts the Forge {@link RenderGuiOverlayEvent.Post}. */
+    public static void onGuiRenderPost(GuiGraphics graphics, DeltaTracker tickCounter) {
+        if (graphics == null) {
+            return;
+        }
+        if (listenerCount(RenderGuiOverlayEvent.Post.class) == 0) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        Window window = minecraft != null ? minecraft.getWindow() : null;
+        float partialTick = tickCounter != null ? tickCounter.getGameTimeDeltaPartialTick(false) : 0.0F;
+        try {
+            MinecraftForge.EVENT_BUS.post(
+                    new RenderGuiOverlayEvent.Post(window, graphics, partialTick, null));
+        } catch (Throwable failure) {
+            report("RenderGuiOverlayEvent.Post", failure);
+        }
+    }
+
+    // ---- level render (RenderLevelStageEvent.AFTER_LEVEL) ----
+
+    /** RETURN of {@code LevelRenderer#renderLevel}: posts the AFTER_LEVEL stage on the Forge bus. */
+    public static void onLevelRender(LevelRenderer renderer, Camera camera, DeltaTracker tickCounter,
+                                     Matrix4f projectionMatrix, Matrix4f modelViewMatrix) {
+        if (renderer == null) {
+            return;
+        }
+        try {
+            MinecraftForge.EVENT_BUS.post(new RenderLevelStageEvent(
+                    RenderLevelStageEvent.Stage.AFTER_LEVEL, renderer, null,
+                    modelViewMatrix, projectionMatrix, tickCounter, camera, null));
+        } catch (Throwable failure) {
+            report("Forge RenderLevelStageEvent", failure);
         }
     }
 }

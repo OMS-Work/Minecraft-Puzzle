@@ -6,6 +6,19 @@
 
 ## 未发布（Unreleased）
 
+### Forge 长尾块上游同步（2026-12-20，PR 分支 `longtail/forge`）
+
+- **分支与合并**：从 `forge-compat-p4-round6` @ `693e7c1` 新建独立 worktree `E:\Minecraft-Puzzle-wt\forge-pr` / 分支 `longtail/forge`，合并 `upstream/main` @ `266b771`（已含 PR #15：L0/L3/L1、`EventBridgeRules`、`gen_shims.py` / `src-gen` / `StubTracker`、`probe-eventbridge`、加载器扩展与 Apache-2.0 许可）。`git diff --stat upstream/main..HEAD` 仅含 Forge 长尾块相关的 191 个文件，无旧谱系噪声。
+- **冲突与语义合并**：非 Forge delta 冲突（含旧谱系大范围头注释差异）取 `upstream/main`；50 个与 Forge delta 相交的冲突文件逐个语义合并——`GameClassLoader` 取上游最新（外部 transformer、`puzzle.plus.stubRemoved`）并保留 `ClientOnlyClassGuard` 跳过/降级挂点；`AccessWidener` 取上游最新（Quilt `access_widener`、`classTweaker` v1/v2 头、`transitive-*`）并接入 `AtSrgMapper` SRG→Mojmap 映射；`CompatPatches` 保留上游 `EventBridgeRules` 并加入 `AttachmentNbtHookCompat` / `ConfigPhaseCompat` / `BoxLibClientCompat`，删除被 PR #15 取代的 4 个旧 compat 类（`ForgePlayInteractCompat`、`ForgePlayLeftClickCompat`、`ForgePlayRightClickEmptyCompat`、`ForgeXpEventCompat`），不重新带回引用；`tools/kernel_gate.sh` 保留上游 `EventBridgeRuleSelfTest` / `StubTrackerSelfTest` 并登记全部 Forge 长尾自测；`tools/reference_check.py` 保留上游 `[Puzzle] client-ready` / `_version_json_args`，同时保留 ForgeDemo、network-version 与渲染探针期望。
+- **许可证**：Forge delta 内 169 个仍带旧头的文件（`forge-shim/src` 等 Java、脚本、文档）统一改写为 Apache-2.0 + WIP 头；`git diff upstream/main..HEAD` 中无旧许可证头残留（仅上游既有的历史说明文件保持原样）。
+- **最终门禁（合并树）**：`./build.sh` EXIT 0；`./tools/kernel_gate.sh` **1011 checks / 0 failed**（pipeline 36、patch-rules 35、event-bridge 40、stub-tracker 10、mapping 44、family 169、at-srg 34、registry 108、attachment 122、network 44、payload-channel 41、config 33、config-socket 13、reload 4、fluid-item-handler 158、eventbus-semantics 28、architectury-support 55、client-only-guard 14、bookshelf-shim 23）；conformance `build` compiled=9 → `run --port 27416` pass → `verify` **9/9 PASS**（含 `probe-eventbridge`）；`./pdt issues --fail-on P0` EXIT 0；`./pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）。
+- **最终矩阵**：在合并树复跑 Tier B 23 样本专用服务端矩阵（runner 端口 28200+），写入 `conformance/matrix-report.json` 的 `tier_b_round12_forge`：`entered_world` 23/23，success 17，skipped 6，failed 0（样本名单见 `docs/FORGE_COMPAT.md` §7.6；仅专用服务端、无玩家进服交互、样本级探针 N/A）。
+- **收尾文档**：主检出 5 个已修改文档（`README.md`、`docs/CHANGELOG.md`、`docs/FORGE_COMPAT.md`、`docs/HANDOVER.md`、`docs/ROADMAP.md`）与 4 个未跟踪文档（`docs/LOADER_FEATURES.md`、`docs/LONGTAIL_FORGE_W0.md`、`docs/LONGTAIL_NONFORGE_ISOLATION.md`、`docs/LONGTAIL_PLAN.md`）及 `docs/longtail/` 9 份证据一并审阅入库；同步修正 `LOADER_FEATURES` 旧判定（合并上游后为 12 已有/等价、4 半有、1 没有/不建议 1:1）与 `LONGTAIL_PLAN` / `LONGTAIL_NONFORGE_ISOLATION` 中「PR #15 未合入」的旧口径。
+
+### 长尾文档（随上游同步收尾）
+
+- 更新 `docs/LOADER_FEATURES.md`（17 项加载器扩展机制，以合并后代码重新复核）；`docs/LONGTAIL_PLAN.md` / `docs/LONGTAIL_FORGE_W0.md` / `docs/LONGTAIL_NONFORGE_ISOLATION.md` 与 `docs/longtail/*-evidence.md` 记录 Forge 长尾块收尾、round10→round12 矩阵证据与诚实限制。
+
 ### Forge API 层最小闭环（M4.1）
 
 - `ForgeAdapter`：完整读取 `META-INF/mods.toml`（`modLoader` / `[[mods]]` / `[[dependencies.x]]` / `[[mixins]]`），扫描 `@Mod`、`@Mod.EventBusSubscriber`（`modid` / `bus` / client-only）与 `@OnlyIn(Dist.CLIENT)`；`modLoader` 非 javafml/lowcodefml 时明确拒绝。Forge 50+ 运行时即 Mojmap，1.21.1 Forge 模组无需重映射。

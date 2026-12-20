@@ -23,9 +23,10 @@ import net.minecraftforge.eventbus.EventBus;
 import java.util.EnumSet;
 
 /**
- * Builder for mod event buses (Forge 6.2.31 shape, verified against {@code eventbus-6.2.31.jar}
- * with {@code javap}). Phase tracking, type checks on dispatch and the mod launcher integration are
- * accepted for API compatibility but are not enforced by the Puzzle synchronous bus.
+ * Builder for mod event buses (Forge 6.2.33 shape, verified against {@code eventbus-6.2.33.jar}
+ * with {@code javap}). The shut-down start state, the dispatch marker-type check and the marker
+ * type are wired onto the bus; phase tracking and the mod launcher integration are accepted for
+ * API compatibility but are not enforced by the Puzzle synchronous bus.
  */
 public interface BusBuilder {
 
@@ -72,7 +73,9 @@ public interface BusBuilder {
 
     final class Impl implements BusBuilder {
         private IEventExceptionHandler exceptionHandler;
-        private Class<?> markerType;
+        private Class<?> markerType = Event.class;
+        private boolean startShutdown;
+        private boolean checkTypesOnDispatch;
 
         @Override
         public BusBuilder setTrackPhases(boolean trackPhases) {
@@ -93,17 +96,25 @@ public interface BusBuilder {
 
         @Override
         public BusBuilder startShutdown() {
+            this.startShutdown = true;
             return this;
         }
 
         @Override
         public BusBuilder checkTypesOnDispatch() {
+            this.checkTypesOnDispatch = true;
             return this;
         }
 
         @Override
         public BusBuilder markerType(Class<?> markerType) {
-            this.markerType = markerType;
+            // Real bus only accepts interface marker types (verified against eventbus-6.2.33
+            // bytecode: a class marker throws IllegalArgumentException "Cannot specify a class
+            // marker type").
+            if (markerType != null && !markerType.isInterface()) {
+                throw new IllegalArgumentException("Cannot specify a class marker type");
+            }
+            this.markerType = markerType == null ? Event.class : markerType;
             return this;
         }
 
@@ -119,11 +130,7 @@ public interface BusBuilder {
 
         @Override
         public IEventBus build() {
-            EventBus bus = new EventBus();
-            if (exceptionHandler != null) {
-                bus.setExceptionHandler(exceptionHandler);
-            }
-            return bus;
+            return new EventBus(exceptionHandler, startShutdown, checkTypesOnDispatch, markerType);
         }
     }
 }

@@ -41,5 +41,9 @@ public final class ServerPayloadBridge {
             net.neoforged.neoforge.network.registration.NeoForgePayloads.handleServer(payload, player);
         } catch (Throwable ignored) {
         }
+        try {
+            net.minecraftforge.network.ForgePayloadBridge.handleServer(payload, player);
+        } catch (Throwable ignored) {
+        }
     }
 }

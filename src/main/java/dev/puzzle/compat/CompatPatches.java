@@ -78,6 +78,9 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("CapabilityDetachHookCompat",
                 CapabilityDetachHookCompat::appliesTo,
                 (n, b) -> CapabilityDetachHookCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("AttachmentNbtHookCompat",
+                AttachmentNbtHookCompat::appliesTo,
+                (n, b) -> AttachmentNbtHookCompat.patch(n, b, loader)));
         // Declarative, versioned patch rules (kernel-patch): keymapping-forge-api, bucketitem-get-fluid,
         // entitytype-get-tags, commandsourcestack-get-unsided-level, guigraphics-drawstring-float.
         // See dev.puzzle.kernel.patch.PatchRules (id@version attribution on every rule).
@@ -107,6 +110,8 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("ClientPayloadCompat", ClientPayloadCompat::appliesTo, ClientPayloadCompat::patch));
         stages.add(new PatchTransformer("ServerPayloadCompat", ServerPayloadCompat::appliesTo,
                 (n, b) -> ServerPayloadCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ConfigPhaseCompat", ConfigPhaseCompat::appliesTo,
+                (n, b) -> ConfigPhaseCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("GameEventCompat", GameEventCompat::appliesTo,
                 (n, b) -> GameEventCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ForgePlayerEventCompat", ForgePlayerEventCompat::appliesTo,
@@ -190,6 +195,7 @@ public final class CompatPatches {
                 ForgeReloadManagerCompat::patch));
         stages.add(new PatchTransformer("ResourceFallbackCompat", ResourceFallbackCompat::appliesTo, ResourceFallbackCompat::patch));
         stages.add(new PatchTransformer("FileUtilCompat", FileUtilCompat::appliesTo, FileUtilCompat::patch));
+        stages.add(new PatchTransformer("BoxLibClientCompat", BoxLibClientCompat::appliesTo, BoxLibClientCompat::patch));
         stages.add(new PatchTransformer("EntityPersistentDataCompat", EntityPersistentDataCompat::appliesTo, EntityPersistentDataCompat::patch));
         stages.add(new PatchTransformer("EntityFluidHeightCompat", EntityFluidHeightCompat::appliesTo, EntityFluidHeightCompat::patch));
         stages.add(new PatchTransformer("RegistryIdCompat", RegistryIdCompat::appliesTo, RegistryIdCompat::patch));

@@ -2015,5 +2015,4580 @@
         "tagtooltips-forge-1.21.1-1.2.0"
       ]
     }
+  },
+  "tier_b_round10_forge": {
+    "meta": {
+      "label": "tier_b_round10_forge",
+      "tree": "E:\\Minecraft-Puzzle-wt\\forge-matrix",
+      "branch": "longtail/forge-matrix",
+      "head": "2719738",
+      "generatedAt": "2026-12-19T15:11:20Z",
+      "runner": "conformance/build/tier_b_run_forge_w0.py (build output, not committed)",
+      "scope": "Forge-only 基线矩阵；本轮未改动 src/main、forge-shim、fabric-api-shim、neoforge-shim 或客户端主线代码。",
+      "environment": {
+        "javaHome": "D:\\forge\\runtime\\jdk-21.0.9+10",
+        "meta": "E:\\_puzzle-scratch\\mcmeta (ASCII junction to the Chinese integration pack .minecraft)",
+        "versionJson": "E:\\_puzzle-scratch\\mcmeta\\versions\\1.21.1-NeoForge_21.1.268\\1.21.1-NeoForge_21.1.268.json",
+        "librariesDir": "E:\\_puzzle-scratch\\mcmeta\\libraries",
+        "note": "Git Bash 内 unset _JAVA_OPTIONS；PUZZLE_META/PUZZLE_VERSION_JSON 由 runner 注入子进程。"
+      },
+      "ports": {
+        "sampleBase": 27700,
+        "conformance": 27195
+      },
+      "timeout_s": 120,
+      "gates": {
+        "build": "./build.sh EXIT 0",
+        "kernel_gate": "./tools/kernel_gate.sh EXIT 0",
+        "conformance_build": "8 probes compiled",
+        "conformance_run": "pass (ok)",
+        "conformance_verify": "8/8 PASS (pass=8 skip=0 fail=0)",
+        "pdt_issues": "EXIT 0 (no sample logs fed; 0 P0 reported)",
+        "pdt_audit": "0 problems (86 tools, 1109 java, 219 compat)"
+      }
+    },
+    "summary": {
+      "total": 23,
+      "entered_world": 22,
+      "success": 12,
+      "skipped": 5,
+      "failed": 6,
+      "level1_constructed": 12,
+      "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+      "ok_slugs": [
+        "1.21.1-macrokeybinds-1.3.1",
+        "BetterF3-11.0.3-Forge-1.21.1",
+        "Boxlib-forge-14.4.2",
+        "cloth-config-15.0.166-forge",
+        "Clumps-forge-1.21.1-19.0.0.1",
+        "dynamic-fps-3.11.4+minecraft-1.21.0-forge",
+        "guiscalekeys-forge-1.21.1-1.0.0.1",
+        "NoChatReports-FORGE-1.21.1-v2.9.1",
+        "Searchables-forge-1.21.1-1.0.2",
+        "shulkerboxtooltip-forge-5.1.9+1.21.1",
+        "BuildGuide-1.21-0.4.9",
+        "outerjardemo"
+      ],
+      "failed_slugs": [
+        "CoordinatesDisplay-forge-13.2.0",
+        "enchdesc-forge-1.21.1-21.1.11",
+        "jei-1.21.1-forge-19.76.1.484",
+        "asteorbar-forge-1.21.1-1.5.3",
+        "Bookshelf-forge-1.21.1-21.1.60",
+        "wthit-1.21.1-forge-12.11.0"
+      ],
+      "skipped_slugs": [
+        "Controlling-forge-1.21.1-19.0.7",
+        "DayCount-1.6.2-Forge-mc1.21",
+        "entityculling-forge-1.12.3-mc1.21.1",
+        "MouseTweaks-forge-mc1.21-2.26",
+        "tagtooltips-forge-1.21.1-1.2.0"
+      ]
+    },
+    "cohort": [
+      {
+        "slug": "1.21.1-macrokeybinds-1.3.1",
+        "modId": "macrokeybinds",
+        "displayName": "Macro Keybinds",
+        "version": "1.3.1",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "4f66f61cb77848d6c9ea8288233424c33ebb92405e2b32471dace1d1c227b3a9",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.7,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.7,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\1.21.1-macrokeybinds-1.3.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised macrokeybinds"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": false,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "BetterF3-11.0.3-Forge-1.21.1",
+        "modId": "betterf3",
+        "displayName": "BetterF3",
+        "version": "11.0.3",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/8shC1gFX/versions/VdCTYQJE/BetterF3-11.0.3-Forge-1.21.1.jar",
+        "project_url": "https://modrinth.com/mod/betterf3",
+        "sha256": "0cbfbb44f6aff15d6202aee65c4dd81441fa128492cabf04707591076c7e7437",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\BetterF3-11.0.3-Forge-1.21.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised betterf3"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 44.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Boxlib-forge-14.4.2",
+        "modId": "boxlib",
+        "displayName": "BoxLib",
+        "version": "14.4.2",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "11ee8276d5be1a2f16732212cc0d6b1e1fc39a5bec94846dc9e0de43c62c725e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 48.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 48.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\Boxlib-forge-14.4.2\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised boxlib",
+            "[Puzzle] registered 1 Forge event subscriber class(es) for boxlib"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 48.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "cloth-config-15.0.166-forge",
+        "modId": "cloth_config",
+        "displayName": "Cloth Config v14 API",
+        "version": "15.0.166+forge",
+        "origin": "modrinth-forge-r9",
+        "license": "LGPL-3.0-only",
+        "source_url": "https://cdn.modrinth.com/data/9s6osm5g/versions/kqcGv3Y5/cloth-config-15.0.166-forge.jar",
+        "project_url": "https://modrinth.com/mod/cloth-config",
+        "sha256": "b356891c1d5c72c66ca5558d4fd4efa386ba565f5b4cad1acfd1e2052e0bfd46",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 52.7,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 52.7,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\cloth-config-15.0.166-forge\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised cloth_config"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 52.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Clumps-forge-1.21.1-19.0.0.1",
+        "modId": "clumps",
+        "displayName": "Clumps",
+        "version": "19.0.0.1",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/aeoQuGBI/Clumps-forge-1.21.1-19.0.0.1.jar",
+        "project_url": "https://modrinth.com/mod/clumps",
+        "sha256": "e1de425ddd6f2b5c195c37a008d9fbc2c00c32fe1e214d76c63ab35446d13c19",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 52.6,
+        "attribution": "[Puzzle] mixin failed on com.blamejared.clumps.mixin.ExperienceOrbAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for com.blamejared.clumps.mixin.ExperienceOrbAccess. Mixin is defined in clumps.mixins.json and cannot ",
+        "error_lines": [
+          "[Puzzle] mixin failed on com.blamejared.clumps.mixin.ExperienceOrbAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for com.blamejared.clumps.mixin.ExperienceOrbAccess. Mixin is defined in clumps.mixins.json and cannot be referenced directly"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 52.6,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\Clumps-forge-1.21.1-19.0.0.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised clumps"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 52.6,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Controlling-forge-1.21.1-19.0.7",
+        "modId": "controlling",
+        "displayName": "Controlling",
+        "version": "19.0.7",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "c8b1a283aa350d76f40d0a61756b01e014eb12ef33bc945eb404127f93842e7c",
+        "sha256_verified": true,
+        "side": "CLIENT",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 58.6,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod controlling is clientSideOnly -> skipped on server",
+          "[Puzzle]   warning: clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "4294967295",
+            "elapsed_s": 46.2,
+            "world": false,
+            "mod_fail": false
+          },
+          {
+            "attempt": 2,
+            "rc": "1",
+            "elapsed_s": 58.6,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\Controlling-forge-1.21.1-19.0.7\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 58.6,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "CoordinatesDisplay-forge-13.2.0",
+        "modId": "coordinatesdisplay",
+        "displayName": "Coordinates Display",
+        "version": "13.2.0",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "6deb5b5870f66927b96034c44fbd1021f16e42761de5ba419beb43d3860e353e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "failed",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 52.5,
+        "attribution": "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=compat �� snapshot=afcea68b48ec2c43 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+        "error_lines": [
+          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=compat �� snapshot=afcea68b48ec2c43 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=post �� snapshot=16619032d209eb07 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+          "[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+          "java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+          "Caused by: java.lang.ClassNotFoundException: dev.boxadactle.boxlib.gui.config.BOptionScreen"
+        ],
+        "mod_fail_lines": [
+          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=compat �� snapshot=afcea68b48ec2c43 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=post �� snapshot=16619032d209eb07 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+          "[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+          "java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen",
+          "Caused by: java.lang.ClassNotFoundException: dev.boxadactle.boxlib.gui.config.BOptionScreen"
+        ],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 52.5,
+            "world": true,
+            "mod_fail": true
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\CoordinatesDisplay-forge-13.2.0\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "failed",
+          "server_ready": true,
+          "elapsed_s": 52.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "DayCount-1.6.2-Forge-mc1.21",
+        "modId": "daycount",
+        "displayName": "Day Count",
+        "version": "1.6.2-Forge-mc1.21",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "9ae84def9be8175cf34a5c3d1f82d1cbe4a0e3784880a05984dc5c9693565f9d",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": true,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[22:51:40] [Server thread/INFO]: client side mod, ignoring server side"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\DayCount-1.6.2-Forge-mc1.21\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised daycount",
+            "[Puzzle] registered 1 Forge event subscriber class(es) for daycount"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 46.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "dynamic-fps-3.11.4+minecraft-1.21.0-forge",
+        "modId": "dynamic_fps",
+        "displayName": "Dynamic FPS",
+        "version": "3.11.4",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/ImqRkFSf/dynamic-fps-3.11.4%2Bminecraft-1.21.0-forge.jar",
+        "project_url": "https://modrinth.com/mod/dynamic-fps",
+        "sha256": "ab83d617faab2f7231a00634522c0c452b331206f4f76a9318c5e2578d0e671c",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 49.1,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 49.1,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\dynamic-fps-3.11.4+minecraft-1.21.0-forge\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised dynamic_fps"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 49.1,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "enchdesc-forge-1.21.1-21.1.11",
+        "modId": "enchdesc",
+        "displayName": "EnchantmentDescriptions",
+        "version": "21.1.11",
+        "origin": "modrinth-forge-r9",
+        "license": "LGPL-2.1-only",
+        "source_url": "https://cdn.modrinth.com/data/UVtY3ZAC/versions/J8R9lskv/enchdesc-forge-1.21.1-21.1.11.jar",
+        "project_url": "https://modrinth.com/mod/enchantment-descriptions",
+        "sha256": "0e6f354a790b548ca93092ead68ae4eb8abb983c6720b9b61acd344799fe25ff",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "failed",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 40.7,
+        "attribution": "[Puzzle] mod enchdesc failed in net.darkhax.enchdesc.forge.ForgeMod: java.lang.reflect.InvocationTargetException",
+        "error_lines": [
+          "[Puzzle] mod enchdesc failed in net.darkhax.enchdesc.forge.ForgeMod: java.lang.reflect.InvocationTargetException",
+          "java.lang.reflect.InvocationTargetException",
+          "Caused by: java.lang.NoClassDefFoundError: net/darkhax/bookshelf/common/api/service/Services",
+          "Caused by: java.lang.ClassNotFoundException: net.darkhax.bookshelf.common.api.service.Services"
+        ],
+        "mod_fail_lines": [
+          "[Puzzle] mod enchdesc failed in net.darkhax.enchdesc.forge.ForgeMod: java.lang.reflect.InvocationTargetException",
+          "Caused by: java.lang.NoClassDefFoundError: net/darkhax/bookshelf/common/api/service/Services",
+          "Caused by: java.lang.ClassNotFoundException: net.darkhax.bookshelf.common.api.service.Services"
+        ],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 40.7,
+            "world": true,
+            "mod_fail": true
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\enchdesc-forge-1.21.1-21.1.11\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "failed",
+          "server_ready": true,
+          "elapsed_s": 40.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "entityculling-forge-1.12.3-mc1.21.1",
+        "modId": "entityculling",
+        "displayName": "EntityCulling",
+        "version": "1.12.3",
+        "origin": "modrinth-forge-r9",
+        "license": "LicenseRef-tr7zw-Protective-License",
+        "source_url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/JUfHV6S2/entityculling-forge-1.12.3-mc1.21.1.jar",
+        "project_url": "https://modrinth.com/mod/entityculling",
+        "sha256": "13dcf9ecaaf4d3d419f3f3be5b1421138e9e33ae15e72bbd0b9a841839c8997e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 48.6,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod entityculling is clientSideOnly -> skipped on server",
+          "[Puzzle] Forge mod transition is clientSideOnly -> skipped on server",
+          "[Puzzle] Forge mod trender is clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 48.6,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\entityculling-forge-1.12.3-mc1.21.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 48.6,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "guiscalekeys-forge-1.21.1-1.0.0.1",
+        "modId": "guiscalekeys",
+        "displayName": "Gui Scale Keys",
+        "version": "1.0.0.1",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "7f11530d7a3af014b17bc97c237133d75c73c580351cbf1ec6119a3450d0d833",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.7,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.7,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\guiscalekeys-forge-1.21.1-1.0.0.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised guiscalekeys"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 44.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "jei-1.21.1-forge-19.76.1.484",
+        "modId": "jei",
+        "displayName": "Just Enough Items",
+        "version": "19.76.1.484",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/K0i4bPez/jei-1.21.1-forge-19.76.1.484.jar",
+        "project_url": "https://modrinth.com/mod/jei",
+        "sha256": "f6b48751a774c5a7ac03522caab9181502704abb741d2a087cf9ed9b6d4237c7",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "failed",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 54.9,
+        "attribution": "[Puzzle] mod jei failed in mezz.jei.forge.JustEnoughItems: java.lang.reflect.InvocationTargetException",
+        "error_lines": [
+          "[Puzzle] mod jei failed in mezz.jei.forge.JustEnoughItems: java.lang.reflect.InvocationTargetException",
+          "java.lang.reflect.InvocationTargetException",
+          "Caused by: java.lang.NoClassDefFoundError: net/mezzdev/config/api/Configs",
+          "Caused by: java.lang.ClassNotFoundException: net.mezzdev.config.api.Configs"
+        ],
+        "mod_fail_lines": [
+          "[Puzzle] mod jei failed in mezz.jei.forge.JustEnoughItems: java.lang.reflect.InvocationTargetException",
+          "Caused by: java.lang.NoClassDefFoundError: net/mezzdev/config/api/Configs",
+          "Caused by: java.lang.ClassNotFoundException: net.mezzdev.config.api.Configs"
+        ],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 54.9,
+            "world": true,
+            "mod_fail": true
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\jei-1.21.1-forge-19.76.1.484\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] mod access transformer registered (46 lines, jei-1.21.1-forge-19.76.1.484.jar)",
+            "at puzzle-game//mezz.jei.common.config.ServerConfig.register(ServerConfig.java:25)",
+            "at puzzle-game//mezz.jei.forge.config.ServerConfig.register(ServerConfig.java:18)"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "failed",
+          "server_ready": true,
+          "elapsed_s": 54.9,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "MouseTweaks-forge-mc1.21-2.26",
+        "modId": "mousetweaks",
+        "displayName": "Mouse Tweaks",
+        "version": "2.26",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "750dd1806a9e67ba23be58403648293bc1e936a068ba6d8184aac88fc3e0bc62",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.7,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod mousetweaks is clientSideOnly -> skipped on server",
+          "[Puzzle]   warning: clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.7,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\MouseTweaks-forge-mc1.21-2.26\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 44.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "NoChatReports-FORGE-1.21.1-v2.9.1",
+        "modId": "nochatreports",
+        "displayName": "No Chat Reports",
+        "version": "1.21.1-v2.9.1",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "7aad3852b0039d15b5614382bb04c1b29bd0e289adefd3853fca967960e0c89e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 52.8,
+        "attribution": "[22:57:20] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to mde0c329$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)",
+        "error_lines": [
+          "[22:57:20] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to mde0c329$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 52.8,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\NoChatReports-FORGE-1.21.1-v2.9.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised nochatreports"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 52.8,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Searchables-forge-1.21.1-1.0.2",
+        "modId": "searchables",
+        "displayName": "Searchables",
+        "version": "1.0.2",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/fuuu3xnx/versions/lfKshk9l/Searchables-forge-1.21.1-1.0.2.jar",
+        "project_url": "https://modrinth.com/mod/searchables",
+        "sha256": "b784112fc913ad7057c2114e7399db9c1278f8db721398ca3895ee17aff95a22",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 54.8,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "4294967295",
+            "elapsed_s": 24.1,
+            "world": false,
+            "mod_fail": false
+          },
+          {
+            "attempt": 2,
+            "rc": "1",
+            "elapsed_s": 54.8,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\Searchables-forge-1.21.1-1.0.2\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised searchables"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 54.8,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "shulkerboxtooltip-forge-5.1.9+1.21.1",
+        "modId": "shulkerboxtooltip",
+        "displayName": "ShulkerBoxTooltip",
+        "version": "5.1.9+1.21.1-forge",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/2M01OLQq/versions/3dlXcI0n/shulkerboxtooltip-forge-5.1.9%2B1.21.1.jar",
+        "project_url": "https://modrinth.com/mod/shulkerboxtooltip",
+        "sha256": "10b40a6e8b2866079a12849a1a237af43fe0ec90ddb328e606b4c318b9d91a1f",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 48.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 48.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\shulkerboxtooltip-forge-5.1.9+1.21.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] mod access transformer registered (3 lines, shulkerboxtooltip-forge-5.1.9+1.21.1.jar)"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 48.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "tagtooltips-forge-1.21.1-1.2.0",
+        "modId": "tagtooltips",
+        "displayName": "Tag Tooltips",
+        "version": "1.2.0",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "64960291240cdc0b4507e598b782e2b3f3179443701113bcabc057e1798c4584",
+        "sha256_verified": true,
+        "side": "CLIENT",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 40.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod tagtooltips is clientSideOnly -> skipped on server",
+          "[Puzzle]   warning: clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 40.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\tagtooltips-forge-1.21.1-1.2.0\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 40.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "asteorbar-forge-1.21.1-1.5.3",
+        "modId": "asteorbar",
+        "displayName": "AsteorBar",
+        "version": "1.5.3",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/QMWG8bVO/versions/uzVAIg4e/asteorbar-forge-1.21.1-1.5.3.jar",
+        "project_url": "https://modrinth.com/mod/asteorbar",
+        "sha256": "c932e76f8c0001d01f6182ecd133c4d4cb43776d969da86e7c327a748668580f",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "failed",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 60.5,
+        "attribution": "[Puzzle] mod asteorbar failed in com.afoxxvi.asteorbar.AsteorBarForge: java.lang.reflect.InvocationTargetException",
+        "error_lines": [
+          "[Puzzle] mod asteorbar failed in com.afoxxvi.asteorbar.AsteorBarForge: java.lang.reflect.InvocationTargetException",
+          "java.lang.reflect.InvocationTargetException",
+          "Caused by: java.lang.NoClassDefFoundError: net/minecraftforge/network/ChannelBuilder",
+          "Caused by: java.lang.ClassNotFoundException: net.minecraftforge.network.ChannelBuilder"
+        ],
+        "mod_fail_lines": [
+          "[Puzzle] mod asteorbar failed in com.afoxxvi.asteorbar.AsteorBarForge: java.lang.reflect.InvocationTargetException",
+          "Caused by: java.lang.NoClassDefFoundError: net/minecraftforge/network/ChannelBuilder",
+          "Caused by: java.lang.ClassNotFoundException: net.minecraftforge.network.ChannelBuilder"
+        ],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 60.5,
+            "world": true,
+            "mod_fail": true
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\asteorbar-forge-1.21.1-1.5.3\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "failed",
+          "server_ready": true,
+          "elapsed_s": 60.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Bookshelf-forge-1.21.1-21.1.60",
+        "modId": "bookshelf",
+        "displayName": "Bookshelf",
+        "version": "21.1.60",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/uy4Cnpcm/versions/MLmQu3WC/Bookshelf-forge-1.21.1-21.1.60.jar",
+        "project_url": "https://modrinth.com/mod/bookshelf-lib",
+        "sha256": "cb89b80cfaf33455856a9b1645e984a25815996858178818004634fd2c22ff20",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "failed",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": false,
+        "returncode": "1",
+        "elapsed_s": 62.9,
+        "attribution": "[Puzzle] mod bookshelf failed in net.darkhax.bookshelf.forge.impl.ForgeMod: java.lang.reflect.InvocationTargetException",
+        "error_lines": [
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.block.AccessorCropBlock, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.block.AccessorCropBlock. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.block.AccessorBaseContainerBlockEntity, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.block.AccessorBaseContainerBlockEntity. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.particles.AccessSimpleParticleType, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.particles.AccessSimpleParticleType. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.block.AccessorBannerBlockEntity, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.block.AccessorBannerBlockEntity. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.loot.AccessorLootPoolSingletonContainer, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.loot.AccessorLootPoolSingletonContainer. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly"
+        ],
+        "mod_fail_lines": [
+          "[Puzzle] mod bookshelf failed in net.darkhax.bookshelf.forge.impl.ForgeMod: java.lang.reflect.InvocationTargetException",
+          "Caused by: java.lang.NoClassDefFoundError: net/minecraftforge/event/village/VillagerTradesEvent",
+          "Caused by: java.lang.ClassNotFoundException: net.minecraftforge.event.village.VillagerTradesEvent"
+        ],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 62.9,
+            "world": false,
+            "mod_fail": true
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\Bookshelf-forge-1.21.1-21.1.60\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": false,
+          "status": "failed",
+          "server_ready": false,
+          "elapsed_s": 62.9,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": false,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "BuildGuide-1.21-0.4.9",
+        "modId": "buildguide",
+        "displayName": "Build Guide",
+        "version": "0.4.9-1.21",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/XwBDibES/versions/wxmM0C4H/BuildGuide-1.21-0.4.9.jar",
+        "project_url": "https://modrinth.com/mod/build-guide",
+        "sha256": "feb1241b45ddb633a4353df8376d706608712233e0eee1ed15fe8a420fe7e2b1",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 52.6,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "4294967295",
+            "elapsed_s": 34.2,
+            "world": false,
+            "mod_fail": false
+          },
+          {
+            "attempt": 2,
+            "rc": "1",
+            "elapsed_s": 52.6,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\BuildGuide-1.21-0.4.9\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 52.6,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "outerjardemo",
+        "modId": "outerjardemo",
+        "displayName": "Outer Jar Jar Demo",
+        "version": "1.0.0",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "de90a74f96de0d008c13ab5628624e6faad016edd3b184c413b059c0b76a921b",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 52.7,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "4294967295",
+            "elapsed_s": 4.0,
+            "world": false,
+            "mod_fail": false
+          },
+          {
+            "attempt": 2,
+            "rc": "1",
+            "elapsed_s": 52.7,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\outerjardemo\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 52.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "wthit-1.21.1-forge-12.11.0",
+        "modId": "waila",
+        "displayName": "waila",
+        "version": "forge-12.11.0",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/6AQIaxuO/versions/VFhUIkpv/wthit-1.21.1-forge-12.11.0.jar",
+        "project_url": "https://modrinth.com/mod/wthit",
+        "sha256": "d6d8cf54b457d2af4e2c4c76931e59740ef7cf4bb004d800aaae078206170a21",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "failed",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 45.2,
+        "attribution": "[23:06:11] [mixin/WARN] Catching java.lang.ClassNotFoundException: net/minecraftforge/common/ForgeTier",
+        "error_lines": [
+          "[23:06:11] [mixin/WARN] Catching java.lang.ClassNotFoundException: net/minecraftforge/common/ForgeTier",
+          "java.lang.ClassNotFoundException: net/minecraftforge/common/ForgeTier",
+          "[23:06:11] [mixin/WARN] Error loading class: net/minecraftforge/common/ForgeTier (java.lang.ClassNotFoundException: net/minecraftforge/common/ForgeTier)",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.EntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.EntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.NoteBlockAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.NoteBlockAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.ChiseledBookShelfBlockAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.ChiseledBookShelfBlockAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly"
+        ],
+        "mod_fail_lines": [
+          "[23:06:11] [mixin/WARN] Catching java.lang.ClassNotFoundException: net/minecraftforge/common/ForgeTier",
+          "java.lang.ClassNotFoundException: net/minecraftforge/common/ForgeTier",
+          "[23:06:11] [mixin/WARN] Error loading class: net/minecraftforge/common/ForgeTier (java.lang.ClassNotFoundException: net/minecraftforge/common/ForgeTier)"
+        ],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "4294967295",
+            "elapsed_s": 18.1,
+            "world": false,
+            "mod_fail": false
+          },
+          {
+            "attempt": 2,
+            "rc": "1",
+            "elapsed_s": 45.2,
+            "world": true,
+            "mod_fail": true
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-w0\\wthit-1.21.1-forge-12.11.0\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "failed",
+          "server_ready": true,
+          "elapsed_s": 45.2,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (pipeline 36 / patch 35 / mapping 44 / family 169 / registry 108 / attachment 100 / network 42 / config 22, 0 failures); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      }
+    ]
+  },
+  "tier_b_round11_forge": {
+    "meta": {
+      "label": "tier_b_round11_forge",
+      "tree": "E:\\Minecraft-Puzzle-wt\\forge-matrix",
+      "branch": "longtail/forge-matrix",
+      "head": "f0c98893fd1d1dde27983cd810630cdc82d68b7b",
+      "generatedAt": "2026-12-20T04:01:05Z",
+      "runner": "conformance/build/tier_b_run_forge_w0.py (build output, not committed)",
+      "scope": "Forge-only 基线矩阵；本轮未改动 src/main、forge-shim、fabric-api-shim、neoforge-shim 或客户端主线代码。",
+      "environment": {
+        "javaHome": "D:\\forge\\runtime\\jdk-21.0.9+10",
+        "meta": "E:\\_puzzle-scratch\\mcmeta (ASCII junction to the Chinese integration pack .minecraft)",
+        "versionJson": "E:\\_puzzle-scratch\\mcmeta\\versions\\1.21.1-NeoForge_21.1.268\\1.21.1-NeoForge_21.1.268.json",
+        "librariesDir": "E:\\_puzzle-scratch\\mcmeta\\libraries",
+        "note": "Git Bash 内 unset _JAVA_OPTIONS；PUZZLE_META/PUZZLE_VERSION_JSON 由 runner 注入子进程。"
+      },
+      "ports": {
+        "sampleBase": 27700,
+        "conformance": 27195
+      },
+      "timeout_s": 120,
+      "gates": {
+        "build": "./build.sh EXIT 0",
+        "kernel_gate": "./tools/kernel_gate.sh EXIT 0",
+        "conformance_build": "8 probes compiled",
+        "conformance_run": "pass (ok)",
+        "conformance_verify": "8/8 PASS (pass=8 skip=0 fail=0)",
+        "pdt_issues": "EXIT 0 (no sample logs fed; 0 P0 reported)",
+        "pdt_audit": "0 problems (86 tools, 1109 java, 219 compat)"
+      }
+    },
+    "summary": {
+      "total": 23,
+      "entered_world": 22,
+      "success": 16,
+      "skipped": 5,
+      "failed": 2,
+      "level1_constructed": 14,
+      "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+      "ok_slugs": [
+        "1.21.1-macrokeybinds-1.3.1",
+        "BetterF3-11.0.3-Forge-1.21.1",
+        "Boxlib-forge-14.4.2",
+        "cloth-config-15.0.166-forge",
+        "Clumps-forge-1.21.1-19.0.0.1",
+        "dynamic-fps-3.11.4+minecraft-1.21.0-forge",
+        "enchdesc-forge-1.21.1-21.1.11",
+        "guiscalekeys-forge-1.21.1-1.0.0.1",
+        "jei-1.21.1-forge-19.76.1.484",
+        "NoChatReports-FORGE-1.21.1-v2.9.1",
+        "Searchables-forge-1.21.1-1.0.2",
+        "shulkerboxtooltip-forge-5.1.9+1.21.1",
+        "asteorbar-forge-1.21.1-1.5.3",
+        "BuildGuide-1.21-0.4.9",
+        "outerjardemo",
+        "wthit-1.21.1-forge-12.11.0"
+      ],
+      "failed_slugs": [
+        "CoordinatesDisplay-forge-13.2.0",
+        "Bookshelf-forge-1.21.1-21.1.60"
+      ],
+      "skipped_slugs": [
+        "Controlling-forge-1.21.1-19.0.7",
+        "DayCount-1.6.2-Forge-mc1.21",
+        "entityculling-forge-1.12.3-mc1.21.1",
+        "MouseTweaks-forge-mc1.21-2.26",
+        "tagtooltips-forge-1.21.1-1.2.0"
+      ]
+    },
+    "cohort": [
+      {
+        "slug": "1.21.1-macrokeybinds-1.3.1",
+        "modId": "macrokeybinds",
+        "displayName": "Macro Keybinds",
+        "version": "1.3.1",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "4f66f61cb77848d6c9ea8288233424c33ebb92405e2b32471dace1d1c227b3a9",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\1.21.1-macrokeybinds-1.3.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised macrokeybinds"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 44.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": false,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "BetterF3-11.0.3-Forge-1.21.1",
+        "modId": "betterf3",
+        "displayName": "BetterF3",
+        "version": "11.0.3",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/8shC1gFX/versions/VdCTYQJE/BetterF3-11.0.3-Forge-1.21.1.jar",
+        "project_url": "https://modrinth.com/mod/betterf3",
+        "sha256": "0cbfbb44f6aff15d6202aee65c4dd81441fa128492cabf04707591076c7e7437",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\BetterF3-11.0.3-Forge-1.21.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised betterf3"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Boxlib-forge-14.4.2",
+        "modId": "boxlib",
+        "displayName": "BoxLib",
+        "version": "14.4.2",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "11ee8276d5be1a2f16732212cc0d6b1e1fc39a5bec94846dc9e0de43c62c725e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\Boxlib-forge-14.4.2\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised boxlib",
+            "[Puzzle] registered 1 Forge event subscriber class(es) for boxlib"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "cloth-config-15.0.166-forge",
+        "modId": "cloth_config",
+        "displayName": "Cloth Config v14 API",
+        "version": "15.0.166+forge",
+        "origin": "modrinth-forge-r9",
+        "license": "LGPL-3.0-only",
+        "source_url": "https://cdn.modrinth.com/data/9s6osm5g/versions/kqcGv3Y5/cloth-config-15.0.166-forge.jar",
+        "project_url": "https://modrinth.com/mod/cloth-config",
+        "sha256": "b356891c1d5c72c66ca5558d4fd4efa386ba565f5b4cad1acfd1e2052e0bfd46",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.7,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.7,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\cloth-config-15.0.166-forge\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised cloth_config"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Clumps-forge-1.21.1-19.0.0.1",
+        "modId": "clumps",
+        "displayName": "Clumps",
+        "version": "19.0.0.1",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/aeoQuGBI/Clumps-forge-1.21.1-19.0.0.1.jar",
+        "project_url": "https://modrinth.com/mod/clumps",
+        "sha256": "e1de425ddd6f2b5c195c37a008d9fbc2c00c32fe1e214d76c63ab35446d13c19",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.1,
+        "attribution": "[Puzzle] mixin failed on com.blamejared.clumps.mixin.ExperienceOrbAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for com.blamejared.clumps.mixin.ExperienceOrbAccess. Mixin is defined in clumps.mixins.json and cannot ",
+        "error_lines": [
+          "[Puzzle] mixin failed on com.blamejared.clumps.mixin.ExperienceOrbAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for com.blamejared.clumps.mixin.ExperienceOrbAccess. Mixin is defined in clumps.mixins.json and cannot be referenced directly"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.1,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\Clumps-forge-1.21.1-19.0.0.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised clumps"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.1,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Controlling-forge-1.21.1-19.0.7",
+        "modId": "controlling",
+        "displayName": "Controlling",
+        "version": "19.0.7",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "c8b1a283aa350d76f40d0a61756b01e014eb12ef33bc945eb404127f93842e7c",
+        "sha256_verified": true,
+        "side": "CLIENT",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod controlling is clientSideOnly -> skipped on server",
+          "[Puzzle]   warning: clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\Controlling-forge-1.21.1-19.0.7\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 44.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "CoordinatesDisplay-forge-13.2.0",
+        "modId": "coordinatesdisplay",
+        "displayName": "Coordinates Display",
+        "version": "13.2.0",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "6deb5b5870f66927b96034c44fbd1021f16e42761de5ba419beb43d3860e353e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "failed",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.3,
+        "attribution": "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=compat �� snapshot=764d07ed59041cc4 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: net/minecraft/client/gui/screens/Screen",
+        "error_lines": [
+          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=compat �� snapshot=764d07ed59041cc4 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: net/minecraft/client/gui/screens/Screen",
+          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=post �� snapshot=16619032d209eb07 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: net/minecraft/client/gui/screens/Screen",
+          "[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/coordinatesdisplay/screen/ConfigScreen",
+          "java.lang.NoClassDefFoundError: dev/boxadactle/coordinatesdisplay/screen/ConfigScreen",
+          "Caused by: java.lang.ClassNotFoundException: dev.boxadactle.coordinatesdisplay.screen.ConfigScreen (client-only on dedicated server: net/minecraft/client/gui/screens/Screen absent)",
+          "Caused by: java.lang.NoClassDefFoundError: net/minecraft/client/gui/screens/Screen"
+        ],
+        "mod_fail_lines": [
+          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=compat �� snapshot=764d07ed59041cc4 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: net/minecraft/client/gui/screens/Screen",
+          "[Puzzle] transform attribution �� class=dev.boxadactle.coordinatesdisplay.screen.ConfigScreen �� pipeline=post �� snapshot=16619032d209eb07 �� side=DEDICATED_SERVER �� platform=forge �� failure=java.lang.NoClassDefFoundError: net/minecraft/client/gui/screens/Screen",
+          "[Puzzle] mod coordinatesdisplay failed in dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge: java.lang.NoClassDefFoundError: dev/boxadactle/coordinatesdisplay/screen/ConfigScreen",
+          "java.lang.NoClassDefFoundError: dev/boxadactle/coordinatesdisplay/screen/ConfigScreen",
+          "Caused by: java.lang.ClassNotFoundException: dev.boxadactle.coordinatesdisplay.screen.ConfigScreen (client-only on dedicated server: net/minecraft/client/gui/screens/Screen absent)",
+          "Caused by: java.lang.NoClassDefFoundError: net/minecraft/client/gui/screens/Screen"
+        ],
+        "skip_lines": [
+          "[Puzzle] degrade client-only class dev.boxadactle.coordinatesdisplay.screen.ConfigScreen on dedicated server: net/minecraft/client/gui/screens/Screen is absent",
+          "Caused by: java.lang.ClassNotFoundException: dev.boxadactle.coordinatesdisplay.screen.ConfigScreen (client-only on dedicated server: net/minecraft/client/gui/screens/Screen absent)"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.3,
+            "world": true,
+            "mod_fail": true
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\CoordinatesDisplay-forge-13.2.0\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "failed",
+          "server_ready": true,
+          "elapsed_s": 44.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "DayCount-1.6.2-Forge-mc1.21",
+        "modId": "daycount",
+        "displayName": "Day Count",
+        "version": "1.6.2-Forge-mc1.21",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "9ae84def9be8175cf34a5c3d1f82d1cbe4a0e3784880a05984dc5c9693565f9d",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": true,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 42.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[11:47:58] [Server thread/INFO]: client side mod, ignoring server side"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 42.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\DayCount-1.6.2-Forge-mc1.21\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised daycount",
+            "[Puzzle] registered 1 Forge event subscriber class(es) for daycount"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 42.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "dynamic-fps-3.11.4+minecraft-1.21.0-forge",
+        "modId": "dynamic_fps",
+        "displayName": "Dynamic FPS",
+        "version": "3.11.4",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/ImqRkFSf/dynamic-fps-3.11.4%2Bminecraft-1.21.0-forge.jar",
+        "project_url": "https://modrinth.com/mod/dynamic-fps",
+        "sha256": "ab83d617faab2f7231a00634522c0c452b331206f4f76a9318c5e2578d0e671c",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\dynamic-fps-3.11.4+minecraft-1.21.0-forge\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised dynamic_fps"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "enchdesc-forge-1.21.1-21.1.11",
+        "modId": "enchdesc",
+        "displayName": "EnchantmentDescriptions",
+        "version": "21.1.11",
+        "origin": "modrinth-forge-r9",
+        "license": "LGPL-2.1-only",
+        "source_url": "https://cdn.modrinth.com/data/UVtY3ZAC/versions/J8R9lskv/enchdesc-forge-1.21.1-21.1.11.jar",
+        "project_url": "https://modrinth.com/mod/enchantment-descriptions",
+        "sha256": "0e6f354a790b548ca93092ead68ae4eb8abb983c6720b9b61acd344799fe25ff",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 42.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 42.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\enchdesc-forge-1.21.1-21.1.11\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised enchdesc"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 42.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "entityculling-forge-1.12.3-mc1.21.1",
+        "modId": "entityculling",
+        "displayName": "EntityCulling",
+        "version": "1.12.3",
+        "origin": "modrinth-forge-r9",
+        "license": "LicenseRef-tr7zw-Protective-License",
+        "source_url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/JUfHV6S2/entityculling-forge-1.12.3-mc1.21.1.jar",
+        "project_url": "https://modrinth.com/mod/entityculling",
+        "sha256": "13dcf9ecaaf4d3d419f3f3be5b1421138e9e33ae15e72bbd0b9a841839c8997e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod entityculling is clientSideOnly -> skipped on server",
+          "[Puzzle] Forge mod transition is clientSideOnly -> skipped on server",
+          "[Puzzle] Forge mod trender is clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\entityculling-forge-1.12.3-mc1.21.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 46.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "guiscalekeys-forge-1.21.1-1.0.0.1",
+        "modId": "guiscalekeys",
+        "displayName": "Gui Scale Keys",
+        "version": "1.0.0.1",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "7f11530d7a3af014b17bc97c237133d75c73c580351cbf1ec6119a3450d0d833",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.7,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.7,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\guiscalekeys-forge-1.21.1-1.0.0.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised guiscalekeys"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 44.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "jei-1.21.1-forge-19.76.1.484",
+        "modId": "jei",
+        "displayName": "Just Enough Items",
+        "version": "19.76.1.484",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/K0i4bPez/jei-1.21.1-forge-19.76.1.484.jar",
+        "project_url": "https://modrinth.com/mod/jei",
+        "sha256": "f6b48751a774c5a7ac03522caab9181502704abb741d2a087cf9ed9b6d4237c7",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 42.6,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 42.6,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\jei-1.21.1-forge-19.76.1.484\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] mod access transformer registered (46 lines, jei-1.21.1-forge-19.76.1.484.jar)",
+            "[Puzzle] initialised jei"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 42.6,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "MouseTweaks-forge-mc1.21-2.26",
+        "modId": "mousetweaks",
+        "displayName": "Mouse Tweaks",
+        "version": "2.26",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "750dd1806a9e67ba23be58403648293bc1e936a068ba6d8184aac88fc3e0bc62",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 43.0,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod mousetweaks is clientSideOnly -> skipped on server",
+          "[Puzzle]   warning: clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 43.0,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\MouseTweaks-forge-mc1.21-2.26\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 43.0,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "NoChatReports-FORGE-1.21.1-v2.9.1",
+        "modId": "nochatreports",
+        "displayName": "No Chat Reports",
+        "version": "1.21.1-v2.9.1",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "7aad3852b0039d15b5614382bb04c1b29bd0e289adefd3853fca967960e0c89e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.8,
+        "attribution": "[11:53:11] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to md8bca60$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)",
+        "error_lines": [
+          "[11:53:11] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to md8bca60$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.8,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\NoChatReports-FORGE-1.21.1-v2.9.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised nochatreports"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 44.8,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Searchables-forge-1.21.1-1.0.2",
+        "modId": "searchables",
+        "displayName": "Searchables",
+        "version": "1.0.2",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/fuuu3xnx/versions/lfKshk9l/Searchables-forge-1.21.1-1.0.2.jar",
+        "project_url": "https://modrinth.com/mod/searchables",
+        "sha256": "b784112fc913ad7057c2114e7399db9c1278f8db721398ca3895ee17aff95a22",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 40.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 40.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\Searchables-forge-1.21.1-1.0.2\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised searchables"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 40.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "shulkerboxtooltip-forge-5.1.9+1.21.1",
+        "modId": "shulkerboxtooltip",
+        "displayName": "ShulkerBoxTooltip",
+        "version": "5.1.9+1.21.1-forge",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/2M01OLQq/versions/3dlXcI0n/shulkerboxtooltip-forge-5.1.9%2B1.21.1.jar",
+        "project_url": "https://modrinth.com/mod/shulkerboxtooltip",
+        "sha256": "10b40a6e8b2866079a12849a1a237af43fe0ec90ddb328e606b4c318b9d91a1f",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 40.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 40.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\shulkerboxtooltip-forge-5.1.9+1.21.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] mod access transformer registered (3 lines, shulkerboxtooltip-forge-5.1.9+1.21.1.jar)"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 40.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "tagtooltips-forge-1.21.1-1.2.0",
+        "modId": "tagtooltips",
+        "displayName": "Tag Tooltips",
+        "version": "1.2.0",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "64960291240cdc0b4507e598b782e2b3f3179443701113bcabc057e1798c4584",
+        "sha256_verified": true,
+        "side": "CLIENT",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 41.7,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod tagtooltips is clientSideOnly -> skipped on server",
+          "[Puzzle]   warning: clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 41.7,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\tagtooltips-forge-1.21.1-1.2.0\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 41.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "asteorbar-forge-1.21.1-1.5.3",
+        "modId": "asteorbar",
+        "displayName": "AsteorBar",
+        "version": "1.5.3",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/QMWG8bVO/versions/uzVAIg4e/asteorbar-forge-1.21.1-1.5.3.jar",
+        "project_url": "https://modrinth.com/mod/asteorbar",
+        "sha256": "c932e76f8c0001d01f6182ecd133c4d4cb43776d969da86e7c327a748668580f",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\asteorbar-forge-1.21.1-1.5.3\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised asteorbar"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 44.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "Bookshelf-forge-1.21.1-21.1.60",
+        "modId": "bookshelf",
+        "displayName": "Bookshelf",
+        "version": "21.1.60",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/uy4Cnpcm/versions/MLmQu3WC/Bookshelf-forge-1.21.1-21.1.60.jar",
+        "project_url": "https://modrinth.com/mod/bookshelf-lib",
+        "sha256": "cb89b80cfaf33455856a9b1645e984a25815996858178818004634fd2c22ff20",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "failed",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": false,
+        "returncode": "1",
+        "elapsed_s": 26.0,
+        "attribution": "[Puzzle] game exited with java.lang.NoSuchFieldError: Class net.darkhax.bookshelf.common.api.service.Services does not have member field 'net.darkhax.bookshelf.common.api.function.CachedSupplier CONTENT_PROVIDERS'",
+        "error_lines": [
+          "[Puzzle] game exited with java.lang.NoSuchFieldError: Class net.darkhax.bookshelf.common.api.service.Services does not have member field 'net.darkhax.bookshelf.common.api.function.CachedSupplier CONTENT_PROVIDERS'",
+          "java.lang.NoSuchFieldError: Class net.darkhax.bookshelf.common.api.service.Services does not have member field 'net.darkhax.bookshelf.common.api.function.CachedSupplier CONTENT_PROVIDERS'"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 22.0,
+            "world": false,
+            "mod_fail": false
+          },
+          {
+            "attempt": 2,
+            "rc": "1",
+            "elapsed_s": 26.0,
+            "world": false,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\Bookshelf-forge-1.21.1-21.1.60\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": false,
+          "status": "failed",
+          "server_ready": false,
+          "elapsed_s": 26.0,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": false,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "BuildGuide-1.21-0.4.9",
+        "modId": "buildguide",
+        "displayName": "Build Guide",
+        "version": "0.4.9-1.21",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/XwBDibES/versions/wxmM0C4H/BuildGuide-1.21-0.4.9.jar",
+        "project_url": "https://modrinth.com/mod/build-guide",
+        "sha256": "feb1241b45ddb633a4353df8376d706608712233e0eee1ed15fe8a420fe7e2b1",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 42.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 42.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\BuildGuide-1.21-0.4.9\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 42.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "outerjardemo",
+        "modId": "outerjardemo",
+        "displayName": "Outer Jar Jar Demo",
+        "version": "1.0.0",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "de90a74f96de0d008c13ab5628624e6faad016edd3b184c413b059c0b76a921b",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 42.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 42.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\outerjardemo\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 42.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "wthit-1.21.1-forge-12.11.0",
+        "modId": "waila",
+        "displayName": "waila",
+        "version": "forge-12.11.0",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/6AQIaxuO/versions/VFhUIkpv/wthit-1.21.1-forge-12.11.0.jar",
+        "project_url": "https://modrinth.com/mod/wthit",
+        "sha256": "d6d8cf54b457d2af4e2c4c76931e59740ef7cf4bb004d800aaae078206170a21",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.4,
+        "attribution": "[Puzzle] mixin failed on mcp.mobius.waila.mixin.EntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.EntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+        "error_lines": [
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.EntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.EntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.NoteBlockAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.NoteBlockAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.ChiseledBookShelfBlockAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.ChiseledBookShelfBlockAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.BaseContainerBlockEntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.BaseContainerBlockEntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.ChiseledBookShelfBlockEntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.ChiseledBookShelfBlockEntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.AbstractFurnaceBlockEntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.AbstractFurnaceBlockEntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-int3\\wthit-1.21.1-forge-12.11.0\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (792 checks / 0 failed: pipeline 36 / patch 35 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 18 / config 33 / reload 4 / fluid-item 106 / eventbus-semantics 28 / client-only-guard 11); conformance 8/8 PASS (pass=8 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate + conformance 8/8。"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "相较 r9 基线有变化"
+        }
+      }
+    ]
+  },
+  "tier_b_round12_forge": {
+    "meta": {
+      "label": "tier_b_round12_forge",
+      "tree": "E:\\Minecraft-Puzzle-wt\\forge-pr",
+      "branch": "longtail/forge",
+      "head": "4ff1c27db7ba4d71dd442223fb0d46307d8266a0",
+      "generatedAt": "2026-12-20T09:11:58Z",
+      "runner": "E:\\_puzzle-scratch\\forge-pr\\tier_b_run_forge_pr.py (scratch, not committed)",
+      "scope": "最终 Forge 上游 PR 分支 longtail/forge（693e7c1 + upstream/main @ 266b771，合并提交 4ff1c27）专用服务端 23 样本矩阵；样本 jar 只读；合并上游后代码状态与合并提交一致（后续提交仅文档/矩阵报告）。",
+      "environment": {
+        "javaHome": "D:\\forge\\runtime\\jdk-21.0.9+10",
+        "meta": "E:\\_puzzle-scratch\\mcmeta (ASCII junction to the Chinese integration pack .minecraft)",
+        "versionJson": "E:\\_puzzle-scratch\\mcmeta\\versions\\1.21.1-NeoForge_21.1.268\\1.21.1-NeoForge_21.1.268.json",
+        "librariesDir": "E:\\_puzzle-scratch\\mcmeta\\libraries",
+        "note": "Git Bash 内 unset _JAVA_OPTIONS；PUZZLE_META/PUZZLE_VERSION_JSON 由 runner 注入子进程。"
+      },
+      "ports": {
+        "sampleBase": 28200,
+        "conformance": 27416
+      },
+      "timeout_s": 120,
+      "gates": {
+        "build": "./build.sh EXIT 0",
+        "kernel_gate": "./tools/kernel_gate.sh EXIT 0 (1011 checks / 0 failed; incl. upstream event-bridge 40 + stub-tracker 10)",
+        "conformance_build": "9 probes compiled",
+        "conformance_run": "pass (ok, port 27416)",
+        "conformance_verify": "9/9 PASS (pass=9 skip=0 fail=0; incl. probe-eventbridge)",
+        "pdt_issues": "EXIT 0 (no sample logs fed; P0=0 P1=0 P2=0)",
+        "pdt_audit": "0 problems (92 tools, 1242 java, 218 compat)"
+      }
+    },
+    "summary": {
+      "total": 23,
+      "entered_world": 23,
+      "success": 17,
+      "skipped": 6,
+      "failed": 0,
+      "level1_constructed": 16,
+      "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+      "ok_slugs": [
+        "1.21.1-macrokeybinds-1.3.1",
+        "BetterF3-11.0.3-Forge-1.21.1",
+        "Boxlib-forge-14.4.2",
+        "cloth-config-15.0.166-forge",
+        "Clumps-forge-1.21.1-19.0.0.1",
+        "dynamic-fps-3.11.4+minecraft-1.21.0-forge",
+        "enchdesc-forge-1.21.1-21.1.11",
+        "guiscalekeys-forge-1.21.1-1.0.0.1",
+        "jei-1.21.1-forge-19.76.1.484",
+        "NoChatReports-FORGE-1.21.1-v2.9.1",
+        "Searchables-forge-1.21.1-1.0.2",
+        "shulkerboxtooltip-forge-5.1.9+1.21.1",
+        "asteorbar-forge-1.21.1-1.5.3",
+        "Bookshelf-forge-1.21.1-21.1.60",
+        "BuildGuide-1.21-0.4.9",
+        "outerjardemo",
+        "wthit-1.21.1-forge-12.11.0"
+      ],
+      "failed_slugs": [],
+      "skipped_slugs": [
+        "Controlling-forge-1.21.1-19.0.7",
+        "CoordinatesDisplay-forge-13.2.0",
+        "DayCount-1.6.2-Forge-mc1.21",
+        "entityculling-forge-1.12.3-mc1.21.1",
+        "MouseTweaks-forge-mc1.21-2.26",
+        "tagtooltips-forge-1.21.1-1.2.0"
+      ],
+      "changes_from_round11": [
+        {
+          "slug": "CoordinatesDisplay-forge-13.2.0",
+          "round11": "failed",
+          "round12": "skipped"
+        },
+        {
+          "slug": "Bookshelf-forge-1.21.1-21.1.60",
+          "round11": "failed",
+          "round12": "success"
+        }
+      ]
+    },
+    "cohort": [
+      {
+        "slug": "1.21.1-macrokeybinds-1.3.1",
+        "modId": "macrokeybinds",
+        "displayName": "Macro Keybinds",
+        "version": "1.3.1",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "4f66f61cb77848d6c9ea8288233424c33ebb92405e2b32471dace1d1c227b3a9",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.7,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.7,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\1.21.1-macrokeybinds-1.3.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised macrokeybinds"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.7,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": false,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "BetterF3-11.0.3-Forge-1.21.1",
+        "modId": "betterf3",
+        "displayName": "BetterF3",
+        "version": "11.0.3",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/8shC1gFX/versions/VdCTYQJE/BetterF3-11.0.3-Forge-1.21.1.jar",
+        "project_url": "https://modrinth.com/mod/betterf3",
+        "sha256": "0cbfbb44f6aff15d6202aee65c4dd81441fa128492cabf04707591076c7e7437",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 48.8,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 48.8,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\BetterF3-11.0.3-Forge-1.21.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised betterf3"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 48.8,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Boxlib-forge-14.4.2",
+        "modId": "boxlib",
+        "displayName": "BoxLib",
+        "version": "14.4.2",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "11ee8276d5be1a2f16732212cc0d6b1e1fc39a5bec94846dc9e0de43c62c725e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 50.8,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 50.8,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\Boxlib-forge-14.4.2\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised boxlib",
+            "[Puzzle] registered 1 Forge event subscriber class(es) for boxlib"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 50.8,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "cloth-config-15.0.166-forge",
+        "modId": "cloth_config",
+        "displayName": "Cloth Config v14 API",
+        "version": "15.0.166+forge",
+        "origin": "modrinth-forge-r9",
+        "license": "LGPL-3.0-only",
+        "source_url": "https://cdn.modrinth.com/data/9s6osm5g/versions/kqcGv3Y5/cloth-config-15.0.166-forge.jar",
+        "project_url": "https://modrinth.com/mod/cloth-config",
+        "sha256": "b356891c1d5c72c66ca5558d4fd4efa386ba565f5b4cad1acfd1e2052e0bfd46",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 54.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 54.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\cloth-config-15.0.166-forge\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised cloth_config"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 54.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Clumps-forge-1.21.1-19.0.0.1",
+        "modId": "clumps",
+        "displayName": "Clumps",
+        "version": "19.0.0.1",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/Wnxd13zP/versions/aeoQuGBI/Clumps-forge-1.21.1-19.0.0.1.jar",
+        "project_url": "https://modrinth.com/mod/clumps",
+        "sha256": "e1de425ddd6f2b5c195c37a008d9fbc2c00c32fe1e214d76c63ab35446d13c19",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 47.0,
+        "attribution": "[Puzzle] mixin failed on com.blamejared.clumps.mixin.ExperienceOrbAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for com.blamejared.clumps.mixin.ExperienceOrbAccess. Mixin is defined in clumps.mixins.json and cannot ",
+        "error_lines": [
+          "[Puzzle] mixin failed on com.blamejared.clumps.mixin.ExperienceOrbAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for com.blamejared.clumps.mixin.ExperienceOrbAccess. Mixin is defined in clumps.mixins.json and cannot be referenced directly"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 47.0,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\Clumps-forge-1.21.1-19.0.0.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised clumps"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 47.0,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Controlling-forge-1.21.1-19.0.7",
+        "modId": "controlling",
+        "displayName": "Controlling",
+        "version": "19.0.7",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "c8b1a283aa350d76f40d0a61756b01e014eb12ef33bc945eb404127f93842e7c",
+        "sha256_verified": true,
+        "side": "CLIENT",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.6,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod controlling is clientSideOnly -> skipped on server",
+          "[Puzzle]   warning: clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.6,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\Controlling-forge-1.21.1-19.0.7\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 46.6,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "skipped",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "CoordinatesDisplay-forge-13.2.0",
+        "modId": "coordinatesdisplay",
+        "displayName": "Coordinates Display",
+        "version": "13.2.0",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "6deb5b5870f66927b96034c44fbd1021f16e42761de5ba419beb43d3860e353e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": true,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 47.0,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] degrade client-only class dev.boxadactle.coordinatesdisplay.screen.ConfigScreen on dedicated server: net/minecraft/client/gui/screens/Screen is absent",
+          "[Puzzle] forge mod coordinatesdisplay client-only entrypoint dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge skipped on dedicated server: client-only type net/minecraft/client/gui/screens/Screen"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 47.0,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\CoordinatesDisplay-forge-13.2.0\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] forge mod coordinatesdisplay client-only entrypoint dev.boxadactle.coordinatesdisplay.forge.CoordinatesDisplayForge skipped on dedicated server: client-only type net/minecraft/client/gui/screens/Screen",
+            "[Puzzle] initialised coordinatesdisplay"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 47.0,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "failed",
+          "round11_entered_world": true,
+          "note": "相较 round11 基线有变化"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "DayCount-1.6.2-Forge-mc1.21",
+        "modId": "daycount",
+        "displayName": "Day Count",
+        "version": "1.6.2-Forge-mc1.21",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "9ae84def9be8175cf34a5c3d1f82d1cbe4a0e3784880a05984dc5c9693565f9d",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": true,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 48.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[16:57:41] [Server thread/INFO]: client side mod, ignoring server side"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 48.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\DayCount-1.6.2-Forge-mc1.21\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised daycount",
+            "[Puzzle] registered 1 Forge event subscriber class(es) for daycount"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 48.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "skipped",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "dynamic-fps-3.11.4+minecraft-1.21.0-forge",
+        "modId": "dynamic_fps",
+        "displayName": "Dynamic FPS",
+        "version": "3.11.4",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/ImqRkFSf/dynamic-fps-3.11.4%2Bminecraft-1.21.0-forge.jar",
+        "project_url": "https://modrinth.com/mod/dynamic-fps",
+        "sha256": "ab83d617faab2f7231a00634522c0c452b331206f4f76a9318c5e2578d0e671c",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 48.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 48.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\dynamic-fps-3.11.4+minecraft-1.21.0-forge\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised dynamic_fps"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 48.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "enchdesc-forge-1.21.1-21.1.11",
+        "modId": "enchdesc",
+        "displayName": "EnchantmentDescriptions",
+        "version": "21.1.11",
+        "origin": "modrinth-forge-r9",
+        "license": "LGPL-2.1-only",
+        "source_url": "https://cdn.modrinth.com/data/UVtY3ZAC/versions/J8R9lskv/enchdesc-forge-1.21.1-21.1.11.jar",
+        "project_url": "https://modrinth.com/mod/enchantment-descriptions",
+        "sha256": "0e6f354a790b548ca93092ead68ae4eb8abb983c6720b9b61acd344799fe25ff",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 50.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 50.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\enchdesc-forge-1.21.1-21.1.11\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised enchdesc"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 50.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "entityculling-forge-1.12.3-mc1.21.1",
+        "modId": "entityculling",
+        "displayName": "EntityCulling",
+        "version": "1.12.3",
+        "origin": "modrinth-forge-r9",
+        "license": "LicenseRef-tr7zw-Protective-License",
+        "source_url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/JUfHV6S2/entityculling-forge-1.12.3-mc1.21.1.jar",
+        "project_url": "https://modrinth.com/mod/entityculling",
+        "sha256": "13dcf9ecaaf4d3d419f3f3be5b1421138e9e33ae15e72bbd0b9a841839c8997e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 50.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod entityculling is clientSideOnly -> skipped on server",
+          "[Puzzle] Forge mod transition is clientSideOnly -> skipped on server",
+          "[Puzzle] Forge mod trender is clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 50.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\entityculling-forge-1.12.3-mc1.21.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 50.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "skipped",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "guiscalekeys-forge-1.21.1-1.0.0.1",
+        "modId": "guiscalekeys",
+        "displayName": "Gui Scale Keys",
+        "version": "1.0.0.1",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "7f11530d7a3af014b17bc97c237133d75c73c580351cbf1ec6119a3450d0d833",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\guiscalekeys-forge-1.21.1-1.0.0.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised guiscalekeys"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "jei-1.21.1-forge-19.76.1.484",
+        "modId": "jei",
+        "displayName": "Just Enough Items",
+        "version": "19.76.1.484",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/K0i4bPez/jei-1.21.1-forge-19.76.1.484.jar",
+        "project_url": "https://modrinth.com/mod/jei",
+        "sha256": "f6b48751a774c5a7ac03522caab9181502704abb741d2a087cf9ed9b6d4237c7",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 44.8,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 44.8,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\jei-1.21.1-forge-19.76.1.484\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] mod access transformer registered (46 lines, jei-1.21.1-forge-19.76.1.484.jar)",
+            "[Puzzle] initialised jei"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 44.8,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "MouseTweaks-forge-mc1.21-2.26",
+        "modId": "mousetweaks",
+        "displayName": "Mouse Tweaks",
+        "version": "2.26",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "750dd1806a9e67ba23be58403648293bc1e936a068ba6d8184aac88fc3e0bc62",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 51.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod mousetweaks is clientSideOnly -> skipped on server",
+          "[Puzzle]   warning: clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 51.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\MouseTweaks-forge-mc1.21-2.26\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 51.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "skipped",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "NoChatReports-FORGE-1.21.1-v2.9.1",
+        "modId": "nochatreports",
+        "displayName": "No Chat Reports",
+        "version": "1.21.1-v2.9.1",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "7aad3852b0039d15b5614382bb04c1b29bd0e289adefd3853fca967960e0c89e",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 57.5,
+        "attribution": "[17:03:31] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to mdf0428b$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)",
+        "error_lines": [
+          "[17:03:31] [mixin/INFO] Renaming synthetic method lambda$onWriteJsonWithCodec$1(Ljava/lang/Object;Ljava/lang/String;)Lio/netty/handler/codec/EncoderException; to mdf0428b$lambda$onWriteJsonWithCodec$1$0 in mixins/common/nochatreports.mixins.json:common.MixinFriendlyByteBuf from mod (unknown)"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 57.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\NoChatReports-FORGE-1.21.1-v2.9.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised nochatreports"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 57.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "Searchables-forge-1.21.1-1.0.2",
+        "modId": "searchables",
+        "displayName": "Searchables",
+        "version": "1.0.2",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/fuuu3xnx/versions/lfKshk9l/Searchables-forge-1.21.1-1.0.2.jar",
+        "project_url": "https://modrinth.com/mod/searchables",
+        "sha256": "b784112fc913ad7057c2114e7399db9c1278f8db721398ca3895ee17aff95a22",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 50.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 50.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\Searchables-forge-1.21.1-1.0.2\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised searchables"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 50.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "shulkerboxtooltip-forge-5.1.9+1.21.1",
+        "modId": "shulkerboxtooltip",
+        "displayName": "ShulkerBoxTooltip",
+        "version": "5.1.9+1.21.1-forge",
+        "origin": "modrinth-forge-r9",
+        "license": "MIT",
+        "source_url": "https://cdn.modrinth.com/data/2M01OLQq/versions/3dlXcI0n/shulkerboxtooltip-forge-5.1.9%2B1.21.1.jar",
+        "project_url": "https://modrinth.com/mod/shulkerboxtooltip",
+        "sha256": "10b40a6e8b2866079a12849a1a237af43fe0ec90ddb328e606b4c318b9d91a1f",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 50.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 50.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\shulkerboxtooltip-forge-5.1.9+1.21.1\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] mod access transformer registered (3 lines, shulkerboxtooltip-forge-5.1.9+1.21.1.jar)"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 50.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "tagtooltips-forge-1.21.1-1.2.0",
+        "modId": "tagtooltips",
+        "displayName": "Tag Tooltips",
+        "version": "1.2.0",
+        "origin": "modrinth-forge-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "64960291240cdc0b4507e598b782e2b3f3179443701113bcabc057e1798c4584",
+        "sha256_verified": true,
+        "side": "CLIENT",
+        "status": "skipped",
+        "discovered": true,
+        "constructed": false,
+        "skipped": true,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.5,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [
+          "[Puzzle] Forge mod tagtooltips is clientSideOnly -> skipped on server",
+          "[Puzzle]   warning: clientSideOnly -> skipped on server"
+        ],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.5,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\tagtooltips-forge-1.21.1-1.2.0\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "skipped",
+          "server_ready": true,
+          "elapsed_s": 46.5,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "skipped",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "skipped",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "asteorbar-forge-1.21.1-1.5.3",
+        "modId": "asteorbar",
+        "displayName": "AsteorBar",
+        "version": "1.5.3",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/QMWG8bVO/versions/uzVAIg4e/asteorbar-forge-1.21.1-1.5.3.jar",
+        "project_url": "https://modrinth.com/mod/asteorbar",
+        "sha256": "c932e76f8c0001d01f6182ecd133c4d4cb43776d969da86e7c327a748668580f",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 48.4,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 48.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\asteorbar-forge-1.21.1-1.5.3\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised asteorbar"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 48.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "Bookshelf-forge-1.21.1-21.1.60",
+        "modId": "bookshelf",
+        "displayName": "Bookshelf",
+        "version": "21.1.60",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/uy4Cnpcm/versions/MLmQu3WC/Bookshelf-forge-1.21.1-21.1.60.jar",
+        "project_url": "https://modrinth.com/mod/bookshelf-lib",
+        "sha256": "cb89b80cfaf33455856a9b1645e984a25815996858178818004634fd2c22ff20",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": true,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 50.4,
+        "attribution": "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity. Mixin is defined i",
+        "error_lines": [
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.entity.AccessorEntity. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.block.AccessorCropBlock, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.block.AccessorCropBlock. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.block.AccessorBaseContainerBlockEntity, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.block.AccessorBaseContainerBlockEntity. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.particles.AccessSimpleParticleType, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.particles.AccessSimpleParticleType. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.block.AccessorBannerBlockEntity, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.block.AccessorBannerBlockEntity. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on net.darkhax.bookshelf.common.mixin.access.loot.AccessorLootPoolSingletonContainer, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for net.darkhax.bookshelf.common.mixin.access.loot.AccessorLootPoolSingletonContainer. Mixin is defined in bookshelf.mixins.json and cannot be referenced directly"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 50.4,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\Bookshelf-forge-1.21.1-21.1.60\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": true,
+          "lifecycle": true,
+          "evidence": [
+            "[Puzzle] initialised bookshelf",
+            "[17:08:03] [Worker-Main-2/INFO]: [STDOUT]: [17:08:03] [mixin/INFO] Renaming synthetic method lambda$registerCommands$0(Lnet/minecraft/commands/CommandBuildContext;Lnet/minecraft/commands/Commands$CommandSelection;Lnet/darkhax/bookshelf/common/api/registry/IContentProvider;)V to md12e968$lambda$registerCommands$0$0 in bookshelf.mixins.json:patch.commands.MixinCommands from mod (unknown)"
+          ]
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 50.4,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "failed",
+          "round11_entered_world": false,
+          "note": "相较 round11 基线有变化"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": false,
+          "note": "相较 r9 基线有变化"
+        }
+      },
+      {
+        "slug": "BuildGuide-1.21-0.4.9",
+        "modId": "buildguide",
+        "displayName": "Build Guide",
+        "version": "0.4.9-1.21",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/XwBDibES/versions/wxmM0C4H/BuildGuide-1.21-0.4.9.jar",
+        "project_url": "https://modrinth.com/mod/build-guide",
+        "sha256": "feb1241b45ddb633a4353df8376d706608712233e0eee1ed15fe8a420fe7e2b1",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 42.3,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 42.3,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\BuildGuide-1.21-0.4.9\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 42.3,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "outerjardemo",
+        "modId": "outerjardemo",
+        "displayName": "Outer Jar Jar Demo",
+        "version": "1.0.0",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": null,
+        "project_url": null,
+        "sha256": "de90a74f96de0d008c13ab5628624e6faad016edd3b184c413b059c0b76a921b",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 46.8,
+        "attribution": "",
+        "error_lines": [],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 46.8,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\outerjardemo\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 46.8,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "success",
+          "round9_entered_world": true,
+          "note": "与 r9 基线一致"
+        }
+      },
+      {
+        "slug": "wthit-1.21.1-forge-12.11.0",
+        "modId": "waila",
+        "displayName": "waila",
+        "version": "forge-12.11.0",
+        "origin": "second-batch-r9",
+        "license": null,
+        "source_url": "https://cdn.modrinth.com/data/6AQIaxuO/versions/VFhUIkpv/wthit-1.21.1-forge-12.11.0.jar",
+        "project_url": "https://modrinth.com/mod/wthit",
+        "sha256": "d6d8cf54b457d2af4e2c4c76931e59740ef7cf4bb004d800aaae078206170a21",
+        "sha256_verified": true,
+        "side": "BOTH",
+        "status": "success",
+        "discovered": true,
+        "constructed": false,
+        "skipped": false,
+        "entered_world": true,
+        "returncode": "1",
+        "elapsed_s": 48.8,
+        "attribution": "[Puzzle] mixin failed on mcp.mobius.waila.mixin.EntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.EntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+        "error_lines": [
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.EntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.EntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.NoteBlockAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.NoteBlockAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.ChiseledBookShelfBlockAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.ChiseledBookShelfBlockAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.BaseContainerBlockEntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.BaseContainerBlockEntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.ChiseledBookShelfBlockEntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.ChiseledBookShelfBlockEntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly",
+          "[Puzzle] mixin failed on mcp.mobius.waila.mixin.AbstractFurnaceBlockEntityAccess, loading untransformed: org.spongepowered.asm.mixin.transformer.throwables.IllegalClassLoadError: Illegal classload request for mcp.mobius.waila.mixin.AbstractFurnaceBlockEntityAccess. Mixin is defined in wthit.mixins.json and cannot be referenced directly"
+        ],
+        "mod_fail_lines": [],
+        "skip_lines": [],
+        "attempts": [
+          {
+            "attempt": 1,
+            "rc": "1",
+            "elapsed_s": 48.8,
+            "world": true,
+            "mod_fail": false
+          }
+        ],
+        "log": "conformance\\build\\tier-b-run-forge-pr\\wthit-1.21.1-forge-12.11.0\\server.log",
+        "level1_construct": {
+          "recognized": true,
+          "instantiated": false,
+          "lifecycle": false,
+          "evidence": []
+        },
+        "level2_world": {
+          "entered_world": true,
+          "status": "success",
+          "server_ready": true,
+          "elapsed_s": 48.8,
+          "returncode": "1"
+        },
+        "level3_probe": {
+          "system_probe": "kernel_gate PASS (1011 checks / 0 failed: pipeline 36 / patch-rules 35 / event-bridge 40 / stub-tracker 10 / mapping 44 / family 169 / at-srg 34 / registry 108 / attachment 122 / network 44 / payload-channel 41 / config 33 / config-socket 13 / reload 4 / fluid-item-handler 158 / eventbus-semantics 28 / architectury-support 55 / client-only-guard 14 / bookshelf-shim 23); conformance 9/9 PASS (pass=9 skip=0 fail=0)",
+          "sample_probe": "N/A",
+          "sample_probe_note": "本 harness 未挂样本级探针；系统级探针为 kernel_gate 1011 checks + conformance 9/9。"
+        },
+        "comparison_round11": {
+          "round11_status": "success",
+          "round11_entered_world": true,
+          "note": "与 round11 基线一致"
+        },
+        "comparison_round9": {
+          "round9_status": "failed",
+          "round9_entered_world": true,
+          "note": "相较 r9 基线有变化"
+        }
+      }
+    ]
   }
 }

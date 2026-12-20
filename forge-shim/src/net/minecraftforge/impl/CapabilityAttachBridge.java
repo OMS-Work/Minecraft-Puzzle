@@ -20,6 +20,13 @@ package net.minecraftforge.impl;
 
 import dev.puzzle.platform.forge.family.attachment.AttachmentService;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.ByteArrayTag;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
@@ -28,9 +35,13 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.eventbus.EventBus;
 
+import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -55,12 +66,28 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>The object-level {@link #resolve(Object, Capability, Direction)} helper reads the providers
  * attached to an owner (both auto-attached through the creation hook and explicitly attached
- * through the event) and resolves the requested token, first present optional winning.</p>
+ * through the event) and resolves the requested token, first present optional winning. Optional
+ * instances handed out through {@code resolve} are tracked per owner; {@link #detach(Object)}
+ * invalidates every tracked optional so callers still holding one see it go empty (mirroring the
+ * real Forge {@code CapabilityDispatcher.invalidate()} traversal).</p>
+ *
+ * <p>NBT persistence: {@link #writeAttachments(Object, Tag, HolderLookup.Provider)} exports the
+ * owner's attachment snapshot through the family {@link AttachmentSerializer} contract and writes
+ * it into a {@link CompoundTag} subtag; {@link #readAttachments(Object, Tag, HolderLookup.Provider)}
+ * restores the snapshot onto a (new) owner. The neutral → NBT codec covers String / Number /
+ * Boolean / byte[] / Map / List, Java arrays, enums, {@link ResourceLocation} and {@link ItemStack};
+ * any other shape is passed through as a string and is not reliably persisted.</p>
  */
 public final class CapabilityAttachBridge {
 
+    /** CompoundTag subtag holding the owner's attachment snapshot on save / load. */
+    public static final String ATTACHMENTS_KEY = "puzzle:attachments";
+
     /** Per-owner detach listeners registered through {@link AttachCapabilitiesEvent#addListener}. */
     private static final Map<Object, List<Runnable>> DETACH_LISTENERS = new ConcurrentHashMap<>();
+
+    /** Per-owner handed-out {@link LazyOptional} instances, traced for invalidate on detach. */
+    private static final Map<Object, List<LazyOptional<?>>> HANDED_OUT = new ConcurrentHashMap<>();
 
     private CapabilityAttachBridge() {
     }
@@ -117,7 +144,9 @@ public final class CapabilityAttachBridge {
     /**
      * Resolve {@code capability} from every provider attached to {@code owner} (auto-attached
      * through the creation hook and explicitly attached through the event). The first present
-     * optional wins; empty when no attached provider supplies the token.
+     * optional wins; empty when no attached provider supplies the token. The present optional is
+     * registered in the per-owner handed-out trace so a later {@link #detach(Object)} invalidates
+     * it too.
      *
      * @param owner      the object the providers are attached to
      * @param capability token to resolve
@@ -131,6 +160,7 @@ public final class CapabilityAttachBridge {
             if (entry.value() instanceof ICapabilityProvider provider) {
                 LazyOptional<T> resolved = CapabilityManager.resolve(provider, capability, side);
                 if (resolved != null && resolved.isPresent()) {
+                    recordHandedOut(owner, resolved);
                     return resolved;
                 }
             }
@@ -140,13 +170,10 @@ public final class CapabilityAttachBridge {
 
     /**
      * Detach every attachment on {@code owner}: run the event-registered detach listeners (each
-     * isolated so one failure cannot break the rest), then clear the owner's entries from the
+     * isolated so one failure cannot break the rest), invalidate every optional handed out for the
+     * owner (listeners on those optionals are notified), then clear the owner's entries from the
      * family {@link AttachmentService}, firing each entry's remove callback. After detach,
      * {@link #resolve(Object, Capability, Direction)} returns empty for the owner.
-     *
-     * <p><b>诚实限制</b>：已由调用方持有的 {@link LazyOptional} 缓存不会被本方法追溯失效；
-     * 真实 Forge 的 {@code CapabilityDispatcher.invalidate()} 会统一失效其持有的全部可选
-     * 实例，本桥接只负责附件摘除与回调时序。</p>
      */
     public static void detach(Object owner) {
         if (owner == null) {
@@ -162,11 +189,282 @@ public final class CapabilityAttachBridge {
                 }
             }
         }
+        invalidateHandedOut(owner);
         AttachmentService.global().clear(owner);
     }
 
     /** Whether detach listeners are currently registered for {@code owner} (diagnostics/self-test). */
     public static boolean hasDetachListeners(Object owner) {
         return owner != null && DETACH_LISTENERS.containsKey(owner);
+    }
+
+    /** Number of optional instances handed out for {@code owner} (diagnostics/self-test). */
+    public static int handedOutCount(Object owner) {
+        if (owner == null) {
+            return 0;
+        }
+        List<LazyOptional<?>> handed = HANDED_OUT.get(owner);
+        return handed == null ? 0 : handed.size();
+    }
+
+    /**
+     * Detach the block entity currently at {@code pos} on {@code level}. The vanilla
+     * {@code Level#removeBlockEntity(BlockPos)} entry point calls this after the block entity has
+     * been removed from the chunk. Lookup is reflective so the bridge does not hold a
+     * {@code BlockPos} / {@code Level} compile-time reference.
+     */
+    public static void detachBlockEntityAt(Object level, Object pos) {
+        if (level == null || pos == null) {
+            return;
+        }
+        try {
+            java.lang.reflect.Method lookup = level.getClass().getMethod("getBlockEntity", pos.getClass());
+            Object blockEntity = lookup.invoke(level, pos);
+            detach(blockEntity);
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] forge capability detach block-entity-at failed: " + failure);
+        }
+    }
+
+    /**
+     * Detach every block entity held by the unloading chunk. The vanilla
+     * {@code ServerLevel#unload(LevelChunk)} entry point calls this; chunk-level entity eviction
+     * otherwise travels through {@code Level#removeBlockEntity} / {@code Entity#setRemoved}.
+     */
+    public static void detachChunk(Object chunk) {
+        if (chunk == null) {
+            return;
+        }
+        try {
+            java.lang.reflect.Method entities = chunk.getClass().getMethod("getBlockEntities");
+            Object map = entities.invoke(chunk);
+            if (map instanceof Map<?, ?> blockEntities) {
+                for (Object blockEntity : blockEntities.values()) {
+                    detach(blockEntity);
+                }
+            }
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] forge capability detach chunk failed: " + failure);
+        }
+    }
+
+    // ------------------------------------------------------------------ NBT persistence
+
+    /**
+     * Export the owner's attachment snapshot and write it into a {@link CompoundTag} subtag of
+     * {@code tag}. Non-compound tags are skipped (isolated). Serialization failures per entry are
+     * already isolated by the family {@link AttachmentService#export(Object)}.
+     *
+     * @param owner      the object the attachments are attached to
+     * @param tag        save-data tag the snapshot is written into
+     * @param registries registry lookup provider (reserved for component codec lookups; nullable)
+     */
+    public static void writeAttachments(Object owner, Tag tag, HolderLookup.Provider registries) {
+        if (!(tag instanceof CompoundTag compound) || owner == null) {
+            return;
+        }
+        Map<String, Object> snapshot = AttachmentService.global().export(owner);
+        CompoundTag attachments = new CompoundTag();
+        for (Map.Entry<String, Object> entry : snapshot.entrySet()) {
+            Tag serialized = neutralToTag(entry.getValue(), registries);
+            if (serialized != null) {
+                attachments.put(entry.getKey(), serialized);
+            }
+        }
+        compound.put(ATTACHMENTS_KEY, attachments);
+    }
+
+    /**
+     * Restore the attachment snapshot saved under {@link #ATTACHMENTS_KEY} onto {@code owner}.
+     * Entries without a serializer are attached raw by the family service. Non-compound tags and
+     * missing subtags are tolerated.
+     *
+     * @param owner      the object the snapshot is restored onto (the new load target)
+     * @param tag        load-data tag the snapshot is read from
+     * @param registries registry lookup provider (reserved; nullable)
+     */
+    public static void readAttachments(Object owner, Tag tag, HolderLookup.Provider registries) {
+        if (!(tag instanceof CompoundTag compound) || owner == null) {
+            return;
+        }
+        Tag attachments = compound.get(ATTACHMENTS_KEY);
+        if (!(attachments instanceof CompoundTag saved)) {
+            return;
+        }
+        Map<String, Object> snapshot = new LinkedHashMap<>();
+        for (String key : saved.getAllKeys()) {
+            Tag value = saved.get(key);
+            if (value != null) {
+                snapshot.put(key, tagToNeutral(value));
+            }
+        }
+        AttachmentService.global().importExport(owner, snapshot);
+    }
+
+    /**
+     * Reconstruct an {@link ItemStack} from its saved NBT tag through the static
+     * {@code ItemStack.parse(Provider, Tag)} factory. The static factory cannot be hooked at the
+     * {@link ItemStack} constructor, so the read side is restored here for any serializer that
+     * persists a stack as its NBT compound.
+     *
+     * @param tag         saved stack tag (compound)
+     * @param registries  registry lookup provider (nullable)
+     * @return the parsed stack, or empty when the tag cannot be parsed
+     */
+    public static Optional<ItemStack> readItemStack(Tag tag, HolderLookup.Provider registries) {
+        if (tag == null) {
+            return Optional.empty();
+        }
+        try {
+            return ItemStack.parse(registries, tag);
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] forge ItemStack.parse restore failed: " + failure);
+            return Optional.empty();
+        }
+    }
+
+    /** Serialize the handed-out optional so a later detach can invalidate it. */
+    private static void recordHandedOut(Object owner, LazyOptional<?> optional) {
+        HANDED_OUT.computeIfAbsent(owner, k -> Collections.synchronizedList(new ArrayList<>()))
+                .add(optional);
+    }
+
+    /** Invalidate every optional handed out for the owner; listener failures are isolated. */
+    private static void invalidateHandedOut(Object owner) {
+        List<LazyOptional<?>> handed = HANDED_OUT.remove(owner);
+        if (handed == null) {
+            return;
+        }
+        for (LazyOptional<?> optional : handed) {
+            try {
+                optional.invalidate();
+            } catch (Throwable failure) {
+                System.out.println("[Puzzle] forge capability handed-out invalidate failed: " + failure);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ neutral ↔ NBT codec
+
+    private static Tag neutralToTag(Object value, HolderLookup.Provider registries) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Tag tag) {
+            return tag;
+        }
+        if (value instanceof String string) {
+            return net.minecraft.nbt.StringTag.valueOf(string);
+        }
+        if (value instanceof Boolean bool) {
+            return net.minecraft.nbt.ByteTag.valueOf(bool ? (byte) 1 : (byte) 0);
+        }
+        if (value instanceof byte[] bytes) {
+            return new ByteArrayTag(bytes);
+        }
+        if (value instanceof Number number) {
+            return numberToTag(number);
+        }
+        if (value instanceof ResourceLocation location) {
+            return net.minecraft.nbt.StringTag.valueOf(location.toString());
+        }
+        if (value instanceof ItemStack stack) {
+            return stack.save(registries, new CompoundTag());
+        }
+        if (value instanceof Enum<?> constant) {
+            return net.minecraft.nbt.StringTag.valueOf(constant.name());
+        }
+        if (value instanceof Map<?, ?> map) {
+            CompoundTag compound = new CompoundTag();
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                Tag child = neutralToTag(entry.getValue(), registries);
+                if (child != null) {
+                    compound.put(String.valueOf(entry.getKey()), child);
+                }
+            }
+            return compound;
+        }
+        if (value instanceof List<?> list) {
+            ListTag listTag = new ListTag();
+            for (Object item : list) {
+                Tag child = neutralToTag(item, registries);
+                if (child != null) {
+                    listTag.addTag(listTag.size(), child);
+                }
+            }
+            return listTag;
+        }
+        if (value.getClass().isArray()) {
+            // Java array → neutral list; element codec recurses element by element.
+            int length = Array.getLength(value);
+            ListTag listTag = new ListTag();
+            for (int i = 0; i < length; i++) {
+                Tag child = neutralToTag(Array.get(value, i), registries);
+                if (child != null) {
+                    listTag.addTag(listTag.size(), child);
+                }
+            }
+            return listTag;
+        }
+        // Unknown neutral shape: pass through as a string (not reliably persisted; see bridge javadoc).
+        return net.minecraft.nbt.StringTag.valueOf(String.valueOf(value));
+    }
+
+    private static Tag numberToTag(Number number) {
+        if (number instanceof Byte b) {
+            return net.minecraft.nbt.ByteTag.valueOf(b);
+        }
+        if (number instanceof Short s) {
+            return net.minecraft.nbt.ShortTag.valueOf(s);
+        }
+        if (number instanceof Integer i) {
+            return net.minecraft.nbt.IntTag.valueOf(i);
+        }
+        if (number instanceof Long l) {
+            return net.minecraft.nbt.LongTag.valueOf(l);
+        }
+        if (number instanceof Float f) {
+            return net.minecraft.nbt.FloatTag.valueOf(f);
+        }
+        if (number instanceof Double d) {
+            return net.minecraft.nbt.DoubleTag.valueOf(d);
+        }
+        return net.minecraft.nbt.DoubleTag.valueOf(number.doubleValue());
+    }
+
+    private static Object tagToNeutral(Tag tag) {
+        if (tag == null) {
+            return null;
+        }
+        return switch (tag.getId()) {
+            case Tag.TAG_COMPOUND -> {
+                CompoundTag compound = (CompoundTag) tag;
+                Map<String, Object> map = new LinkedHashMap<>();
+                for (String key : compound.getAllKeys()) {
+                    map.put(key, tagToNeutral(compound.get(key)));
+                }
+                yield map;
+            }
+            case Tag.TAG_LIST -> {
+                ListTag list = (ListTag) tag;
+                List<Object> out = new ArrayList<>();
+                for (int i = 0; i < list.size(); i++) {
+                    out.add(tagToNeutral(list.get(i)));
+                }
+                yield out;
+            }
+            case Tag.TAG_BYTE -> {
+                byte b = ((net.minecraft.nbt.ByteTag) tag).getAsByte();
+                yield b == 0 || b == 1 ? (b != 0) : b;
+            }
+            case Tag.TAG_SHORT -> ((net.minecraft.nbt.ShortTag) tag).getAsShort();
+            case Tag.TAG_INT -> ((net.minecraft.nbt.IntTag) tag).getAsInt();
+            case Tag.TAG_LONG -> ((net.minecraft.nbt.LongTag) tag).getAsLong();
+            case Tag.TAG_FLOAT -> ((net.minecraft.nbt.FloatTag) tag).getAsFloat();
+            case Tag.TAG_DOUBLE -> ((net.minecraft.nbt.DoubleTag) tag).getAsDouble();
+            case Tag.TAG_BYTE_ARRAY -> ((ByteArrayTag) tag).getAsByteArray();
+            case Tag.TAG_STRING -> ((net.minecraft.nbt.StringTag) tag).getAsString();
+            default -> tag.toString();
+        };
     }
 }

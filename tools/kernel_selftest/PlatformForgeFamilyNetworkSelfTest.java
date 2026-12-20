@@ -403,6 +403,60 @@ public final class PlatformForgeFamilyNetworkSelfTest {
             clientTransport.close();
         }
 
+        // --- L. off-read-thread dispatch: an attached dispatcher runs the handler off the socket
+        // reader thread (the real MC bridge attaches RealConnectionDispatcher; here an executor
+        // stands in for the server/client main-thread scheduler).
+        ChannelService offServer = ChannelService.endpoint("selftest:offload", "1", LogicalSide.SERVER);
+        ChannelService offClient = ChannelService.endpoint("selftest:offload", "1", LogicalSide.CLIENT);
+        ExecutorService offloadPool = Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "puzzle-offload-dispatcher");
+            thread.setDaemon(true);
+            return thread;
+        });
+        offServer.setInboundDispatcher(offloadPool::execute);
+        List<String> offHandlerThreads = Collections.synchronizedList(new ArrayList<>());
+        CountDownLatch offLatch = new CountDownLatch(1);
+        try (java.net.ServerSocket offSocket = new java.net.ServerSocket(0)) {
+            int offPort = offSocket.getLocalPort();
+            SocketTransport[] offServerHolder = new SocketTransport[1];
+            Exception[] offAcceptError = new Exception[1];
+            Thread offAccept = new Thread(() -> {
+                try {
+                    offServerHolder[0] = SocketTransport.accept(offSocket);
+                } catch (Exception e) {
+                    offAcceptError[0] = e;
+                }
+            });
+            offAccept.setDaemon(true);
+            offAccept.start();
+            SocketTransport offClientTransport = SocketTransport.connect("127.0.0.1", offPort);
+            offAccept.join(5_000);
+            if (offAcceptError[0] != null) {
+                throw new IllegalStateException("server accept failed", offAcceptError[0]);
+            }
+            SocketTransport offServerTransport = offServerHolder[0];
+            offServer.attachTransport(offServerTransport);
+            offClient.attachTransport(offClientTransport);
+
+            offServer.registerMessage(0, Ping.class, Ping::encode, Ping::decode, (msg, ctx) -> {
+                offHandlerThreads.add(Thread.currentThread().getName());
+                offLatch.countDown();
+            }, NetworkDirection.CLIENT_TO_SERVER);
+            offClient.registerMessage(0, Ping.class, Ping::encode, Ping::decode,
+                    (msg, ctx) -> { }, NetworkDirection.CLIENT_TO_SERVER);
+
+            offClient.sendToServer(new Ping(33, "offload"));
+            boolean offOk = offLatch.await(5, TimeUnit.SECONDS);
+            check("offload dispatcher delivered the ping", offOk && offHandlerThreads.size() == 1);
+            String handlerThread = offOk ? offHandlerThreads.get(0) : "<none>";
+            check("handler ran off the socket reader thread",
+                    offOk && !"puzzle-net-socket-reader".equals(handlerThread));
+            System.out.println("  info reader-thread=puzzle-net-socket-reader handler-thread=" + handlerThread);
+            offServerTransport.close();
+            offClientTransport.close();
+        }
+        offloadPool.shutdown();
+
         // --- J. handled flag semantics ---
         MessageContext unhandled = new MessageContext(NetworkDirection.CLIENT_TO_SERVER, "socket");
         check("context defaults to unhandled", !unhandled.handled());

@@ -25,6 +25,7 @@ import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import dev.puzzle.adapter.ModFiles;
+import dev.puzzle.platform.forge.family.bridge.AtSrgMapper;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -41,6 +42,8 @@ public final class AccessWidener {
     private static final List<String> RAW_AT = new java.util.ArrayList<>();
     private static final Set<String> REGISTERED = ConcurrentHashMap.newKeySet();
     private static final Map<String, Rules> RULES = new ConcurrentHashMap<>();
+    private static final AtSrgMapper SRG_MAPPER = AtSrgMapper.discover();
+    private static final List<String> UNMAPPED_SRG = new CopyOnWriteArrayList<>();
     private static boolean parsed;
 
     private AccessWidener() {
@@ -210,6 +213,10 @@ public final class AccessWidener {
         System.out.println("[Puzzle] aw Mth rules: "
                 + RULES.entrySet().stream().filter(e -> e.getKey().contains("Mth"))
                         .map(e -> e.getKey() + "=" + e.getValue().accessibleFields).toList());
+        if (!UNMAPPED_SRG.isEmpty()) {
+            System.out.println("[Puzzle] aw unmapped SRG members: " + UNMAPPED_SRG.size()
+                    + " (kept verbatim; sample=" + UNMAPPED_SRG.stream().limit(5).toList() + ")");
+        }
     }
 
     private static void parse(String text) {
@@ -290,18 +297,22 @@ public final class AccessWidener {
         }
     }
 
-    /** Parses the bundled NeoForge access transformer (mojmap names, already in Puzzle's namespace so no mapping is needed). */
+    /**
+     * Parses Forge / NeoForge access transformers. SRG member names and descriptors are resolved
+     * through the shared {@link AtSrgMapper} (external map → inline {@code # comment} hint →
+     * verbatim fallback); Mojmap-direct entries pass through unchanged. Unmapped SRG members are
+     * recorded for the startup summary instead of aborting parsing.
+     */
     private static void parseAt(String text) {
         for (String rawLine : text.split("\\R")) {
             String line = rawLine.trim();
-            int hash = line.indexOf(" #");
-            if (hash >= 0) {
-                line = line.substring(0, hash).trim();
-            }
             if (line.isEmpty() || line.startsWith("#")) {
                 continue;
             }
-            String[] parts = line.split("\\s+");
+            int hash = line.indexOf('#');
+            String body = hash >= 0 ? line.substring(0, hash).trim() : line;
+            String hint = hash >= 0 ? line.substring(hash + 1).trim() : "";
+            String[] parts = body.split("\\s+");
             if (parts.length < 2) {
                 continue;
             }
@@ -311,26 +322,39 @@ public final class AccessWidener {
             if (!"public".equals(action) && !"protected".equals(action)) {
                 continue; // private/default/private-f restrict; Puzzle only widens
             }
-            String owner = parts[1].replace('.', '/');
+            String srgOwner = parts[1].replace('.', '/');
+            String owner = SRG_MAPPER.resolveOwner(srgOwner);
             Rules rules = RULES.computeIfAbsent(owner, key -> new Rules());
             if (parts.length == 2) {
                 rules.accessibleClass = true;
                 if (removeFinal) {
                     rules.extendable = true;
                 }
+                continue;
+            }
+            // AT packs "name(descriptor)" into a single token for methods, but plain "name" for fields.
+            String member = parts[2];
+            int paren = member.indexOf('(');
+            if (paren >= 0) {
+                String srgName = member.substring(0, paren);
+                String desc = member.substring(paren);
+                String mapped = SRG_MAPPER.resolveMethod(srgOwner, srgName, desc, hint);
+                if (AtSrgMapper.isSrgName(srgName) && mapped.equals(srgName)) {
+                    UNMAPPED_SRG.add("method " + parts[1] + " " + srgName + desc);
+                }
+                String mappedDesc = SRG_MAPPER.resolveDescriptor(desc);
+                rules.accessibleMethods.add(mapped + mappedDesc);
+                if (removeFinal) {
+                    rules.extendableMethods.add(mapped + mappedDesc);
+                }
             } else {
-                // AT packs "name(descriptor)" into a single token for methods, but plain "name" for fields.
-                String member = parts[2];
-                if (member.indexOf('(') >= 0) {
-                    rules.accessibleMethods.add(member);
-                    if (removeFinal) {
-                        rules.extendableMethods.add(member);
-                    }
-                } else {
-                    rules.accessibleFieldsByName.add(member);
-                    if (removeFinal) {
-                        rules.mutableFieldsByName.add(member);
-                    }
+                String mapped = SRG_MAPPER.resolveField(srgOwner, member, hint);
+                if (AtSrgMapper.isSrgName(member) && mapped.equals(member)) {
+                    UNMAPPED_SRG.add("field " + parts[1] + " " + member);
+                }
+                rules.accessibleFieldsByName.add(mapped);
+                if (removeFinal) {
+                    rules.mutableFieldsByName.add(mapped);
                 }
             }
         }

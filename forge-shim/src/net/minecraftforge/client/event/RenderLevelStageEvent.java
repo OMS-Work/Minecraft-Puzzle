@@ -19,8 +19,10 @@
 package net.minecraftforge.client.event;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.event.IModBusEvent;
 import org.joml.Matrix4f;
@@ -29,11 +31,13 @@ import org.joml.Matrix4f;
  * Level render stage event (1.21.1 shape).
  *
  * <p>Fired at times during {@code LevelRenderer.renderLevel}; check {@link #getStage()} before
- * rendering custom geometry. No clean {@code LevelRenderer} hook exists in Puzzle yet, so this
- * class is a shape stub: stages are not dispatched on any bus. The reference Forge event also
- * carries the camera, frustum and render tick; those accessors are not mirrored in this stub.</p>
+ * rendering custom geometry. The bridge posts {@link Stage#AFTER_LEVEL} once per level frame from
+ * the {@code LevelRenderer#renderLevel} RETURN mixin (see {@code ForgeLevelRenderMixin}). The
+ * pose stack, camera and frustum are passed through where the render hook exposes them; the bridge
+ * may leave them {@code null} when the vanilla render path does not provide a value, so mod
+ * listeners must null-check these accessors.</p>
  */
-public abstract class RenderLevelStageEvent extends Event {
+public class RenderLevelStageEvent extends Event {
 
     private final Stage stage;
     private final LevelRenderer levelRenderer;
@@ -41,16 +45,20 @@ public abstract class RenderLevelStageEvent extends Event {
     private final Matrix4f modelViewMatrix;
     private final Matrix4f projectionMatrix;
     private final DeltaTracker partialTick;
+    private final Camera camera;
+    private final Frustum frustum;
 
     public RenderLevelStageEvent(Stage stage, LevelRenderer levelRenderer, PoseStack poseStack,
                                  Matrix4f modelViewMatrix, Matrix4f projectionMatrix,
-                                 DeltaTracker partialTick) {
+                                 DeltaTracker partialTick, Camera camera, Frustum frustum) {
         this.stage = stage;
         this.levelRenderer = levelRenderer;
         this.poseStack = poseStack;
         this.modelViewMatrix = modelViewMatrix;
         this.projectionMatrix = projectionMatrix;
         this.partialTick = partialTick;
+        this.camera = camera;
+        this.frustum = frustum;
     }
 
     public Stage getStage() {
@@ -75,6 +83,14 @@ public abstract class RenderLevelStageEvent extends Event {
 
     public DeltaTracker getPartialTick() {
         return partialTick;
+    }
+
+    public Camera getCamera() {
+        return camera;
+    }
+
+    public Frustum getFrustum() {
+        return frustum;
     }
 
     /** Fired on the client mod bus to register custom render stages. */

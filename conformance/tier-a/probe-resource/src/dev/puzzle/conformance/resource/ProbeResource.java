@@ -18,9 +18,12 @@
  */
 package dev.puzzle.conformance.resource;
 
+import dev.puzzle.platform.forge.family.config.ConfigSyncMessage;
+import dev.puzzle.platform.forge.family.config.ConfigSyncService;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
@@ -160,6 +163,19 @@ public final class ProbeResource {
         boolean reloaded = ForgeConfigRegistry.reloadRegistered("probe-resource", ModConfig.Type.SERVER);
         System.out.println("[probe-resource] config server reloadTriggered=" + reloaded
                 + " maxProbes=" + serverMaxProbes.getAsInt());
+
+        // SERVER -> CLIENT config sync: export the active SERVER snapshot and round-trip it through
+        // the family config-sync channel; the loopback drain delivers it to the registered applicator,
+        // which applies the snapshot to the local spec. Real per-player routing over the live MC
+        // connection remains a documented follow-up.
+        List<ConfigSyncMessage> syncMessages = ForgeConfigRegistry.exportServerSyncMessages();
+        System.out.println("[probe-resource] config sync server->client entries=" + syncMessages.size());
+        for (ConfigSyncMessage sync : syncMessages) {
+            System.out.println("[probe-resource] config sync entry mod=" + sync.modId() + " type=" + sync.type()
+                    + " fileName=" + sync.fileName() + " keys=" + sync.snapshot().keySet());
+        }
+        ConfigSyncService.broadcastServerSync(syncMessages);
+        System.out.println("[probe-resource] config sync applied=" + ConfigSyncService.appliedCount());
     }
 
     /** Server startup bridge: attach the live server manager and run the pending reload listener. */

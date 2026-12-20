@@ -13,17 +13,17 @@ Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。目
 - **Fabric 模组**：已接入 intermediary 到 Mojmap 的运行时重映射、Access Widener / ClassTweaker（含 Quilt `access_widener`）、`preLaunch`、自定义入口点、`LanguageAdapter`、Mixin 与 MixinExtras。
 - **扩展与加载界面**：支持模组通过 `AsmTransformer` 服务接口或 NeoForge/Forge `ICoreMod` 注册字节码转换器，客户端桌面启动带早期加载界面（`-Dpuzzle.earlyScreen=false` 可关闭）。
 - **NeoForge 模组**：事件总线、DeferredRegister、注册事件、配置、网络和 Capability 等最小 shim 已可用，但还缺不少 API。
-- **Forge 模组**：目前只有最小闭环，包括 `mods.toml`、`@Mod`、每个模组的事件总线、`DeferredRegister` / `RegisterEvent` 以及 FML 生命周期和服务端事件；完整 Forge API 还在补。
+- **Forge 模组**：PR 分支 `longtail/forge` 已同步上游 `main` 并合入 Forge 长尾块（W2-2 / W2-13b / W2-15 / W3-3 / W2-16）：在 `mods.toml`、`@Mod`、每模组事件总线、`DeferredRegister` / `RegisterEvent`、FML 生命周期与服务端事件之上，补齐 `SimpleChannel` payload handler 协议、`Capability` / 附件 NBT、`IEnergyStorage`、`FluidUtil` 容器子集、`ItemStackHandler` NBT 快照、`ConfigSyncService` socket 自测、Architectury 13.x starter 与 Bookshelf 21.1.60 service/registry/ingredient 形状；Tier B 23 个真实 Forge 样本专用服务端矩阵 `entered_world` 23/23（success 17 / skipped 6 / failed 0）。完整 Forge API、真实玩家进服交互与真实 MC Netty 仍未完成，见 [FORGE_COMPAT.md](docs/FORGE_COMPAT.md) §7。
 - **PulMod**：自有模组格式，后缀 `.PulMod`，元数据放在 `META-INF/puzzle.mod.json`。
 - **客户端与服务端**：服务端启动和单机进世界已经跑通，也支持 `-Dpuzzle.offscreen=true` 离屏验证。真实整合包里仍有一部分模组事件、渲染和 Mixin 兼容问题。
 - **开发工具**：PDT 已用 Go 重写（源码在 `tools/pdt-go/`），提供 `issues`、`audit`、`missing`、`matrix`、`doctor`、`package` 等子命令；内核门禁和参考检查脚本也在 `tools/` 下。
-- **最近一轮本地回归**：构建通过，`kernel_gate` 546 checks / 0 failed，`pdt audit` 0 problems。抽样矩阵现在读取日志里的 `[Puzzle] mod-summary` 作为真实 initialized / failed 数，不再把发现的模组数量当成加载成功。
+- **最近一轮本地回归（2026-12-20，PR 分支 `longtail/forge` 合并 `upstream/main` @ `266b771`）**：`./build.sh` EXIT 0；`./tools/kernel_gate.sh` **1011 checks / 0 failed**；conformance **9/9 PASS**（含 `probe-eventbridge`）；`./pdt issues --fail-on P0` EXIT 0；`./pdt audit` **0 problems**（92 tools / 1242 java / 218 compat）；Tier B round12 最终矩阵见 [FORGE_COMPAT.md](docs/FORGE_COMPAT.md) §7.6。抽样矩阵读取日志里的 `[Puzzle] mod-summary` 作为真实 initialized / failed 数，不把发现的模组数量当成加载成功。
 
 ## 已知限制
 
 - 只验证了 Minecraft 1.21.1 + JDK 21+，其他版本和环境没有支持。
-- 真实整合包里仍会出现模组初始化失败、事件监听失败和订阅失败；Mixin 引擎是自研实现，部分模组的 mixin 没有命中或只生效了一部分。
-- Forge 兼容层还不完整；多人游戏连接也还不完整（跨进程传输已验证，真实 MC Netty 连接未桥接），目前主要验证单机进世界。
+- 真实整合包里仍会出现模组初始化失败、事件监听失败和订阅失败；Mixin 引擎基于上游 Mixin 0.8.7 + MixinExtras（自研注入器为备用路线），部分模组的 mixin 仍可能没有命中或只生效一部分。
+- Forge 兼容层还不完整；多人游戏连接也未全部完成：Fabric / NeoForge payload 真连接收发与版本表达式已接（上游 PR #15），Forge `SimpleChannel` 已有 `ForgePayloadBridge` 入站第三路与配置阶段握手挂点，但真实 MC Netty 完整管线、收件人路由与登录阶段握手仍未完整验证；当前矩阵主要验证专用服务端与 `reference_check.py` 场景。
 - 版本依赖冲突、完整配置系统、长时间稳定性测试等还没做。
 - 模组文件全程只读（SHA-256 校验），仓库不打包、不分发 Minecraft、模组或测试数据。
 
@@ -105,7 +105,7 @@ Minecraft Puzzle 的原生模组格式叫 PulMod，归档后缀是 `.PulMod`（�
 }
 ```
 
-Fabric 和 NeoForge 模组可以直接放进 `mods/`。Forge 模组目前能加载最小闭环，但依赖完整 Forge API 的模组大多还跑不起来。
+Fabric 和 NeoForge 模组可以直接放进 `mods/`。Forge 模组已能跑通 `mods.toml` / `@Mod` / 事件总线 / 注册 / 配置与一批真实模组（最终专用服务端样本矩阵 23/23 进世界），但依赖完整 Forge API、客户端渲染或真实玩家进服交互的模组仍会碰到缺口。
 
 ## 架构
 
@@ -120,6 +120,8 @@ Fabric 和 NeoForge 模组可以直接放进 `mods/`。Forge 模组目前能加�
 - [发布说明](docs/RELEASE.md)
 - [开发工具 PDT](docs/PDT.md) / [自动化验证 Reference Image](docs/REFERENCE.md)
 - [进度记录](docs/PROGRESS.md) / [模组矩阵](docs/MATRIX.md)
+- [Forge 兼容说明](docs/FORGE_COMPAT.md) / [加载器机制对照](docs/LOADER_FEATURES.md) / [长尾兼容方案](docs/LONGTAIL_PLAN.md)
+- [Forge 长尾证据](docs/longtail/) / [Forge W0 基线与收尾](docs/LONGTAIL_FORGE_W0.md) / [非 Forge 隔离清单](docs/LONGTAIL_NONFORGE_ISOLATION.md)
 
 ## 贡献者
 
