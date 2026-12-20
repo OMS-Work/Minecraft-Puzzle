@@ -131,3 +131,6 @@ echo "[gate] architectury support starter slice self-test (W2-2)"
 
 echo "[gate] kernel client-only class guard self-test (dedicated-server skip/degrade)"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/ClientOnlyClassGuardSelfTest.java
+
+echo "[gate] Bookshelf API fallback shim self-test (forge-w2-15)"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/BookshelfShimSelfTest.java
