@@ -369,6 +369,24 @@ public final class GameClassLoader extends URLClassLoader {
         System.out.println("[Puzzle] ============================================================");
     }
 
+    private static boolean preferShim(String name) {
+        return name.startsWith("net.fabricmc.fabric.api.networking.")
+                || name.startsWith("net.fabricmc.fabric.impl.networking.")
+                || name.equals("net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry");
+    }
+
+    private byte[] readParentShim(String resource) {
+        ClassLoader parent = getParent();
+        if (parent == null) {
+            return null;
+        }
+        try (InputStream in = parent.getResourceAsStream(resource)) {
+            return in == null ? null : in.readAllBytes();
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
     public byte[] rawClassBytes(String className) {
         if (className.startsWith("dev.architectury.")) {
             byte[] preferred = readArchitecturyJar(className);
@@ -377,6 +395,12 @@ public final class GameClassLoader extends URLClassLoader {
             }
         }
         String resource = className.replace('.', '/') + ".class";
+        if (preferShim(className)) {
+            byte[] shim = readParentShim(resource);
+            if (shim != null) {
+                return shim;
+            }
+        }
         URL url = findResource(resource);
         if (url == null && getParent() != null) {
             url = getParent().getResource(resource);

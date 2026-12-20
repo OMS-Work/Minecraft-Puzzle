@@ -68,7 +68,8 @@ public final class ClasspathBuilder {
             }
         }
         // Fabric API shims are loaded by this loader so they can resolve Minecraft types.
-        urls.add(ClasspathBuilder.class.getProtectionDomain().getCodeSource().getLocation());
+        // The shim jar goes after mod and nested jars so real Fabric API modules win when present.
+        URL shimJar = ClasspathBuilder.class.getProtectionDomain().getCodeSource().getLocation();
         for (ModDescriptor mod : mods) {
             urls.add(mod.jar().toUri().toURL());
             for (String name : index(mod.jar())) {
@@ -130,6 +131,7 @@ public final class ClasspathBuilder {
                 }
             }
         }
+        urls.add(shimJar);
         if (!nested.isEmpty()) {
             System.out.println("[Puzzle] extracted " + nested.size() + " nested jar(s)");
         }
