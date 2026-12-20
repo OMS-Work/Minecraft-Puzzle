@@ -21,6 +21,7 @@ package dev.puzzle.transform;
 import dev.puzzle.adapter.ModDescriptor;
 import dev.puzzle.api.transform.AsmTransformer;
 import dev.puzzle.kernel.ClassTransformer;
+import dev.puzzle.kernel.TransformStage;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
