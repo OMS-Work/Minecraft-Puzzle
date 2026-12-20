@@ -310,7 +310,7 @@ public record MinecraftInstall(Path versionJson,
 
     private static String substitute(String value, String version, Account account) {
         return value.replace("${version_name}", version)
-                .replace("${version_type}", "Puzzle 0.1.0 开发中（未完成）")
+                .replace("${version_type}", "Puzzle 0.1.0 WIP")
                 .replace("${user_type}", account.userType())
                 .replace("${auth_player_name}", account.username())
                 .replace("${auth_uuid}", account.uuid())
