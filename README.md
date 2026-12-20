@@ -84,7 +84,7 @@ macOS / Linux 继续使用 `.sh` 脚本（`build.sh`、`puzzle`、`check.sh`、`
 
 | 环境变量 | 作用 |
 |---|---|
-| `JAVA_HOME` / `PUZZLE_JAVA_HOME` | 指定 JDK 21+；构建优先使用 JDK 21 |
+| `JAVA_HOME` / `PUZZLE_JAVA_HOME` | 显式指定 JDK；满足版本要求时优先使用，未指定时构建和启动默认优先 JDK 21 |
 | `PUZZLE_JDK_ROOTS` | 额外的 JDK 扫描目录；Windows 的 `.ps1` 用 `;` 分隔，`.sh` 用 `:` 分隔 |
 | `PUZZLE_META` | 启动器 meta 目录；默认会按平台查找 Modrinth App 的 `meta` |
 | `PUZZLE_VERSION_JSON` | 构建和回归脚本使用的版本 json；`./puzzle` 自身用 `--version-json` 指定 |

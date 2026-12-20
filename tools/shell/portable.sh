@@ -181,14 +181,26 @@ puzzle_jdk_candidates() {
 }
 
 # 找 >= want 的 JDK，输出 home；找不到输出空。
-# 第二个参数 prefer_exact=1 时优先返回主版本恰好等于 want 的 JDK（构建用：与作者环境保持一致），
-# 没有精确匹配再退回最高版本。
+# PUZZLE_JAVA_HOME / JAVA_HOME 是显式指定，满足版本要求时优先返回；
+# 第二个参数 prefer_exact=1 时优先返回主版本恰好等于 want 的 JDK，没有精确匹配再退回最高版本。
 puzzle_find_jdk() {
     _want="${1:-21}"
     _prefer_exact="${2:-0}"
     _best=''
     _best_major=0
     _exact=''
+
+    for _pin in "${PUZZLE_JAVA_HOME:-}" "${JAVA_HOME:-}"; do
+        [ -n "$_pin" ] || continue
+        _pin_home="$(puzzle_posix_path "$_pin")"
+        [ -d "$_pin_home" ] || continue
+        _pin_major="$(puzzle_jdk_major "$_pin_home")"
+        case "$_pin_major" in '' | *[!0-9]*) continue ;; esac
+        if [ "$_pin_major" -ge "$_want" ]; then
+            printf '%s' "$_pin_home"
+            return 0
+        fi
+    done
 
     _cands=()
     while IFS= read -r _line; do

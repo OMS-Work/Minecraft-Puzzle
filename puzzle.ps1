@@ -61,7 +61,7 @@ if ($libJars.Count -eq 0) {
     exit 1
 }
 
-$jdkHome = Find-PuzzleJdk 21 $false
+$jdkHome = Find-PuzzleJdk 21 $true
 if (-not $jdkHome) {
     foreach ($pin in @($env:PUZZLE_JAVA_HOME, $env:JAVA_HOME)) {
         if ($pin -and (Get-PuzzleJdkTool $pin 'java')) { $jdkHome = $pin; break }

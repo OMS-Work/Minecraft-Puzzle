@@ -131,6 +131,12 @@ function Get-PuzzleJdkCandidates {
 
 function Find-PuzzleJdk {
     param([int]$Want = 21, [bool]$PreferExact = $false)
+    foreach ($var in @('PUZZLE_JAVA_HOME', 'JAVA_HOME')) {
+        $pin = [Environment]::GetEnvironmentVariable($var)
+        if ($pin -and (Test-Path -LiteralPath $pin -PathType Container) -and (Get-PuzzleJdkMajor $pin) -ge $Want) {
+            return $pin
+        }
+    }
     $best = $null
     $bestMajor = 0
     $exact = $null
