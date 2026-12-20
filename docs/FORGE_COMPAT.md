@@ -312,7 +312,7 @@ mods/*.jar
 - `DeferredRegister.register(bus)` 已补 `RegisterEvent` 监听并保留 `flushAll` 兜底；动态注册 / 数据包阶段延迟注册仍不支持，`RegisterEvent.getForgeRegistry()` 返回 null。
 - `ModList` spi 依赖方法（`getModFiles` / `getModFileById` / `getAllScanData` / `forEachModFile` / `applyForEachModFile`）第五批补为形状桩（空列表/空流/null/no-op，spi 类型未建模）；`ModContainer` 的 `getModInfo` / `getOwningFile` 仍为 null 占位。
 - `net.minecraftforge.common.ForgeMod` 桩与 `common.util.*` 常用类（`FakePlayerFactory` 等）：当前矩阵 7 个 Forge jar 常量池对 `net/minecraftforge/common/util/**` 引用数为 0，按「真实模组报错触发」原则未预防性补。
-- 总线 shutdown/start 生命周期已建（`shutdown()` 后 `post` 丢弃返回 false、`start()` 恢复；`BusBuilder.startShutdown()` 构建即关闭；`checkTypesOnDispatch()` + `markerType(interface)` 派发类型守卫）；派发监听器按 post 快照装配，异常处理器收到真实 bus/event/监听器数组/下标/throwable。真实总线 `EventBusEngine`/`IEventListenerFactory` 的 ASM 字节码转换装配未建（shim 走反射/MethodHandle 监听路径）；`Event.setCanceled` 对不可取消事件抛 `UnsupportedOperationException`、MONITOR 后抛 `IllegalStateException`、`setPhase` 回溯/拒 null 第五批已镜像。
+- 真实总线 `EventBusEngine` 插件式装配与 shutdown/start 生命周期未建；`Event.setCanceled` 对不可取消事件抛 `UnsupportedOperationException`、MONITOR 后抛 `IllegalStateException`、`setPhase` 回溯/拒 null 第五批已镜像。
 - JarJar bundle：容器注册与嵌套 mod 发现已有，`${file.jarVersion}` 替换与 nested 路径处理待真实 JarJar 样本验证；`accesstransformer.cfg` 读取器可用，缺真实模组 AT 样本验证。
 
 ### 7.6 模组级已知缺陷
