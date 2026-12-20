@@ -16,6 +16,8 @@
 
 **第八轮（round8：P5 清理第一批 + 缺口补齐六工作流）现状更新（2026-12-19）**：两批工作先后落地并整合为 PR #7 当前 head，详见 [docs/round8/README.md](round8/README.md)。（1）P5 清理第一批：删除阶段 D 旧注册表回退路径与 `puzzle.platform.family.registry` 开关，Forge `DeferredRegister`/`RegistryObject`/`RegisterEvent`/`ForgeRegisterEventDriver` 只有 family `RegistryService` STAGED→land→freeze 一条路径；E/F/G 旧 shim 与其余 P5 候选项按门槛保留。（2）缺口补齐六工作流：能力侧补 `ICapabilitySerializable`/`INBTSerializable` 契约与附件序列化/loopback 同步、Entity/BlockEntity/ItemStack/Level 运行期 `getCapability(Capability, Direction)` graft、对象摘除/invalidate 监听、`AttachCapabilitiesEvent` 泛型监听过滤（attachment 自测 62→100）；网络侧补跨进程 TCP 传输 + 分侧派发 + 版本握手（network 自测 20→32，**真实 MC Netty 连接仍未桥接**）；资源/配置侧补 `ResourceManager` 数据包回读 + `AddReloadListenerEvent` + COMMON/CLIENT/SERVER 配置档（config 自测 22）；事件侧补 `BlockEvent.EntityPlaceEvent`/`EntityMultiPlaceEvent` 触发、`ScreenEvent.Opening#setNewScreen` 回写、`ClientPacketListenerMixin` shadow 修复、`@HasResult`/`enqueueWork` 语义（family 160→169）；Tier B 补 `PlayerXpEvent`（clumps 修复：18 样本进世界 18/18，ok 10 / 客户端跳过 5 / 失败 3）；P3 自研原生注入器落地（仅 HEAD 真实注入 + @Shadow/@Accessor/@Invoker，其余注解族未支持）。整合门禁 **546 checks / 0 failed**（registry 108）、conformance **8/8 PASS**。
 
+**最终 Forge 长尾块收尾（round10 → round12，2026-12-20）**：在 `forge-compat-p4-round6` 上完成 3 轮 Forge-only 集成与 Tier B 23 样本矩阵复测。（1）`round11`（集成树 `longtail/forge-integration-3` @ `6b38d8b`）合入 W2-13、W3-2、W2-9b 后矩阵 `tier_b_round11_forge`：进世界 22/23，success 16 / skipped 5 / failed 2（enchdesc、jei、asteorbar、wthit 转为 success；余 CoordinatesDisplay、Bookshelf）。（2）`round12`（最终集成树 `longtail/forge-integration-4`）合入上一轮 5 条分支全部提交：W2-2 Architectury 13.x starter（19 个 shim + 55 断言）、W2-13b payload handler 协议/`addMain` 入站排队/`NetworkProtocol.buildPacket`/跨端频道握手（payload-channel 18→41）、W2-15 Bookshelf 21.1.60 service/registry/ingredient（23 断言）、W3-3 `ClientOnlyClassGuard` 失败链归因 + `ForgeLoaderSupport` 客户端专属入口跳过 + `BoxLibClientCompat` 配置目录回退（client-only-guard 11→14）、W2-16 能量/FluidUtil/ItemStackHandler NBT + side-aware config-sync socket（fluid-item-handler 106→158、config-socket 13）。最终门禁：`./build.sh` EXIT 0；`./tools/kernel_gate.sh` **961 checks / 0 failed**；conformance **8/8 PASS**（端口 27404）；`pdt issues --fail-on P0` P0=0；`pdt audit` 0 problems（86 tools / 1223 java / 221 compat）。最终矩阵 `tier_b_round12_forge` 实测与样本名单见 §7.6 与 `conformance/matrix-report.json`；逐条实现/限制证据见 `docs/longtail/forge-*-evidence.md`，收尾结论见 `docs/LONGTAIL_PLAN.md` §8。
+
 ## 1. 现状盘点（2026-12-18）
 
 ### 1.1 已有可复用基础设施
@@ -144,12 +146,12 @@
 - `javafml` 元数据（`lowcodefml` 只识别不执行脚本）；`clientSideOnly=true`（客户端延迟构造，服务端跳过）。
 - `META-INF/mods.toml` 与 `META-INF/jarjar/` 嵌套模组。
 - `META-INF/MANIFEST.MF` 的 `MixinConfigs` 与 `mods.toml [[mixins]]` 声明的 Mixin 配置。
-- `META-INF/accesstransformer.cfg`（现有 `AccessWidener` 读取器已能读取，需真实模组验证）。
+- `META-INF/accesstransformer.cfg`：`AccessWidener.scan` 读取、`parseAt` 解析后由 `AccessWidenerTransformer` 在 ACCESS 阶段应用（另有 opt-in 家族桥 `AccessTransformerBridge` → `AccessChangeTransformer`）。**注意**：`parseAt` 按 Mojmap 名直接匹配、没有 SRG→Mojmap 映射；真实 Forge 1.21.1 模组的 AT 仍常写 SRG 名（`run-test/mods` 的 Controlling `m_338442_()V # refreshEntry`、NoChatReports `f_337426_ #list` 即如此），目前会静默失效——见 `docs/LOADER_FEATURES.md` §5.2。
 
 **明确不做 / 暂不做**
 
 - 1.20.4 及更早需要 SRG 重映射的 Forge 模组（字节码命名空间不匹配）。
-- Kotlin for Forge / coremod / 自定义 `ITransformer` / 旧版 ASM 核心修改。
+- Kotlin for Forge / coremod / 自定义 `ITransformer` / 旧版 ASM 核心修改（扩展机制现状与落地路径见 `docs/LOADER_FEATURES.md` §5.3 / §5.5）。
 - 复刻 Forge 对原版类的全部补丁方法（`IForgeBlock`、`IForgeItemStack`、`IForgeEntity` 等扩展接口）——这属于 `compat/` 补丁面，必须由真实模组缺失驱动，逐项补齐。
 
 ## 3. 总体架构
@@ -273,6 +275,14 @@ mods/*.jar
 > 状态口径：✅ 已落地并实测；◐ 类形状/桩已就位但未接触发桥或语义不全；✗ 尚未实现。所有新增类仍遵循「真实模组报错触发、不做预防性大而全」。
 >
 > **round8（2026-12-19）进展注记**（逐项细节与诚实限制见 [round8/forge-events.md](round8/forge-events.md)、[round8/e-capability.md](round8/e-capability.md)、[round8/f-network.md](round8/f-network.md)、[round8/tier-b.md](round8/tier-b.md)）：`RightClickEmpty` 既有补丁链已核对完整；`EntityPlaceEvent`/`EntityMultiPlaceEvent` 已接放置触发点（`ForgePlayBlockPlaceCompat`，取消即 `FAIL`，运行期进服放置未实测）；`ScreenEvent.Opening` 替换经 `@ModifyVariable` 回写；`ClientPacketListenerMixin` shadow 字段问题已修；`GatherComponents` 右侧组件可保留读回但未进渲染列表；`@HasResult` 跨监听器不合并、`enqueueWork` 语义经自测确认；`RegisterClientCommandsEvent` 仍为形状桩；`PlayerXpEvent` 已补（`PickupXp` 触发点接上，取消尚不否决经验值）；§7.1 的「真实玩家进服/交互」运行期场景仍未覆盖；§7.4 能力/网络/流体已不再是整块空白（见各 round8 文档，真实 MC 连接/流体物品处理仍缺）。
+>
+> **长尾攻坚方案（2026-12-19）**：§7.1 进服场景与 §7.4 网络的解决路径见 [LONGTAIL_PLAN.md](LONGTAIL_PLAN.md)（§4 / §3）；网络侧现状为入站桥只接 Fabric + NeoForge payload，Forge `SimpleChannel` 不在 `handleCustomPayload` 派发链里。
+>
+> **round10（2026-12-19，forge-matrix 基线 `2719738`）注记**：Forge-only 子集矩阵复跑 23 个真实样本（Tier B 18 + 第二批 5），隔离服务端目录、端口 27700+、单样本超时 120s。门禁：`./build.sh` EXIT 0、`./tools/kernel_gate.sh` EXIT 0、conformance 8/8 PASS、`./pdt issues --fail-on P0` EXIT 0（无样本日志喂入，0 P0）、`./pdt audit` 0 problems。本轮实测：进世界 22/23，success 12、skipped 5（专用服务端 `clientSideOnly` 跳过）、failed 6。失败样本的缺失符号均取自本轮日志（明细见 §7.6 与 [LONGTAIL_FORGE_W0.md](LONGTAIL_FORGE_W0.md)）。本轮未改动 `src/main`、forge-shim、fabric-api-shim、neoforge-shim 或客户端主线代码。
+>
+> **round11（2026-12-20，集成树 `longtail/forge-integration-3` @ `6b38d8b`）**：合入 W2-13（payload channel 形状/自测）、W3-2（客户端专属类加载降级 + `ClientOnlyClassGuard` 初始版 + 6 个 accessor 跳过）、W2-9b（EventBus shutdown/start、type guard、异常回调、派发快照）。门禁 792 checks / 0 failed、conformance 8/8、pdt 0；矩阵 `tier_b_round11_forge`：进世界 22/23，success 16 / skipped 5 / failed 2（enchdesc、jei、asteorbar、wthit 修复；余 CoordinatesDisplay、Bookshelf）。
+>
+> **round12（2026-12-20，最终集成树 `longtail/forge-integration-4`）**：合入 W2-2/W2-13b/W2-15/W3-3/W2-16 全部提交，门禁 961 checks / 0 failed、conformance 8/8、pdt 0；矩阵 `tier_b_round12_forge` 为最终证据（实测汇总与样本名单见 §7.6）。
 
 ### 7.1 进服场景未覆盖（无头矩阵测不到，需联机/进世界环境补测）
 
@@ -300,24 +310,67 @@ mods/*.jar
 - **F2 服务端/玩法**：`LivingDamageEvent` ✅ 已接桥（`hurt` 头部，改量/取消回写；真实 Forge 在 `actuallyHurt` 后触发，时序差异已记 javadoc）；`LootTableLoadEvent` ✅ 第五批已接桥（`LootDataType#deserialize` 每返回前交桥，取消丢弃/替换回写）；`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` ✅ 第五批已接补丁触发点（布尔取消 + 固定 `FAIL`，`cancellationResult` 三态映射按决策不接）；`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 为类形状、加载期/创建期派发未接。
 - **F3 客户端渲染/界面**：`ScreenEvent.Opening` / `ScreenEvent.Render.Pre/Post` ✅ 已接桥（两个新 mixin）；`RegisterMenuScreensEvent`、`RegisterColorHandlersEvent`、`EntityRenderersEvent`、`RegisterClientReloadListenersEvent`、`RegisterParticleProvidersEvent` 第五批起已在 `postClientSetup` 内 post 到各 Forge mod bus；`RenderGuiOverlayEvent`、`RenderLevelStageEvent` 仍为委托 NeoForge shim 的形状桩；颜色/粒子/实体渲染器/重载监听事件到各 Forge mod bus 的派发已实测落表。
 
-### 7.4 能力 / 网络 / 流体（整块空白，待第二批模组驱动）
+### 7.4 能力 / 网络 / 流体 / 物品处理（Forge-only 子集已落地，完整语义仍缺）
 
-- **能力**：`Capability` / `RegisterCapabilitiesEvent` / `ForgeCapabilities` 未建；`ICapabilityProvider` 为空标记接口（`LazyOptional` / 能力注册表体系未建）。对齐 NeoForge `net.neoforged.neoforge.capabilities` 既有实现做薄桥。
-- **网络**：`SimpleChannel` / `NetworkRegistry` / 自定义 payload；对齐现有 NeoForge payload 桥。
-- **流体**：`FluidStack` / `FluidType` / `FluidUtil`；转接 NeoForge 流体现有类。
-- **物品处理**：`IItemHandler` / `ItemStackHandler` / `ItemHandlerHelper`，可先独立实现。
+> 状态：round8 起不再是「整块空白」；round11/round12 继续补齐能力、网络 handler、流体容器与物品 NBT，但仍未接真实 MC Netty / 世界级流体查询。逐条证据见 `docs/longtail/`。
 
-### 7.5 注册与生命周期语义余项
+- **能力**：`CapabilityAttachBridge` + 附件序列化/loopback 同步/对象级解析已落地；W2-16 新增 `net.minecraftforge.energy.IEnergyStorage` / `EnergyStorage` / `EmptyEnergyStorage` 与 `ForgeCapabilities.ENERGY` token（receive/extract 按容量与限额封顶、canReceive/canExtract、IntTag NBT 往返），并接入 `CapabilityAttachBridge`。**仍缺**：能量存盘/网络同步/第三方能量桥接；世界级 capability 查询的完整语义。
+- **网络**：`SimpleChannel`/`NetworkRegistry`/`PacketDistributor` 形状在；W2-4b 补 `ChannelBuilder`/`Channel`（含 `VersionTest`）；W2-13b 在 forge-shim/family payload 层新增 handler 协议（`SimplePacket`/`PayloadHandlerProtocol`/`PayloadHandlerFlow`）、`addMain` 入站 `InboundDispatcher` 排队、`NetworkProtocol.buildPacket` 两重载、每连接远端频道 id/版本握手与按方向 `VersionTest` 判定、`SocketTransport` 本地 TCP loopback 往返自测；旧整数 id `ChannelService` 保留兜底。**仍缺**：真实 MC Netty custom-payload 管线挂载（loopback TCP 不是 Netty）、`buildPacket` RawPayload 接收侧 codec、`PacketDistributor` 真实收件人路由（PLAYER/ALL/EXCEPT/TRACKING/CHUNK/DIMENSION）、真实登录/配置阶段握手拒绝；`ClientPayloadCompat`/`ServerPayloadCompat` 入站链的 Forge `SimpleChannel` 真连接派发仍未完成。五步落地方案见 `docs/LONGTAIL_PLAN.md` §3。
+- **流体**：`FluidStack` / `FluidType` / `FluidUtil` 已存在；W2-16 补 `FluidUtil` 容器↔tank 子集：`tryFillContainer`/`tryEmptyContainer` 先模拟再提交、`AndStow` 变体堆叠产出容器、`interactWithFluidHandler(player, hand, handler)` 先灌入后倒空、`getFilledBucket` 水→`WATER_BUCKET`/熔岩→`LAVA_BUCKET`/空→`EMPTY`/带 tag/自定义流体回退通用 `BUCKET`。**仍缺**：`getFluidHandler(Level, BlockPos, Direction)` 世界/方块实体查询、`tryPickUpFluid`/`tryPlaceFluid`、方块替换链路、桶音效、per-stack 能力副本。
+- **物品处理**：`IItemHandler` / `ItemStackHandler` / `ItemHandlerHelper` 已存在；W2-16 补 `ItemStackHandler` standalone NBT 快照回填（先清残留槽，`ItemStack.parseOptional(registries, ...)` 恢复身份/数量/`DataComponents.DAMAGE`；selftest 验证残留槽被丢弃）。**仍缺**：玩家背包 `ITEM_HANDLER` 查找与 `giveItemToPlayer` 溢出收纳。
+- **长尾 API 形状（真实样本驱动）**：W2-15 补 Bookshelf 21.1.60 `Services`/`CachedSupplier`/`ConditionType`/`IPlatformHelper`/`DeferredRegister.RegistryHolder`/`ForgeRegistries.INGREDIENT_SERIALIZERS` 等 40 文件，Bookshelf 样本由 round11 未进世界推进到进入世界；W2-2 补 Architectury 13.x starter（`event/`、`networking/`、`registry/registries/`、`utils/` 19 个 shim）。**仍缺**：Architectury 事件总线桥接、网络入站接收器分发、注册表暂存→落地回调、其余 Architectury 面；Bookshelf 自定义 `Ingredient` 因 vanilla `Ingredient` final/private 无法继承，仅表面建模。
+- **客户端专属入口守卫 / BoxLib 回退**：W3-3 补 `ClientOnlyClassGuard.clientOnlyFailureReason(Throwable)` 失败链归因、`ForgeLoaderSupport.instantiate` 将客户端专属失败归类为专用服务端跳过、`GameClassLoader.findClass` 收窄预期 degrade 诊断、`BoxLibClientCompat` 把 `ClientUtils.getConfigFolder()` 指到服务端 `config` 目录。**仍缺**：`ClientUtils.getClient()` 真实客户端实例（窗口/键盘/当前屏幕等不可用）；场景 B 中 CoordinatesDisplay 未被显式标为 client-only skip（静态引用即跳过会误伤 `dynamic-fps` 类混合模组）。
 
-- `DeferredRegister.register(bus)` 已补 `RegisterEvent` 监听并保留 `flushAll` 兜底；动态注册 / 数据包阶段延迟注册仍不支持，`RegisterEvent.getForgeRegistry()` 返回 null。
+> round10 复测锚点（历史）：第二批样本里 `asteorbar` 仍缺 `net.minecraftforge.network.ChannelBuilder`、`Bookshelf` 仍缺 `net.minecraftforge.event.village.VillagerTradesEvent`；这些形状已由 W2-4b 补齐，round11/12 的最终归因见 §7.6。
+
+### 7.5 注册、生命周期与 EventBus 语义余项
+
+- **EventBus 语义（W2-9b，round11 已合入；28 条自测）**：`EventBus.shutdown()`/`start()` 与 `BusBuilder.startShutdown()` 生效（关闭态 `post` 返回 false 且不派发，`start()` 恢复；未挂接 FML 启动/关闭时序，仅状态机可被调用）；`BusBuilder.checkTypesOnDispatch()` + `markerType(Class)` 类型守卫（非接口 marker 抛 `IllegalArgumentException("Cannot specify a class marker type")`，派发前非 marker 实例抛 `IllegalArgumentException`）；`IEventExceptionHandler.handleException` 收到真实 bus/event/监听器数组/下标/throwable（consumer 与反射注解两条路径）；每次 `post` 取监听器快照，派发中途增删不影响当前 post；`@Cancelable` 沿父类链识别有自测断言。**仍缺**：`EventBusEngine`/`IEventListenerFactory` 插件式 ASM 装配未建（shim 用反射/MethodHandle）；异常后派发策略与真实 eventbus 不同（参考件重抛中止派发，shim 保持单监听器隔离继续派发，由桥接层 try/catch 保游戏循环）；`Event.getListenerList()`/`ListenerList` 内部册册未暴露；总线不跨监听器合并 DENY/ALLOW。
+- **注册与生命周期**：`DeferredRegister.register(bus)` 已补 `RegisterEvent` 监听并保留 `flushAll` 兜底；W2-15 为 Bookshelf 增 `DeferredRegister.RegistryHolder<V>` + 内存 `MemoryRegistry` 与 `ForgeRegistries.INGREDIENT_SERIALIZERS`/`Keys.INGREDIENT_SERIALIZERS`。**仍缺**：动态注册 / 数据包阶段延迟注册；`RegisterEvent.getForgeRegistry()` 仍为 null 占位；Bookshelf `Ingredient` final/private 无法继承，`AbstractIngredient` 仅表面建模。
+- **配置同步（W2-16）**：`ConfigSyncService` additive 增加 `endpoint(side)`/`attachTransport(transport, side)`/`hasTransport(side)`/`resolveSide()`；自测用真实 TCP loopback 双端跑 S2C 快照往返，经 `QueueInboundDispatcher` 验证入站先入队、drain 在调用线程执行，断言 origin=socket/side=CLIENT/direction=SERVER_TO_CLIENT/快照键值完好；旧 loopback 队列/codec/applicator 未改。**仍缺**：真实 MC Netty 传输、按玩家路由。
 - `ModList` spi 依赖方法（`getModFiles` / `getModFileById` / `getAllScanData` / `forEachModFile` / `applyForEachModFile`）第五批补为形状桩（空列表/空流/null/no-op，spi 类型未建模）；`ModContainer` 的 `getModInfo` / `getOwningFile` 仍为 null 占位。
 - `net.minecraftforge.common.ForgeMod` 桩与 `common.util.*` 常用类（`FakePlayerFactory` 等）：当前矩阵 7 个 Forge jar 常量池对 `net/minecraftforge/common/util/**` 引用数为 0，按「真实模组报错触发」原则未预防性补。
-- 真实总线 `EventBusEngine` 插件式装配与 shutdown/start 生命周期未建；`Event.setCanceled` 对不可取消事件抛 `UnsupportedOperationException`、MONITOR 后抛 `IllegalStateException`、`setPhase` 回溯/拒 null 第五批已镜像。
-- JarJar bundle：容器注册与嵌套 mod 发现已有，`${file.jarVersion}` 替换与 nested 路径处理待真实 JarJar 样本验证；`accesstransformer.cfg` 读取器可用，缺真实模组 AT 样本验证。
+- 真实总线 `EventBusEngine` 插件式装配与 shutdown/start 挂接 FML 生命周期未建；`Event.setCanceled` 对不可取消事件抛 `UnsupportedOperationException`、MONITOR 后抛 `IllegalStateException`、`setPhase` 回溯/拒 null 第五批已镜像。
+- **Architectury 13.x starter（W2-2）**：新增 `event/`、`networking/`、`registry/registries/`、`utils/` 19 个 shim 与 `Platform` 的 Forge-like 判定（55 条 `architectury-support` 自测）；**仍缺**：Forge 事件总线桥接（`EventHandler.init()` 为空操作）、网络入站分发到 Architectury 接收器、注册表 staged→landing 回调回放、Architectury 其余面（item/block/entity/renderer/keymappings/lifecycle/player/tick/chat/command 等）、`EnvExecutor` Dist 重载与 `GameInstance.getClient` 客户端链路占位；无真实 1.21.1 Forge 渠道 Architectury 样本对照，仅对齐 13.x/Forge 1.21.1。
+- JarJar bundle：容器注册与嵌套 mod 发现已有，`${file.jarVersion}` 替换与 nested 路径处理待真实 JarJar 样本验证；`accesstransformer.cfg` 读取器可用，但 `parseAt` 无 SRG→Mojmap 映射，真实模组 AT 的 SRG 名（`m_`/`f_`）会静默空转，待补映射（见 `docs/LOADER_FEATURES.md` §5.2）。
 
 ### 7.6 模组级已知缺陷
 
-- `CoordinatesDisplay` 未声明 `clientSideOnly`：专用服务端构造期访问 `Minecraft` 实例 NPE（BoxLib `ClientUtils.getClient().gameDirectory`）。Puzzle 记录 `mod coordinatesdisplay failed ...` 后继续启动，不致命；真实 Forge 同样无法让这类模组跑专用服务端。后续可在适配层按入口/类引用推断客户端归属，或在文档中明确归类为客户端模组。
+- `CoordinatesDisplay` 未声明 `clientSideOnly`：专用服务端构造期访问 `Minecraft` 实例 NPE（BoxLib `ClientUtils.getClient().gameDirectory`）。Puzzle 记录 `mod coordinatesdisplay failed ...` 后继续启动，不致命；真实 Forge 同样无法让这类模组跑专用服务端。后续可在适配层按入口/类引用推断客户端归属，或在文档中明确归类为客户端模组。**round12 收口**：W3-3 补 `ClientOnlyClassGuard.clientOnlyFailureReason` 失败链归因、`ForgeLoaderSupport` 客户端专属入口跳过与 `BoxLibClientCompat` 配置目录回退；round12 中 CoordinatesDisplay 以 skipped 归类且无 mod 失败（日志仍保留 client-only degrade/entrypoint skipped 行），BoxLib 单独场景无异常；`ClientUtils.getClient()` 真实实例仍未提供，§7.6 其余限制保持。
+
+**round10（2026-12-19）实测失败样本与缺失符号**（专用服务端、样本 jar 只读；归因取自本轮 `server.log`，未补充外置前置库）：
+
+| 样本 | 状态 | 本轮日志缺失符号 / 失败链 |
+|---|---|---|
+| `CoordinatesDisplay-forge-13.2.0` | failed（已进世界） | `java.lang.NoClassDefFoundError: dev/boxadactle/boxlib/gui/config/BOptionScreen`（BoxLib GUI 类未随样本提供）；`ClassNotFoundException: dev.boxadactle.boxlib.gui.config.BOptionScreen` |
+| `enchdesc-forge-1.21.1-21.1.11` | failed（已进世界） | `NoClassDefFoundError: net/darkhax/bookshelf/common/api/service/Services`（Bookshelf Services）；`ClassNotFoundException: net.darkhax.bookshelf.common.api.service.Services` |
+| `jei-1.21.1-forge-19.76.1.484` | failed（已进世界） | `NoClassDefFoundError: net/mezzdev/config/api/Configs`（MezzConfig API）；`ClassNotFoundException: net.mezzdev.config.api.Configs` |
+| `asteorbar-forge-1.21.1-1.5.3` | failed（已进世界） | `NoClassDefFoundError: net/minecraftforge/network/ChannelBuilder`（Forge 网络频道构造）；`ClassNotFoundException: net.minecraftforge.network.ChannelBuilder` |
+| `Bookshelf-forge-1.21.1-21.1.60` | failed（未进世界） | `NoClassDefFoundError: net/minecraftforge/event/village/VillagerTradesEvent`（Forge 村民交易事件）；`ClassNotFoundException: net.minecraftforge.event.village.VillagerTradesEvent`；另有 Bookshelf 自身 accessor mixin `IllegalClassLoadError` 链（次要） |
+| `wthit-1.21.1-forge-12.11.0` | failed（已进世界） | `ClassNotFoundException: net/minecraftforge/common/ForgeTier`（Forge 品级）；附带 wthit 自身 accessor mixin `IllegalClassLoadError` 链（次要） |
+
+**round10 跳过样本（专用服务端 `clientSideOnly`，未构造入口点/mixin）**：`Controlling-forge-1.21.1-19.0.7`、`DayCount-1.6.2-Forge-mc1.21`、`entityculling-forge-1.12.3-mc1.21.1`、`MouseTweaks-forge-mc1.21-2.26`、`tagtooltips-forge-1.21.1-1.2.0`。
+
+**round10 成功样本（识别 + 构造/生命周期 + 进世界，详见矩阵报告 `tier_b_round10_forge`）**：`1.21.1-macrokeybinds-1.3.1`、`BetterF3-11.0.3-Forge-1.21.1`、`Boxlib-forge-14.4.2`、`cloth-config-15.0.166-forge`、`Clumps-forge-1.21.1-19.0.0.1`、`dynamic-fps-3.11.4+minecraft-1.21.0-forge`、`guiscalekeys-forge-1.21.1-1.0.0.1`、`NoChatReports-FORGE-1.21.1-v2.9.1`、`Searchables-forge-1.21.1-1.0.2`、`shulkerboxtooltip-forge-5.1.9+1.21.1`、`BuildGuide-1.21-0.4.9`、`outerjardemo.jar`。
+
+> 口径备注：`BuildGuide-1.21-0.4.9` 在本 harness 内被识别为 Fabric 重映射样本，进世界但未由生命周期标记确认入口点构造；`outerjardemo` 为 outer-jar/JarJar 探针样本，同样 `constructed=false`。两者计入 success 仅表示服务端 `Done` 且无样本级失败链，不代表客户端功能或入口构造已验证。
+
+**round11（2026-12-20，集成树 `longtail/forge-integration-3` @ `6b38d8b`，`tier_b_round11_forge`）**
+
+- 汇总：样本 23，`entered_world` 22/23，success 16，skipped 5，failed 2。
+- success 16：`1.21.1-macrokeybinds-1.3.1`、`BetterF3-11.0.3-Forge-1.21.1`、`Boxlib-forge-14.4.2`、`cloth-config-15.0.166-forge`、`Clumps-forge-1.21.1-19.0.0.1`、`dynamic-fps-3.11.4+minecraft-1.21.0-forge`、`enchdesc-forge-1.21.1-21.1.11`、`guiscalekeys-forge-1.21.1-1.0.0.1`、`jei-1.21.1-forge-19.76.1.484`、`NoChatReports-FORGE-1.21.1-v2.9.1`、`Searchables-forge-1.21.1-1.0.2`、`shulkerboxtooltip-forge-5.1.9+1.21.1`、`asteorbar-forge-1.21.1-1.5.3`、`BuildGuide-1.21-0.4.9`、`outerjardemo`、`wthit-1.21.1-forge-12.11.0`。
+- skipped 5（`clientSideOnly`）：`Controlling-forge-1.21.1-19.0.7`、`DayCount-1.6.2-Forge-mc1.21`、`entityculling-forge-1.12.3-mc1.21.1`、`MouseTweaks-forge-mc1.21-2.26`、`tagtooltips-forge-1.21.1-1.2.0`。
+- failed 2：`CoordinatesDisplay-forge-13.2.0`（已进世界；日志有 `degrade client-only class ...ConfigScreen ... Screen is absent`，但仍出现 `mod coordinatesdisplay failed ... NoClassDefFoundError ConfigScreen`，矩阵判 failed）；`Bookshelf-forge-1.21.1-21.1.60`（未进世界；`NoSuchFieldError: Services does not have member field CachedSupplier CONTENT_PROVIDERS`）。
+- 相比 round10：`enchdesc`、`jei`、`asteorbar`、`wthit` 由 failed 转 success；failed 6→2。
+
+**round12（2026-12-20，最终集成树 `longtail/forge-integration-4`，`tier_b_round12_forge`，最终证据）**
+
+- 汇总：样本 23，**`entered_world` 23/23**，**success 17**，**skipped 6**，**failed 0**。
+- success 17：`1.21.1-macrokeybinds-1.3.1`、`BetterF3-11.0.3-Forge-1.21.1`、`Boxlib-forge-14.4.2`、`cloth-config-15.0.166-forge`、`Clumps-forge-1.21.1-19.0.0.1`、`dynamic-fps-3.11.4+minecraft-1.21.0-forge`、`enchdesc-forge-1.21.1-21.1.11`、`guiscalekeys-forge-1.21.1-1.0.0.1`、`jei-1.21.1-forge-19.76.1.484`、`NoChatReports-FORGE-1.21.1-v2.9.1`、`Searchables-forge-1.21.1-1.0.2`、`shulkerboxtooltip-forge-5.1.9+1.21.1`、`asteorbar-forge-1.21.1-1.5.3`、`Bookshelf-forge-1.21.1-21.1.60`、`BuildGuide-1.21-0.4.9`、`outerjardemo`、`wthit-1.21.1-forge-12.11.0`。
+- skipped 6：`Controlling-forge-1.21.1-19.0.7`、`DayCount-1.6.2-Forge-mc1.21`、`entityculling-forge-1.12.3-mc1.21.1`、`MouseTweaks-forge-mc1.21-2.26`、`tagtooltips-forge-1.21.1-1.2.0`（以上 5 个为专用服务端 `clientSideOnly` 跳过）；`CoordinatesDisplay-forge-13.2.0`（harness 依 skip 行归类为 skipped：日志含 `degrade client-only class ...ConfigScreen ... Screen is absent` 与 `forge mod coordinatesdisplay client-only entrypoint ... skipped on dedicated server: client-only type .../Screen`；`constructed=true`、`entered_world=true`、无 `mod failed`/无异常堆栈，`Done (5.137s)!`；语义是客户端专属入口在专用服务端被跳过，而非样本失败）。
+- failed 0：无样本级失败链。
+- 相比 round11：`CoordinatesDisplay` failed→skipped，`Bookshelf` failed→success；其余 21 个样本状态一致。`Bookshelf` 最终日志：`[Puzzle] initialised bookshelf`、`Loaded 1290 recipes`/`Loaded 1399 advancements`、`Done`，`constructed=true`、`entered_world=true`、无 `mod_fail_lines`；日志仍保留 Bookshelf 自身 `patch.loot.MixinLootPool @Shadow CONDITIONAL_CODEC` 被 quarantine 跳过与 accessor mixin `IllegalClassLoadError` 告警（非阻塞，见 `docs/longtail/forge-w2-15-evidence.md` §6）。
+- 口径备注：round12 只跑专用服务端 23 样本（无玩家进服交互）；L3 样本级探针 N/A，仅系统级 kernel_gate 961 checks + conformance 8/8；`success` 不代表客户端渲染/交互已验证；`BuildGuide`、`outerjardemo` 的 `constructed=false` 口径同 round10。harness 说明：首次全量运行时旧 runner 把 sponge `[mixin/FATAL]` 横幅误当进程级 fatal 早停，导致 Bookshelf 一次假阴性；修正 runner 致命判断后**完整重跑 23 样本**得到本结果（`E:\_puzzle-scratch\int4\matrix_final.log`）。
 
 ### 7.7 验证与工具链
 

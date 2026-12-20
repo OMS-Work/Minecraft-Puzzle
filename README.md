@@ -13,6 +13,7 @@
 Modrinth 抽样矩阵（361 模组混装）：服务端 361 loaded / 0 failed / booted；客户端 361 loaded / 0 failed / booted
 44 mod 真实混合包（NeoForge + Fabric）：服务端 P0=0 / P1=0；客户端离屏启动可进入标题界面
 197 模组单机：可进入世界并运行 Create 内容（部分模组客户端事件与渲染兼容仍在完善）
+Forge 1.21.1 专用服务端 Tier B 23 样本矩阵（round12 最终）：entered_world 23/23，success 17，skipped 6，failed 0（明细见 conformance/matrix-report.json 的 tier_b_round12_forge 与 docs/FORGE_COMPAT.md §7.6）
 RIR 参考镜像：11/11 PASS；`./pdt audit`：problems 0
 ```
 
@@ -21,6 +22,7 @@ RIR 参考镜像：11/11 PASS；`./pdt audit`：problems 0
 
 ## 近期已完成
 
+- **Forge 1.21.1 长尾块收尾（2026-12-20）**：`forge-compat-p4-round6` 集成 round10→round12 三轮 Forge-only 工作（W2-2 Architectury 13.x starter、W2-13b payload handler/主线程/`buildPacket`/握手、W2-15 Bookshelf 21.1.60、W3-3 客户端专属入口守卫/BoxLib 配置目录回退、W2-16 能量/FluidUtil/ItemStackHandler NBT/配置同步），最终门禁 **961 checks / 0 failed**、conformance **8/8 PASS**、`pdt issues` P0=0、`pdt audit` 0 problems；Tier B 23 样本专用服务端矩阵 round12 为最终证据；残余缺口与诚实限制见 `docs/FORGE_COMPAT.md` §7 与 `docs/LONGTAIL_PLAN.md` §8。
 - **PDT Go 重写**：`tools/pdt-go/` 单二进制替代 Python 脚本；`doctor` 做环境预检；`issues` 支持 Minecraft 日志/crash report/Java 异常/javac 与 Go 编译错误/Python traceback/shell 报错/通用日志的 P0/P1/P2 分类、按 side/mod/资源聚合、`--log -` 与 `--json/--md/--fail-on`；`audit` 覆盖 compat/Go/Shell/Python/失效工具引用；`missing` / `matrix` 支持直接复用 `run-mixed` 并输出详细扫描告警；`status --json` 汇总问题、audit、缺失 API、发布包与最新日志；`check.sh` 已接入 `pdt audit` 与最新日志 P0 门禁。
 - **混合包服务端兼容**：DataFixer 缺失 choice 日志静默、缺失标签警告降级、`ExtendPoiTypesEvent` 合并 POI 状态、Fabric `ServerEntityWorldChangeEvents` 派发、`SimplePreparableReloadListener` 挂载 `ContextAwareReloadListener`。
 - **Access Widener**：修复无条件“未应用”误报与重复注册，补全 `extendable` / `mutable` 隐含 accessible 语义。
@@ -99,6 +101,11 @@ Fabric / NeoForge 模组直接放入 `mods/` 即可；Forge 模组已支持最�
 - [发布说明](docs/RELEASE.md)
 - [开发工具 PDT](docs/PDT.md) / [自动化验证 Reference Image](docs/REFERENCE.md)
 - [进度记录](docs/PROGRESS.md) / [模组矩阵](docs/MATRIX.md)
+- [加载器扩展机制对照](docs/LOADER_FEATURES.md)：AW / AT / Mixin / ClassTweaker / preLaunch 等 17 项扩展点的现状与缺口
+- [长尾兼容攻坚方案](docs/LONGTAIL_PLAN.md)：API 长尾 / 网络 / 客户端三条线的现状、落地方案与验收指标（§8 为 Forge-only 收尾结论）
+- [Forge 兼容方案](docs/FORGE_COMPAT.md)：1.21.1 / Forge 52.x 兼容层现状、验证基线与 §7 剩余缺口
+- [Forge 长尾证据](docs/longtail/)：W2-2 / W2-13 / W2-13b / W2-15 / W2-16 / W2-4b / W2-9b / W3-2 / W3-3 各分支证据文档
+- [Forge 基线矩阵记录](docs/LONGTAIL_FORGE_W0.md) / [非 Forge 产出隔离清单](docs/LONGTAIL_NONFORGE_ISOLATION.md)
 
 ## 贡献者
 
