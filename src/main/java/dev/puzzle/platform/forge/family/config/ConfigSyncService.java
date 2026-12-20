@@ -22,12 +22,15 @@
 package dev.puzzle.platform.forge.family.config;
 
 import dev.puzzle.platform.forge.family.network.ChannelService;
+import dev.puzzle.platform.forge.family.network.LogicalSide;
 import dev.puzzle.platform.forge.family.network.MessageContext;
 import dev.puzzle.platform.forge.family.network.NetworkDirection;
+import dev.puzzle.platform.forge.family.network.NetworkTransport;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 
@@ -42,8 +45,9 @@ import java.util.function.BiConsumer;
  * <p><b>边界约束</b>：本服务只消费家族网络契约，不出现 {@code net.minecraft.*} /
  * {@code net.minecraftforge.*} 等平台类型；规格的具体读写由 shim 层 applicator 完成。</p>
  *
- * <p><b>诚实限制</b>：真实跨进程 / Netty 通道桥接与按单玩家收件人路由尚未实现；当前证据为
- * 家族频道 loopback 往返。</p>
+ * <p><b>诚实限制</b>：真实 Minecraft 客户端/服务端 Netty 通道桥接与按单玩家收件人路由尚未
+ * 实现；跨端证据为家族 {@link NetworkTransport}（独立进程 TCP {@code SocketTransport}）或同 JVM
+ * loopback 队列往返。</p>
  */
 public final class ConfigSyncService {
 
@@ -53,8 +57,15 @@ public final class ConfigSyncService {
     /** Protocol version advertised on the config-sync channel. */
     public static final String PROTOCOL_VERSION = "1";
 
+    /** Legacy in-JVM loopback channel (kept for the existing self-test and un-transported paths). */
     private static final ChannelService CHANNEL =
             ChannelService.channel(CHANNEL_ID, PROTOCOL_VERSION);
+
+    /** Side-aware endpoints, created on demand when a transport is attached for that side. */
+    private static final Map<LogicalSide, ChannelService> ENDPOINTS = new ConcurrentHashMap<>();
+
+    /** Transports attached per side; absent means that side falls back to the loopback channel. */
+    private static final Map<LogicalSide, NetworkTransport> TRANSPORTS = new ConcurrentHashMap<>();
 
     /** Inbound applicator plugged by the shim layer (registry applies the snapshot). */
     private static volatile BiConsumer<ConfigSyncMessage, MessageContext> applicator;
@@ -73,6 +84,39 @@ public final class ConfigSyncService {
     }
 
     /**
+     * Fetch the side-aware endpoint for {@code side}, creating it on demand. Endpoints are
+     * independent channels (two endpoints of the same id can coexist in one JVM).
+     */
+    public static ChannelService endpoint(LogicalSide side) {
+        Objects.requireNonNull(side, "side");
+        return ENDPOINTS.computeIfAbsent(side,
+                key -> ChannelService.endpoint(CHANNEL_ID, PROTOCOL_VERSION, key));
+    }
+
+    /**
+     * Attach the outbound/inbound transport for {@code side}. After attaching, messages sent on
+     * this side go through the transport instead of the legacy loopback queue. The message codec
+     * and apply handler are registered on the endpoint idempotently.
+     *
+     * @param transport outbound/inbound transport (socket TCP now; real MC Netty later)
+     * @param side      logical side this endpoint runs on
+     */
+    public static void attachTransport(NetworkTransport transport, LogicalSide side) {
+        Objects.requireNonNull(transport, "transport");
+        Objects.requireNonNull(side, "side");
+        ChannelService channel = endpoint(side);
+        registerOn(channel);
+        channel.attachTransport(transport);
+        TRANSPORTS.put(side, transport);
+        registerMessages();
+    }
+
+    /** Whether a transport is attached for {@code side}. */
+    public static boolean hasTransport(LogicalSide side) {
+        return side != null && TRANSPORTS.containsKey(side);
+    }
+
+    /**
      * Plug the receive-side applicator (idempotent; last call wins). The applicator applies the
      * synced snapshot to the local matching spec and announces the appropriate config event.
      */
@@ -81,7 +125,7 @@ public final class ConfigSyncService {
     }
 
     /**
-     * Register the {@link ConfigSyncMessage} codec and apply handler on the channel.
+     * Register the {@link ConfigSyncMessage} codec and apply handler on the legacy loopback channel.
      * Idempotent: a second call is a no-op.
      */
     public static void registerMessages() {
@@ -92,17 +136,26 @@ public final class ConfigSyncService {
             if (messagesRegistered) {
                 return;
             }
-            CHANNEL.registerMessage(0, ConfigSyncMessage.class,
-                    ConfigSyncService::encode,
-                    ConfigSyncService::decode,
-                    ConfigSyncService::applyInbound,
-                    NetworkDirection.SERVER_TO_CLIENT);
+            registerOn(CHANNEL);
             messagesRegistered = true;
         }
     }
 
+    /** Register the message codec and inbound apply handler on the given channel. */
+    private static void registerOn(ChannelService channel) {
+        channel.registerMessage(0, ConfigSyncMessage.class,
+                ConfigSyncService::encode,
+                ConfigSyncService::decode,
+                ConfigSyncService::applyInbound,
+                NetworkDirection.SERVER_TO_CLIENT);
+    }
+
     /**
      * Broadcast the given server-side config sync messages to clients over the S2C channel.
+     *
+     * <p>When a transport is attached for the current logical side, the message goes out that
+     * transport; otherwise it falls back to the legacy loopback queue and drains before this method
+     * returns.</p>
      *
      * @param messages synced config snapshots exported on the server side
      */
@@ -111,10 +164,24 @@ public final class ConfigSyncService {
         if (messages == null) {
             return;
         }
+        LogicalSide side = resolveSide();
+        ChannelService channel = side != null && TRANSPORTS.containsKey(side) ? endpoint(side) : CHANNEL;
         for (ConfigSyncMessage message : messages) {
-            CHANNEL.sendToClient(message);
+            channel.sendToClient(message);
             SENT.incrementAndGet();
         }
+    }
+
+    /** Resolve the current logical side from the {@code puzzle.side} system property; nullable. */
+    private static LogicalSide resolveSide() {
+        String side = System.getProperty("puzzle.side");
+        if ("client".equals(side)) {
+            return LogicalSide.CLIENT;
+        }
+        if ("server".equals(side)) {
+            return LogicalSide.SERVER;
+        }
+        return null;
     }
 
     /** Number of sync messages sent over the channel. */
