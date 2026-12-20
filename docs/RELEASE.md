@@ -1,6 +1,6 @@
 # Minecraft Puzzle 0.1.0 — 发布说明与运行指南
 
-> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
 Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内核原生承载 Fabric / NeoForge
 模组与自有 PulMod 格式（`.PulMod`，兼容旧 `.jar`），不依赖官方加载器，也不修改模组文件。
@@ -18,8 +18,13 @@ Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器：内
 
 ```bash
 python3 tools/fetch_libs.py   # 下载 libs/ 第三方依赖（不随仓库提交）
-./build.sh                    # 构建 build/puzzle.jar 与 run-test/mods 下的示例模组
-./check.sh                    # 构建 + 跑 RIR 基线
+./build.sh                    # macOS / Linux 构建
+./check.sh                    # 构建 + 跑基线检查
+```
+
+```powershell
+.\build.ps1                   # Windows PowerShell 构建，无需 Git Bash
+.\check.ps1
 ```
 
 ## 快速启动
@@ -41,12 +46,9 @@ python3 tools/mod_matrix.py pack --loader mixed --client   # 客户端
 矩阵结果写入 `matrix/pack-server.json` / `matrix/pack-client.json`；
 隔离清单在 `matrix/quarantine*.txt`。
 
-当前矩阵结果（2026-12-15 开发快照；`matrix/` 测试数据不随仓库分发，需用 `tools/mod_matrix.py` 自行生成）：
-- 旧版报告把 `descriptors.size()`（发现模组数）记成 loaded，因而出现“361 loaded / 0 failed”的误导统计；
-- 现在以日志 `[Puzzle] mod-summary discovered=X initialized=Y failed=Z` 为准，matrix 工具会在启动结束后读取真实 initialized / failed。
+当前矩阵验证以日志里的 `[Puzzle] mod-summary discovered=X initialized=Y failed=Z` 为准；旧版报告把 `descriptors.size()` 记成 loaded，因而出现过“361 loaded / 0 failed”的误导统计，`matrix/` 测试数据不随仓库分发，需用 `tools/mod_matrix.py` 自行生成。
 
-> ⚠️ 这些数字只说明"抽样矩阵能启动"，**不代表 Minecraft Puzzle 已经做好**。真实整合包（197 模组）真机冒烟仍存在
-> 4 个模组初始化失败、21 项事件监听失败、2 项订阅失败（详见 README「已知问题 / 未完成」）。
+这些数字只说明抽样矩阵能启动，**不代表 Minecraft Puzzle 已经做好**。真实整合包仍会有模组初始化失败、事件监听/订阅失败和 Mixin 兼容问题。
 
 ## 参考镜像回归（RIR）
 
@@ -59,14 +61,12 @@ RIR 目前 11/11 场景通过（含服务端/客户端矩阵、单机进世界�
 
 ## 已知限制（开发中，未完成）
 
-- **Forge** 已进入最小闭环（M4.1）：`mods.toml`（javafml）解析、`@Mod` 构造、每模组事件总线、`DeferredRegister` / `RegisterEvent`、FML 生命周期与服务器事件；面向真实整合包的 Forge API（网络、Capability、Config、数据组件等）仍未实现。
-- 真实整合包（197 模组）真机冒烟：4 个模组初始化失败（balm、moonlight、mousetweaks、modernfix）、
-  21 项事件监听失败（xaero/OPAC 服务端数据、TerraBlender 生物群系、部分渲染/物品渲染事件等）、
-  2 项事件订阅失败；部分模组内容因此不可用。
-- Mixin 引擎为自研有限实现：不少 mod 的 mixin 未命中或只部分生效，大量行为靠运行时 compat 兜底。
-- 多人游戏连接仍不完整；单机进世界已验证。
+- **Forge / NeoForge**：最小闭环与 family shim 已覆盖事件总线、注册表、Capability、网络、配置等，但仍未覆盖完整 Forge/NeoForge API，真实模组仍会遇到缺类、缺方法和事件缺口。
+- **真实整合包**：2026-12-20 本地 27 模组三加载器混合包服务端可启动；但带真实 `fabric-api` jar 会因 `RegistryEntryAddedCallback` 空 stub 报 `NoSuchMethodError`，`c2me` / `lithium` 仍受 `ChunkHolder.currentlyLoading` 字段缺失影响。
+- Mixin 引擎为自研实现：部分 mod 的 mixin 未命中或只部分生效，一些行为靠运行时 compat 兜底。
+- 多人游戏连接仍不完整：跨进程 SocketTransport 已验证，真实 MC Netty 连接尚未桥接；单机进世界已验证。
 - 只验证了 Minecraft 1.21.1 + JDK 21+；其它版本/环境未支持。
-- 未做：版本区间与依赖冲突解决、配置系统、崩溃归因、长时间稳定性测试。
+- 未做：版本区间与依赖冲突解决、完整配置系统、长时间稳定性测试。
 - 矩阵测试数据（`matrix/`）不随仓库分发；历史隔离项与排查记录见 `docs/MATRIX.md`。
 
 ## 产物

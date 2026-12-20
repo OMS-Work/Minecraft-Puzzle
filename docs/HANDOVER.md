@@ -2,8 +2,8 @@
 
 # Minecraft Puzzle 交接文档
 
-> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍是早期开发版本，功能不完整、已知问题很多，**请勿用于日常游玩**。
-> 本文档最初更新于 2026-12-15 20:05（Round 22 进行中），后续进展见 §10（客户端离屏）与 §11（2026-12-17 PDT 通用化）；记录现状、最近改动、未决问题、调试手段与踩坑，供后续开发者无缝接手。
+> **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍是早期开发版本，功能不完整、已知问题很多，**请勿用于日常游玩**。
+> 本文档最初更新于 2026-12-15 20:05（Round 22 进行中），后续进展见顶部各批次记录与 §10（客户端离屏）、§11（2026-12-17 PDT 通用化）；记录现状、最近改动、未决问题、调试手段与踩坑，供后续开发者无缝接手。
 > **2026-12-18（Forge 块路线纠正 P1/P2）**：内核变换流水线升级为 `stage/priority/owner` 可归因原语（`dev.puzzle.kernel.TransformPipeline`、`TransformStage`、`TransformContext`），平台 SPI 薄层 `dev.puzzle.kernel.spi.PlatformAdapter`，边界门禁 `tools/check_boundaries.py` + `tools/kernel_gate.sh`（接入 `check.sh`），链接审计器 `dev.puzzle.diag.LinkageAuditMain`；详见 `docs/KERNEL_REWRITE.md §9` 与 `docs/adr/0001-kernel-invariants.md`。原有兼容层行为与批次 6 事项未改动。
 
 > **2026-12-19（P4 第三波 / round6：阶段 D/E/F/G + P3 差分 + P5 文档 + Tier B）**：`platform-forge-family` 落地注册表委托 `RegistryService`（D，opt-in `puzzle.platform.family.registry`）、`AttachmentService` + capability shim（E）、`ChannelService` + `SimpleChannel` loopback 往返（F）、数据包/配置证据与 `tools/tier_a_gate.sh` 逐探针契约断言（G，8/8 PASS）；`probe-mixin` 修复并跑通（`[probe-mixin] initialised` + tickServer hook），G4 差分 11/11；P5 文档（ADR-0005、`CONTRIBUTING.md`、`COMPAT_SWITCHES.md`、`P5_CLEANUP_PLAN.md`）与 Tier B 报告。门禁 459 checks（含新自测 Registry 106 / Attachment 58 / Network 20），详见 `docs/round6/README.md`、ADR-0005–0010。
@@ -16,18 +16,19 @@
 
 > **2026-12-19（加载器缺口补齐：`f8f23cf` + 后续批次）**：补上 `preLaunch` entrypoint（Fabric / PulMod 接口，`Bootstrap` 在模组初始化前派发）；`AccessWidener` 支持 `classTweaker` v1/v2 头、`transitive-` 前缀和 Quilt `quilt.mod.json` 的 `access_widener`，并扫描 `.classtweaker`；新增 Fabric `LanguageAdapter` / `LanguageAdapterException` 与 `languageAdapters` 元数据解析，entrypoint 对象按 `adapter` 走适配器；新增 `dev.puzzle.api.transform.AsmTransformer` SPI，`ModAsmTransformers` 在构建 `GameClassLoader` 后、任何模组类加载前扫描 `META-INF/services`，注册到 post 转换管线；新增 NeoForge/Forge `ICoreMod` 服务发现与 ModLauncher `ITransformer` 桥接（`dev.puzzle.transform` 包，避免 kernel 边界依赖平台包）；新增客户端 Swing 早期加载窗 `EarlyLoadingScreen`（离屏、headless 或 `-Dpuzzle.earlyScreen=false` 时跳过）。验证：build EXIT=0；kernel_gate 通过（边界 I1/I2 通过）；pdt audit 0 problems。仍待处理：完整 NeoForge SPI（`IModLanguageLoader` / `IModFileReader` / locator）和 `ITransformationService` 尚未实现，`MCML_SPI` 含义/接口未在仓库或上游确认。
 
+> **2026-12-20（跨平台入口收尾、贡献者/许可整理、三加载器混合包实测）**：补齐全部 `.sh` 入口对应的 PowerShell 版本（`build.ps1`、`puzzle.ps1`、`check.ps1`、`pdt.ps1` 与 `tools/*.ps1`，共用 `tools/shell/portable.ps1`），Windows 不需要 Git Bash，macOS/Linux 保留 `.sh` 路线；已验证构建、`kernel_gate.ps1`、`network_transport_check.ps1`、`linkage_audit.ps1`、`pdt.ps1`、`conformance.ps1` 等入口。许可统一为 Apache-2.0（旧版本说明保留在 `COMMERCIAL.md` 与 `NOTICE.md`）；`CONTRIBUTORS.md` 收录 `SodiumMC`、`XG-cyhilu`、`LJHs2`、`Xmfjuejing-1145`、`Autotto`；清理了历史提交里的 `Co-Authored-By: Doubao` 误署名与 `LJH2s` 拼写。新建本地三加载器测试包 `run-mixed-3way`（27 个 mod：Fabric 10 / NeoForge 10 / Forge 4，另有 3 个多加载器），服务端实测 `Done (27.565s)`；同时暴露两个兼容问题：带真实 `fabric-api` jar 时 `RegistryEntryAddedCallback` 空 stub 触发 `NoSuchMethodError`，`c2me` / `lithium` 依赖缺失字段 `ChunkHolder.currentlyLoading`。当前测试包按 Puzzle 自带 shim 路线不装真实 Fabric API。
+
 > **2026-12-19（P4 第二波：阶段 B/C/H + conformance 运行期）**：`platform-forge-family` 新增事件模型与分发语义（`EventBus` 优先级/取消/结果/反射注解、`DualBus` 阶段事件）、AT 统一访问变更表与 ACCESS 阶段 `AccessChangeTransformer`、`FamilyProfile`/`ForgeProfile`/`NeoForgeProfile` 配置档（opt-in 系统属性 `puzzle.platform.family.access` / `puzzle.platform.family.at.file` / `puzzle.platform.family.profiles`，默认全关）；`tools/conformance.py run` 在 Windows 解锁；自测 160/0、门禁 275 checks、默认/opt-in 服务端烟测 0 ERROR、conformance `run: pass`。详见 `docs/adr/0004-forge-family-dispatch-and-access.md` 与《重构落地报告》第五轮。
 
 ## 0. 一句话现状
 
 - **项目**：Minecraft Puzzle —— 从零实现的 Minecraft 1.21.1 独立模组加载器，原生承载 Fabric / Forge / NeoForge 与自有格式 **PulMod（`.PulMod`）**；**不修改模组文件**（mods 字节级只读，靠运行时 ASM/AT/AW/compat 适配）。
 - **许可/版权**：Apache License 2.0（`LICENSE`），版权 **OMS Work!**；2026-12-19 前发布的旧版本仍为 AGPL-3.0-or-later + 商业许可（见 `COMMERCIAL.md` / `NOTICE.md`）；所有源码文件头带 Apache-2.0 + WIP 标注，请保持。
-- **仓库**：fork `origin https://github.com/Xmfjuejing-1145/Minecraft-Puzzle.git`；`upstream https://github.com/SodiumMC/Minecraft-Puzzle.git`（push DISABLED）。当前分支 `forge-compat-1.21.1`（跟踪 `origin/forge-compat-1.21.1`）；对外贡献 draft PR `SodiumMC/Minecraft-Puzzle#4`。
-  - 本轮全部改动已本地提交；**fork 推送此前 `github.com:443` 不可达**（TLS 握手失败 / 空回复 / 超时），本地提交安全保留，待网络恢复后补推。
-- **当前阶段**：Forge 1.21.1 兼容层开发，批次 1–5 已落地（见 §15–§21）。主线在 `forge-shim/` 提供 `net.minecraftforge.*` 最小 API，`compat/` 做运行时字节码补丁；依赖方向只能 forge-shim → neoforge-shim。
-- **当前构建状态**：2026-12-18 晚 JDK 21 执行 `./build.sh` **EXIT=0**（仅既有 `DataPackRegistryDriver` Unsafe 告警，非错误）。构建前 `unset _JAVA_OPTIONS`，并设 `PUZZLE_VERSION_JSON` 指向 1.21.1-NeoForge 版本 json（否则库去重选到 authlib-7.0.63，导致 neoforge-shim 两处既有代码编译失败，属环境问题）。
-- **最近一次回归基线（批次5，六模组 + BoxLib，Windows 本机）**：服务端 `Done (1.361s)!`，0 ERROR（仅 `CoordinatesDisplay` 专用服务端访问 `Minecraft` 实例的已知 NPE，§7.6，非致命）；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、F1 探针全部在跑，`title screen reached at tick 41`，0 ERROR / 0 校验与链接错误。
-- **当前未决（详见 §5 与 `docs/FORGE_COMPAT.md` §7）**：交互/左键事件已决定维持布尔 + 固定 `FAIL`（`cancellationResult` 三态映射按 mod 驱动再补，见 §5 决策）；`RightClickEmpty`、`AttachCapabilitiesEvent`、`BlockEvent.EntityPlaceEvent` 仍类形状；能力/网络/流体/物品处理整块空白；进服场景交互实测未覆盖。
+- **仓库**：主仓库 `https://github.com/SodiumMC/Minecraft-Puzzle`；本地分支 `fix-main-identity2` 已与 `main` 对齐；`origin` 当前指向 `https://hk.gh-proxy.org/https://github.com/SodiumMC/Puzzle.git` 镜像，**不要推镜像**，如需推送应直接推到 `SodiumMC/Minecraft-Puzzle` 的 `main`。PR #4 / #7 / #8 / #15 已合并；`main` 最新提交见远端。
+- **当前阶段**：主线维护与多加载器兼容（Fabric / NeoForge / Forge / PulMod），配套 PDT 和跨平台构建/测试入口；Forge 批次 1–5 与 round6–8 已合并（见顶部记录和 §15–§21），当前重点转向真实整合包实测、Mixin/API 兼容缺口和工具链完善。
+- **当前构建状态**：2026-12-20 在 Windows PowerShell + Temurin JDK 21 下通过 `build.ps1` 构建成功；`build/puzzle.jar` 已更新。构建前需设置 `PUZZLE_JDK_ROOTS`、`PUZZLE_META`、`PUZZLE_VERSION_JSON`（指向 `1.21.1-Fabric` 版本 json），否则库去重可能选到不兼容的 authlib 版本。
+- **最近一次回归基线**：`tools/kernel_gate.ps1` 自测全通过，`tools/network_transport_check.ps1` 两进程 TCP 往返 PASS，`tools/linkage_audit.ps1` exit 0；本地 `run-mixed-3way` 27 模组三加载器混合包服务端 `Done (27.565s)!`；完整矩阵结果以 `matrix/` 与日志里的 `mod-summary` 为准。
+- **当前未决**：真实 `fabric-api` jar 与 Puzzle 的 `RegistryEntryAddedCallback` 空 stub 冲突（`NoSuchMethodError`）；`c2me` 与 `lithium` 仍引用缺失字段 `ChunkHolder.currentlyLoading`；真实整合包中 Mixin 命中、事件派发和 Forge/NeoForge API 覆盖仍有缺口（详见顶部 2026-12-20 记录、§5 与 `docs/FORGE_COMPAT.md`）。
 
 > 历史快照：§1 及 §5 前段为更早 Round 22（NeoForge ingredient / 数据包路线）记录，属历史状态，不代表当前 Forge 分支；Forge 时间线见 §15 起。
 

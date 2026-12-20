@@ -130,7 +130,7 @@
   - 新增事件实测：`[ForgeDemo] screen init post (RealmsNotificationsScreen)` / `(TitleScreen)`、`[ForgeDemo] tooltip gather fired (no crash)`、`tooltip probe lines=1`（`RenderTooltipEvent.GatherComponents` 与 `ScreenEvent.Init.Post` 确有派发）。
   - `CoordinatesDisplay` 由 BoxLib 支撑后不再 NPE，配置屏扩展点与按键全部就绪；**它没有声明 `clientSideOnly`，专用服务端构造期访问 `Minecraft` 实例仍会失败**（Puzzle 记录 `mod coordinatesdisplay failed ...` 并继续启动，不致命；真实 Forge 也不会让这类模组跑在专用服务端）。
   - 已知限制：`PlayerTickEvent` 尚未在「有玩家进服」场景实测（离屏客户端不进世界、专用服务端无玩家）；`RegisterClientCommandsEvent` 仅保形状无触发桥；`BuildCreativeModeTabContentsEvent` 的刷新路径只在进服后触发（无头矩阵无法覆盖）。
-- **rebase 复验（上游 `main` `fd86407` 之上，2026-12-18 晚）**：与上游 `f278e7d`（MixinExtras locals / descriptor refmap / engine bootstrap 修复）合并后重新构建，无回归。服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造，13 个按键注册，`title screen reached at tick 45`，0 ERROR。对外贡献：draft PR `SodiumMC/Minecraft-Puzzle#4`（fork 分支 `forge-compat-1.21.1`）。
+- **rebase 复验（上游 `main` `fd86407` 之上，2026-12-18 晚）**：与上游 `f278e7d`（MixinExtras locals / descriptor refmap / engine bootstrap 修复）合并后重新构建，无回归。服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造，13 个按键注册，`title screen reached at tick 45`，0 ERROR。对外贡献：PR `SodiumMC/Minecraft-Puzzle#4`（已合并）。
 - **第四批（六模组 + BoxLib，2026-12-18 晚）**：统一构建 EXIT=0。服务端六模组 + BoxLib `Done (1.188s)!`，0 ERROR；唯一异常链为 `CoordinatesDisplay` 专用服务端访问 `Minecraft` 实例的已知 NPE（§7.6，非致命，Puzzle 记录并继续）。离屏客户端六模组 + BoxLib 全部构造，13 个按键注册，新 mixin `ForgeScreenOpenMixin` → `Minecraft`、`ForgeScreenRenderMixin` → `Screen` 均成功注入，`title screen reached at tick 35`，0 ERROR；F1 验收（HIGHEST→LOWEST、取消、`receiveCanceled`、注销、DistExecutor）、DayCount 配置读取、`tooltip gather fired` / `tooltip probe lines=1` 均无回归。
 - **第五批（六模组 + BoxLib，2026-12-18 晚）**：统一构建 EXIT=0（仅既有 `DataPackRegistryDriver` Unsafe 告警，非错误）。服务端六模组 + BoxLib `Done (1.361s)!`，0 ERROR；唯一异常链仍为 `CoordinatesDisplay` 专用服务端 NPE（§7.6，不变）。三个新 compat 补丁均在加载期干净落表：`forge entity interaction events wired into net.minecraft.world.entity.Entity / player.Player / decoration.ArmorStand`、`forge LeftClickBlock event wired into ServerPlayerGameMode`、`forge LootTableLoadEvent wired into LootDataType`；无 `VerifyError` / `NegativeArraySizeException` / `NoClassDef` / `NoSuchMethod` / `NoSuchField`。离屏客户端六模组 + BoxLib 全部构造，`forge client registration events posted (colors/particles/menus/renderers/reload listeners)`，实体渲染器事件按模组逐家派发，13 个按键注册；F1 探针（HIGHEST/LOWEST 优先级、取消、`receiveCanceled=true` 仍收到取消事件、注销监听者首帖后不再收到、DistExecutor 客户端分支）全部在跑；`title screen reached at tick 41`，0 ERROR / 0 校验与链接错误。
   - **语义决策（已定）**：`EntityInteract` / `EntityInteractSpecific` / `LeftClickBlock` 维持布尔取消 + 固定 `FAIL` 返回，不接事件的更细 `cancellationResult`（自定义取消结果）三态映射；理由：仓内已验证 ASM 包络不接纳新局部，动态结果需保留 invoke 引用（实测 COMPUTE_FRAMES 抛 `NegativeArraySizeException`），且矩阵无监听器使用该结果；口径与既有 `RightClickItem/RightClickBlock` 一致。后续有真实模组依赖自定义取消结果时再补。
@@ -266,7 +266,7 @@ mods/*.jar
 8. **启动扫描成本**：`ForgeAdapter.findModClasses` 会读取 jar 内全部 class 的注解头，大型 Forge jar（>30MB）会拉长发现阶段；必要时按包名/缓存优化。
 9. **`clientSideOnly` 时序**：只靠 `Minecraft.<init>` 的 `ClientInit` 才构造模组；若模组构造里访问的客户端对象早于该钩子初始化，可能 NPE，需要按真实模组日志再提前钩子。服务端永远跳过 `clientSideOnly` 模组的 mixin 与入口点。
 10. **构建环境**：本机 `.minecraft/libraries` 混有多个 authlib 版本，`./build.sh` 不设 `PUZZLE_VERSION_JSON` 会选到 `authlib-7.0.63` 导致 neoforge-shim 编译失败；这是环境问题，不属于 Forge 兼容改动。
-11. **只读与许可**：禁止改 mods jar；`forge-shim/**` 每个源文件保留 AGPL-3.0-or-later + WIP 头；参考件不提交。
+11. **只读与许可**：禁止改 mods jar；`forge-shim/**` 每个源文件保留 Apache-2.0 + WIP 头；参考件不提交。
 
 ## 7. 剩余缺口清单（截至 PR #4）
 

@@ -23,7 +23,7 @@ Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。目
 
 - 只验证了 Minecraft 1.21.1 + JDK 21+，其他版本和环境没有支持。
 - 真实整合包里仍会出现模组初始化失败、事件监听失败和订阅失败；Mixin 引擎是自研实现，部分模组的 mixin 没有命中或只生效了一部分。
-- Forge 兼容层还不完整；多人游戏连接也没有做完，目前只验证了单机进世界。
+- Forge 兼容层还不完整；多人游戏连接也还不完整（跨进程传输已验证，真实 MC Netty 连接未桥接），目前主要验证单机进世界。
 - 版本依赖冲突、完整配置系统、长时间稳定性测试等还没做。
 - 模组文件全程只读（SHA-256 校验），仓库不打包、不分发 Minecraft、模组或测试数据。
 
@@ -74,9 +74,11 @@ macOS / Linux 继续使用 `.sh` 脚本（`build.sh`、`puzzle`、`check.sh`、`
 ```powershell
 .\build.ps1
 .\pdt.ps1 doctor
-.\puzzle.ps1 --target client --game-dir run-client --version-json <path> -- --username Dev
+.\puzzle.ps1 --target client --game-dir run-client --version-json <path> '--' --username Dev
 .\check.ps1
 ```
+
+> PowerShell 会把裸 `--` 当成参数分隔符吞掉，传给游戏 JVM 的参数分隔符要写成 `'--'`。
 
 `tools/kernel_gate.ps1`、`tools/conformance.ps1`、`tools/tier_a_gate.ps1`、`tools/linkage_audit.ps1`、`tools/network_transport_check.ps1`、`tools/localize_workspace.ps1`、`tools/conformance/network-probe.ps1` 也都有对应的 `.ps1` 入口。Windows 下仍可用 Git Bash 运行原 `.sh` 脚本；macOS / Linux 不需要安装 PowerShell。
 

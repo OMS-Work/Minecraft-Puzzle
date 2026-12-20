@@ -208,7 +208,7 @@ Forge 50+（1.20.6 起）运行时使用 Mojmap，1.21.1 Forge 模组与 Puzzle 
 
 ### Forge 兼容 rebase 复验与剩余缺口（PR #4，2026-12-18 晚）
 
-- 与上游 `main` `fd86407`（含 `f278e7d` MixinExtras locals / refmap / engine bootstrap 修复）合并后重新构建复验：服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、标题屏 tick 45，0 ERROR，无回归。对外贡献：draft PR `SodiumMC/Minecraft-Puzzle#4`（fork 分支 `forge-compat-1.21.1`）。
+- 与上游 `main` `fd86407`（含 `f278e7d` MixinExtras locals / refmap / engine bootstrap 修复）合并后重新构建复验：服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、标题屏 tick 45，0 ERROR，无回归。对外贡献：PR `SodiumMC/Minecraft-Puzzle#4`（已合并）。
 - 剩余缺口汇总：进服场景事件（`PlayerTickEvent` / `PlayerInteractEvent` / `BlockEvent.PlaceEvent` / 创造标签页刷新 / `ClientPacketListenerMixin` 进世界 `connection` 影子字段）；形状桩与桥接不全（`RegisterClientCommandsEvent` 触发桥、tooltip `Either.right` 回写、Chat 覆盖层标题屏渲染、`enqueueWork` 队列化）；未接事件（`LivingDamageEvent` / `LootTableLoadEvent` / `AttachCapabilitiesEvent` / `ScreenEvent.Opening` / `ScreenEvent.Render` / `EntityRenderersEvent` / `RenderGuiOverlayEvent` / `RenderLevelStageEvent` 等）；能力 / 网络 / 流体整块空白；`DeferredRegister` 动态注册语义。完整清单与备注见 `docs/FORGE_COMPAT.md` §7。
 
 ### Forge 兼容第四批（玩法事件形状 + 屏幕/渲染接桥 + 总线/注册语义，2026-12-18 晚）

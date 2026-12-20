@@ -1,8 +1,9 @@
 # PDT — Puzzle Development Tool
 
-> ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
+> **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
 `./pdt` 是开发流程的统一入口，**已用 Go 重写**（源码在 `tools/pdt-go/`）。
+Windows PowerShell 使用等价的 `.\pdt.ps1`（`./pdt` 的 shell 包装与 `.ps1` 包装调用同一个 Go 二进制）。
 `pdt` 包装脚本会自动检测平台并增量编译到 `build/pdt/pdt-<os>-<arch>[.exe]`；
 发布包内置 `tools/bin/` 预编译二进制。**RIR（Reference Image Runtime）是独立组件**，
 不通过 PDT 调用；RIR 的用法见 [REFERENCE.md](REFERENCE.md)。
@@ -53,7 +54,7 @@
 示例：
 
 ```bash
-./pdt issues --log "C:\Users\Administrator\AppData\Local\Temp\puzzle-mixed6.log" --min P2
+./pdt issues --log path/to/puzzle.log --min P2
 ./pdt issues --dir run-mixed
 ./pdt issues --log run-mixed/logs/latest.log --json --no-write
 ./pdt issues --log build.log --log crash-reports/crash.txt --md

@@ -51,7 +51,7 @@
 
 - 5 个 Forge 提交重放到上游 `main` `fd86407` 之上；仅 `HANDOVER.md` 一处文档冲突（保留上游更新后的遗留待清理说明，再接 Forge §15–§18 正文），其余干净落地，无冲突标记残留。
 - 与上游 `f278e7d` MixinExtras locals / refmap / engine bootstrap 修复合并后复验：构建仅既有 deprecation / unchecked 告警；服务端 `Done (1.236s)!`，0 ERROR；离屏客户端六模组 + BoxLib 全部构造、13 个按键注册、标题屏 tick 45，0 ERROR，未发现回归。
-- 对外贡献：draft PR `SodiumMC/Minecraft-Puzzle#4`（fork 分支 `forge-compat-1.21.1`，base `main`，允许维护者编辑）；fork Issues 已关闭（API 410 `Issues has been disabled`），跟踪讨论走 PR 评论。
+- 对外贡献：PR `SodiumMC/Minecraft-Puzzle#4`（已合并；后续 #7 / #8 / #15 亦已合并）。
 - 文档：`docs/FORGE_COMPAT.md` §7 重构为剩余缺口清单（进服场景未覆盖 / 形状桩与桥接不全 / 未接事件 / 能力网络流体空白 / 注册与生命周期语义 / 模组级缺陷 / 验证工具链）；`docs/HANDOVER.md` §19、`docs/COMPATIBILITY.md`、`docs/ROADMAP.md` 同步。
 
 ### Forge 兼容第四批：服务端玩法事件、客户端屏幕/渲染事件、总线结果与注册语义
