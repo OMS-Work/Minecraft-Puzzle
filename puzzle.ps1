@@ -18,6 +18,39 @@
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $Root 'tools/shell/portable.ps1')
 
+# PowerShell drops a bare -- before the script; rebuild it at the first game-only argument.
+function Split-PuzzleLauncherArgs {
+    param([string[]]$RawArgs)
+    $valueOptions = @('--target', '--game-dir', '--mods', '--version-json', '--client-jar',
+        '--libraries-dir', '--assets-dir', '--mc', '--username', '--uuid', '--access-token',
+        '--user-type', '--jvm-args')
+    $flagOptions = @('--accept-eula', '--prepare-only')
+    $out = New-Object System.Collections.Generic.List[string]
+    $i = 0
+    while ($i -lt $RawArgs.Count) {
+        $arg = [string]$RawArgs[$i]
+        if ($arg -eq '--') {
+            for (; $i -lt $RawArgs.Count; $i++) { $out.Add([string]$RawArgs[$i]) }
+            break
+        }
+        if ($flagOptions -contains $arg) {
+            $out.Add($arg)
+            $i++
+            continue
+        }
+        if ($valueOptions -contains $arg) {
+            $out.Add($arg)
+            $i++
+            if ($i -lt $RawArgs.Count) { $out.Add([string]$RawArgs[$i]); $i++ }
+            continue
+        }
+        $out.Add('--')
+        for (; $i -lt $RawArgs.Count; $i++) { $out.Add([string]$RawArgs[$i]) }
+        break
+    }
+    return ,$out.ToArray()
+}
+
 Write-Output '[Puzzle] WIP 0.1.0: 未完成的开发中版本，请勿用于日常游戏 / incomplete build'
 $jar = Join-Path $Root 'build/puzzle.jar'
 if (-not (Test-Path -LiteralPath $jar -PathType Leaf)) { $jar = Join-Path $Root 'puzzle.jar' }
@@ -59,6 +92,6 @@ if ($env:PUZZLE_DEV -eq '1') {
 }
 $javaArgs += "-Dpuzzle.home=$Root"
 $javaArgs += @('-cp', $cp, 'dev.puzzle.launch.Launch')
-$javaArgs += $args
+$javaArgs += Split-PuzzleLauncherArgs @($args)
 & $java @javaArgs
 exit $LASTEXITCODE

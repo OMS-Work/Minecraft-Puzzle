@@ -74,11 +74,11 @@ macOS / Linux 继续使用 `.sh` 脚本（`build.sh`、`puzzle`、`check.sh`、`
 ```powershell
 .\build.ps1
 .\pdt.ps1 doctor
-.\puzzle.ps1 --target client --game-dir run-client --version-json <path> '--' --username Dev
+.\puzzle.ps1 --target client --game-dir run-client --version-json <path> -- --username Dev
 .\check.ps1
 ```
 
-> PowerShell 会把裸 `--` 当成参数分隔符吞掉，传给游戏 JVM 的参数分隔符要写成 `'--'`。
+> `puzzle.ps1` 会把首个不属于启动器的参数自动交给游戏 JVM，裸 `--` 也能用；如果游戏参数与启动器选项重名（如 `--username`），用 `'--'` 明确分隔。
 
 `tools/kernel_gate.ps1`、`tools/conformance.ps1`、`tools/tier_a_gate.ps1`、`tools/linkage_audit.ps1`、`tools/network_transport_check.ps1`、`tools/localize_workspace.ps1`、`tools/conformance/network-probe.ps1` 也都有对应的 `.ps1` 入口。Windows 下仍可用 Git Bash 运行原 `.sh` 脚本；macOS / Linux 不需要安装 PowerShell。
 
