@@ -99,6 +99,9 @@ echo "[gate] kernel mapping self-test (kernel-mapping)"
 echo "[gate] platform-forge-family self-test"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilySelfTest.java
 
+echo "[gate] platform-forge-family AT SRG→Mojmap resolution self-test"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilyAtSrgSelfTest.java
+
 echo "[gate] platform-forge-family registry self-test (phase D)"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeFamilyRegistrySelfTest.java
 

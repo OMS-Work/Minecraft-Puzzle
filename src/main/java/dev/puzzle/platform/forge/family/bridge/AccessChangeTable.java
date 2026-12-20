@@ -173,7 +173,8 @@ public final class AccessChangeTable {
         }
 
         /**
-         * Apply one parsed AT entry.
+         * Apply one parsed AT entry. Rules are keyed on the resolved Mojmap-side owner / member /
+         * descriptor; the raw SRG tokens stay on the entry for attribution.
          *
          * @return {@code true} when the entry produced an effective change (widening or final change)
          */
@@ -183,15 +184,15 @@ public final class AccessChangeTable {
             if (!widen && !entry.removeFinal() && !entry.addFinal()) {
                 return this; // narrowing / no-op entries are recorded by the parser but never applied
             }
-            MutableRules owner = rules.computeIfAbsent(entry.owner(), key -> new MutableRules());
+            MutableRules owner = rules.computeIfAbsent(entry.resolvedOwner(), key -> new MutableRules());
             if (entry.isClassEntry()) {
                 owner.widenClass = owner.widenClass || widen;
                 owner.applyFinal(entry.removeFinal(), entry.addFinal());
             } else if (entry.isMethodEntry()) {
-                String key = entry.name() + entry.desc();
+                String key = entry.resolvedName() + entry.resolvedDesc();
                 owner.methods.put(key, merge(owner.methods.get(key), widen, entry.removeFinal(), entry.addFinal()));
             } else {
-                owner.fields.put(entry.name(), merge(owner.fields.get(entry.name()), widen,
+                owner.fields.put(entry.resolvedName(), merge(owner.fields.get(entry.resolvedName()), widen,
                         entry.removeFinal(), entry.addFinal()));
             }
             entryCount++;
