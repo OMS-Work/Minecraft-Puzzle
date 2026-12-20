@@ -69,17 +69,21 @@ PUZZLE_META=/path/to/meta ./puzzle ...        # 指定启动器 meta 目录
 
 ### 跨平台（Windows / macOS / Linux）
 
-`build.sh`、`puzzle`、`check.sh` 和 `pdt` 共用 `tools/shell/portable.sh`，处理 classpath 分隔符、路径格式、`javac` 参数长度限制、JDK 探测以及从版本 json 里挑库。Windows 上用 Git Bash 运行即可，脚本不用改：
+macOS / Linux 继续使用 `.sh` 脚本（`build.sh`、`puzzle`、`check.sh`、`pdt` 等），依赖 `tools/shell/portable.sh`。Windows 上可以直接在 PowerShell 运行同名的 `.ps1` 版本，不需要 Git Bash / MSYS2，功能与 `.sh` 版一致：
 
-```bash
-# 在 PowerShell 里调用 Git 自带的 bash，路径换成自己的
-& 'C:\Program Files\Git\bin\bash.exe' -lc 'cd /c/path/to/Puzzle && ./build.sh'
+```powershell
+.\build.ps1
+.\pdt.ps1 doctor
+.\puzzle.ps1 --target client --game-dir run-client --version-json <path> -- --username Dev
+.\check.ps1
 ```
+
+`tools/kernel_gate.ps1`、`tools/conformance.ps1`、`tools/tier_a_gate.ps1`、`tools/linkage_audit.ps1`、`tools/network_transport_check.ps1`、`tools/localize_workspace.ps1`、`tools/conformance/network-probe.ps1` 也都有对应的 `.ps1` 入口。Windows 下仍可用 Git Bash 运行原 `.sh` 脚本；macOS / Linux 不需要安装 PowerShell。
 
 | 环境变量 | 作用 |
 |---|---|
 | `JAVA_HOME` / `PUZZLE_JAVA_HOME` | 指定 JDK 21+；构建优先使用 JDK 21 |
-| `PUZZLE_JDK_ROOTS` | 额外的 JDK 扫描目录，用 `:` 分隔 |
+| `PUZZLE_JDK_ROOTS` | 额外的 JDK 扫描目录；Windows 的 `.ps1` 用 `;` 分隔，`.sh` 用 `:` 分隔 |
 | `PUZZLE_META` | 启动器 meta 目录；默认会按平台查找 Modrinth App 的 `meta` |
 | `PUZZLE_VERSION_JSON` | 构建和回归脚本使用的版本 json；`./puzzle` 自身用 `--version-json` 指定 |
 | `PUZZLE_GAME_DIR` | 构建时查找 `.puzzle/libraries` 和 `.puzzle/game` 的测试游戏目录，默认 `run-test` |
