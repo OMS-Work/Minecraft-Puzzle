@@ -434,6 +434,9 @@ public final class ForgeEvents {
         }
         try {
             MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
+            // Forge semantics: the dedicated server pushes its active SERVER configs to the joining
+            // client over the config-sync channel; the client applies them to the local spec.
+            ForgeConfigRegistry.syncServerConfigsToPlayer(player);
         } catch (Throwable failure) {
             report("PlayerLoggedInEvent", failure);
         }

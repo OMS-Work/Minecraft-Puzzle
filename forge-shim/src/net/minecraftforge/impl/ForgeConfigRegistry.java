@@ -23,6 +23,9 @@ package net.minecraftforge.impl;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
+import dev.puzzle.platform.forge.family.config.ConfigSyncMessage;
+import dev.puzzle.platform.forge.family.config.ConfigSyncService;
+import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
@@ -30,14 +33,17 @@ import net.minecraftforge.fml.config.IConfigSpec;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Runtime registry for Forge {@code ForgeConfigSpec}s.
@@ -72,6 +78,16 @@ public final class ForgeConfigRegistry {
 
     private static final Map<String, List<Entry>> BY_MOD = new LinkedHashMap<>();
     private static boolean lifecycleReached;
+
+    /** Keys ({@code modId/type/fileName}) whose synced snapshot has already been applied once. */
+    private static final Set<String> SYNC_APPLIED = new LinkedHashSet<>();
+
+    static {
+        // Plug the receive-side applicator onto the family config-sync channel: an inbound synced
+        // snapshot is applied to the matching local spec and announced with a config event.
+        ConfigSyncService.setApplicator((message, context) -> applySyncMessage(message));
+        ConfigSyncService.registerMessages();
+    }
 
     private ForgeConfigRegistry() {
     }
@@ -175,6 +191,127 @@ public final class ForgeConfigRegistry {
             }
         }
         return out;
+    }
+
+    // ------------------------------------------------------------------ SERVER -> CLIENT sync
+
+    /**
+     * Exports the active SERVER configs on this side as neutral sync messages (Forge semantics: the
+     * dedicated server pushes its SERVER spec values to joining clients). Only loaded/active entries
+     * are exported; skipped side-isolated entries are omitted.
+     */
+    public static synchronized List<ConfigSyncMessage> exportServerSyncMessages() {
+        List<ConfigSyncMessage> out = new ArrayList<>();
+        for (List<Entry> entries : BY_MOD.values()) {
+            for (Entry entry : entries) {
+                if (!entry.active || entry.type != ModConfig.Type.SERVER) {
+                    continue;
+                }
+                Map<String, String> snapshot = ConfigSyncMessage.newSnapshot();
+                if (entry.spec instanceof ForgeConfigSpec spec) {
+                    for (ForgeConfigSpec.ConfigValue<?> value : spec.values()) {
+                        Object raw = value.get();
+                        snapshot.put(String.join(".", value.getPath()),
+                                raw == null ? "" : String.valueOf(raw));
+                    }
+                }
+                out.add(new ConfigSyncMessage(entry.modId, entry.type.name(), entry.fileName, snapshot));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Applies an inbound synced snapshot to the matching local spec (client side). The snapshot is
+     * attached in memory only — it is not written to disk, mirroring real Forge SERVER config sync.
+     * A first application announces {@link ModConfigEvent.Loading}; later applications announce
+     * {@link ModConfigEvent.Reloading}.
+     *
+     * @return {@code true} when an entry matched and the snapshot was applied; {@code false} when
+     *         no matching mod/type/file is registered locally.
+     */
+    public static synchronized boolean applySyncMessage(ConfigSyncMessage message) {
+        if (message == null) {
+            return false;
+        }
+        ModConfig.Type type;
+        try {
+            type = ModConfig.Type.valueOf(message.type());
+        } catch (IllegalArgumentException unknownType) {
+            return false;
+        }
+        Entry target = null;
+        List<Entry> entries = BY_MOD.get(message.modId());
+        if (entries != null) {
+            for (Entry entry : entries) {
+                if (entry.type == type && entry.fileName.equals(message.fileName())) {
+                    target = entry;
+                    break;
+                }
+            }
+        }
+        if (target == null) {
+            return false;
+        }
+
+        CommentedConfig config = CommentedConfig.inMemory();
+        Map<String, String> snapshot = message.snapshot();
+        if (target.spec instanceof ForgeConfigSpec spec) {
+            for (ForgeConfigSpec.ConfigValue<?> value : spec.values()) {
+                String key = String.join(".", value.getPath());
+                if (!snapshot.containsKey(key)) {
+                    continue;
+                }
+                config.set(value.getPath(), coerce(value, snapshot.get(key)));
+            }
+        }
+        int corrections = target.spec.correct(config);
+        target.spec.acceptConfig(config);
+        target.spec.afterReload();
+        target.active = true;
+
+        String syncKey = message.modId() + "/" + message.type() + "/" + message.fileName();
+        boolean reloading = !SYNC_APPLIED.add(syncKey);
+        System.out.println("[Puzzle] applied synced Forge config " + message.fileName() + " for "
+                + message.modId() + " (" + message.type() + ", corrections=" + corrections + ")");
+        postEvent(target, reloading);
+        return true;
+    }
+
+    /**
+     * Login trigger: export this side's active SERVER configs and broadcast them to the joining
+     * player over the family S2C channel. Per-player routing over the live Minecraft connection is
+     * still a documented gap; here the family transport degrades to the loopback queue.
+     */
+    public static void syncServerConfigsToPlayer(ServerPlayer player) {
+        List<ConfigSyncMessage> messages = exportServerSyncMessages();
+        ConfigSyncService.broadcastServerSync(messages);
+    }
+
+    /** Coerce a synced string value to the spec value's default type (falls back to the default). */
+    private static Object coerce(ForgeConfigSpec.ConfigValue<?> value, String text) {
+        Object def = value.getDefault();
+        String trimmed = text == null ? "" : text.trim();
+        try {
+            if (def instanceof Boolean) {
+                return Boolean.parseBoolean(trimmed);
+            }
+            if (def instanceof Integer) {
+                return trimmed.isEmpty() ? def : Integer.parseInt(trimmed);
+            }
+            if (def instanceof Long) {
+                return trimmed.isEmpty() ? def : Long.parseLong(trimmed);
+            }
+            if (def instanceof Double) {
+                return trimmed.isEmpty() ? def : Double.parseDouble(trimmed);
+            }
+            if (def instanceof Float) {
+                return trimmed.isEmpty() ? def : Float.parseFloat(trimmed);
+            }
+        } catch (NumberFormatException invalid) {
+            return def;
+        }
+        return trimmed;
     }
 
     private static boolean loadEntry(Entry entry) {

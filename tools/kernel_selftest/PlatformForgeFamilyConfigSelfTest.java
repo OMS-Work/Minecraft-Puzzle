@@ -28,6 +28,8 @@
  *   E. ModConfig.Type extension names map to the real Forge TOML file suffixes.
  * Run: java -cp build/classes:libs/* tools/kernel_selftest/PlatformForgeFamilyConfigSelfTest.java
  */
+import dev.puzzle.platform.forge.family.config.ConfigSyncMessage;
+import dev.puzzle.platform.forge.family.config.ConfigSyncService;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
@@ -90,6 +92,7 @@ public final class PlatformForgeFamilyConfigSelfTest {
 
         verifyLoadedSpecs(commonEnabled, commonTicks, clientVolume, serverMax, gameDir);
         verifySideIsolationAndReload(serverMax, serverSpec);
+        verifyConfigSync(serverMax);
         verifyConfigEventSurface();
         verifyTypeExtensions();
 
@@ -168,6 +171,38 @@ public final class PlatformForgeFamilyConfigSelfTest {
         check("event config type=SERVER", loading.getConfig().getType() == ModConfig.Type.SERVER);
         check("event config modId", MOD_ID.equals(loading.getConfig().getModId()));
         check("event config fileName", "selftest-server.toml".equals(loading.getConfig().getFileName()));
+    }
+
+    private static void verifyConfigSync(ForgeConfigSpec.IntValue serverMax) {
+        // Server side exports its active SERVER snapshot. The prior section persisted maxProbes=7.
+        List<ConfigSyncMessage> messages = ForgeConfigRegistry.exportServerSyncMessages();
+        check("sync exports one active SERVER config", messages.size() == 1);
+        ConfigSyncMessage message = messages.get(0);
+        check("sync message modId", MOD_ID.equals(message.modId()));
+        check("sync message type=SERVER", "SERVER".equals(message.type()));
+        check("sync message fileName", "selftest-server.toml".equals(message.fileName()));
+        check("sync snapshot carries maxProbes=7", "7".equals(message.snapshot().get("maxProbes")));
+        check("sync snapshot carries announceJoin=true",
+                "true".equals(message.snapshot().get("announceJoin")));
+
+        // Broadcast over the family S2C channel: the loopback drain delivers to the registered
+        // applicator, which applies the snapshot to the local spec.
+        int sentBefore = ConfigSyncService.sentCount();
+        int appliedBefore = ConfigSyncService.appliedCount();
+        ConfigSyncService.broadcastServerSync(messages);
+        check("sync message sent over channel", ConfigSyncService.sentCount() == sentBefore + 1);
+        check("sync message applied via applicator",
+                ConfigSyncService.appliedCount() == appliedBefore + 1);
+        check("applied snapshot keeps maxProbes=7", serverMax.getAsInt() == 7);
+
+        // A second application announces the Reloading branch rather than Loading.
+        boolean second = ForgeConfigRegistry.applySyncMessage(message);
+        check("re-applying a synced snapshot succeeds", second);
+
+        // An unknown mod/type/file is a no-op apply.
+        ConfigSyncMessage unknown = new ConfigSyncMessage("missing-mod", "SERVER", "nope.toml",
+                ConfigSyncMessage.newSnapshot());
+        check("unknown sync message is a no-op", !ForgeConfigRegistry.applySyncMessage(unknown));
     }
 
     private static void verifyTypeExtensions() {

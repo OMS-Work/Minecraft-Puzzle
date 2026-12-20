@@ -43,8 +43,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * payload registrar / 平台缓冲的桥接在 shim 层完成。</p>
  *
  * <p><b>诚实限制</b>：{@link SocketTransport} 已是跨进程真实 TCP 字节往返，但尚未接入 Minecraft
- * 客户端/服务端 Netty 通道；入站处理器运行在传输读取线程，主线程切回未做；按收件人（玩家/实体/区块/
- * 距离）的路由选择在后续波次接入平台连接后补全。</p>
+ * 客户端/服务端 Netty 通道。真实连接路径由 shim 层挂载主线程调度器（{@code RealConnectionDispatcher}），
+ * 把已解码 handler 任务排队到服务端/客户端主线程；未挂载调度器的独立端点（loopback / 套接字自测）
+ * 仍在传输读取线程内联执行。按收件人（玩家/实体/区块/距离）的路由选择在后续波次接入平台连接后补全。</p>
  */
 public final class ChannelService {
 

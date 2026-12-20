@@ -13,6 +13,9 @@
     "[probe-resource] config common ",
     "[probe-resource] config server ",
     "[probe-resource] config event=Reloading type=SERVER",
-    "[probe-resource] config roundtrip ticksPerSecond="
+    "[probe-resource] config roundtrip ticksPerSecond=",
+    "[probe-resource] config sync server->client entries=",
+    "[probe-resource] config sync entry mod=probe-resource",
+    "[probe-resource] config sync applied="
   ]
 }
