@@ -45,7 +45,9 @@ import collections
 import hashlib
 import json
 import os
+import platform
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -454,14 +456,49 @@ def map_probe(owner: str, name: str) -> str:
 # ---------------------------------------------------------------------------
 # PDT absorption (best effort).
 # ---------------------------------------------------------------------------
+def _pdt_binary_name() -> str:
+    system = platform.system().lower()
+    os_name = {"windows": "windows", "darwin": "darwin", "linux": "linux"}.get(system, system)
+    arch = platform.machine().lower()
+    arch = {"x86_64": "amd64", "amd64": "amd64", "aarch64": "arm64", "arm64": "arm64"}.get(arch, arch)
+    return f"pdt-{os_name}-{arch}" + (".exe" if os_name == "windows" else "")
+
+
 def find_pdt() -> Path | None:
+    name = _pdt_binary_name()
     candidates = [
-        ROOT / "build" / "pdt" / "pdt-windows-amd64.exe",
-        ROOT / "tools" / "bin" / "pdt-windows-amd64.exe",
+        ROOT / "build" / "pdt" / name,
+        ROOT / "tools" / "bin" / name,
+        ROOT / "pdt",
     ]
     for c in candidates:
         if c.is_file():
             return c
+    return None
+
+
+def _find_git_bash() -> Path | None:
+    override = os.environ.get("PUZZLE_GIT_BASH")
+    if override and Path(override).is_file():
+        return Path(override)
+    if os.name != "nt":
+        return Path("/bin/bash") if Path("/bin/bash").is_file() else None
+    found = shutil.which("bash")
+    if found and "system32" not in found.lower():
+        return Path(found)
+    git = shutil.which("git")
+    if git:
+        bash = Path(git).resolve().parent.parent / "bin" / "bash.exe"
+        if bash.is_file():
+            return bash
+    for env in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+        base = os.environ.get(env)
+        if not base:
+            continue
+        for rel in ("Git/bin/bash.exe", "Git/usr/bin/bash.exe", "Programs/Git/bin/bash.exe"):
+            candidate = Path(base) / rel
+            if candidate.is_file():
+                return candidate
     return None
 
 
@@ -472,25 +509,33 @@ def try_absorb_pdt(sample_dirs: list[Path]) -> tuple[dict[str, list[str]], dict]
     """
     meta: dict = {"attempted": False, "available": False, "note": ""}
     merged: dict[str, list[str]] = {}
-    bash = Path(r"E:\Git\bin\bash.exe")
-    pdt = ROOT / "pdt"
-    if not bash.is_file() or not pdt.is_file():
-        meta["note"] = "bash/pdt wrapper not found; offline-only scan."
+    pdt = find_pdt()
+    bash = _find_git_bash()
+    if pdt is None:
+        meta["note"] = "pdt wrapper/binary not found; offline-only scan."
+        return merged, meta
+    use_shell = pdt.name == "pdt"
+    if use_shell and bash is None:
+        meta["note"] = "git bash not found; offline-only scan."
         return merged, meta
 
     env = os.environ.copy()
-    go_bin = Path(r"E:\_puzzle-scratch\go\go\bin")
-    if go_bin.is_dir():
-        env["PATH"] = str(go_bin) + os.pathsep + env.get("PATH", "")
-        env["GOROOT"] = r"E:\_puzzle-scratch\go\go"
+    go = shutil.which("go")
+    if go:
+        go_path = Path(go)
+        env["PATH"] = str(go_path.parent) + os.pathsep + env.get("PATH", "")
+        goroot = go_path.parent.parent
+        if not env.get("GOROOT") and (goroot / "src").is_dir():
+            env["GOROOT"] = str(goroot)
 
     for directory in sample_dirs:
         if not directory.is_dir():
             continue
         meta["attempted"] = True
-        cmd = [str(bash), "-lc", f"cd /e/Minecraft-Puzzle-wt/l0-ledger && ./pdt missing --json --mods '{directory.as_posix()}'"]
+        prefix = [str(bash), pdt.as_posix()] if use_shell else [str(pdt)]
+        cmd = prefix + ["missing", "--json", "--mods", directory.as_posix()]
         try:
-            proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=180)
+            proc = subprocess.run(cmd, cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=180)
         except Exception as exc:
             meta["note"] = f"pdt run failed: {exc}"
             continue

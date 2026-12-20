@@ -44,6 +44,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import zipfile
 from dataclasses import dataclass, field
@@ -59,16 +60,11 @@ BUILD_REPORTS = ROOT / "build" / "reports"
 # Ecosystem configuration.
 # ---------------------------------------------------------------------------
 
-FORGE_JAR_DEFAULT = r"E:\Minecraft-Puzzle\.puzzle-cache\forge-ref\forge-1.21.1-52.1.21-universal.jar"
-NEO_UNIVERSAL_DEFAULT = (
-    r"E:\我的世界整合包\最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)"
-    r"\.minecraft\libraries\net\neoforged\neoforge\21.1.268\neoforge-21.1.268-universal.jar"
-)
-NEO_CLIENT_DEFAULT = (
-    r"E:\我的世界整合包\最新版电脑端 大爱仙尊 1.21.1(服务器+懒人包+解压既玩)"
-    r"\.minecraft\libraries\net\neoforged\neoforge\21.1.268\neoforge-21.1.268-client.jar"
-)
-FABRIC_JAR_DEFAULT = r"E:\mods\fabric-api-0.116.7+1.21.1.jar"
+REF_CACHE = Path(os.environ.get("PUZZLE_CACHE_DIR", ROOT / ".puzzle-cache")) / "refs"
+FORGE_JAR_DEFAULT = str(REF_CACHE / "forge-1.21.1-52.1.21-universal.jar")
+NEO_UNIVERSAL_DEFAULT = str(REF_CACHE / "neoforge-21.1.268-universal.jar")
+NEO_CLIENT_DEFAULT = str(REF_CACHE / "neoforge-21.1.268-client.jar")
+FABRIC_JAR_DEFAULT = str(REF_CACHE / "fabric-api-0.116.7+1.21.1.jar")
 
 ECOSYSTEMS: dict[str, dict] = {
     "forge": {
@@ -308,12 +304,15 @@ def _accessible(internal: str, access: dict[str, int]) -> bool:
 # ---------------------------------------------------------------------------
 
 def _jdk_home() -> Path:
-    env = os.environ.get("PUZZLE_JAVA_HOME") or os.environ.get("JAVA_HOME")
-    if env and Path(env, "bin", "javac.exe").is_file():
-        return Path(env)
-    pinned = Path(r"D:\forge\runtime\jdk-21.0.9+10")
-    if pinned.is_dir():
-        return pinned
+    for var in ("PUZZLE_JAVA_HOME", "JAVA_HOME"):
+        env = os.environ.get(var)
+        if env and (Path(env) / "bin" / ("javac.exe" if os.name == "nt" else "javac")).is_file():
+            return Path(env)
+    javac = shutil.which("javac")
+    if javac:
+        home = Path(javac).resolve().parent.parent
+        if (home / "bin").is_dir():
+            return home
     raise SystemExit("JDK 21 not found; set PUZZLE_JAVA_HOME")
 
 
@@ -328,7 +327,7 @@ def ensure_helper_compiled() -> None:
     if marker.is_file():
         return
     jdk = _jdk_home()
-    javac = jdk / "bin" / "javac.exe"
+    javac = jdk / "bin" / ("javac.exe" if os.name == "nt" else "javac")
     cmd = [str(javac), "-cp", _asm_classpath(), "-d", str(CACHE), str(TOOLS / "GenShims.java")]
     subprocess.run(cmd, check=True)
 

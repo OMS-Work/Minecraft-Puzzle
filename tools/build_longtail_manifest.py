@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import urllib.parse
 import urllib.request
@@ -48,14 +49,16 @@ API = "https://api.modrinth.com/v2"
 UA = {"User-Agent": "Puzzle-Longtail/0.1 (local compatibility testing)"}
 MAX_MOD_BYTES = 12 * 1024 * 1024
 
-# Local pools in dedupe priority order.
+# Local pools in dedupe priority order; extra dirs via PUZZLE_MOD_POOLS.
 LOCAL_POOLS = [
-    (Path(r"E:\Minecraft-Puzzle-wt\r9-integration\conformance\build\tier-b-mods"), "tier-b-cache"),
-    (Path(r"E:\Minecraft-Puzzle\matrix\forge\mods"), "local-pool"),
-    (Path(r"E:\mods"), "local-pool"),
+    (ROOT / "conformance" / "build" / "tier-b-mods", "tier-b-cache"),
     (ROOT / "run-test" / "mods", "local-pool"),
+    (ROOT / "matrix" / "forge" / "mods", "local-pool"),
     (ROOT / "matrix" / "mods", "modrinth"),
 ]
+for _extra in os.environ.get("PUZZLE_MOD_POOLS", "").split(os.pathsep):
+    if _extra.strip():
+        LOCAL_POOLS.insert(0, (Path(_extra.strip()).expanduser(), "local-pool"))
 
 # Pure loader / API / library jars that are not independent samples.
 PREREQ_DENY = [

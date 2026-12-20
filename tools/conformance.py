@@ -100,19 +100,20 @@ def _jdk_exec(jdk: Path, tool: str) -> Path:
 
 
 def resolve_jdk() -> Path | None:
-    """Resolve JDK 21: PUZZLE_JAVA_HOME -> pinned host default -> JAVA_HOME -> PUZZLE_JDK_ROOTS."""
+    """Resolve JDK 21: PUZZLE_JAVA_HOME -> JAVA_HOME -> PUZZLE_JDK_ROOTS -> javac on PATH."""
     candidates: list[Path] = []
-    if os.environ.get("PUZZLE_JAVA_HOME"):
-        candidates.append(Path(os.environ["PUZZLE_JAVA_HOME"]))
-    pinned = Path(r"D:\forge\runtime\jdk-21.0.9+10")
-    if pinned.is_dir():
-        candidates.append(pinned)
-    if os.environ.get("JAVA_HOME"):
-        candidates.append(Path(os.environ["JAVA_HOME"]))
+    for var in ("PUZZLE_JAVA_HOME", "JAVA_HOME"):
+        if os.environ.get(var):
+            candidates.append(Path(os.environ[var]))
     roots = os.environ.get("PUZZLE_JDK_ROOTS")
     if roots:
         candidates += [Path(r) for r in roots.split(os.pathsep) if r]
     for home in candidates:
+        if _jdk_exec(home, "javac").exists():
+            return home
+    javac = shutil.which("javac")
+    if javac:
+        home = Path(javac).resolve().parent.parent
         if _jdk_exec(home, "javac").exists():
             return home
     return None
@@ -196,7 +197,7 @@ def _stage_runtime_libs() -> list[str]:
     if meta:
         bases.append(Path(meta) / "libraries")
     bases.append(ROOT / "run-test" / ".puzzle" / "libraries")
-    gradle = os.environ.get("PUZZLE_GRADLE_REPO", r"D:\forge\.gradle_repo")
+    gradle = os.environ.get("PUZZLE_GRADLE_REPO") or str(Path.home() / ".gradle")
     gradle_m2 = Path(gradle) / "caches" / "modules-2" / "files-2.1"
     if gradle_m2.is_dir():
         bases.append(gradle_m2)

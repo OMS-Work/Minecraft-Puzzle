@@ -52,7 +52,6 @@ LOG_JSON = GATE_DIR / "g4-diff.log"
 VERIFY_DIR = ROOT / "build_verify_mixin2"
 HARNESS_CLASSES = VERIFY_DIR / "classes"
 
-DEFAULT_JDK = r"D:\forge\runtime\jdk-21.0.9+10"
 SPONGE_JAR = ROOT / "libs" / "sponge-mixin-0.8.7.jar"
 EXTRAS_JAR = ROOT / "libs" / "mixinextras-fabric-0.4.1.jar"
 GAME_JAR_CANDIDATES = [
@@ -75,7 +74,13 @@ VERDICT_SELF_APPLIED = "self-applied"
 
 
 def jdk_home() -> pathlib.Path:
-    return pathlib.Path(os.environ.get("PUZZLE_JDK", DEFAULT_JDK))
+    for var in ("PUZZLE_JDK", "PUZZLE_JAVA_HOME", "JAVA_HOME"):
+        if os.environ.get(var):
+            return pathlib.Path(os.environ[var])
+    javac = shutil.which("javac")
+    if javac:
+        return pathlib.Path(javac).resolve().parent.parent
+    raise SystemExit("JDK 21 not found; set PUZZLE_JDK or PUZZLE_JAVA_HOME")
 
 
 def classpath() -> str:

@@ -35,6 +35,7 @@ import argparse
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 
@@ -45,14 +46,19 @@ REPORT_JSON = GATE_DIR / "gate-report.json"
 VERIFY_DIR = ROOT / "build_verify_mixin"
 PROBE_CLASSES = VERIFY_DIR / "probe_classes"
 
-DEFAULT_JDK = r"D:\forge\runtime\jdk-21.0.9+10"
 SPONGE_JAR = ROOT / "libs" / "sponge-mixin-0.8.7.jar"
 EXTRAS_JAR = ROOT / "libs" / "mixinextras-fabric-0.4.1.jar"
 ASM_DIR = ROOT / "libs"
 
 
 def jdk_home() -> pathlib.Path:
-    return pathlib.Path(os.environ.get("PUZZLE_JDK", DEFAULT_JDK))
+    for var in ("PUZZLE_JDK", "PUZZLE_JAVA_HOME", "JAVA_HOME"):
+        if os.environ.get(var):
+            return pathlib.Path(os.environ[var])
+    javac = shutil.which("javac")
+    if javac:
+        return pathlib.Path(javac).resolve().parent.parent
+    raise SystemExit("JDK 21 not found; set PUZZLE_JDK or PUZZLE_JAVA_HOME")
 
 
 def classpath() -> str:
