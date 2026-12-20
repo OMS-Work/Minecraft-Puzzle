@@ -195,6 +195,7 @@ public final class CompatPatches {
                 ForgeReloadManagerCompat::patch));
         stages.add(new PatchTransformer("ResourceFallbackCompat", ResourceFallbackCompat::appliesTo, ResourceFallbackCompat::patch));
         stages.add(new PatchTransformer("FileUtilCompat", FileUtilCompat::appliesTo, FileUtilCompat::patch));
+        stages.add(new PatchTransformer("BoxLibClientCompat", BoxLibClientCompat::appliesTo, BoxLibClientCompat::patch));
         stages.add(new PatchTransformer("EntityPersistentDataCompat", EntityPersistentDataCompat::appliesTo, EntityPersistentDataCompat::patch));
         stages.add(new PatchTransformer("EntityFluidHeightCompat", EntityFluidHeightCompat::appliesTo, EntityFluidHeightCompat::patch));
         stages.add(new PatchTransformer("RegistryIdCompat", RegistryIdCompat::appliesTo, RegistryIdCompat::patch));
