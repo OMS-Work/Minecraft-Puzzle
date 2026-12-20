@@ -26,6 +26,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.crafting.ingredients.IIngredientSerializer;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -84,6 +85,8 @@ public final class ForgeRegistries {
             MEMORY_MODULE_TYPES = new VanillaBacked<>(BuiltInRegistries.MEMORY_MODULE_TYPE);
     public static final IForgeRegistry<net.minecraft.world.entity.ai.sensing.SensorType<?>> SENSOR_TYPES =
             new VanillaBacked<>(BuiltInRegistries.SENSOR_TYPE);
+    public static final DeferredRegister.RegistryHolder<IIngredientSerializer<?>> INGREDIENT_SERIALIZERS =
+            new DeferredRegister.RegistryHolder<>(Keys.INGREDIENT_SERIALIZERS);
 
     private ForgeRegistries() {
     }
@@ -119,6 +122,8 @@ public final class ForgeRegistries {
                 DATA_COMPONENT_TYPES = Registries.DATA_COMPONENT_TYPE;
         public static final ResourceKey<Registry<net.minecraft.world.item.CreativeModeTab>>
                 CREATIVE_MODE_TABS = Registries.CREATIVE_MODE_TAB;
+        public static final ResourceKey<Registry<IIngredientSerializer<?>>> INGREDIENT_SERIALIZERS =
+                ResourceKey.createRegistryKey(ResourceLocation.parse("forge:ingredient_serializers"));
 
         private Keys() {
         }

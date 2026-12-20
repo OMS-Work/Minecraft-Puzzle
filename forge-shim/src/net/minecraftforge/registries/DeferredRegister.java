@@ -30,7 +30,11 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -116,5 +120,107 @@ public class DeferredRegister<T> {
 
     public TagKey<T> createTagKey(ResourceLocation id) {
         return TagKey.create(registryKey, id);
+    }
+
+    /**
+     * Holder for a Forge-added registry (e.g. {@code ForgeRegistries.INGREDIENT_SERIALIZERS}).
+     * Puzzle fallback backs it with an in-memory registry; the dedicated-server bootstrap
+     * path only needs field resolution and read-back, not the full Forge registry lifecycle.
+     */
+    public static final class RegistryHolder<V> implements Supplier<IForgeRegistry<V>> {
+
+        private final ResourceKey<? extends Registry<V>> registryKey;
+        private final MemoryRegistry<V> registry;
+
+        public RegistryHolder(ResourceKey<? extends Registry<V>> registryKey) {
+            this.registryKey = registryKey;
+            this.registry = new MemoryRegistry<>(registryKey);
+        }
+
+        public ResourceKey<? extends Registry<V>> getKey() {
+            return this.registryKey;
+        }
+
+        @Override
+        public IForgeRegistry<V> get() {
+            return this.registry;
+        }
+
+        /** In-memory {@link IForgeRegistry} fallback for the holder. */
+        private static final class MemoryRegistry<V> implements IForgeRegistry<V> {
+
+            private final ResourceKey<Registry<V>> key;
+            private final Map<ResourceLocation, V> entries = new LinkedHashMap<>();
+
+            @SuppressWarnings("unchecked")
+            MemoryRegistry(ResourceKey<? extends Registry<V>> key) {
+                this.key = (ResourceKey<Registry<V>>) key;
+            }
+
+            @Override
+            public ResourceKey<Registry<V>> getRegistryKey() {
+                return this.key;
+            }
+
+            @Override
+            public ResourceLocation getRegistryName() {
+                return this.key.location();
+            }
+
+            @Override
+            public void register(String k, V value) {
+                register(ResourceLocation.parse(k), value);
+            }
+
+            @Override
+            public void register(ResourceLocation id, V value) {
+                this.entries.putIfAbsent(id, value);
+            }
+
+            @Override
+            public boolean containsKey(ResourceLocation id) {
+                return this.entries.containsKey(id);
+            }
+
+            @Override
+            public boolean containsValue(V value) {
+                return this.entries.containsValue(value);
+            }
+
+            @Override
+            public V getValue(ResourceLocation id) {
+                return this.entries.get(id);
+            }
+
+            @Override
+            public ResourceLocation getKey(V value) {
+                for (Map.Entry<ResourceLocation, V> entry : this.entries.entrySet()) {
+                    if (entry.getValue() == value) {
+                        return entry.getKey();
+                    }
+                }
+                return null;
+            }
+
+            @Override
+            public Set<ResourceLocation> getKeys() {
+                return new LinkedHashSet<>(this.entries.keySet());
+            }
+
+            @Override
+            public Collection<V> getValues() {
+                return new ArrayList<>(this.entries.values());
+            }
+
+            @Override
+            public Set<Map.Entry<ResourceKey<V>, V>> getEntries() {
+                Set<Map.Entry<ResourceKey<V>, V>> out = new LinkedHashSet<>();
+                for (Map.Entry<ResourceLocation, V> e : this.entries.entrySet()) {
+                    ResourceKey<V> k = ResourceKey.create((ResourceKey<Registry<V>>) this.key, e.getKey());
+                    out.add(Map.entry(k, e.getValue()));
+                }
+                return out;
+            }
+        }
     }
 }
