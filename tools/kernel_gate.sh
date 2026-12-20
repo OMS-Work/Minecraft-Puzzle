@@ -125,3 +125,6 @@ echo "[gate] platform-forge fluid/item handler self-test (FORGE_COMPAT 7.4)"
 
 echo "[gate] platform-forge eventbus lifecycle/builder/dispatch self-test (FORGE_COMPAT 7.5)"
 "$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/PlatformForgeEventBusSemanticsSelfTest.java
+
+echo "[gate] kernel client-only class guard self-test (dedicated-server skip/degrade)"
+"$JAVA_BIN" -cp "$(puzzle_path_list "$CP_LIST")" tools/kernel_selftest/ClientOnlyClassGuardSelfTest.java
