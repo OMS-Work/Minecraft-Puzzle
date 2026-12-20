@@ -6,7 +6,7 @@
 
 - [SodiumMC](https://github.com/SodiumMC)
 - [XG-cyhilu](https://github.com/XG-cyhilu)
-- [LJH2s](https://github.com/LJH2s)
+- [LJHs2](https://github.com/LJHs2)
 - [Xmfjuejing-1145](https://github.com/Xmfjuejing-1145)
 - [Autotto](https://github.com/Autotto)
 
