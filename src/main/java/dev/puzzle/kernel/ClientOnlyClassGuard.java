@@ -100,6 +100,41 @@ public final class ClientOnlyClassGuard {
         return new Analysis(!roots.isEmpty(), reason, List.copyOf(roots));
     }
 
+    /**
+     * Walks the cause chain of a construction failure and identifies whether it is a client-only
+     * entrypoint failure on the dedicated server: a linkage/reflective error reaching an absent
+     * vanilla {@code net.minecraft.client.**} type. Returns a short human-readable reason, or
+     * {@code null} when the failure cannot be attributed to a client-only type.
+     */
+    public static String clientOnlyFailureReason(Throwable failure) {
+        Throwable current = failure;
+        while (current != null) {
+            String named = clientOnlyTypeName(current);
+            if (named != null) {
+                return "client-only type " + named;
+            }
+            current = current.getCause();
+        }
+        return null;
+    }
+
+    /** Returns the vanilla client-only type named by a throwable, or {@code null} otherwise. */
+    private static String clientOnlyTypeName(Throwable throwable) {
+        String className = throwable.getClass().getName();
+        if (className != null && className.startsWith("net.minecraft.client.")) {
+            return className.replace('.', '/');
+        }
+        String message = throwable.getMessage();
+        if (message != null) {
+            for (String token : message.split("[^A-Za-z0-9/._$]")) {
+                if (token.replace('/', '.').startsWith("net.minecraft.client.")) {
+                    return token;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Walks the superclass/interface chain through ancestor bytes, collecting absent client roots. */
     private static void collectChainRoots(String superName, List<String> interfaces,
                                          Function<String, byte[]> bytesOf, Predicate<String> present,

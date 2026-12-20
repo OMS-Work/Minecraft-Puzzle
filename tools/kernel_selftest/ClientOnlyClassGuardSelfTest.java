@@ -108,6 +108,18 @@ public final class ClientOnlyClassGuardSelfTest {
                 ClientOnlyClassGuard.analyze("demo/Broken", new byte[]{1, 2, 3}, bytesOf, absent);
         check(!malformed.clientOnly(), "malformed bytes are not flagged client-only");
 
+        // Failure-chain classification: a client-only linkage error is recognised; a plain NPE is not.
+        Throwable ncdfeScreen = new NoClassDefFoundError("net/minecraft/client/gui/screens/Screen");
+        Throwable cnfeScreen = new ClassNotFoundException("net.minecraft.client.gui.screens.Screen");
+        Throwable wrapped = new java.lang.reflect.InvocationTargetException(cnfeScreen);
+        check(ClientOnlyClassGuard.clientOnlyFailureReason(ncdfeScreen) != null,
+                "NCDFE for a client type is a client-only failure");
+        check(ClientOnlyClassGuard.clientOnlyFailureReason(wrapped) != null,
+                "InvocationTargetException wrapping a client CNFE is a client-only failure");
+        check(ClientOnlyClassGuard.clientOnlyFailureReason(
+                new NullPointerException("getClient() is null")) == null,
+                "plain NPE is not classified as client-only");
+
         System.out.println("[selftest] client-only-guard checks=" + checks + " failures=" + failures);
         if (failures > 0) {
             System.exit(1);
