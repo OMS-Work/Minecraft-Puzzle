@@ -21,6 +21,8 @@ package dev.puzzle.compat;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+import sun.misc.Unsafe;
+
 /** Emits a log marker once the client leaves its loading overlay and shows a real screen. */
 public final class ClientReadyProbe {
     private ClientReadyProbe() {
@@ -30,6 +32,9 @@ public final class ClientReadyProbe {
         Thread thread = new Thread(() -> {
             try {
                 Class<?> minecraftClass = Class.forName("net.minecraft.client.Minecraft", false, loader);
+                Field unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
+                unsafeField.setAccessible(true);
+                Unsafe unsafe = (Unsafe) unsafeField.get(null);
                 Method getInstance = minecraftClass.getMethod("getInstance");
                 Method getOverlay = minecraftClass.getMethod("getOverlay");
                 Method execute = minecraftClass.getMethod("execute", Runnable.class);
@@ -47,6 +52,10 @@ public final class ClientReadyProbe {
                 Object stableScreen = null;
                 int stablePolls = 0;
                 for (int i = 0; i < 3600; i++) {
+                    if (unsafe.shouldBeInitialized(minecraftClass)) {
+                        Thread.sleep(250L);
+                        continue;
+                    }
                     Object minecraft = getInstance.invoke(null);
                     if (minecraft != null) {
                         Object screen = screenField.get(minecraft);

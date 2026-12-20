@@ -60,6 +60,19 @@ public final class MinecraftCtorCompat {
             for (int i = 0; i < method.instructions.size(); i++) {
                 AbstractInsnNode insn = method.instructions.get(i);
                 if (insn instanceof org.objectweb.asm.tree.FieldInsnNode field
+                        && field.getOpcode() == Opcodes.PUTFIELD
+                        && "Ljava/io/File;".equals(field.desc)) {
+                    InsnList hook = new InsnList();
+                    hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/puzzle/compat/ClientInit",
+                            "runEarly", "()V", false));
+                    method.instructions.insert(insn, hook);
+                    patched++;
+                    break;
+                }
+            }
+            for (int i = 0; i < method.instructions.size(); i++) {
+                AbstractInsnNode insn = method.instructions.get(i);
+                if (insn instanceof org.objectweb.asm.tree.FieldInsnNode field
                         && field.getOpcode() == Opcodes.GETSTATIC
                         && "net/minecraft/client/ResourceLoadStateTracker$ReloadReason".equals(field.owner)
                         && "INITIAL".equals(field.name)) {

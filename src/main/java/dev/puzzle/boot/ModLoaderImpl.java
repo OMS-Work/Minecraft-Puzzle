@@ -227,8 +227,23 @@ public final class ModLoaderImpl implements Loader {
         return mod.platform() == dev.puzzle.adapter.Platform.FORGE && "client".equals(side);
     }
 
-    /** Client entrypoints run after Minecraft exists, like Fabric's client init phase. */
+    private boolean fabricClientInitialized;
     private boolean clientInitialized;
+
+    public void initializeFabricClient() {
+        if (!"client".equals(side) || fabricClientInitialized) {
+            return;
+        }
+        fabricClientInitialized = true;
+        for (ModDescriptor mod : dependencyOrdered()) {
+            if (mod.platform() != dev.puzzle.adapter.Platform.FABRIC) {
+                continue;
+            }
+            for (String entrypoint : mod.entrypoints("client")) {
+                dispatch(mod, "client", entrypoint);
+            }
+        }
+    }
 
     public void initializeClient() {
         if (!"client".equals(side) || clientInitialized) {
@@ -246,8 +261,10 @@ public final class ModLoaderImpl implements Loader {
                     dispatch(mod, "main", entrypoint);
                 }
             }
-            for (String entrypoint : mod.entrypoints("client")) {
-                dispatch(mod, "client", entrypoint);
+            if (mod.platform() != dev.puzzle.adapter.Platform.FABRIC || !fabricClientInitialized) {
+                for (String entrypoint : mod.entrypoints("client")) {
+                    dispatch(mod, "client", entrypoint);
+                }
             }
             if (deferred) {
                 registerSubscribers(mod);

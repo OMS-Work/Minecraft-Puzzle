@@ -20,10 +20,32 @@ package dev.puzzle.compat;
 
 /** Runs mod client entrypoints during {@code Minecraft.<init>}, before entity renderers are built. */
 public final class ClientInit {
+    private static volatile Runnable earlyHook;
+    private static volatile boolean earlyRan;
     private static volatile Runnable hook;
     private static volatile boolean ran;
 
     private ClientInit() {
+    }
+
+    public static void setEarlyHook(Runnable value) {
+        earlyHook = value;
+    }
+
+    public static void runEarly() {
+        if (earlyRan) {
+            return;
+        }
+        earlyRan = true;
+        Runnable value = earlyHook;
+        if (value == null) {
+            return;
+        }
+        try {
+            value.run();
+        } catch (Throwable failure) {
+            System.out.println("[Puzzle] early client init failed: " + failure);
+        }
     }
 
     public static void setHook(Runnable value) {

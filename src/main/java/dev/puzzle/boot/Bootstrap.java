@@ -314,6 +314,7 @@ public final class Bootstrap {
                 + plan.localClasses().size() + " classes indexed)");
         if ("client".equals(target)) {
             // Mod client entrypoints and FMLClientSetupEvent must run inside Minecraft.<init>, before EntityRenderers.createEntityRenderers(): NeoForge mods register renderers there, and a later dispatch leaves…
+            dev.puzzle.compat.ClientInit.setEarlyHook(loader::initializeFabricClient);
             dev.puzzle.compat.ClientInit.setHook(() -> {
                 // Registry bootstrap can be skipped when a mixin fails inside Bootstrap.bootStrap; make sure mod initialisers still run before any client entrypoint.
                 dev.puzzle.boot.ModBootstrap.runIfPending();
