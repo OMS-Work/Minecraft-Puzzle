@@ -45,12 +45,13 @@ public final class ForgePayloadBridge {
 
     /** Client-side dispatch (payload arrived on the client). Returns true when a handler ran. */
     public static boolean handle(CustomPacketPayload payload) {
-        return dispatch(payload, NetworkDirection.SERVER_TO_CLIENT, null);
+        return dispatch(payload, NetworkDirection.SERVER_TO_CLIENT, null, InboundPeer.clientConnection());
     }
 
     /** Server-side dispatch (payload arrived on the server from a player). */
     public static boolean handleServer(CustomPacketPayload payload, ServerPlayer player) {
-        return dispatch(payload, NetworkDirection.CLIENT_TO_SERVER, player);
+        return dispatch(payload, NetworkDirection.CLIENT_TO_SERVER, player,
+                player == null ? null : InboundPeer.connectionOf(player.connection));
     }
 
     /**
@@ -66,7 +67,7 @@ public final class ForgePayloadBridge {
             ChannelHandshake.validateServerConnection(connection, handshake);
             return true;
         }
-        return dispatch(payload, NetworkDirection.CLIENT_TO_SERVER, null);
+        return dispatch(payload, NetworkDirection.CLIENT_TO_SERVER, null, connection);
     }
 
     /**
@@ -83,11 +84,16 @@ public final class ForgePayloadBridge {
             ChannelHandshake.validateClientConnection(connection, handshake);
             return true;
         }
-        return dispatch(payload, NetworkDirection.SERVER_TO_CLIENT, null);
+        return dispatch(payload, NetworkDirection.SERVER_TO_CLIENT, null, connection);
     }
 
     private static boolean dispatch(CustomPacketPayload payload, NetworkDirection arrived,
                                     ServerPlayer player) {
+        return dispatch(payload, arrived, player, null);
+    }
+
+    private static boolean dispatch(CustomPacketPayload payload, NetworkDirection arrived,
+                                    ServerPlayer player, Connection connection) {
         if (payload == null || payload.type() == null) {
             return false;
         }
@@ -108,7 +114,13 @@ public final class ForgePayloadBridge {
         if (service == null) {
             return false;
         }
-        service.dispatchInboundObject(payload, arrived, "real");
+        InboundPeer.Peer previous = InboundPeer.swap(
+                new InboundPeer.Peer(connection, player));
+        try {
+            service.dispatchInboundObject(payload, arrived, "real");
+        } finally {
+            InboundPeer.swap(previous);
+        }
         return true;
     }
 }

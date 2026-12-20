@@ -26,9 +26,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.network.ChannelHandshake;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.SimpleChannel;
@@ -189,7 +188,7 @@ public final class ForgeDemo {
                 buf -> new ForgeDemoPayload(buf.readUtf()),
                 (msg, ctx) -> {
                     String thread = Thread.currentThread().getName();
-                    if (ctx.get().getDirection() == NetworkDirection.CLIENT_TO_SERVER) {
+                    if (ctx.isServerSide()) {
                         System.out.println("[ForgeDemo] got C2S: " + msg.text() + " mainThread=" + thread);
                     } else {
                         System.out.println("[ForgeDemo] received S2C: " + msg.text()

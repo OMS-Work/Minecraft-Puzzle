@@ -43,17 +43,18 @@ public final class RealConnectionDispatcher implements InboundDispatcher {
 
     @Override
     public void enqueue(Runnable task) {
+        Runnable captured = InboundPeer.wrap(task);
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
-            server.execute(task);
+            server.execute(captured);
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft != null && minecraft.getConnection() != null) {
-            minecraft.execute(task);
+            minecraft.execute(captured);
             return;
         }
-        task.run();
+        captured.run();
     }
 
     @Override

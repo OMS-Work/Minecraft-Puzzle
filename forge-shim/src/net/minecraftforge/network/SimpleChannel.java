@@ -29,6 +29,7 @@ import dev.puzzle.platform.forge.family.network.MessageHandler;
 import dev.puzzle.platform.forge.family.network.NetworkDirection;
 import dev.puzzle.platform.forge.family.network.NetworkTransport;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
@@ -102,7 +103,7 @@ public final class SimpleChannel {
                                      Class<MSG> type,
                                      BiConsumer<MSG, FriendlyByteBuf> encoder,
                                      Function<FriendlyByteBuf, MSG> decoder,
-                                     BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler) {
+                                     BiConsumer<MSG, CustomPayloadEvent.Context> handler) {
         registerMessage(id, type, encoder, decoder, handler, NetworkDirection.BIDIRECTIONAL);
     }
 
@@ -111,13 +112,16 @@ public final class SimpleChannel {
                                      Class<MSG> type,
                                      BiConsumer<MSG, FriendlyByteBuf> encoder,
                                      Function<FriendlyByteBuf, MSG> decoder,
-                                     BiConsumer<MSG, Supplier<NetworkEvent.Context>> handler,
+                                     BiConsumer<MSG, CustomPayloadEvent.Context> handler,
                                      NetworkDirection direction) {
         MessageEncoder<MSG> familyEncoder = ChannelBridge.wrapEncoder(encoder);
         MessageDecoder<MSG> familyDecoder = ChannelBridge.wrapDecoder(decoder);
         MessageHandler<MSG> familyHandler = (message, context) -> {
             if (handler != null) {
-                handler.accept(message, () -> new NetworkEvent.Context(context));
+                InboundPeer.Peer peer = InboundPeer.current();
+                handler.accept(message, CustomPayloadEvent.Context.fromMessageContext(context,
+                        peer == null ? null : peer.connection(),
+                        peer == null ? null : peer.sender()));
             }
         };
         service.registerMessage(id, type, familyEncoder, familyDecoder, familyHandler, direction);
@@ -204,7 +208,7 @@ public final class SimpleChannel {
         private final int id;
         private BiConsumer<MSG, FriendlyByteBuf> encoder;
         private Function<FriendlyByteBuf, MSG> decoder;
-        private BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer;
+        private BiConsumer<MSG, CustomPayloadEvent.Context> consumer;
         private NetworkDirection direction = NetworkDirection.BIDIRECTIONAL;
 
         private MessageBuilder(SimpleChannel channel, Class<MSG> type, int id) {
@@ -224,13 +228,13 @@ public final class SimpleChannel {
         }
 
         public MessageBuilder<MSG> consumerMainThread(
-                BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer) {
+                BiConsumer<MSG, CustomPayloadEvent.Context> consumer) {
             this.consumer = consumer;
             return this;
         }
 
         public MessageBuilder<MSG> consumerNetworkThread(
-                BiConsumer<MSG, Supplier<NetworkEvent.Context>> consumer) {
+                BiConsumer<MSG, CustomPayloadEvent.Context> consumer) {
             this.consumer = consumer;
             return this;
         }
@@ -242,8 +246,9 @@ public final class SimpleChannel {
         }
 
         /** Finish registration and add the message to the channel. */
-        public void add() {
+        public SimpleChannel add() {
             channel.registerMessage(id, type, encoder, decoder, consumer, direction);
+            return channel;
         }
     }
 }
