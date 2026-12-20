@@ -589,19 +589,19 @@ public final class GameClassLoader extends URLClassLoader {
             reportJdkMismatch(name, tooNew);
             throw tooNew;
         } catch (VerifyError | ClassFormatError | IllegalAccessError | NoClassDefFoundError linkage) {
-            // Attribution on failure: which transformer/stage produced the bytes that broke.
-            reportTransformFailure(name, bytes, linkage);
-            if (isDedicatedServerSide() && shouldGuard(name)) {
-                String missing = missingClientType(linkage);
-                if (missing != null) {
-                    // The class cannot link because an absent vanilla client type is referenced by
-                    // its superclass chain or member signatures. Record the degrade instead of
-                    // letting the raw linkage error escape the bootstrap.
-                    System.out.println("[Puzzle] degrade client-only class " + name
-                            + " on dedicated server: " + missing + " is absent");
-                    throw new ClassNotFoundException(
-                            name + " (client-only on dedicated server: " + missing + " absent)", linkage);
-                }
+            String missing = isDedicatedServerSide() && shouldGuard(name) ? missingClientType(linkage) : null;
+            if (missing == null) {
+                // Attribution on failure: which transformer/stage produced the bytes that broke.
+                reportTransformFailure(name, bytes, linkage);
+            } else {
+                // The class cannot link because an absent vanilla client type is referenced by
+                // its superclass chain or member signatures. This degrade is expected on this side,
+                // so the compat/post attribution dump is suppressed; the degrade line already names
+                // the missing type for the record.
+                System.out.println("[Puzzle] degrade client-only class " + name
+                        + " on dedicated server: " + missing + " is absent");
+                throw new ClassNotFoundException(
+                        name + " (client-only on dedicated server: " + missing + " absent)", linkage);
             }
             throw linkage;
         }
