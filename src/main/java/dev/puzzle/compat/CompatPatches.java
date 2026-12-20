@@ -129,6 +129,7 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("OwoMainCompat", OwoMainCompat::appliesTo, OwoMainCompat::patch));
         stages.add(new PatchTransformer("OwoComponentCompat", OwoComponentCompat::appliesTo, OwoComponentCompat::patch));
         stages.add(new PatchTransformer("LithiumCompat", LithiumCompat::appliesTo, LithiumCompat::patch));
+        stages.add(new PatchTransformer("ChunkHolderCompat", ChunkHolderCompat::appliesTo, ChunkHolderCompat::patch));
         stages.add(new PatchTransformer("ConfigSpecCompat", ConfigSpecCompat::appliesTo, ConfigSpecCompat::patch));
         stages.add(new PatchTransformer("CreativeTabsCompat", CreativeTabsCompat::appliesTo, CreativeTabsCompat::patch));
         stages.add(new PatchTransformer("RegistryLateCompat", RegistryLateCompat::appliesTo,
