@@ -2,31 +2,19 @@
  * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- *
- * Commercial license: see COMMERCIAL.md.
  * WIP / experimental: this project is incomplete; do not use for daily play.
- *
- * Self-test for P4 stage G (Forge family config specs, ADR-0009 §2.2 遗留 2):
- *   A. ForgeConfigSpec build / register / load: defaults correct and read back, TOML saved on disk.
- *   B. Side isolation: on the dedicated server the CLIENT spec is skipped; COMMON + SERVER load.
- *   C. Reload path: reloadRegistered() re-reads an active SERVER config and reports a skipped
- *      CLIENT config as not reloadable; round-trip write/save/clear-cache/read-back survives.
- *   D. ModConfigEvent.Loading / Reloading surface: getConfig() exposes type / modId / fileName.
- *   E. ModConfig.Type extension names map to the real Forge TOML file suffixes.
- * Run: java -cp build/classes:libs/* tools/kernel_selftest/PlatformForgeFamilyConfigSelfTest.java
  */
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.config.ModConfig;

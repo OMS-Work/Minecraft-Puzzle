@@ -50,7 +50,7 @@ python tools/gen_shims.py [--eco forge,neoforge,fabric] [--packages <前缀,>]
 - 嵌套类（名含 `$`）、`package-info`/`module-info`、注解类型、Record 子类、契约型父类/接口（super 非 `Object` 且非 JDK 内置，或实现了未解析接口）整体延后跳过。
 - 构造器 / `<clinit>` / native / synthetic / bridge / lambda 方法跳过；接口内 private/protected 方法跳过；不可见（private/protected）类型跳过其成员。
 - 描述符无法解析到基线类型的成员跳过；`long` 常量补 `L` 后缀；内部类描述符 `$` 在源码里改写为 `.`；`float` 默认 `0.0f`。
-- 生成物头部带 `AUTO-GENERATED` 标记与 AGPL/WIP 头注释；类与方法标注 `@PuzzleStub`，方法体先调 `StubTracker.hit(...)` 再返回类型默认值。
+- 生成物头部带 `AUTO-GENERATED` 标记与 Apache-2.0/WIP 头注释；类与方法标注 `@PuzzleStub`，方法体先调 `StubTracker.hit(...)` 再返回类型默认值。
 
 ### 1.5 构建接入
 

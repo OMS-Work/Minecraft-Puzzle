@@ -79,7 +79,7 @@
 
 ## 4. 验证命令与关键输出
 
-环境：`PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`，`PUZZLE_META` 指向 1.21.1 整合包 `.minecraft`。
+环境：`PUZZLE_JAVA_HOME` 指向本机 JDK 21，`PUZZLE_META` 指向 1.21.1 整合包 `.minecraft`。
 
 ### 4.1 主构建
 

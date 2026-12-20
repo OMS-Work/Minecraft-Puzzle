@@ -1,14 +1,14 @@
 # 贡献指南（Puzzle）
 
-> 本项目为 WIP / 实验性 loader，未达到日常游玩可用状态；许可证见 `LICENSE` 与 `COMMERCIAL.md`。
+> 本项目为 WIP / 实验性 loader，未达到日常游玩可用状态；许可证为 Apache-2.0，见 `LICENSE`。
 > 提交前请完整过一遍“门禁与必跑检查”一节。
 
 ## 1. 环境要求
 
-- JDK 21（本机 `PUZZLE_JAVA_HOME=/d/forge/runtime/jdk-21.0.9+10`）。
+- JDK 21（用 `PUZZLE_JAVA_HOME` 指向本机 JDK 21 安装目录）。
 - Python 3（`tools/conformance.py`、`tools/reference_check.py`、`tools/mod_matrix.py` 等）。
-- Git Bash（Windows 上 `E:\Git\bin\bash.exe`，门禁脚本为 bash）。
-- 运行期元数据：`PUZZLE_META` 指向本机 `.minecraft`，`PUZZLE_VERSION_JSON` 指向 1.21.1 版本 JSON；librearies 从 `$PUZZLE_META/libraries` 解析。
+- Git Bash（Windows 上通常为 `C:\Program Files\Git\bin\bash.exe`，门禁脚本为 bash）。
+- 运行期元数据：`PUZZLE_META` 指向本机 `.minecraft`，`PUZZLE_VERSION_JSON` 指向 1.21.1 版本 JSON；libraries 从 `$PUZZLE_META/libraries` 解析。
 
 ## 2. 代码布局
 
@@ -83,15 +83,26 @@ python tools/mod_matrix.py                    # 模组矩阵清单与链接审�
 
 ## 5. 文件头规范
 
-新增源码文件沿用现有 AGPL 头：
+新增源码文件沿用现有 Apache-2.0 头：
 
 ```java
 /*
- * Puzzle — Minecraft 1.21.1 mod loader
+ * Minecraft Puzzle
  * Copyright (C) 2026 OMS Work!
- * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
  * WIP / experimental: this project is incomplete; do not use for daily play.
- * Commercial license: see COMMERCIAL.md.
  */
 ```
 
