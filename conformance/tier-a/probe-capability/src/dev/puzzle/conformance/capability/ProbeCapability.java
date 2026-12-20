@@ -28,11 +28,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.impl.CapabilityAttachBridge;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.util.LazyOptional;
@@ -41,6 +44,11 @@ import net.minecraftforge.eventbus.EventBus;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemStackHandler;
 
 import java.lang.reflect.Method;
 import java.util.Map;
@@ -207,6 +215,47 @@ public final class ProbeCapability {
         LazyOptional<ProbeImpl> resolved = attachEvent.getCapability(capability, null);
         System.out.println("[probe-capability] resolve present=" + resolved.isPresent()
                 + " instance=" + resolved.orElse(null));
+
+        exerciseHandlerCapabilities();
+    }
+
+    /**
+     * Walk the standard Forge item/fluid handler capabilities through the attached-provider
+     * bridge: attach an {@link ItemStackHandler} and a {@link FluidTank} to a synthetic owner,
+     * resolve them by {@link ForgeCapabilities} token, and exercise a real insert / fill so the
+     * evidence line reflects live handler state rather than an empty present check.
+     */
+    private void exerciseHandlerCapabilities() {
+        Object handlerOwner = new Object();
+        ItemStackHandler itemHandler = new ItemStackHandler(2);
+        FluidTank fluidHandler = new FluidTank(1000);
+        AttachCapabilitiesEvent<Object> handlerEvent =
+                new AttachCapabilitiesEvent<>(Object.class, handlerOwner);
+        handlerEvent.addCapability(
+                ResourceLocation.fromNamespaceAndPath("probe-capability", "handlers"),
+                new HandlerProvider(itemHandler, fluidHandler));
+
+        LazyOptional<IItemHandler> itemOpt =
+                CapabilityAttachBridge.resolve(handlerOwner, ForgeCapabilities.ITEM_HANDLER, null);
+        boolean itemPresent = itemOpt.isPresent();
+        int storedItems = 0;
+        if (itemPresent) {
+            itemOpt.resolve().insertItem(0, new ItemStack(Items.DIRT, 16), false);
+            storedItems = itemHandler.getStackInSlot(0).getCount();
+        }
+        System.out.println("[probe-capability] item-handler present=" + itemPresent
+                + " slots=" + itemHandler.getSlots() + " stored=" + storedItems);
+
+        LazyOptional<IFluidHandler> fluidOpt =
+                CapabilityAttachBridge.resolve(handlerOwner, ForgeCapabilities.FLUID_HANDLER, null);
+        boolean fluidPresent = fluidOpt.isPresent();
+        int storedFluid = 0;
+        if (fluidPresent) {
+            fluidOpt.resolve().fill(new FluidStack(Fluids.WATER, 250), IFluidHandler.FluidAction.EXECUTE);
+            storedFluid = fluidHandler.getFluidAmount();
+        }
+        System.out.println("[probe-capability] fluid-handler present=" + fluidPresent
+                + " capacity=" + fluidHandler.getCapacity() + " stored=" + storedFluid);
     }
 
     private static Method graftMethod(Object obj) {
@@ -225,6 +274,28 @@ public final class ProbeCapability {
         public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
             if (capability != null && ProbeImpl.class.equals(capability.token().type())) {
                 return LazyOptional.of(instance).cast();
+            }
+            return LazyOptional.empty();
+        }
+    }
+
+    /** Provider exposing the standard Forge item/fluid handler capabilities. */
+    static final class HandlerProvider implements ICapabilityProvider {
+        private final ItemStackHandler itemHandler;
+        private final FluidTank fluidHandler;
+
+        HandlerProvider(ItemStackHandler itemHandler, FluidTank fluidHandler) {
+            this.itemHandler = itemHandler;
+            this.fluidHandler = fluidHandler;
+        }
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
+            if (capability == ForgeCapabilities.ITEM_HANDLER) {
+                return LazyOptional.of(itemHandler).cast();
+            }
+            if (capability == ForgeCapabilities.FLUID_HANDLER) {
+                return LazyOptional.of(fluidHandler).cast();
             }
             return LazyOptional.empty();
         }

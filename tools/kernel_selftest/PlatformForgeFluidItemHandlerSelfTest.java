@@ -1,0 +1,384 @@
+/*
+ * Minecraft Puzzle
+ * Copyright (C) 2026 OMS Work!
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ *
+ * Commercial license: see COMMERCIAL.md.
+ * WIP / experimental: this project is incomplete; do not use for daily play.
+ *
+ * Self-test for Forge fluid / item handler real semantics (FORGE_COMPAT §7.4):
+ *   A. FluidStack: amount normalization, grow/shrink/setAmount, tag accessors, independent copy,
+ *      fluid/tag equality, contains/identical match, equals/hashCode, NBT round-trip.
+ *   B. FluidType: Properties builder defaults and stored getters, BUCKET_VOLUME.
+ *   C. FluidTank: fill/drain simulate vs execute, capacity/space, fluid rejection, validator,
+ *      NBT round-trip.
+ *   D. FluidUtil: tryFluidTransfer execute commits both sides, simulate mutates nothing;
+ *      getFluidContained on a bare stack is empty; getFilledBucket placeholder.
+ *   E. ItemStackHandler: insert/extract simulate vs execute, slot limit, same-item requirement,
+ *      direct slot write.
+ *   F. ItemHandlerHelper: multi-slot insert, stackability match, copy-with-size, redstone level.
+ *   G. Capability wiring: ITEM_HANDLER / FLUID_HANDLER tokens resolve through the attached-provider
+ *      bridge; an unmatched token stays empty.
+ * Run: java -cp build/classes:libs/*:<game jar> tools/kernel_selftest/PlatformForgeFluidItemHandlerSelfTest.java
+ */
+import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.SharedConstants;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.impl.CapabilityAttachBridge;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
+
+public final class PlatformForgeFluidItemHandlerSelfTest {
+
+    private static int passed;
+    private static int failed;
+
+    private static void check(String name, boolean ok) {
+        if (ok) {
+            passed++;
+            System.out.println("  ok   " + name);
+        } else {
+            failed++;
+            System.out.println("  FAIL " + name);
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println("[platform-forge-fluid-item-handler] Forge fluid/item handler self-test");
+
+        // Vanilla registries are not populated in the standalone harness; detect the game
+        // version and bootstrap so Fluids.WATER / LAVA and BuiltInRegistries.FLUID resolve.
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+
+        verifyFluidStack();
+        verifyFluidType();
+        verifyFluidTank();
+        verifyFluidUtil();
+        verifyItemStackHandler();
+        verifyItemHandlerHelper();
+        verifyCapabilityWiring();
+
+        System.out.println("[platform-forge-fluid-item-handler] " + passed + " passed, " + failed + " failed");
+        if (failed > 0) {
+            System.exit(1);
+        }
+    }
+
+    // ===================== A. FluidStack =====================
+
+    private static void verifyFluidStack() {
+        check("EMPTY is empty", FluidStack.EMPTY.isEmpty());
+        check("EMPTY amount is 0", FluidStack.EMPTY.getAmount() == 0);
+        check("EMPTY normalizes fluid", FluidStack.EMPTY.getFluid() == Fluids.EMPTY);
+
+        FluidStack water = new FluidStack(Fluids.WATER, 100);
+        check("fresh stack not empty", !water.isEmpty());
+        check("fresh stack amount 100", water.getAmount() == 100);
+        check("fresh stack fluid WATER", water.getFluid() == Fluids.WATER);
+
+        water.grow(50);
+        check("grow adds amount", water.getAmount() == 150);
+        water.shrink(70);
+        check("shrink subtracts amount", water.getAmount() == 80);
+        water.setAmount(40);
+        check("setAmount replaces amount", water.getAmount() == 40);
+
+        FluidStack zero = new FluidStack(Fluids.WATER, 0);
+        check("non-positive amount normalizes to empty", zero.isEmpty());
+
+        FluidStack copy = water.copy();
+        check("copy has same amount", copy.getAmount() == water.getAmount());
+        copy.grow(100);
+        check("copy mutation does not touch original", water.getAmount() == 40);
+        check("copy of empty is EMPTY", FluidStack.EMPTY.copy() == FluidStack.EMPTY);
+
+        FluidStack other = new FluidStack(Fluids.WATER, 40);
+        check("isFluidEqual ignores amount", water.isFluidEqual(other));
+        check("equals requires same amount", water.equals(other));
+        FluidStack bigger = new FluidStack(Fluids.WATER, 80);
+        check("equals rejects different amount", !water.equals(bigger));
+        check("isFluidStackIdentical matches exact amount", water.isFluidStackIdentical(other));
+        check("isFluidStackIdentical rejects amount diff", !water.isFluidStackIdentical(bigger));
+        check("containsFluid within amount", water.containsFluid(new FluidStack(Fluids.WATER, 30)));
+        check("containsFluid rejects over amount", !water.containsFluid(new FluidStack(Fluids.WATER, 60)));
+
+        FluidStack lava = new FluidStack(Fluids.LAVA, 40);
+        check("different fluid not equal", !water.isFluidEqual(lava));
+        check("fluid tags equal when both untagged",
+                FluidStack.areFluidStackTagsEqual(water, other));
+
+        CompoundTag tag = new CompoundTag();
+        tag.putString("owner", "probe");
+        CompoundTag child = new CompoundTag();
+        child.putString("owner", "probe");
+        tag.put("child", child);
+        FluidStack tagged = new FluidStack(Fluids.WATER, 40, tag);
+        check("tag retained", tagged.hasTag() && "probe".equals(tagged.getTag().getString("owner")));
+        check("child tag accessor", "probe".equals(tagged.getChildTag("child").getString("owner")));
+        check("or-create child tag", "probe".equals(tagged.getOrCreateChildTag("child").getString("owner")));
+        FluidStack taggedCopy = tagged.copy();
+        check("deep copy carries tag", taggedCopy.getTag().getString("owner").equals("probe"));
+        taggedCopy.getOrCreateTag().putString("owner", "changed");
+        check("deep copy tag is independent", tagged.getTag().getString("owner").equals("probe"));
+        check("tagged vs untagged not tag-equal", !FluidStack.areFluidStackTagsEqual(tagged, water));
+
+        CompoundTag nbt = new CompoundTag();
+        tagged.writeToNBT(nbt);
+        FluidStack restored = FluidStack.loadFluidStackFromNBT(nbt);
+        check("NBT round-trip fluid matches", restored.getFluid() == Fluids.WATER);
+        check("NBT round-trip amount matches", restored.getAmount() == 40);
+        check("NBT round-trip tag matches", restored.getTag().getString("owner").equals("probe"));
+        check("NBT round-trip equals original", restored.equals(tagged));
+    }
+
+    // ===================== B. FluidType =====================
+
+    private static void verifyFluidType() {
+        check("BUCKET_VOLUME is 1000", FluidType.BUCKET_VOLUME == 1000);
+
+        FluidType custom = new FluidType(FluidType.Properties.create()
+                .descriptionId("fluid.test.water")
+                .lightLevel(12)
+                .density(800)
+                .temperature(310)
+                .viscosity(1200)
+                .rarity(net.minecraft.world.item.Rarity.RARE));
+        check("type descriptionId", "fluid.test.water".equals(custom.getDescriptionId()));
+        check("type lightLevel", custom.getLightLevel() == 12);
+        check("type density", custom.getDensity() == 800);
+        check("type temperature", custom.getTemperature() == 310);
+        check("type viscosity", custom.getViscosity() == 1200);
+        check("type rarity", custom.getRarity() == net.minecraft.world.item.Rarity.RARE);
+
+        FluidType defaults = new FluidType(FluidType.Properties.create());
+        check("default density 1000", defaults.getDensity() == 1000);
+        check("default temperature 300", defaults.getTemperature() == 300);
+        check("default viscosity 1000", defaults.getViscosity() == 1000);
+        check("fluid-stack getter delegates to type",
+                "fluid.test.water".equals(custom.getDescriptionId(new FluidStack(Fluids.WATER, 1))));
+    }
+
+    // ===================== C. FluidTank =====================
+
+    private static void verifyFluidTank() {
+        FluidTank tank = new FluidTank(1000);
+        check("tank starts empty", tank.isEmpty());
+        check("tank full space", tank.getSpace() == 1000);
+        check("tank capacity", tank.getCapacity() == 1000);
+        check("tank one tank", tank.getTanks() == 1);
+
+        int simulated = tank.fill(new FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.SIMULATE);
+        check("simulated fill reports 500", simulated == 500);
+        check("simulated fill does not mutate", tank.getFluidAmount() == 0);
+
+        int filled = tank.fill(new FluidStack(Fluids.WATER, 500), IFluidHandler.FluidAction.EXECUTE);
+        check("executed fill reports 500", filled == 500);
+        check("executed fill stores 500", tank.getFluidAmount() == 500);
+        check("space after fill", tank.getSpace() == 500);
+
+        int rejected = tank.fill(new FluidStack(Fluids.LAVA, 200), IFluidHandler.FluidAction.EXECUTE);
+        check("different fluid rejected", rejected == 0);
+        check("rejected fill keeps water", tank.getFluidAmount() == 500);
+
+        int over = tank.fill(new FluidStack(Fluids.WATER, 600), IFluidHandler.FluidAction.EXECUTE);
+        check("over-capacity fill accepts only space", over == 500);
+        check("tank now full", tank.getFluidAmount() == 1000 && tank.getSpace() == 0);
+
+        FluidStack drainedSim = tank.drain(200, IFluidHandler.FluidAction.SIMULATE);
+        check("simulated drain reports 200", drainedSim.getAmount() == 200);
+        check("simulated drain does not mutate", tank.getFluidAmount() == 1000);
+
+        FluidStack drained = tank.drain(200, IFluidHandler.FluidAction.EXECUTE);
+        check("executed drain reports 200", drained.getAmount() == 200);
+        check("executed drain stores 800", tank.getFluidAmount() == 800);
+
+        FluidStack mismatch = tank.drain(new FluidStack(Fluids.LAVA, 100), IFluidHandler.FluidAction.EXECUTE);
+        check("drain by mismatching fluid is empty", mismatch.isEmpty());
+
+        FluidTank lavaOnly = new FluidTank(1000, stack -> stack.getFluid() == Fluids.LAVA);
+        check("validator rejects disallowed fluid",
+                lavaOnly.fill(new FluidStack(Fluids.WATER, 100), IFluidHandler.FluidAction.EXECUTE) == 0);
+        check("validator accepts allowed fluid",
+                lavaOnly.fill(new FluidStack(Fluids.LAVA, 100), IFluidHandler.FluidAction.EXECUTE) == 100);
+
+        CompoundTag tankNbt = tank.writeToNBT(new CompoundTag());
+        FluidTank restored = new FluidTank(1000).readFromNBT(tankNbt);
+        check("tank NBT round-trip amount", restored.getFluidAmount() == 800);
+        check("tank NBT round-trip fluid", restored.getFluid().getFluid() == Fluids.WATER);
+    }
+
+    // ===================== D. FluidUtil =====================
+
+    private static void verifyFluidUtil() {
+        FluidTank source = new FluidTank(1000);
+        source.fill(new FluidStack(Fluids.WATER, 800), IFluidHandler.FluidAction.EXECUTE);
+        FluidTank dest = new FluidTank(1000);
+
+        FluidStack transferred = FluidUtil.tryFluidTransfer(source, dest, 600, true);
+        check("transfer reports 600", transferred.getAmount() == 600);
+        check("source drained to 200", source.getFluidAmount() == 200);
+        check("dest filled to 600", dest.getFluidAmount() == 600);
+
+        int beforeSource = source.getFluidAmount();
+        int beforeDest = dest.getFluidAmount();
+        FluidStack simulated = FluidUtil.tryFluidTransfer(source, dest, 500, false);
+        check("simulate transfer reports feasible amount", simulated.getAmount() == 200);
+        check("simulate leaves source unchanged", source.getFluidAmount() == beforeSource);
+        check("simulate leaves dest unchanged", dest.getFluidAmount() == beforeDest);
+
+        FluidStack byResource = FluidUtil.tryFluidTransfer(source, dest, new FluidStack(Fluids.WATER, 150), true);
+        check("resource transfer reports 150", byResource.getAmount() == 150);
+        check("source drained by resource", source.getFluidAmount() == 50);
+        check("dest filled by resource", dest.getFluidAmount() == 750);
+
+        check("bare stack holds no fluid", FluidUtil.getFluidContained(new ItemStack(Items.BUCKET)).isEmpty());
+        check("filled bucket placeholder non-empty",
+                !FluidUtil.getFilledBucket(new FluidStack(Fluids.WATER, 1000)).isEmpty());
+        check("empty fluid bucket is empty", FluidUtil.getFilledBucket(FluidStack.EMPTY).isEmpty());
+    }
+
+    // ===================== E. ItemStackHandler =====================
+
+    private static void verifyItemStackHandler() {
+        ItemStackHandler handler = new ItemStackHandler(3);
+        check("handler slot count", handler.getSlots() == 3);
+        check("default slot limit 64", handler.getSlotLimit(0) == 64);
+
+        ItemStack dirt = new ItemStack(Items.DIRT, 64);
+        ItemStack remainderSim = handler.insertItem(0, dirt, true);
+        // Simulate reports the hypothetical leftover: 64 fit, so nothing remains; the slot itself
+        // must stay untouched.
+        check("simulated insert reports full fit", remainderSim.getCount() == 0);
+        check("simulated insert leaves slot empty", handler.getStackInSlot(0).isEmpty());
+
+        ItemStack remainder = handler.insertItem(0, dirt, false);
+        check("executed insert accepts full stack", remainder.isEmpty());
+        check("slot 0 holds 64", handler.getStackInSlot(0).getCount() == 64);
+
+        ItemStack overflow = handler.insertItem(0, new ItemStack(Items.DIRT, 64), false);
+        check("full slot returns remainder", overflow.getCount() == 64);
+
+        ItemStack otherItem = handler.insertItem(1, new ItemStack(Items.STONE, 16), false);
+        check("second slot accepts stone", otherItem.isEmpty());
+        ItemStack mixed = handler.insertItem(1, new ItemStack(Items.DIRT, 16), false);
+        check("occupied slot rejects different item", mixed.getCount() == 16);
+
+        ItemStack extractedSim = handler.extractItem(0, 32, true);
+        check("simulated extract reports 32", extractedSim.getCount() == 32);
+        check("simulated extract leaves count", handler.getStackInSlot(0).getCount() == 64);
+
+        ItemStack extracted = handler.extractItem(0, 32, false);
+        check("executed extract reports 32", extracted.getCount() == 32);
+        check("executed extract leaves 32", handler.getStackInSlot(0).getCount() == 32);
+
+        handler.setStackInSlot(2, new ItemStack(Items.STONE, 10));
+        check("direct slot write reflects", handler.getStackInSlot(2).getCount() == 10);
+
+        ItemStack empty = handler.extractItem(2, 100, false);
+        check("extract beyond count empties slot", empty.getCount() == 10 && handler.getStackInSlot(2).isEmpty());
+
+        CompoundTag nbt = handler.serializeNBT(RegistryAccess.EMPTY);
+        check("NBT records item list", nbt.contains("Items"));
+        ItemStackHandler restored = new ItemStackHandler(3);
+        restored.deserializeNBT(RegistryAccess.EMPTY, nbt);
+        check("NBT restore keeps slot count", restored.getSlots() == 3);
+    }
+
+    // ===================== F. ItemHandlerHelper =====================
+
+    private static void verifyItemHandlerHelper() {
+        ItemStackHandler handler = new ItemStackHandler(3);
+        ItemStack leftover = ItemHandlerHelper.insertItem(handler, new ItemStack(Items.DIRT, 64), false);
+        check("helper insert fills first slot", leftover.isEmpty());
+        check("helper insert leaves no leftover in slot", handler.getStackInSlot(0).getCount() == 64);
+
+        ItemStack a = new ItemStack(Items.DIRT, 10);
+        ItemStack b = new ItemStack(Items.DIRT, 20);
+        ItemStack c = new ItemStack(Items.STONE, 10);
+        check("same stacks stackable", ItemHandlerHelper.canItemStacksStack(a, b));
+        check("different items not stackable", !ItemHandlerHelper.canItemStacksStack(a, c));
+
+        ItemStack copied = ItemHandlerHelper.copyStackWithSize(a, 32);
+        check("copyWithSize sets count", copied.getCount() == 32 && copied.getItem() == Items.DIRT);
+
+        ItemStackHandler emptyHandler = new ItemStackHandler(2);
+        check("empty inventory redstone 0", ItemHandlerHelper.calcRedstoneFromInventory(emptyHandler) == 0);
+        emptyHandler.insertItem(0, new ItemStack(Items.DIRT, 64), false);
+        check("populated inventory redstone > 0", ItemHandlerHelper.calcRedstoneFromInventory(emptyHandler) > 0);
+    }
+
+    // ===================== G. Capability wiring =====================
+
+    private static final class TestProvider implements ICapabilityProvider {
+        private final ItemStackHandler itemHandler = new ItemStackHandler(2);
+        private final FluidTank fluidHandler = new FluidTank(1000);
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
+            if (capability == ForgeCapabilities.ITEM_HANDLER) {
+                return LazyOptional.of(itemHandler).cast();
+            }
+            if (capability == ForgeCapabilities.FLUID_HANDLER) {
+                return LazyOptional.of(fluidHandler).cast();
+            }
+            return LazyOptional.empty();
+        }
+    }
+
+    private static void verifyCapabilityWiring() {
+        Object owner = new Object();
+        AttachCapabilitiesEvent<Object> event =
+                new AttachCapabilitiesEvent<>(Object.class, owner);
+        event.addCapability(ResourceLocation.fromNamespaceAndPath("selftest", "handlers"), new TestProvider());
+
+        LazyOptional<IItemHandler> itemOpt =
+                CapabilityAttachBridge.resolve(owner, ForgeCapabilities.ITEM_HANDLER, null);
+        check("ITEM_HANDLER resolves present", itemOpt.isPresent());
+        IItemHandler itemHandler = itemOpt.resolve();
+        itemHandler.insertItem(0, new ItemStack(Items.DIRT, 48), false);
+        check("resolved item handler stores inserted stack",
+                itemHandler.getStackInSlot(0).getCount() == 48);
+
+        LazyOptional<IFluidHandler> fluidOpt =
+                CapabilityAttachBridge.resolve(owner, ForgeCapabilities.FLUID_HANDLER, null);
+        check("FLUID_HANDLER resolves present", fluidOpt.isPresent());
+        IFluidHandler fluidHandler = fluidOpt.resolve();
+        fluidHandler.fill(new FluidStack(Fluids.WATER, 300), IFluidHandler.FluidAction.EXECUTE);
+        check("resolved fluid handler stores filled fluid", fluidHandler.getFluidInTank(0).getAmount() == 300);
+
+        LazyOptional<?> unmatched =
+                CapabilityAttachBridge.resolve(owner, ForgeCapabilities.FLUID_HANDLER_ITEM, null);
+        check("unmatched token stays empty", !unmatched.isPresent());
+    }
+}
