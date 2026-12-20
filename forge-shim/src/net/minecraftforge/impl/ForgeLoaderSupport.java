@@ -21,6 +21,8 @@
  */
 package net.minecraftforge.impl;
 
+import dev.puzzle.kernel.ClientOnlyClassGuard;
+import dev.puzzle.kernel.TransformSide;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.EventBus;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -29,6 +31,7 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
+import java.io.InputStream;
 import java.lang.reflect.Constructor;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -105,7 +108,54 @@ public final class ForgeLoaderSupport {
         }
     }
 
+    private static boolean isDedicatedServerSide() {
+        return TransformSide.current() == TransformSide.DEDICATED_SERVER;
+    }
+
+    /** Reads raw class bytes through the loader without defining the class. */
+    private static byte[] readRawBytes(ClassLoader loader, String dottedName) {
+        String resource = dottedName.replace('.', '/') + ".class";
+        try (InputStream in = loader.getResourceAsStream(resource)) {
+            return in == null ? null : in.readAllBytes();
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** Faithful loadability probe: the type must actually define through the loader, not merely ship a resource entry. */
+    private static boolean resourcePresent(ClassLoader loader, String internalName) {
+        try {
+            Class.forName(internalName.replace('/', '.'), false, loader);
+            return true;
+        } catch (Throwable absent) {
+            return false;
+        }
+    }
+
     public static Object instantiate(String className, ClassLoader loader, String modId) throws Exception {
+        if (isDedicatedServerSide()) {
+            byte[] raw = readRawBytes(loader, className);
+            if (raw != null) {
+                ClientOnlyClassGuard.Analysis analysis = ClientOnlyClassGuard.analyze(
+                        className.replace('.', '/'), raw,
+                        internal -> readRawBytes(loader, internal.replace('/', '.')),
+                        internal -> resourcePresent(loader, internal));
+                if (analysis.clientOnly()) {
+                    // The mod entrypoint reaches an absent vanilla client type; real Forge would not
+                    // construct a client-only mod on a dedicated server. Skip construction here and
+                    // record the reason instead of letting the reflective load blow up mid-bootstrap.
+                    System.out.println("[Puzzle] forge mod " + modId + " entrypoint " + className
+                            + " skipped on dedicated server: " + analysis.reason());
+                    ModContainer container = ModList.register(modId);
+                    if (container.getEventBus() == null) {
+                        EventBus bus = new EventBus();
+                        container.setEventBus(bus);
+                        MOD_BUSES.add(bus);
+                    }
+                    return null;
+                }
+            }
+        }
         Class<?> type = Class.forName(className, true, loader);
         if (Boolean.getBoolean("puzzle.debug.events")) {
             System.out.println("[Puzzle] forge instantiate " + className);
