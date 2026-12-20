@@ -22,6 +22,7 @@
 package dev.puzzle.boot;
 
 import dev.puzzle.compat.CompatPatches;
+import dev.puzzle.kernel.ClientOnlyClassGuard;
 import dev.puzzle.kernel.TransformPipeline;
 import dev.puzzle.kernel.transform.AbstractDefaultMethodCompat;
 import dev.puzzle.kernel.transform.AccessWidenerTransformer;
@@ -395,6 +396,61 @@ public final class GameClassLoader extends URLClassLoader {
         }
     }
 
+    private static boolean isDedicatedServerSide() {
+        return dev.puzzle.kernel.TransformSide.current()
+                == dev.puzzle.kernel.TransformSide.DEDICATED_SERVER;
+    }
+
+    /**
+     * Game, loader, Puzzle and platform/shim classes are never degraded by the client-only guard;
+     * only classes bundled inside a mod jar are eligible.
+     */
+    private static boolean shouldGuard(String name) {
+        if (name.startsWith("net.minecraft.")) {
+            return false;
+        }
+        if (name.startsWith("dev.puzzle.")) {
+            return false;
+        }
+        return !name.startsWith("net.minecraftforge.") && !name.startsWith("net.neoforged.")
+                && !name.startsWith("net.fabricmc.") && !name.startsWith("dev.architectury.");
+    }
+
+    private byte[] rawBytesByInternal(String internalName) {
+        return rawClassBytes(internalName.replace('/', '.'));
+    }
+
+    /**
+     * Faithful loadability probe: a type counts as present only when it can actually be defined
+     * through this loader. A resource entry that fails to link (the dedicated-server case for some
+     * client types) must not read as present, otherwise the guard cannot predict the linkage error.
+     */
+    private boolean isPresent(String internalName) {
+        String dotted = internalName.replace('/', '.');
+        try {
+            Class.forName(dotted, false, this);
+            return true;
+        } catch (Throwable absent) {
+            return false;
+        }
+    }
+
+    /** Extracts the slash-form client-only type named by a linkage error, or {@code null}. */
+    private static String missingClientType(Throwable linkage) {
+        String message = linkage.getMessage();
+        if (message == null) {
+            return null;
+        }
+        String internal = message.trim();
+        if (internal.startsWith("net/minecraft/client/")) {
+            return internal;
+        }
+        if (internal.startsWith("net.minecraft.client.")) {
+            return internal.replace('.', '/');
+        }
+        return null;
+    }
+
     @Override
     protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
         synchronized (getClassLoadingLock(name)) {
@@ -456,6 +512,19 @@ public final class GameClassLoader extends URLClassLoader {
         }
         byte[] bytes = rawClassBytes(name);
         if (bytes != null) {
+            if (isDedicatedServerSide() && shouldGuard(name)) {
+                ClientOnlyClassGuard.Analysis analysis = ClientOnlyClassGuard.analyze(
+                        name.replace('.', '/'), bytes, this::rawBytesByInternal, this::isPresent);
+                if (analysis.clientOnly()) {
+                    // Client-only mod classes cannot link on a dedicated server: skip the compat
+                    // transform and degrade cleanly instead of letting defineClass raise a
+                    // NoClassDefFoundError on an absent vanilla client type.
+                    System.out.println("[Puzzle] skip client-only class " + name
+                            + " on dedicated server: " + analysis.reason());
+                    throw new ClassNotFoundException(
+                            name + " (client-only on dedicated server: " + analysis.reason() + ")");
+                }
+            }
             int beforeCompat = bytes.length;
             bytes = compatTransformer.apply(name, bytes);
             if (bytes != null) {
@@ -522,6 +591,18 @@ public final class GameClassLoader extends URLClassLoader {
         } catch (VerifyError | ClassFormatError | IllegalAccessError | NoClassDefFoundError linkage) {
             // Attribution on failure: which transformer/stage produced the bytes that broke.
             reportTransformFailure(name, bytes, linkage);
+            if (isDedicatedServerSide() && shouldGuard(name)) {
+                String missing = missingClientType(linkage);
+                if (missing != null) {
+                    // The class cannot link because an absent vanilla client type is referenced by
+                    // its superclass chain or member signatures. Record the degrade instead of
+                    // letting the raw linkage error escape the bootstrap.
+                    System.out.println("[Puzzle] degrade client-only class " + name
+                            + " on dedicated server: " + missing + " is absent");
+                    throw new ClassNotFoundException(
+                            name + " (client-only on dedicated server: " + missing + " absent)", linkage);
+                }
+            }
             throw linkage;
         }
         loadedClasses.add(name);
