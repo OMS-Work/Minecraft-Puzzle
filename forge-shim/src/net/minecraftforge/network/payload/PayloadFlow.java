@@ -60,16 +60,13 @@ public interface PayloadFlow<BUF extends FriendlyByteBuf, BASE extends CustomPac
     /**
      * Register a payload type marked as main-thread handler (upstream {@code addMain}).
      *
-     * <p>Honest limitation: this shim does not yet distinguish main-thread vs network-thread
-     * handlers; both run through the attached {@code RealConnectionDispatcher}. The marker is
-     * preserved for shape compatibility.
+     * <p>The entry is queued through the channel's main-thread dispatcher; plain {@link #add}
+     * handlers run inline on the inbound thread.</p>
      */
-    default <MSG extends BASE> PayloadFlow<BUF, BASE> addMain(
+    <MSG extends BASE> PayloadFlow<BUF, BASE> addMain(
             CustomPacketPayload.Type<MSG> type,
             StreamCodec<BUF, MSG> codec,
-            BiConsumer<MSG, CustomPayloadEvent.Context> consumer) {
-        return add(type, codec, consumer);
-    }
+            BiConsumer<MSG, CustomPayloadEvent.Context> consumer);
 
     /** Finish registration and build the channel bound to the registered payloads. */
     Channel<CustomPacketPayload> build();

@@ -21,10 +21,13 @@
  */
 package net.minecraftforge.network.payload;
 
+import io.netty.util.AttributeKey;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraftforge.network.NetworkProtocol;
+import net.minecraftforge.network.payload.handler.PayloadHandlerProtocol;
+import net.minecraftforge.network.simple.handler.SimplePacket;
 
 import java.util.function.Consumer;
 
@@ -37,10 +40,9 @@ import java.util.function.Consumer;
  * 登记载荷类型。{@code ChannelBuilder.payloadChannel()} 的返回类型即本接口的
  * {@code PayloadConnection<CustomPacketPayload>} 特化。</p>
  *
- * <p><b>诚实限制</b>：带 {@code AttributeKey} 的 handler 协议重载（上游
- * {@code protocol(AttributeKey, NetworkProtocol)}）本轮未实现；仅覆盖普通
- * {@code StreamCodec} 载荷路径。阶段间的握手/配置协商由既有 {@code ChannelHandshake} 承担，
- * 尚未按 {@code NetworkProtocol} 细分。</p>
+ * <p>Handler 协议路径：以 {@link AttributeKey} 调用 {@link #protocol(AttributeKey, NetworkProtocol)}
+ * 取得 {@code PayloadHandlerProtocol}；该阶段登记的载荷须实现 {@link SimplePacket}，入站时
+ * 回调其 {@code handle(CTX, Context)}。</p>
  *
  * @param <BASE> base payload type carried by this connection
  */
@@ -57,10 +59,41 @@ public interface PayloadConnection<BASE extends CustomPacketPayload> {
     <BUF extends FriendlyByteBuf, NEWBASE extends CustomPacketPayload>
             PayloadProtocol<BUF, NEWBASE> protocol(NetworkProtocol<BUF> protocol);
 
+    /**
+     * Open a handler protocol stage bound to the given attribute key.
+     *
+     * @param key      attribute key identifying the connection-bound handler context
+     * @param protocol the network protocol stage
+     * @param <BUF>    buffer type carried by the protocol
+     * @param <CTX>    handler context type attached to the connection
+     * @param <NEWBASE> payload type registered under this protocol (must implement {@link SimplePacket})
+     * @return the handler protocol handle used to bind flows and handler payloads
+     */
+    <BUF extends FriendlyByteBuf, CTX,
+            NEWBASE extends SimplePacket<CTX> & CustomPacketPayload>
+            PayloadHandlerProtocol<BUF, NEWBASE> protocol(AttributeKey<CTX> key, NetworkProtocol<BUF> protocol);
+
+    /** Bind a handler context value to the given attribute key (offline/selftest fallback). */
+    default <CTX> void setAttribute(AttributeKey<CTX> key, CTX value) {
+        // No-op by default; the concrete connection stores the handler context.
+    }
+
     /** Open a protocol stage and immediately configure it with the given consumer. */
     default <BUF extends FriendlyByteBuf> PayloadConnection<BASE> protocol(
             NetworkProtocol<BUF> protocol, Consumer<PayloadProtocol<BUF, BASE>> consumer) {
         PayloadProtocol<BUF, BASE> stage = protocol(protocol);
+        if (consumer != null) {
+            consumer.accept(stage);
+        }
+        return this;
+    }
+
+    /** Open a handler protocol stage and immediately configure it with the given consumer. */
+    default <BUF extends FriendlyByteBuf, CTX,
+            NEWBASE extends SimplePacket<CTX> & CustomPacketPayload> PayloadConnection<BASE> protocol(
+            AttributeKey<CTX> key, NetworkProtocol<BUF> protocol,
+            Consumer<PayloadHandlerProtocol<BUF, NEWBASE>> consumer) {
+        PayloadHandlerProtocol<BUF, NEWBASE> stage = protocol(key, protocol);
         if (consumer != null) {
             consumer.accept(stage);
         }
@@ -72,9 +105,21 @@ public interface PayloadConnection<BASE extends CustomPacketPayload> {
         return protocol(NetworkProtocol.CONFIGURATION);
     }
 
+    /** Configuration-stage handler protocol (FriendlyByteBuf). */
+    default <CTX, NEWBASE extends SimplePacket<CTX> & CustomPacketPayload>
+            PayloadHandlerProtocol<FriendlyByteBuf, NEWBASE> configuration(AttributeKey<CTX> key) {
+        return protocol(key, NetworkProtocol.CONFIGURATION);
+    }
+
     /** Login-stage protocol (FriendlyByteBuf). */
     default PayloadProtocol<FriendlyByteBuf, BASE> login() {
         return protocol(NetworkProtocol.LOGIN);
+    }
+
+    /** Login-stage handler protocol (FriendlyByteBuf). */
+    default <CTX, NEWBASE extends SimplePacket<CTX> & CustomPacketPayload>
+            PayloadHandlerProtocol<FriendlyByteBuf, NEWBASE> login(AttributeKey<CTX> key) {
+        return protocol(key, NetworkProtocol.LOGIN);
     }
 
     /** Play-stage protocol (RegistryFriendlyByteBuf). */
@@ -82,15 +127,37 @@ public interface PayloadConnection<BASE extends CustomPacketPayload> {
         return protocol(NetworkProtocol.PLAY);
     }
 
+    /** Play-stage handler protocol (RegistryFriendlyByteBuf). */
+    default <CTX, NEWBASE extends SimplePacket<CTX> & CustomPacketPayload>
+            PayloadHandlerProtocol<RegistryFriendlyByteBuf, NEWBASE> play(AttributeKey<CTX> key) {
+        return protocol(key, NetworkProtocol.PLAY);
+    }
+
     /** Protocol covering every stage (FriendlyByteBuf). */
     default PayloadProtocol<FriendlyByteBuf, BASE> any() {
         return protocol(NetworkProtocol.LOGIN);
+    }
+
+    /** Handler protocol covering every stage (FriendlyByteBuf). */
+    default <CTX, NEWBASE extends SimplePacket<CTX> & CustomPacketPayload>
+            PayloadHandlerProtocol<FriendlyByteBuf, NEWBASE> any(AttributeKey<CTX> key) {
+        return protocol(key, NetworkProtocol.LOGIN);
     }
 
     /** Configure the configuration stage with the given consumer. */
     default PayloadConnection<BASE> configuration(
             Consumer<PayloadProtocol<FriendlyByteBuf, BASE>> consumer) {
         PayloadProtocol<FriendlyByteBuf, BASE> stage = configuration();
+        if (consumer != null) {
+            consumer.accept(stage);
+        }
+        return this;
+    }
+
+    /** Configure the configuration handler stage with the given consumer. */
+    default <CTX, NEWBASE extends SimplePacket<CTX> & CustomPacketPayload> PayloadConnection<BASE> configuration(
+            AttributeKey<CTX> key, Consumer<PayloadHandlerProtocol<FriendlyByteBuf, NEWBASE>> consumer) {
+        PayloadHandlerProtocol<FriendlyByteBuf, NEWBASE> stage = configuration(key);
         if (consumer != null) {
             consumer.accept(stage);
         }
@@ -107,6 +174,16 @@ public interface PayloadConnection<BASE extends CustomPacketPayload> {
         return this;
     }
 
+    /** Configure the login handler stage with the given consumer. */
+    default <CTX, NEWBASE extends SimplePacket<CTX> & CustomPacketPayload> PayloadConnection<BASE> login(
+            AttributeKey<CTX> key, Consumer<PayloadHandlerProtocol<FriendlyByteBuf, NEWBASE>> consumer) {
+        PayloadHandlerProtocol<FriendlyByteBuf, NEWBASE> stage = login(key);
+        if (consumer != null) {
+            consumer.accept(stage);
+        }
+        return this;
+    }
+
     /** Configure the play stage with the given consumer. */
     default PayloadConnection<BASE> play(
             Consumer<PayloadProtocol<RegistryFriendlyByteBuf, BASE>> consumer) {
@@ -117,10 +194,30 @@ public interface PayloadConnection<BASE extends CustomPacketPayload> {
         return this;
     }
 
+    /** Configure the play handler stage with the given consumer. */
+    default <CTX, NEWBASE extends SimplePacket<CTX> & CustomPacketPayload> PayloadConnection<BASE> play(
+            AttributeKey<CTX> key, Consumer<PayloadHandlerProtocol<RegistryFriendlyByteBuf, NEWBASE>> consumer) {
+        PayloadHandlerProtocol<RegistryFriendlyByteBuf, NEWBASE> stage = play(key);
+        if (consumer != null) {
+            consumer.accept(stage);
+        }
+        return this;
+    }
+
     /** Configure every stage with the given consumer. */
     default PayloadConnection<BASE> any(
             Consumer<PayloadProtocol<FriendlyByteBuf, BASE>> consumer) {
         PayloadProtocol<FriendlyByteBuf, BASE> stage = any();
+        if (consumer != null) {
+            consumer.accept(stage);
+        }
+        return this;
+    }
+
+    /** Configure every handler stage with the given consumer. */
+    default <CTX, NEWBASE extends SimplePacket<CTX> & CustomPacketPayload> PayloadConnection<BASE> any(
+            AttributeKey<CTX> key, Consumer<PayloadHandlerProtocol<FriendlyByteBuf, NEWBASE>> consumer) {
+        PayloadHandlerProtocol<FriendlyByteBuf, NEWBASE> stage = any(key);
         if (consumer != null) {
             consumer.accept(stage);
         }

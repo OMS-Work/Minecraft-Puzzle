@@ -21,6 +21,8 @@
  */
 package net.minecraftforge.network;
 
+import io.netty.util.Attribute;
+import io.netty.util.AttributeKey;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
@@ -31,9 +33,13 @@ import net.minecraftforge.network.NetworkProtocol;
 import net.minecraftforge.network.payload.PayloadConnection;
 import net.minecraftforge.network.payload.PayloadEntry;
 import net.minecraftforge.network.payload.PayloadProtocol;
+import net.minecraftforge.network.payload.handler.PayloadHandlerProtocol;
+import net.minecraftforge.network.simple.handler.SimplePacket;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 /**
@@ -41,7 +47,10 @@ import java.util.function.BiConsumer;
  *
  * <p>Accumulates payload entries registered through the protocol/flow chain; {@link #build()}
  * materializes the {@link PayloadChannelShim} and binds every accumulated entry to it. The channel
- * is created once, matching upstream {@code PayloadChannel.Builder} behaviour.</p>
+ * is created once, matching upstream {@code PayloadChannel.Builder} behaviour. Handler-protocol
+ * entries keep their {@code AttributeKey<CTX>} and resolve the connection-bound context from the
+ * connection channel attribute first, then from this connection's attribute map (offline/selftest
+ * fallback).</p>
  */
 final class PayloadConnectionImpl implements PayloadConnection<CustomPacketPayload> {
 
@@ -52,6 +61,7 @@ final class PayloadConnectionImpl implements PayloadConnection<CustomPacketPaylo
     private final Channel.VersionTest serverAccepted;
 
     private final List<PayloadEntry<?, ?>> pending = new ArrayList<>();
+    private final Map<AttributeKey<?>, Object> attributes = new ConcurrentHashMap<>();
     private PayloadChannelShim channel;
 
     PayloadConnectionImpl(ResourceLocation name, int protocolVersion, boolean optional,
@@ -69,11 +79,59 @@ final class PayloadConnectionImpl implements PayloadConnection<CustomPacketPaylo
         return new PayloadProtocolImpl<>(this, protocol);
     }
 
+    @Override
+    public <BUF extends FriendlyByteBuf, CTX,
+            NEWBASE extends SimplePacket<CTX> & CustomPacketPayload>
+            PayloadHandlerProtocol<BUF, NEWBASE> protocol(AttributeKey<CTX> key,
+                                                          NetworkProtocol<BUF> protocol) {
+        return new PayloadHandlerProtocolImpl<>(this, protocol, key);
+    }
+
     /** Record a payload entry registered on one of the connection's flows. */
     synchronized <BUF extends FriendlyByteBuf, MSG extends CustomPacketPayload> void add(
             CustomPacketPayload.Type<MSG> type, StreamCodec<BUF, MSG> codec,
             BiConsumer<MSG, CustomPayloadEvent.Context> consumer, PacketFlow flow) {
-        pending.add(new PayloadEntry<>(type, codec, consumer, flow));
+        pending.add(new PayloadEntry<>(type, codec, consumer, flow, false, null, null));
+    }
+
+    /** Record a main-thread entry registered through {@code addMain}. */
+    synchronized <BUF extends FriendlyByteBuf, MSG extends CustomPacketPayload> void addMain(
+            CustomPacketPayload.Type<MSG> type, StreamCodec<BUF, MSG> codec,
+            BiConsumer<MSG, CustomPayloadEvent.Context> consumer, PacketFlow flow) {
+        pending.add(new PayloadEntry<>(type, codec, consumer, flow, true, null, null));
+    }
+
+    /**
+     * Record a handler-protocol entry. When no explicit consumer is given, the inbound payload
+     * itself must implement {@link SimplePacket}; its {@code handle(CTX, Context)} is invoked.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    synchronized <BUF extends FriendlyByteBuf, MSG extends CustomPacketPayload> void addHandler(
+            AttributeKey<?> key, NetworkProtocol<BUF> protocol,
+            CustomPacketPayload.Type<MSG> type, StreamCodec<BUF, MSG> codec,
+            BiConsumer<MSG, CustomPayloadEvent.Context> consumer, PacketFlow flow, boolean mainThread) {
+        BiConsumer<MSG, CustomPayloadEvent.Context> resolved = consumer != null ? consumer :
+                (MSG packet, CustomPayloadEvent.Context ctx) -> {
+                    if (packet instanceof SimplePacket simplePacket) {
+                        simplePacket.handle(resolveContext(ctx, key), ctx);
+                    }
+                };
+        pending.add(new PayloadEntry<>(type, codec, resolved, flow, mainThread, key, attributes));
+    }
+
+    /** Bind a handler context value to the given key (offline/selftest fallback for channel attrs). */
+    @Override
+    public <CTX> void setAttribute(AttributeKey<CTX> key, CTX value) {
+        attributes.put(key, value);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <CTX> CTX resolveContext(CustomPayloadEvent.Context context, AttributeKey<CTX> key) {
+        Attribute<CTX> attr = context == null ? null : context.attr(key);
+        if (attr != null && attr.get() != null) {
+            return attr.get();
+        }
+        return (CTX) attributes.get(key);
     }
 
     /** Materialize the channel and bind all accumulated entries to it. */

@@ -21,12 +21,15 @@
  */
 package net.minecraftforge.network;
 
+import io.netty.util.AttributeKey;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraftforge.network.NetworkProtocol;
 import net.minecraftforge.network.payload.PayloadFlow;
 import net.minecraftforge.network.payload.PayloadProtocol;
+import net.minecraftforge.network.payload.handler.PayloadHandlerProtocol;
+import net.minecraftforge.network.simple.handler.SimplePacket;
 
 /**
  * Concrete {@link PayloadProtocol} for one network stage.
@@ -62,5 +65,13 @@ final class PayloadProtocolImpl<BUF extends FriendlyByteBuf, BASE extends Custom
     public <N extends FriendlyByteBuf, NEWBASE extends CustomPacketPayload>
             PayloadProtocol<N, NEWBASE> protocol(NetworkProtocol<N> protocol) {
         return connection.protocol(protocol);
+    }
+
+    @Override
+    public <N extends FriendlyByteBuf, CTX,
+            NEWBASE extends SimplePacket<CTX> & CustomPacketPayload>
+            PayloadHandlerProtocol<N, NEWBASE> protocol(AttributeKey<CTX> key,
+                                                        NetworkProtocol<N> protocol) {
+        return connection.protocol(key, protocol);
     }
 }

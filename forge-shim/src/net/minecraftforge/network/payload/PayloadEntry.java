@@ -21,21 +21,29 @@
  */
 package net.minecraftforge.network.payload;
 
+import io.netty.util.Attribute;
+import io.netty.util.AttributeKey;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraftforge.network.simple.handler.SimplePacket;
 
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
  * One registered payload on a {@code PayloadChannelShim} (shim-internal record).
  *
  * <p>Stores the payload type, its stream codec, the inbound handler and the packet flow it was
- * registered on. The handler second parameter is a {@link CustomPayloadEvent.Context}, matching the
- * Forge 1.21.1 {@code PayloadFlow.add} signature.</p>
+ * registered on. For the handler-protocol path the {@link #contextKey} identifies the
+ * {@code AttributeKey<CTX>} bound to the stage; the payload itself must implement
+ * {@link SimplePacket} and its {@code handle(CTX, Context)} is invoked on dispatch. The
+ * {@link #mainThread} flag records whether the entry was registered through {@code addMain},
+ * so the channel can route main-thread handlers through the attached main-thread dispatcher while
+ * network-thread handlers run inline on the inbound thread.</p>
  *
  * @param <BUF> buffer type carried by the codec
  * @param <MSG> concrete payload type
@@ -44,7 +52,10 @@ public record PayloadEntry<BUF extends FriendlyByteBuf, MSG extends CustomPacket
         CustomPacketPayload.Type<MSG> type,
         StreamCodec<BUF, MSG> codec,
         BiConsumer<MSG, CustomPayloadEvent.Context> consumer,
-        PacketFlow flow) {
+        PacketFlow flow,
+        boolean mainThread,
+        AttributeKey<?> contextKey,
+        Map<AttributeKey<?>, Object> attributeFallback) {
 
     /** Registry id of the payload type (inbound bridge lookup key). */
     public ResourceLocation typeId() {
@@ -58,8 +69,27 @@ public record PayloadEntry<BUF extends FriendlyByteBuf, MSG extends CustomPacket
     }
 
     /** Invoke the registered handler with the decoded payload and its context. */
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public void dispatch(CustomPacketPayload payload, CustomPayloadEvent.Context context) {
-        consumer.accept((MSG) payload, context);
+        MSG msg = (MSG) payload;
+        if (contextKey != null && msg instanceof SimplePacket simplePacket) {
+            Object ctx = resolveContext(context, contextKey);
+            simplePacket.handle(ctx, context);
+            return;
+        }
+        if (consumer != null) {
+            consumer.accept(msg, context);
+        }
+    }
+
+    /** Resolve the connection-bound context value: channel attribute first, connection map fallback. */
+    private Object resolveContext(CustomPayloadEvent.Context context, AttributeKey<?> key) {
+        if (context != null) {
+            Attribute<?> attr = context.attr(key);
+            if (attr != null && attr.get() != null) {
+                return attr.get();
+            }
+        }
+        return attributeFallback == null ? null : attributeFallback.get(key);
     }
 }

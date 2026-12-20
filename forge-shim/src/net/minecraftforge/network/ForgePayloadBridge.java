@@ -25,6 +25,7 @@ import dev.puzzle.platform.forge.family.network.ChannelService;
 import dev.puzzle.platform.forge.family.network.NetworkDirection;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 
@@ -64,6 +65,9 @@ public final class ForgePayloadBridge {
             return false;
         }
         if (payload instanceof HandshakePayload handshake) {
+            // Record the remote-advertised channel/version before validation so the channel's
+            // VersionTest and isRemotePresent can consult the negotiated remote list.
+            recordRemoteAnnouncement(connection, handshake);
             // Consume the handshake either way: a rejection already disconnected the connection.
             ChannelHandshake.validateServerConnection(connection, handshake);
             return true;
@@ -81,6 +85,9 @@ public final class ForgePayloadBridge {
             return false;
         }
         if (payload instanceof HandshakePayload handshake) {
+            // Record the remote-advertised channel/version before validation so the channel's
+            // VersionTest and isRemotePresent can consult the negotiated remote list.
+            recordRemoteAnnouncement(connection, handshake);
             // Consume the handshake either way: a rejection already disconnected the connection.
             ChannelHandshake.validateClientConnection(connection, handshake);
             return true;
@@ -100,6 +107,9 @@ public final class ForgePayloadBridge {
         }
         // Shared version handshake: validate against the family channel and disconnect on mismatch.
         if (payload instanceof HandshakePayload handshake) {
+            Connection active = connection != null ? connection
+                    : (player == null ? null : InboundPeer.connectionOf(player.connection));
+            recordRemoteAnnouncement(active, handshake);
             if (player != null) {
                 return ChannelHandshake.validateServer(player, handshake);
             }
@@ -137,5 +147,31 @@ public final class ForgePayloadBridge {
             InboundPeer.swap(previous);
         }
         return true;
+    }
+
+    /** Record the remote-advertised channel/version so channel negotiation can consult it. */
+    private static void recordRemoteAnnouncement(Connection connection, HandshakePayload handshake) {
+        if (connection == null || handshake == null || handshake.channelId() == null) {
+            return;
+        }
+        try {
+            ResourceLocation channel = ResourceLocation.parse(handshake.channelId());
+            int version = parseIntVersion(handshake.version());
+            PayloadChannelShim.recordRemote(connection, channel, version);
+        } catch (RuntimeException ignored) {
+            // Malformed announcement: leave the remote list unchanged.
+        }
+    }
+
+    /** Parse an advertised protocol version; non-numeric expressions fall back to {@code -1}. */
+    private static int parseIntVersion(String version) {
+        if (version == null) {
+            return -1;
+        }
+        try {
+            return Integer.parseInt(version.trim());
+        } catch (RuntimeException ignored) {
+            return -1;
+        }
     }
 }
