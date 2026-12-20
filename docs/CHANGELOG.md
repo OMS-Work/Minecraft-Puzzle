@@ -6,6 +6,14 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-20 晚 · 主线稳定性修复
+
+- **PowerShell 入口**：`puzzle.ps1` 自动把首个非启动器参数归入游戏参数，修复 PowerShell 丢弃裸 `--` 后游戏参数被忽略的问题（`c43c789`）。
+- **JDK 选择**：`Find-PuzzleJdk` / `puzzle_find_jdk` 优先显式 `PUZZLE_JAVA_HOME` / `JAVA_HOME`；未指定时启动器和构建优先主版本恰为 21 的 JDK，否则退回最高 >=21（`2c36dbc`）。
+- **真实 Fabric API 共存**：手写 `ListenableRegistry`、`RegistryEntryAddedCallback`、`RegistryIdRemapCallback`、`RegistryAttribute`、`RegistryAttributeHolder`、`FabricRegistry`、`CommonLifecycleEvents`，删除对应 6 个生成空桩并更新 `puzzle-stubs.json`（`e56acbd`）；`ClasspathBuilder` 将 shim 放到模组与嵌套模块之后，`GameClassLoader` 仅对网络与 `ArgumentTypeRegistry` 保留 shim 优先（`fdfcba8`）。
+- **Lithium 兼容**：新增 `ChunkHolderCompat` 注入 `ChunkHolder.currentlyLoading`（`6671955`）。
+- **验证**：`build.ps1` EXIT 0；27 模组三加载器包加 `fabric-api-0.116.12+1.21.1.jar` 专用服务端 `Done (28.879s)! For help`，无 Fabric API 字段 / 方法缺失；Lithium 最小包确认字段补丁生效且无 `NoSuchFieldError`。C2ME 未单独实测；`framedblocks` Mixin 注入失败与 `mechanicals` 缺 `catnip` 仍为非致命警告。
+
 ### Forge 长尾块上游同步（2026-12-20，PR 分支 `longtail/forge`）
 
 - **分支与合并**：从 `forge-compat-p4-round6` @ `693e7c1` 新建独立 worktree `E:\Minecraft-Puzzle-wt\forge-pr` / 分支 `longtail/forge`，合并 `upstream/main` @ `266b771`（已含 PR #15：L0/L3/L1、`EventBridgeRules`、`gen_shims.py` / `src-gen` / `StubTracker`、`probe-eventbridge`、加载器扩展与 Apache-2.0 许可）。`git diff --stat upstream/main..HEAD` 仅含 Forge 长尾块相关的 191 个文件，无旧谱系噪声。

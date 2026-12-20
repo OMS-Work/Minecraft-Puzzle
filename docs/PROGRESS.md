@@ -2,6 +2,14 @@
 
 > ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
+## 2026-12-20 晚 · 主线稳定性修复
+
+- **PowerShell 参数**：`puzzle.ps1` 自动把首个非启动器参数归入游戏参数，裸 `--` 可用；重名时仍建议 `'--'`（`c43c789`）。
+- **JDK 选择**：启动器与构建优先使用 `PUZZLE_JAVA_HOME` / `JAVA_HOME`；未指定时优先主版本恰为 21 的 JDK，否则退回最高 >=21（`2c36dbc`）。
+- **真实 Fabric API**：手写 Registry / 生命周期 shim 替换 6 个自动生成空桩；类路径让真实嵌套模块优先，仅网络与 `ArgumentTypeRegistry` 保留 shim 优先（`e56acbd`、`fdfcba8`）。
+- **Lithium 字段**：`ChunkHolderCompat` 注入 `currentlyLoading`（`6671955`）。
+- **验证**：`build.ps1` EXIT 0；27 模组三加载器包加真实 `fabric-api-0.116.12+1.21.1.jar` 服务端启动到 `Done (28.879s)! For help`；Lithium 最小包确认 `[Puzzle] compat: added ChunkHolder.currentlyLoading`，无 `NoSuchFieldError`。C2ME 未单独实测，全量门禁本轮未重跑。
+
 ## 2026-10-31 · M1 Mixin 引擎（可用）
 
 ### 结果
