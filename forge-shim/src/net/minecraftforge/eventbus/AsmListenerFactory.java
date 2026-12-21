@@ -70,6 +70,14 @@ public final class AsmListenerFactory implements IEventListenerFactory {
     /** Reference method → generated wrapper class, mirroring the reference {@code Method → Class} cache. */
     private static final Map<Method, Class<?>> WRAPPERS = new ConcurrentHashMap<>();
 
+    /**
+     * Shared wrapper class loaders keyed by the subscriber class's own loader. The reference
+     * factory keeps a single static {@code ASMClassLoader}; the shim reuses one loader per parent
+     * loader so wrappers of the same mod share a defining loader instead of proliferating one
+     * loader per wrapper method.
+     */
+    private static final Map<ClassLoader, ASMClassLoader> LOADERS = new ConcurrentHashMap<>();
+
     @Override
     public IEventListener create(Method method, Object target) throws InstantiationException,
             IllegalAccessException, IllegalArgumentException, InvocationTargetException,
@@ -103,9 +111,15 @@ public final class AsmListenerFactory implements IEventListenerFactory {
             node.accept(writer);
             byte[] bytes = writer.toByteArray();
             ClassLoader parent = m.getDeclaringClass().getClassLoader();
-            ASMClassLoader loader = new ASMClassLoader(parent);
+            ASMClassLoader loader = loaderFor(parent);
             return loader.define(sanitizeBinaryName(unique), bytes);
         });
+    }
+
+    /** Reuses one {@link ASMClassLoader} per subscriber parent loader (reference: one static loader). */
+    private static ASMClassLoader loaderFor(ClassLoader parent) {
+        ClassLoader key = parent != null ? parent : IEventListener.class.getClassLoader();
+        return LOADERS.computeIfAbsent(key, ASMClassLoader::new);
     }
 
     /**

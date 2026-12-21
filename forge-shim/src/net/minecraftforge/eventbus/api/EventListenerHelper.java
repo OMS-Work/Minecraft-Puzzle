@@ -19,25 +19,26 @@
 package net.minecraftforge.eventbus.api;
 
 import net.minecraftforge.eventbus.ListenerList;
+import net.minecraftforge.eventbus.internal.Cache;
+
+import java.lang.annotation.Annotation;
 
 /**
- * Caches the {@link ListenerList} per event class, mirrored after
- * {@code net.minecraftforge.eventbus.api.EventListenerHelper} in {@code eventbus-6.2.33.jar}
- * (shape verified with {@code javap}).
+ * Caches the {@link ListenerList} per event class, plus the cancelable / {@code HasResult}
+ * annotation lookups, mirrored after {@code net.minecraftforge.eventbus.api.EventListenerHelper}
+ * in {@code eventbus-6.2.33.jar} (shape verified with {@code javap}).
  *
- * <p>Each event class's list is linked to its superclass list, matching the reference parent chain
- * that lets a subclass event see the parent's registered listeners.</p>
+ * <p>Each cache is a {@link Cache} (concurrent or copy-on-write backend, selectable the same
+ * way as the reference bus). Each event class's list is linked to its superclass list, matching
+ * the reference parent chain that lets a subclass event see the parent's registered listeners.</p>
  */
 public final class EventListenerHelper {
 
     private static final ListenerList EVENTS_LIST = new ListenerList();
 
-    private static final ClassValue<ListenerList> LISTS = new ClassValue<>() {
-        @Override
-        protected ListenerList computeValue(Class<?> type) {
-            return computeListenerList(type);
-        }
-    };
+    private static final Cache<Class<?>, ListenerList> LISTS = Cache.create();
+    private static final Cache<Class<?>, Boolean> CANCELABLE = Cache.create();
+    private static final Cache<Class<?>, Boolean> HAS_RESULT = Cache.create();
 
     private EventListenerHelper() {
     }
@@ -51,8 +52,8 @@ public final class EventListenerHelper {
         if (type == Event.class) {
             return EVENTS_LIST;
         }
-        ListenerList parent = LISTS.get(type);
-        return child ? new ListenerList(parent) : parent;
+        ListenerList list = LISTS.computeIfAbsent(type, EventListenerHelper::computeListenerList);
+        return child ? new ListenerList(list) : list;
     }
 
     private static ListenerList computeListenerList(Class<?> type) {
@@ -61,5 +62,28 @@ public final class EventListenerHelper {
                 ? getListenerListInternal(superType, false)
                 : null;
         return new ListenerList(parent);
+    }
+
+    /** Whether the event class carries {@link Cancelable}, scanning the superclass chain. */
+    public static boolean isCancelable(Class<?> type) {
+        return hasAnnotation(type, Cancelable.class, CANCELABLE);
+    }
+
+    /** Whether the event class carries {@link Event.HasResult}, scanning the superclass chain. */
+    public static boolean hasResult(Class<?> type) {
+        return hasAnnotation(type, Event.HasResult.class, HAS_RESULT);
+    }
+
+    private static boolean hasAnnotation(Class<?> type, Class<? extends Annotation> annotation,
+            Cache<Class<?>, Boolean> cache) {
+        return Boolean.TRUE.equals(cache.computeIfAbsent(type, scanned -> {
+            for (Class<?> current = scanned; current != null && current != Object.class;
+                 current = current.getSuperclass()) {
+                if (current.isAnnotationPresent(annotation)) {
+                    return Boolean.TRUE;
+                }
+            }
+            return Boolean.FALSE;
+        }));
     }
 }

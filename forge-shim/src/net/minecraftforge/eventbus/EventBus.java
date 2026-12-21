@@ -31,6 +31,7 @@ import net.minecraftforge.eventbus.api.EventListenerHelper;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -72,6 +73,12 @@ public final class EventBus implements IEventBus {
 
     /** Marker type the dispatch check tests against; defaults to {@link Event}. */
     private final Class<?> baseType;
+
+    /** Whether the bus tracks dispatch phases (reference {@code trackPhases}), default true. */
+    private final boolean trackPhases;
+
+    /** Phases this bus tracks (reference {@code phasesToTrack}); copied to each listener list. */
+    private final EnumSet<EventPriority> phasesToTrack;
 
     private final int busID;
     private final IEventListenerFactory factory;
@@ -147,10 +154,20 @@ public final class EventBus implements IEventBus {
     /** Wires the builder options verified against eventbus-6.2.33: the exception handler, the initial shut-down state (BusBuilder.startShutdown()), the dispatch marker-type check and the marker type itself. */
     public EventBus(IEventExceptionHandler exceptionHandler, boolean startShutdown,
              boolean checkTypesOnDispatch, Class<?> markerType) {
+        this(exceptionHandler, startShutdown, checkTypesOnDispatch, markerType, true,
+                EnumSet.allOf(EventPriority.class));
+    }
+
+    public EventBus(IEventExceptionHandler exceptionHandler, boolean startShutdown,
+             boolean checkTypesOnDispatch, Class<?> markerType, boolean trackPhases,
+             EnumSet<EventPriority> phasesToTrack) {
         this.exceptionHandler = exceptionHandler;
         this.shutdown = startShutdown;
         this.checkTypesOnDispatch = checkTypesOnDispatch;
         this.baseType = markerType == null ? Event.class : markerType;
+        this.trackPhases = trackPhases;
+        this.phasesToTrack = phasesToTrack == null
+                ? EnumSet.allOf(EventPriority.class) : phasesToTrack;
         this.busID = MAX_ID.incrementAndGet();
         ListenerList.resize(busID);
         this.factory = new AsmListenerFactory();
@@ -159,6 +176,16 @@ public final class EventBus implements IEventBus {
     /** Package-private bus id, used to read this bus's listeners from the {@link ListenerList}. */
     int busID() {
         return busID;
+    }
+
+    /** Whether the bus tracks dispatch phases (reference {@code trackPhases}). */
+    boolean trackPhases() {
+        return trackPhases;
+    }
+
+    /** Phases this bus tracks, copied to each listener list at registration. */
+    EnumSet<EventPriority> phasesToTrack() {
+        return phasesToTrack;
     }
 
     @Override
@@ -242,7 +269,7 @@ public final class EventBus implements IEventBus {
         bucket.byPriority[effective.ordinal()].add(listener);
 
         ListenerList list = EventListenerHelper.getListenerList(type);
-        list.register(busID, effective, listener);
+        list.register(busID, this, effective, listener);
 
         if (owner != null) {
             owned.computeIfAbsent(owner, k -> new CopyOnWriteArrayList<>()).add(listener);
