@@ -18,8 +18,12 @@
  */
 package net.minecraftforge.fluids;
 
+import dev.puzzle.platform.forge.family.registry.RegistryService;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -35,8 +39,11 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.SoundAction;
 import net.minecraftforge.common.SoundActions;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /** Fluid type properties (Forge 1.21.1 net.minecraftforge.fluids.FluidType). */
 public class FluidType {
@@ -44,21 +51,87 @@ public class FluidType {
     /** One bucket's worth of fluid, in the internal fluid unit. */
     public static final int BUCKET_VOLUME = 1000;
 
+    /** Synthetic family-registry key backing the FluidType deferred registration (round16-B). */
+    public static final String FLUID_TYPE_REGISTRY = "puzzle:fluid_types";
+
+    /**
+     * Fluid tag key that marks a fluid as vaporizing on placement in an ultra-warm dimension. In
+     * the real server this is resolved against the data-pack tag registry; the shim keeps the
+     * registered id set as the headless mirror (see {@link #isVaporizedOnPlacement}).
+     */
+    public static final net.minecraft.tags.TagKey<Fluid> VAPORIZATION_TAG =
+            net.minecraft.tags.TagKey.create(Registries.FLUID, ResourceLocation.parse("puzzle:vaporizes_in_ultra_warm"));
+
     private static FluidType DEFAULT;
 
     /** Registered fluid → type association (Forge: {@code Fluid.getFluidType()} back-link). */
     private static final Map<Fluid, FluidType> FLUID_TYPES = new LinkedHashMap<>();
 
+    /** Fluid ids registered as vaporizing on placement (mirror of the vaporization tag). */
+    private static final Set<String> VAPORIZING = new HashSet<>();
+
+    static {
+        // Water is the built-in vaporizing fluid; keep it in the tag mirror so the check does not
+        // special-case the constant in the hot path.
+        registerVaporizing(Fluids.WATER);
+    }
+
     /**
      * Register the {@link FluidType} associated with a fluid. Mirrors the real Forge association
      * between a {@code Fluid} and its {@code FluidType}; a later registration for the same fluid
      * replaces the earlier one. Null arguments are ignored.
+     *
+     * <p>The association is staged through the family deferred-register service (the same
+     * {@link RegistryService} that backs the Forge {@code DeferredRegister}) and landed into the
+     * local lookup map, instead of a bare process-static map.
      */
     public static void register(Fluid fluid, FluidType type) {
         if (fluid == null || type == null) {
             return;
         }
+        String id = fluidId(fluid);
+        try {
+            RegistryService<Object> service = net.minecraftforge.registries.ForgeRegistryBridge.service();
+            service.register(FLUID_TYPE_REGISTRY, id, type);
+        } catch (Throwable failure) {
+            // The headless/test path must not break if the family service is frozen; the local
+            // map remains the authoritative resolved lookup.
+            System.out.println("[Puzzle] FluidType deferred register failed for " + id + ": " + failure);
+        }
         FLUID_TYPES.put(fluid, type);
+    }
+
+    /**
+     * Mark {@code fluid} as vaporizing on placement in an ultra-warm dimension (the headless mirror
+     * of the {@link #VAPORIZATION_TAG} tag membership). Null arguments are ignored.
+     */
+    public static void registerVaporizing(Fluid fluid) {
+        if (fluid == null) {
+            return;
+        }
+        VAPORIZING.add(fluidId(fluid));
+    }
+
+    /** Whether the given fluid id is in the vaporization-tag mirror. */
+    public static boolean isVaporizingId(String id) {
+        return id != null && VAPORIZING.contains(id);
+    }
+
+    /** Resolved fluid → type snapshot (introspection / diagnostics). */
+    public static Map<Fluid, FluidType> registeredFluidTypes() {
+        return Collections.unmodifiableMap(FLUID_TYPES);
+    }
+
+    private static String fluidId(Fluid fluid) {
+        try {
+            Holder.Reference<Fluid> holder = fluid.builtInRegistryHolder();
+            if (holder != null && holder.key() != null) {
+                return holder.key().location().toString();
+            }
+        } catch (Throwable ignored) {
+            // Fall through to the identity string.
+        }
+        return String.valueOf(fluid);
     }
 
     /**
@@ -233,15 +306,29 @@ public class FluidType {
     /**
      * Whether the fluid vaporizes the moment it is placed (reference Forge: water in the Nether).
      * The check mirrors vanilla: the dimension is {@linkplain DimensionType#ultraWarm() ultra warm}
-     * and the fluid is water. Fluid tags are not modeled in this lane, so other water-like fluids
-     * are not matched here.
+     * and the fluid belongs to the vaporization tag. The tag membership is mirrored by
+     * {@link #registerVaporizing(Fluid)}; on the real server the data-pack tag registry is the
+     * authoritative source, while this shim keeps the registered id set for the headless path.
      */
     public boolean isVaporizedOnPlacement(Level level, BlockPos pos, FluidStack stack) {
         if (level == null || stack == null || stack.isEmpty()) {
             return false;
         }
         DimensionType dimension = level.dimensionType();
-        return dimension != null && dimension.ultraWarm() && stack.getFluid() == Fluids.WATER;
+        if (dimension == null || !dimension.ultraWarm()) {
+            return false;
+        }
+        Fluid fluid = stack.getFluid();
+        if (fluid == Fluids.WATER) {
+            return true;
+        }
+        try {
+            Holder.Reference<Fluid> holder = fluid.builtInRegistryHolder();
+            return holder != null && holder.key() != null
+                    && isVaporizingId(holder.key().location().toString());
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /** Play the vaporization sound when the fluid vaporizes on placement. */

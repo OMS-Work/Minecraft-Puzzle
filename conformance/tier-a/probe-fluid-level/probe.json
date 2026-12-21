@@ -1,0 +1,13 @@
+{
+  "id": "probe-fluid-level",
+  "title": "Forge FluidUtil / FluidType / capability resolution against a real dedicated-server Level (round16-B)",
+  "loader": "forge",
+  "status": "partial",
+  "blockedBy": [
+    "独立内核自测（kernel_gate）只能在 unsafeAllocate 的 InMemoryLevel 上跑 FluidUtil 世界写入/替换/汽化/桶音效；真实 ServerLevel 路径需专用服务端探针在完整服务端环境启动后取证，本会话未引导服务端，运行期证据留待 conformance run 采集。",
+    "自定义 Fluid 子类在无头环境无法实例化（注册表/状态定义依赖服务端引导）；探针以 Fluids.LAVA 代测 FluidType 注册表解析，自定义子类注册属于真实服务端落地项。"
+  ],
+  "assertion": "完整服务端启动后，探针拿到真实 ServerLevel，读取原点流体状态，经 CapabilityAttachBridge.resolveAt 在真实 Level 上解析 FLUID_HANDLER，注册并解析自定义 FluidType，并在真实维度上判定汽化；日志打印 level 类、维度、流体类型、能力解析与类型解析结果。",
+  "contract": "round16-B 把 FluidUtil 世界写入/方块替换/destroyBlockOnFluidPlacement/汽化/桶音效从仅 InMemoryLevel 扩展到真实服务端 Level 可跑路径；探针在 ServerStartedEvent 回调里持有真实 ServerLevel，走 bridge 世界级解析并打印证据行。",
+  "expectedRuntimeLog": "[probe-fluid-level] constructed / [probe-fluid-level] real level class=net.minecraft.server.level.ServerLevel / [probe-fluid-level] level FLUID_HANDLER present= / [probe-fluid-level] registered type resolves=true"
+}

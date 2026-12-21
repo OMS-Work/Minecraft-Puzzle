@@ -97,8 +97,12 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.player.PlayerContainerEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.impl.CapabilityAttachBridge;
 import dev.puzzle.platform.forge.family.attachment.AttachmentService;
+import dev.puzzle.platform.forge.family.registry.RegistryService;
 import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.energy.EmptyEnergyStorage;
 import net.minecraftforge.energy.IEnergyStorage;
@@ -153,6 +157,7 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         verifyWorldFluidLookup();
         verifyInvWrapperNbt();
         verifyPlayerMainInvBroadcast();
+        verifyPlayerContainerEvents();
         verifyPlayerAutoAttach();
         verifyOverflowDrop();
         verifyFluidPlacePickupGuards();
@@ -405,6 +410,29 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
                 back.has(net.minecraft.core.component.DataComponents.DAMAGE));
         check("component stack round-trips component value",
                 back.get(net.minecraft.core.component.DataComponents.DAMAGE) == 3);
+
+        // Multi-component stack: DAMAGE + CUSTOM_DATA both survive the NBT snapshot round-trip,
+        // not just a single component.
+        ItemStackHandler multi = new ItemStackHandler(1);
+        ItemStack multiStack = new ItemStack(Items.STONE, 7);
+        multiStack.set(net.minecraft.core.component.DataComponents.DAMAGE, 3);
+        CompoundTag customTag = new CompoundTag();
+        customTag.putString("probe", "alpha");
+        multiStack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(customTag));
+        multi.setStackInSlot(0, multiStack);
+        CompoundTag multiNbt = multi.serializeNBT(registries);
+        ItemStackHandler multiBack = new ItemStackHandler(1);
+        multiBack.deserializeNBT(registries, multiNbt);
+        ItemStack backMulti = multiBack.getStackInSlot(0);
+        check("multi-component round-trips item", backMulti.is(Items.STONE));
+        check("multi-component keeps DAMAGE",
+                backMulti.has(net.minecraft.core.component.DataComponents.DAMAGE)
+                        && backMulti.get(net.minecraft.core.component.DataComponents.DAMAGE) == 3);
+        check("multi-component keeps CUSTOM_DATA",
+                backMulti.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                        && "alpha".equals(backMulti.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA)
+                                .copyTag().getString("probe")));
     }
 
     private static void verifyItemHandlerHelper() {
@@ -565,6 +593,19 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         restored.deserializeNBT(RegistryAccess.EMPTY, serialized);
         check("energy NBT round-trip stored", restored.getEnergyStored() == 175);
         check("energy NBT round-trip capacity", restored.getMaxEnergyStored() == 500);
+
+        // Archive (on-disk save) round-trip: a fresh storage reconstructed from the archive tag
+        // keeps capacity, receive/extract allowances and held energy.
+        EnergyStorage archived = new EnergyStorage(500, 200, 100);
+        archived.receiveEnergy(175, false);
+        CompoundTag archive = archived.saveArchiveNBT(RegistryAccess.EMPTY);
+        EnergyStorage restoredArchive = EnergyStorage.restoreArchiveNBT(RegistryAccess.EMPTY, archive);
+        check("energy archive round-trip stored", restoredArchive.getEnergyStored() == 175);
+        check("energy archive round-trip capacity", restoredArchive.getMaxEnergyStored() == 500);
+        check("energy archive round-trip receive allowance",
+                restoredArchive.receiveEnergy(1, true) == 1);
+        check("energy archive round-trip extract allowance",
+                restoredArchive.extractEnergy(1, true) == 1);
 
         // Capability token resolves through the attached-provider bridge.
         Object owner = new Object();
@@ -889,6 +930,35 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         check("simulate insert does not broadcast", menu.broadcasts == 1);
     }
 
+    private static void verifyPlayerContainerEvents() throws Exception {
+        Inventory inv = new Inventory(null);
+        Player player = fakePlayer(inv);
+        RecordingMenu menu = new RecordingMenu();
+
+        List<PlayerContainerEvent.Open> opens = new ArrayList<>();
+        List<PlayerContainerEvent.Close> closes = new ArrayList<>();
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
+                PlayerContainerEvent.Open.class, opens::add);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
+                PlayerContainerEvent.Close.class, closes::add);
+
+        PlayerContainerEvent.publishOpen(player, menu);
+        PlayerContainerEvent.publishClose(player, menu);
+
+        check("open event delivered to listener", opens.size() == 1);
+        check("open event carries the player", opens.get(0).getPlayer() == player);
+        check("open event carries the menu", opens.get(0).getContainerMenu() == menu);
+        check("close event delivered to listener", closes.size() == 1);
+        check("close event carries the player", closes.get(0).getPlayer() == player);
+        check("close event carries the menu", closes.get(0).getContainerMenu() == menu);
+
+        // Null player/menu are tolerated as no-op (Forge defensive dispatch).
+        int opensBefore = opens.size();
+        PlayerContainerEvent.publishOpen(null, menu);
+        PlayerContainerEvent.publishClose(player, null);
+        check("null player/menu publish is a no-op", opens.size() == opensBefore);
+    }
+
     private static void verifyPlayerAutoAttach() throws Exception {
         Inventory inv = new Inventory(null);
         Player player = fakePlayer(inv);
@@ -983,6 +1053,15 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         FluidStack water = new FluidStack(Fluids.WATER, 1000);
         check("unregistered fluid falls back to shared default", water.getFluidType() == FluidType.defaultType());
         check("empty stack falls back to shared default", FluidType.forStack(FluidStack.EMPTY) == FluidType.defaultType());
+
+        // The association is staged through the family deferred register; the resolved snapshot
+        // still exposes the custom type, and the family service records the registration.
+        check("deferred register snapshot carries the custom type",
+                FluidType.registeredFluidTypes().get(Fluids.LAVA) == custom);
+        RegistryService<Object> fluidTypeService =
+                net.minecraftforge.registries.ForgeRegistryBridge.service();
+        check("family deferred register records the fluid type",
+                fluidTypeService.value(FluidType.FLUID_TYPE_REGISTRY, "minecraft:lava").isPresent());
     }
 
     private static void verifyRealLevelWriteback() throws Exception {
@@ -1162,6 +1241,16 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         check("lava does not vaporize in an ultra-warm dimension",
                 !FluidType.defaultType().isVaporizedOnPlacement(nether, new BlockPos(1, 64, 1), lava));
 
+        // Tag vaporization mirror: a non-water fluid registered into the vaporization tag also
+        // vaporizes in an ultra-warm dimension; in an ordinary dimension it still does not.
+        FluidType.registerVaporizing(Fluids.LAVA);
+        check("tag-registered fluid id is mirrored",
+                FluidType.isVaporizingId("minecraft:lava"));
+        check("tag-registered fluid vaporizes in an ultra-warm dimension",
+                FluidType.defaultType().isVaporizedOnPlacement(nether, new BlockPos(1, 64, 1), lava));
+        check("tag-registered fluid does not vaporize in an ordinary dimension",
+                !FluidType.defaultType().isVaporizedOnPlacement(overworld, new BlockPos(1, 64, 1), lava));
+
         // Placement through the handler: vaporize branch drains the container and plays the
         // vaporization sound on the real level.
         Inventory inv = new Inventory(null);
@@ -1211,6 +1300,17 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
                         ForgeCapabilities.FLUID_HANDLER, null).isPresent());
         check("resolveAt returns empty when no provider supplies the token",
                 !CapabilityAttachBridge.resolveAt(level, pos, ForgeCapabilities.ENERGY, null).isPresent());
+
+        // Level-attached provider: with no block entity / chunk holder at the position, resolveAt
+        // still falls back to the providers attached to the level itself (round16-B).
+        Object levelOwner = new Object();
+        AttachCapabilitiesEvent<Object> levelAttach =
+                new AttachCapabilitiesEvent<>(Object.class, levelOwner);
+        levelAttach.addCapability(ResourceLocation.fromNamespaceAndPath("selftest", "level_handler"),
+                new TestProvider());
+        LazyOptional<IFluidHandler> levelOpt = CapabilityAttachBridge.resolveAt(
+                levelOwner, new BlockPos(0, 64, 0), ForgeCapabilities.FLUID_HANDLER, null);
+        check("resolveAt falls back to the level-attached provider", levelOpt.isPresent());
         check("resolveAt returns empty for a level without getBlockEntity(BlockPos)",
                 !CapabilityAttachBridge.resolveAt("not-a-level", pos, ForgeCapabilities.FLUID_HANDLER, null).isPresent());
         check("resolveAt isolates a throwing lookup",

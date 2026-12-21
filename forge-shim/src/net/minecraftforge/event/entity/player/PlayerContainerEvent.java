@@ -20,6 +20,7 @@ package net.minecraftforge.event.entity.player;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.Event;
 
 /**
@@ -44,6 +45,26 @@ public abstract class PlayerContainerEvent extends Event {
 
     public AbstractContainerMenu getContainerMenu() {
         return containerMenu;
+    }
+
+    /**
+     * Post an {@link Open} event to the Forge game bus. In the real server this fires from the
+     * menu-open path; the bridge exposes the post so the Architectury menu lifecycle and probes
+     * can deliver it. Null player/menu are tolerated (no-op), matching Forge's defensive dispatch.
+     */
+    public static void publishOpen(Player player, AbstractContainerMenu menu) {
+        if (player == null || menu == null) {
+            return;
+        }
+        MinecraftForge.EVENT_BUS.post(new Open(player, menu));
+    }
+
+    /** Post a {@link Close} event to the Forge game bus (mirror of {@link #publishOpen}). */
+    public static void publishClose(Player player, AbstractContainerMenu menu) {
+        if (player == null || menu == null) {
+            return;
+        }
+        MinecraftForge.EVENT_BUS.post(new Close(player, menu));
     }
 
     /** Fired when a container menu is opened for the player. */
