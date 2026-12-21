@@ -22,16 +22,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.eventbus.api.Cancelable;
 
-/**
- * Fired just before damage is applied to an entity.
- *
- * <p><strong>Documented bridge difference:</strong> real Forge fires {@code LivingDamageEvent} in
- * {@code LivingEntity.actuallyHurt} (after armor, potion and absorption modifiers have been
- * applied, so this is the final value). This bridge fires it alongside {@link LivingHurtEvent} at
- * the head of {@code LivingEntity#hurt}; the timing is a recorded semantic difference, not a
- * regression. Cancellation keeps the entity unhurt; {@link #setAmount(float)} rescales the
- * damage that the patched {@code hurt} call stores back into its damage local.</p>
- */
+/** Fired just before damage is applied to an entity. */
 @Cancelable
 public class LivingDamageEvent extends LivingEvent {
 

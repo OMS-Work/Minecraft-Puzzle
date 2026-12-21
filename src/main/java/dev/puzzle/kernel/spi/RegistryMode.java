@@ -18,16 +18,7 @@
  */
 package dev.puzzle.kernel.spi;
 
-/**
- * How a platform's registry semantics work (forge-block refactor plan §3.5, RegistryService):
- *
- * <ul>
- *   <li>{@link #STAGED} — registrations are collected by {@code DeferredRegister}/{@code RegistryObject}
- *       and flushed in batches by registry events, then frozen (Forge / NeoForge).</li>
- *   <li>{@link #EAGER} — registrations happen immediately inside entrypoints while the registration
- *       window is open (Fabric / native Puzzle format).</li>
- * </ul>
- */
+/** How a platform's registry semantics work (forge-block refactor plan §3.5, RegistryService):. */
 public enum RegistryMode {
     STAGED,
     EAGER

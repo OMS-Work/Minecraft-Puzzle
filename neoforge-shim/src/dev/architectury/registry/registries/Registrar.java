@@ -28,16 +28,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Architectury registrar: the per-registry view over the shared family registry state.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.registry.registries.Registrar}. The
- * Puzzle implementation resolves entries through the family-neutral {@code RegistryService}
- * (STAGED→land→freeze path) and falls back to the vanilla registry; registration and lookup are
- * real, while deferred-entry listener firing is a listed residual for this slice.</p>
- *
- * @param <T> registered value type
- */
+/** Architectury registrar: the per-registry view over the shared family registry state. */
 public interface Registrar<T> extends Iterable<T> {
 
     /** Wrap an existing entry id as a {@link RegistrySupplier}. */

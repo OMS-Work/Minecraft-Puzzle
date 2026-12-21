@@ -40,13 +40,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Client-side Forge event subscribers used to verify the render / screen lifecycle bridges.
- *
- * <p>Registered on the shared game bus through {@code @Mod.EventBusSubscriber}; each screen class
- * reports once, the chat overlay reports at most once per tick, and the tooltip probe runs a
- * single {@code getTooltipLines} call around the 40th client tick.</p>
- */
+/** Client-side Forge event subscribers used to verify the render / screen lifecycle bridges. */
 @Mod.EventBusSubscriber(modid = "forgedemo", value = Dist.CLIENT)
 public final class ForgeDemoClientEvents {
 

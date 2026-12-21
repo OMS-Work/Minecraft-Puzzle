@@ -26,18 +26,7 @@ import net.minecraftforge.network.simple.BaseProtocol;
 
 import java.util.function.Consumer;
 
-/**
- * Forge 1.21.1 {@code PayloadHandlerProtocol}（handler 协议阶段 ↔ 方向流形状）。
- *
- * <p>对齐上游 {@code net.minecraftforge.network.payload.handler.PayloadHandlerProtocol}：
- * 继承 {@link BaseProtocol} 的方向流入口（clientbound / serverbound / bidirectional），
- * 同时仍是 {@link PayloadConnection}，可继续切换阶段。与普通 {@code PayloadProtocol}
- * 的区别：本阶段绑定一个 {@code AttributeKey<CTX>}，载荷须实现
- * {@code SimplePacket<CTX>}，入站时回调其 {@code handle(CTX, Context)}。</p>
- *
- * @param <BUF>  buffer type carried by the protocol
- * @param <BASE> base payload type carried by the protocol
- */
+/** Forge 1.21.1 PayloadHandlerProtocol（handler 协议阶段 ↔ 方向流形状）。 */
 public interface PayloadHandlerProtocol<BUF extends FriendlyByteBuf, BASE extends CustomPacketPayload>
         extends BaseProtocol<PayloadHandlerFlow<BUF, BASE>, PayloadHandlerProtocol<BUF, BASE>>,
         PayloadConnection<BASE> {

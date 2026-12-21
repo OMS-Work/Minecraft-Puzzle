@@ -22,18 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * 协议版本握手（中立比对，不引用平台/原版类型）。
- *
- * <p>Forge {@code clientAcceptedVersions} / {@code serverAcceptedVersions} 记录本端接受的版本；
- * 跨端连接时把对端版本与之比对。接受表达式支持三种可在逗号列表中组合的形式：</p>
- * <ul>
- *   <li>精确值：{@code 1.21.1}（逐段数值比较）；</li>
- *   <li>通配：{@code *} 接受任意远端版本；</li>
- *   <li>区间（Maven 风格）：{@code [1,2)}、{(,2]}、{(1,)}、{[1,)}、{[1,2]}、{(1,2)}，
- *       两端留空表示该侧不限。</li>
- * </ul>
- */
+/** 协议版本握手（中立比对，不引用平台/原版类型）。 */
 public final class ProtocolVersion {
 
     /** Wildcard accepted-version marker (matches any remote version). */
@@ -72,21 +61,13 @@ public final class ProtocolVersion {
         return serverAccepted;
     }
 
-    /**
-     * Whether the remote version is accepted by the side this endpoint runs on.
-     *
-     * @param side          this endpoint's logical side
-     * @param remoteVersion version advertised by the other endpoint
-     */
+    /** Whether the remote version is accepted by the side this endpoint runs on. */
     public boolean accepts(LogicalSide side, String remoteVersion) {
         String accepted = side == LogicalSide.SERVER ? serverAccepted : clientAccepted;
         return matches(accepted, remoteVersion);
     }
 
-    /**
-     * Match a remote version against an accepted-version expression (exact, wildcard, interval or
-     * comma list).
-     */
+    /** Match a remote version against an accepted-version expression (exact, wildcard, interval or comma list). */
     public static boolean matches(String accepted, String remoteVersion) {
         if (accepted == null || accepted.isBlank()) {
             return false;
@@ -109,11 +90,7 @@ public final class ProtocolVersion {
         return false;
     }
 
-    /**
-     * Split an accepted-version expression on commas that sit outside Maven interval brackets.
-     * Interval bounds themselves contain commas (e.g. {@code [1,2)}), so a plain {@code split}
-     * would break the expression apart.
-     */
+    /** Split an accepted-version expression on commas that sit outside Maven interval brackets. */
     private static List<String> splitTopLevel(String expression) {
         List<String> tokens = new ArrayList<>();
         int depth = 0;
@@ -225,11 +202,7 @@ public final class ProtocolVersion {
                 + ", accepted=" + (accepted == null ? "unspecified" : accepted);
     }
 
-    /**
-     * Reject a mismatched handshake with a clear message.
-     *
-     * @throws IllegalStateException if the remote version is not accepted
-     */
+    /** Reject a mismatched handshake with a clear message. */
     public void assertAccepted(LogicalSide side, String remoteVersion) {
         if (!accepts(side, remoteVersion)) {
             throw new IllegalStateException(

@@ -24,13 +24,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.payload.PayloadEntry;
 
-/**
- * Self-test hooks for the modern payload channel.
- *
- * <p>These static accessors expose the package-private {@link PayloadChannelShim} internals to the
- * standalone kernel selftests without widening the shim's public Forge API. They are not part of
- * the mod-facing contract; production code must not call them.</p>
- */
+/** Self-test hooks for the modern payload channel. */
 public final class PayloadChannelTestHooks {
 
     private PayloadChannelTestHooks() {

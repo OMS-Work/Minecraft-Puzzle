@@ -27,9 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.darkhax.bookshelf.common.api.data.ingredient.IngredientLogic;
 import net.darkhax.bookshelf.common.api.function.TriConsumer;
 
-/**
- * Puzzle fallback for the Bookshelf ingredient-type registrar record.
- */
+/** Puzzle fallback for the Bookshelf ingredient-type registrar record. */
 public record RegisterIngredient(
         String owner,
         TriConsumer<ResourceLocation, MapCodec<?>, StreamCodec<?, ?>> registryFunc) {

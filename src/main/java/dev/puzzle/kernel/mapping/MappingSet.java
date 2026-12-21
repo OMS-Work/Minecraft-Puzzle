@@ -27,13 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * A namespace-aligned mapping tree read from a tiny v2 file.
- *
- * <p>The set keeps the ordered namespace list, the per-class mappings and the per-member mappings
- * keyed by {@code owner | kind | name | descriptor}. Kernel code must stay platform-free: only
- * {@code org.objectweb.asm} and plain JDK types may appear here.</p>
- */
+/** A namespace-aligned mapping tree read from a tiny v2 file. */
 public final class MappingSet {
 
     /** One member mapping between the source and target namespace. */
@@ -94,13 +88,7 @@ public final class MappingSet {
         return owner + '|' + kind + '|' + name + '|' + desc;
     }
 
-    /**
-     * Reads a tiny v2 file, aligning the source and target namespace columns.
-     *
-     * @param tiny      tiny v2 file
-     * @param sourceNs  namespace used as the source column (e.g. {@code intermediary})
-     * @param targetNs  namespace used as the target column (e.g. {@code named})
-     */
+    /** Reads a tiny v2 file, aligning the source and target namespace columns. */
     public static MappingSet load(Path tiny, String sourceNs, String targetNs) throws IOException {
         Map<String, String> classes = new HashMap<>(1 << 13);
         Map<String, MemberMapping> members = new HashMap<>(1 << 16);

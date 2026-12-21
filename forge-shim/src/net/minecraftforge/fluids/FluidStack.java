@@ -29,19 +29,7 @@ import net.minecraft.world.level.material.Fluids;
 
 import java.util.Objects;
 
-/**
- * A stack of a {@link Fluid} with an amount and an optional NBT tag (Forge 1.21.1 shape,
- * {@code net.minecraftforge.fluids.FluidStack}).
- *
- * <p>Semantics mirrored from the real Forge 52.x class: equality is fluid identity + amount +
- * tag; {@link #isFluidEqual(FluidStack)} compares fluid and tag but not amount; {@link #copy()}
- * deep-copies the tag; an empty stack (null/empty fluid or non-positive amount) normalizes to
- * {@link #EMPTY} on copy. The NBT wire format matches real Forge: {@code FluidName} (registry
- * key), {@code Amount} (int), optional {@code Tag} compound.</p>
- *
- * <p><b>诚实限制</b>：本类不承载 data-component 视图（NeoForge 路线在
- * {@code net.neoforged.neoforge.fluids.FluidStack} 上）；流体桶物品换算、客户端渲染属性未建模。</p>
- */
+/** A stack of a Fluid with an amount and an optional NBT tag (Forge 1.21.1 shape, net.minecraftforge.fluids.FluidStack). */
 public final class FluidStack {
 
     /** Shared empty stack; never holds a fluid. */

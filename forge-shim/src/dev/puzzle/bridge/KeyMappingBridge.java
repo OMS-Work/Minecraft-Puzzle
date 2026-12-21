@@ -27,15 +27,7 @@ import net.minecraftforge.client.settings.KeyModifier;
 import java.lang.reflect.Field;
 import java.util.Map;
 
-/**
- * Runtime helper for the Forge {@code KeyMapping} extension API injected by
- * {@code dev.puzzle.compat.KeyMappingCompat} (patch rule {@code keymapping-forge-api}).
- *
- * <p>The patched methods are three-instruction delegates to these static helpers; keeping the logic
- * in Java avoids branching bytecode in a class that is verified with {@code ClassWriter(0)}.
- * The vanilla {@code key}/{@code defaultKey} fields and the static {@code MAP} are private, so they
- * are reached through reflection (the game classes live in the unnamed module).</p>
- */
+/** Runtime helper for the Forge KeyMapping extension API injected by dev.puzzle.compat.KeyMappingCompat (patch rule keymapping-forge-api). */
 public final class KeyMappingBridge {
 
     private static volatile Field keyField;

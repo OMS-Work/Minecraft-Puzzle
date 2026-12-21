@@ -18,20 +18,7 @@
  */
 package dev.puzzle.kernel.patch.eventbridge;
 
-/**
- * One argument mapping for an event-bridge rule: where the argument pushed onto the
- * bridge call's operand stack comes from.
- *
- * <ul>
- *   <li>{@link #THIS} — the injected method's receiver ({@code this}), local slot 0.</li>
- *   <li>{@link #ARG} — an explicit method parameter by index (0-based).</li>
- *   <li>{@link #FIELD} — a field read on {@code this} ({@code GETFIELD}).</li>
- *   <li>{@link #CONST} — a fixed constant (null / String / primitive).</li>
- * </ul>
- *
- * <p>The kernel never names platform types here; all owner/field descriptors are carried as
- * plain strings, matching the declarative {@link EventBridgeRule} model.</p>
- */
+/** One argument mapping for an event-bridge rule: where the argument pushed onto the bridge call's operand stack comes from. */
 public final class ArgMapping {
 
     public enum Source {

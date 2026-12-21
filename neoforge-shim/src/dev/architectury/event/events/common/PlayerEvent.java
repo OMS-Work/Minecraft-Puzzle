@@ -22,20 +22,7 @@ import dev.architectury.event.Event;
 import dev.architectury.event.EventFactory;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * Architectury API 13.0.8 {@code dev.architectury.event.events.common.PlayerEvent}: the
- * join/quit slice of the player event surface.
- *
- * <p>Bridged by {@code dev.architectury.event.EventHandler.init()}: {@code PLAYER_JOIN} ← Forge
- * {@code PlayerLoggedInEvent} (when the entity is a {@link ServerPlayer}), {@code PLAYER_QUIT} ←
- * Forge {@code PlayerLoggedOutEvent} (likewise).</p>
- *
- * <p><b>诚实限制</b>：13.0.8 的其余玩家事件字段（{@code PLAYER_RESPAWN}、{@code PLAYER_ADVANCEMENT}、
- * {@code PLAYER_CLONE}、{@code CRAFT_ITEM}、{@code SMELT_ITEM}、{@code PICKUP_ITEM_PRE/POST}、
- * {@code CHANGE_DIMENSION}、{@code DROP_ITEM}、{@code OPEN_MENU}、{@code CLOSE_MENU}、
- * {@code FILL_BUCKET}、{@code ATTACK_ENTITY}）在本 lane 尚未声明，引用它们的 mod 仍会
- * {@code NoSuchFieldError}；待后续切片按 13.0.8 javap 形状补齐。</p>
- */
+/** Architectury API 13.0.8 dev.architectury.event.events.common.PlayerEvent: the join/quit slice of the player event surface. */
 public interface PlayerEvent {
 
     Event<PlayerJoin> PLAYER_JOIN = EventFactory.createLoop();

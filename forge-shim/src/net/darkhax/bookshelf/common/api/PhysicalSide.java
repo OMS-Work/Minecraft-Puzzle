@@ -18,9 +18,7 @@
  */
 package net.darkhax.bookshelf.common.api;
 
-/**
- * Puzzle fallback enum for Bookshelf {@code PhysicalSide}.
- */
+/** Puzzle fallback enum for Bookshelf PhysicalSide. */
 public enum PhysicalSide {
     CLIENT,
     SERVER;

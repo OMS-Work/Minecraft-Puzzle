@@ -32,15 +32,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.function.Consumer;
 
-/**
- * Forge 1.21.1 {@code NetworkProtocol}（协议阶段形状）。
- *
- * <p>对齐上游 {@code net.minecraftforge.network.NetworkProtocol}：静态阶段常量
- * {@link #PLAY} / {@link #LOGIN} / {@link #CONFIGURATION}，包装对应的 vanilla
- * {@link ConnectionProtocol}。{@link #buildPacket} 按方向把载荷包成 vanilla custom-payload
- * packet：{@link PacketFlow#CLIENTBOUND} → {@link ClientboundCustomPayloadPacket}，
- * {@link PacketFlow#SERVERBOUND} → {@link ServerboundCustomPayloadPacket}。</p>
- */
+/** Forge 1.21.1 NetworkProtocol（协议阶段形状）。 */
 public final class NetworkProtocol<B extends FriendlyByteBuf> {
 
     /** Play stage, using the registry-aware byte buffer. */
@@ -66,18 +58,7 @@ public final class NetworkProtocol<B extends FriendlyByteBuf> {
         return protocol;
     }
 
-    /**
-     * Wrap a channel message in the vanilla custom-payload packet for the given flow.
-     *
-     * @param flow    packet direction the packet travels on
-     * @param channel channel the message belongs to (shape parity; encoding is resolved per payload
-     *                type on the receiving side)
-     * @param message message payload
-     * @param <T>     packet listener type
-     * @param <MSG>   payload type
-     * @return vanilla custom-payload packet ready to send
-     * @throws IllegalArgumentException if the message is not a {@link CustomPacketPayload}
-     */
+    /** Wrap a channel message in the vanilla custom-payload packet for the given flow. */
     public <T extends PacketListener, MSG> Packet<T> buildPacket(
             PacketFlow flow, Channel<MSG> channel, MSG message) {
         if (!(message instanceof CustomPacketPayload payload)) {
@@ -88,19 +69,7 @@ public final class NetworkProtocol<B extends FriendlyByteBuf> {
         return wrap(flow, payload);
     }
 
-    /**
-     * Wrap a payload assembled through a buffer writer in the vanilla custom-payload packet.
-     *
-     * <p>Honest limitation: the written bytes are held in an internal raw payload; the matching
-     * receive-side codec must be registered separately for a real connection round-trip. This
-     * overload mirrors the upstream signature for shape parity.</p>
-     *
-     * @param flow      packet direction the packet travels on
-     * @param payloadId registry key of the assembled payload
-     * @param writer    buffer writer producing the payload bytes
-     * @param <T>       packet listener type
-     * @return vanilla custom-payload packet ready to send
-     */
+    /** Wrap a payload assembled through a buffer writer in the vanilla custom-payload packet. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public <T extends PacketListener> Packet<T> buildPacket(
             PacketFlow flow, ResourceLocation payloadId, Consumer<B> writer) {
@@ -122,10 +91,7 @@ public final class NetworkProtocol<B extends FriendlyByteBuf> {
         return protocol.toString();
     }
 
-    /**
-     * Internal payload holding raw bytes assembled by a {@code Consumer<B>} writer. Not part of
-     * the public Forge API; receive-side decoding still needs a registered stream codec.
-     */
+    /** Internal payload holding raw bytes assembled by a Consumer writer. */
     private record RawPayload(ResourceLocation id, FriendlyByteBuf data) implements CustomPacketPayload {
 
         private static final java.util.Map<ResourceLocation, Type<RawPayload>> TYPE_CACHE =

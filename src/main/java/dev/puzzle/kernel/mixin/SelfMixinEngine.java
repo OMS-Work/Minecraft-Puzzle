@@ -25,24 +25,7 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 
 import java.lang.reflect.Method;
 
-/**
- * Adapter for the legacy Puzzle orchestration layer (the {@code dev.puzzle.mixin} package:
- * {@code MixinEngine}, {@code PuzzleMixinService}, config quarantine, local-table synthesis).
- *
- * <p>This engine is the experimental fallback only: it keeps the legacy pipeline reachable behind
- * the kernel SPI so the P3 decision gate can compare upstream versus legacy behavior, but it is
- * <em>not</em> the recommended default. Reflection is used on purpose: the kernel must not carry a
- * compile-time dependency on the legacy mixin package, which is scheduled to be migrated out of
- * the kernel-critical path.</p>
- *
- * <p>Round 8 addition: the self-owned native injector ({@link SelfNativeInjector}) is routed
- * first whenever the {@link SelfMixinRegistry} holds a descriptor for the target class; the
- * reflective legacy transformer remains the fallback for everything else. The default production
- * engine stays upstream; this adapter only activates under {@code -Dpuzzle.mixin.engine=self}.</p>
- *
- * <p>Any reflection failure degrades to "unavailable" and the pipeline skips this engine.
- * Transform failures likewise return the original bytes.</p>
- */
+/** Adapter for the legacy Puzzle orchestration layer (the dev.puzzle.mixin package: MixinEngine, PuzzleMixinService, config quarantine, local-table synthesis). */
 public final class SelfMixinEngine implements IMixinEngine {
 
     /** Legacy engine entry point; referenced by name only to keep the kernel layer decoupled. */

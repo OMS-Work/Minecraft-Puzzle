@@ -31,21 +31,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * MixinExtras / Mixin overwrite coverage: {@link Overwrite}, {@link WrapOperation},
- * {@link ModifyExpressionValue}, {@link Local}, {@link Share}.
- *
- * <p>Injection points were resolved against the 1.21.1 Mojmap game bytecode. The overwrite
- * targets a method that carries no other injector; the wrapped operation and expression-value
- * hook attach to invocations that exist in the target method bodies.</p>
- */
+/** MixinExtras / Mixin overwrite coverage: Overwrite, WrapOperation, ModifyExpressionValue, Local, Share. */
 @Mixin(Player.class)
 public abstract class ExtrasProbeMixin {
 
-    /**
-     * Full overwrite of {@link Player#shouldShowName()}. This method carries no other injector,
-     * so the replaced body cannot clobber another probe's injection point.
-     */
+    /** Full overwrite of Player#shouldShowName(). */
     @Overwrite
     public boolean shouldShowName() {
         return true;
@@ -58,10 +48,7 @@ public abstract class ExtrasProbeMixin {
         operation.call(foodData, player);
     }
 
-    /**
-     * Rewrite the {@code RandomSource.nextFloat()} result in the three-argument drop, carrying
-     * the local {@link ItemEntity} via {@link Local} and a shared slot via {@link Share}.
-     */
+    /** Rewrite the RandomSource.nextFloat() result in the three-argument drop, carrying the local ItemEntity via Local and a shared slot via Share. */
     @ModifyExpressionValue(method = "drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextFloat()F"))
     private float conformance$modifyNextFloat(float original,

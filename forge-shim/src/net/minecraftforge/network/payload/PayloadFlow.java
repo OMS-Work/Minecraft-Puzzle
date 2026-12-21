@@ -26,40 +26,17 @@ import net.minecraftforge.network.Channel;
 
 import java.util.function.BiConsumer;
 
-/**
- * Forge 1.21.1 {@code PayloadFlow}（单方向载荷登记流形状）。
- *
- * <p>对齐上游 {@code net.minecraftforge.network.payload.PayloadFlow}：在选定阶段与方向上
- * 用 {@link #add(CustomPacketPayload.Type, StreamCodec, BiConsumer)} 登记载荷类型、编解码器与
- * 入站处理器；{@link #build()} 产出绑定这些载荷的 {@link Channel}。处理器第二参数为
- * {@link CustomPayloadEvent.Context}，与上一轮补齐的 Context 语义对接。</p>
- *
- * @param <BUF>  buffer type carried by the flow
- * @param <BASE> base payload type carried by the flow
- */
+/** Forge 1.21.1 PayloadFlow（单方向载荷登记流形状）。 */
 public interface PayloadFlow<BUF extends FriendlyByteBuf, BASE extends CustomPacketPayload>
         extends PayloadProtocol<BUF, BASE> {
 
-    /**
-     * Register a payload type on this flow.
-     *
-     * @param type     payload type registry key
-     * @param codec    stream codec for the payload
-     * @param consumer inbound handler invoked with the decoded payload and its context
-     * @param <MSG>    concrete payload type
-     * @return this flow for chaining further registrations
-     */
+    /** Register a payload type on this flow. */
     <MSG extends BASE> PayloadFlow<BUF, BASE> add(
             CustomPacketPayload.Type<MSG> type,
             StreamCodec<BUF, MSG> codec,
             BiConsumer<MSG, CustomPayloadEvent.Context> consumer);
 
-    /**
-     * Register a payload type marked as main-thread handler (upstream {@code addMain}).
-     *
-     * <p>The entry is queued through the channel's main-thread dispatcher; plain {@link #add}
-     * handlers run inline on the inbound thread.</p>
-     */
+    /** Register a payload type marked as main-thread handler (upstream addMain). */
     <MSG extends BASE> PayloadFlow<BUF, BASE> addMain(
             CustomPacketPayload.Type<MSG> type,
             StreamCodec<BUF, MSG> codec,

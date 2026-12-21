@@ -18,14 +18,7 @@
  */
 package dev.puzzle.kernel.patch.eventbridge;
 
-/**
- * Fixed return value emitted when a cancellable event bridge reports the event canceled.
- *
- * <p>Only fixed, stack-safe returns are supported in the first batch: a void {@code RETURN},
- * {@code false}, {@code null}, or a single static-field constant (e.g. {@code InteractionResult.FAIL}).
- * Replacing a parameter or writing back to a local is a later extension; the engine deliberately
- * does not allocate fresh locals (the COMPUTE_FRAMES envelope in this repo cannot add locals).</p>
- */
+/** Fixed return value emitted when a cancellable event bridge reports the event canceled. */
 public final class CancelAction {
 
     public enum Kind {

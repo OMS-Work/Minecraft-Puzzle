@@ -31,21 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 
-/**
- * 配置档同步家族服务（阶段 G 补齐：SERVER → CLIENT 同步链路）。
- *
- * <p>在家族 {@link ChannelService} 频道 {@code puzzle:config-sync} 上登记
- * {@link ConfigSyncMessage}：编码器把 modId / 档位 / 文件名 / 字符串快照写入中性缓冲，解码器还原
- * 消息；接收侧处理器交给 shim 层注入的 {@link BiConsumer} 应用到本地规格。发送经家族频道
- * S2C 方向派发；未挂传输时退化为同 JVM loopback 队列完成「编码 → 解码 → 应用」往返。</p>
- *
- * <p><b>边界约束</b>：本服务只消费家族网络契约，不出现 {@code net.minecraft.*} /
- * {@code net.minecraftforge.*} 等平台类型；规格的具体读写由 shim 层 applicator 完成。</p>
- *
- * <p><b>诚实限制</b>：真实 Minecraft 客户端/服务端 Netty 通道桥接与按单玩家收件人路由尚未
- * 实现；跨端证据为家族 {@link NetworkTransport}（独立进程 TCP {@code SocketTransport}）或同 JVM
- * loopback 队列往返。</p>
- */
+/** 配置档同步家族服务（阶段 G 补齐：SERVER → CLIENT 同步链路）。 */
 public final class ConfigSyncService {
 
     /** Channel id for config sync messages (Forge {@code ResourceLocation} string form). */
@@ -80,24 +66,14 @@ public final class ConfigSyncService {
         return CHANNEL;
     }
 
-    /**
-     * Fetch the side-aware endpoint for {@code side}, creating it on demand. Endpoints are
-     * independent channels (two endpoints of the same id can coexist in one JVM).
-     */
+    /** Fetch the side-aware endpoint for side, creating it on demand. */
     public static ChannelService endpoint(LogicalSide side) {
         Objects.requireNonNull(side, "side");
         return ENDPOINTS.computeIfAbsent(side,
                 key -> ChannelService.endpoint(CHANNEL_ID, PROTOCOL_VERSION, key));
     }
 
-    /**
-     * Attach the outbound/inbound transport for {@code side}. After attaching, messages sent on
-     * this side go through the transport instead of the legacy loopback queue. The message codec
-     * and apply handler are registered on the endpoint idempotently.
-     *
-     * @param transport outbound/inbound transport (socket TCP now; real MC Netty later)
-     * @param side      logical side this endpoint runs on
-     */
+    /** Attach the outbound/inbound transport for side. */
     public static void attachTransport(NetworkTransport transport, LogicalSide side) {
         Objects.requireNonNull(transport, "transport");
         Objects.requireNonNull(side, "side");
@@ -113,18 +89,12 @@ public final class ConfigSyncService {
         return side != null && TRANSPORTS.containsKey(side);
     }
 
-    /**
-     * Plug the receive-side applicator (idempotent; last call wins). The applicator applies the
-     * synced snapshot to the local matching spec and announces the appropriate config event.
-     */
+    /** Plug the receive-side applicator (idempotent; last call wins). */
     public static void setApplicator(BiConsumer<ConfigSyncMessage, MessageContext> handler) {
         applicator = Objects.requireNonNull(handler, "handler");
     }
 
-    /**
-     * Register the {@link ConfigSyncMessage} codec and apply handler on the legacy loopback channel.
-     * Idempotent: a second call is a no-op.
-     */
+    /** Register the ConfigSyncMessage codec and apply handler on the legacy loopback channel. */
     public static void registerMessages() {
         if (messagesRegistered) {
             return;
@@ -147,15 +117,7 @@ public final class ConfigSyncService {
                 NetworkDirection.SERVER_TO_CLIENT);
     }
 
-    /**
-     * Broadcast the given server-side config sync messages to clients over the S2C channel.
-     *
-     * <p>When a transport is attached for the current logical side, the message goes out that
-     * transport; otherwise it falls back to the legacy loopback queue and drains before this method
-     * returns.</p>
-     *
-     * @param messages synced config snapshots exported on the server side
-     */
+    /** Broadcast the given server-side config sync messages to clients over the S2C channel. */
     public static void broadcastServerSync(List<ConfigSyncMessage> messages) {
         registerMessages();
         if (messages == null) {
@@ -190,8 +152,6 @@ public final class ConfigSyncService {
     public static int appliedCount() {
         return APPLIED.get();
     }
-
-    // ------------------------------------------------------------------ codec / apply
 
     private static void encode(ConfigSyncMessage message,
             dev.puzzle.platform.forge.family.network.PacketBuffer buffer) {

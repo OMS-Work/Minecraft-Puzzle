@@ -26,9 +26,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.DecoratedPotPattern;
 
-/**
- * Puzzle fallback for the Bookshelf decorated-pot pattern registrar record.
- */
+/** Puzzle fallback for the Bookshelf decorated-pot pattern registrar record. */
 public record RegisterPotPatterns(
         String owner,
         Map<Item, ResourceKey<DecoratedPotPattern>> itemMap,

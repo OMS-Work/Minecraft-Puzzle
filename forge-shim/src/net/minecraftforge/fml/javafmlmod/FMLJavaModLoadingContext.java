@@ -23,10 +23,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModLoadingContext;
 
-/**
- * Forge's javafml loading context: gives a mod access to its own event bus while it is being
- * constructed. {@link net.minecraftforge.impl.ForgeLoaderSupport} pushes a context per mod.
- */
+/** Forge's javafml loading context: gives a mod access to its own event bus while it is being constructed. net.minecraftforge.impl.ForgeLoaderSupport pushes a context per mod. */
 public class FMLJavaModLoadingContext extends ModLoadingContext {
 
     private static final ThreadLocal<FMLJavaModLoadingContext> CURRENT = new ThreadLocal<>();

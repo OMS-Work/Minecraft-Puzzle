@@ -27,16 +27,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Adds Forge's float-coordinate {@code GuiGraphics.drawString} overloads used by mods compiled
- * against Forge (e.g. MacroKeybinds):
- * <ul>
- *   <li>{@code drawString(Font, String, float, float, int, boolean)} → rounds x/y and calls the
- *       vanilla int-coordinate overload;</li>
- *   <li>{@code drawString(Font, String, float, float, int)} → same without shadow.</li>
- * </ul>
- * Only appended when the overload is absent, so Forge-style jars are untouched.
- */
+/** Adds Forge's float-coordinate GuiGraphics.drawString overloads used by mods compiled against Forge (e.g. MacroKeybinds):. */
 public final class GuiGraphicsDrawStringCompat {
 
     private static final String TARGET = "net.minecraft.client.gui.GuiGraphics";

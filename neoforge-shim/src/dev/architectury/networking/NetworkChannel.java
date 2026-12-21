@@ -32,15 +32,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/**
- * Architectury named network channel: per-message codec registration and outbound dispatch.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.networking.NetworkChannel}. Messages
- * are registered with an encoder, a decoder and an inbound consumer; sends encode the message and
- * hand the buffer to the {@link NetworkManager}. The inbound bridge from the Forge-family payload
- * connection is not wired in this slice (listed residual); the codec registry, encode/decode
- * roundtrip and can-receive predicates are exercised by the kernel self-test.</p>
- */
+/** Architectury named network channel: per-message codec registration and outbound dispatch. */
 public final class NetworkChannel {
 
     /** Registered message codec and consumer for one message type. */
@@ -63,14 +55,7 @@ public final class NetworkChannel {
         return new NetworkChannel(id);
     }
 
-    /**
-     * Register a message type on this channel.
-     *
-     * @param type           message class
-     * @param encoder        writes the message into a buffer
-     * @param decoder        reads a message back out of a buffer
-     * @param messageConsumer inbound consumer: message plus a packet-context supplier
-     */
+    /** Register a message type on this channel. */
     public <T> void register(Class<T> type,
                              BiConsumer<T, FriendlyByteBuf> encoder,
                              Function<FriendlyByteBuf, T> decoder,
@@ -138,10 +123,7 @@ public final class NetworkChannel {
         return (MessageInfo<T>) messages.get(type);
     }
 
-    /**
-     * Probe/bridge hook: decode and dispatch one inbound buffer to the registered consumers.
-     * The caller supplies the packet context; real-connection inbound routing is a listed residual.
-     */
+    /** Probe/bridge hook: decode and dispatch one inbound buffer to the registered consumers. */
     @SuppressWarnings("unchecked")
     public <T> void dispatchForProbe(RegistryFriendlyByteBuf buf,
                                       Supplier<NetworkManager.PacketContext> contextSupplier) {

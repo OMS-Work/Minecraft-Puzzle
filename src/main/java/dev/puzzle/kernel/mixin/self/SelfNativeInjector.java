@@ -37,24 +37,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Self-owned native Mixin injector behind the kernel SPI.
- *
- * <p>This engine applies registered {@link SelfMixinDescriptor}s directly with ASM: it inserts
- * {@code @Inject} hook calls, verifies {@code @Shadow} members against the target, and emits
- * {@code @Accessor} / {@code @Invoker} generated methods onto the target class. It is the
- * experimental fallback behind {@code -Dpuzzle.mixin.engine=self}; the default production engine
- * remains the vendored upstream Mixin (ADR-0002). No legacy {@code dev.puzzle.mixin} type is
- * referenced at compile time.</p>
- *
- * <p>Failure policy matches the SPI contract: any internal failure degrades to the original
- * bytes; the pipeline never expects a {@link Throwable} to escape a transform call.</p>
- *
- * <p>Supported injection families this round: {@code @Inject} HEAD / RETURN / TAIL / INVOKE,
- * {@code @Shadow} resolution, {@code @Accessor}, {@code @Invoker}. {@code @Redirect},
- * {@code @ModifyArg}, {@code @ModifyVariable}, {@code @ModifyConstant}, {@code @Overwrite} are
- * recorded unsupported by the gate harness; they are not applied here.</p>
- */
+/** Self-owned native Mixin injector behind the kernel SPI. */
 public final class SelfNativeInjector implements IMixinEngine {
 
     /** Probe-only unresolved-members report, reset by each gate stage. */

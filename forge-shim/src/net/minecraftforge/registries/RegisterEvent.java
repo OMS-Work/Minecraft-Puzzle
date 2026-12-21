@@ -55,20 +55,7 @@ public class RegisterEvent extends Event implements IModBusEvent {
         return (Registry<T>) vanillaRegistry;
     }
 
-    /**
-     * Shim parity with real Forge: a minimal {@link IForgeRegistry} view over this event's registry.
-     *
-     * <p>Reads go through the vanilla registry, unioning entries staged (and landed) in the family
-     * {@link RegistryService}. Writes stage into the family service; the driver batch-lands this
-     * registry after its buses, and the window closes at freeze (post-freeze staging throws
-     * {@link IllegalStateException}). The legacy direct-write fallback was removed in the P5
-     * cleanup (round8).</p>
-     *
-     * <p>Honest limits: this view covers the read/write/iteration subset of {@code IForgeRegistry}.
-     * The real Forge {@code ForgeRegistry} still owns entry lifecycle, add/bake/clear/validate/create
-     * callbacks, registry snapshots, delegated holders and the tag manager; none of that is modelled
-     * here. Mods depending on those Forge-specific bookkeeping surfaces are not covered by this view.</p>
-     */
+    /** Shim parity with real Forge: a minimal IForgeRegistry view over this event's registry. */
     @SuppressWarnings("unchecked")
     public <T> IForgeRegistry<T> getForgeRegistry() {
         return (IForgeRegistry<T>) new BridgeRegistry<>(registryKey, vanillaRegistry,
@@ -118,11 +105,7 @@ public class RegisterEvent extends Event implements IModBusEvent {
         }
     }
 
-    /**
-     * Minimal {@link IForgeRegistry} view returned by {@link #getForgeRegistry()}. Reads are backed
-     * by the vanilla registry (unioning family-staged/landed entries); writes go through the family
-     * service, which rejects post-freeze writes.
-     */
+    /** Minimal IForgeRegistry view returned by #getForgeRegistry(). */
     private static final class BridgeRegistry<V> implements IForgeRegistry<V> {
 
         private final ResourceKey<Registry<V>> key;

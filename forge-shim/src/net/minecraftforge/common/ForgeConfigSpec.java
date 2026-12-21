@@ -39,16 +39,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-/**
- * Forge 1.21.1 config spec backed by NightConfig. Mirrors the real
- * {@code net.minecraftforge.common.ForgeConfigSpec} surface: a {@link Builder} defines values
- * (with comments / translations / ranges / validators) into a spec tree; the loaded
- * {@link CommentedConfig} is attached with {@link #acceptConfig(CommentedConfig)} and the
- * {@link ConfigValue} handles then read/write through it.
- *
- * <p>When no config file is attached yet (or a value is missing/invalid) {@code get()} returns the
- * declared default, so mods can always read their config safely.</p>
- */
+/** Forge 1.21.1 config spec backed by NightConfig. */
 public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
 
     private final Map<List<String>, String> levelComments;
@@ -253,8 +244,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
         return value;
     }
 
-    // ---- UnmodifiableConfig delegation (values tree) ----
-
     @Override
     public <T> T getRaw(List<String> path) {
         return values.getRaw(path);
@@ -284,8 +273,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
     public ConfigFormat<?> configFormat() {
         return values.configFormat();
     }
-
-    // ------------------------------------------------------------------------------------------
 
     /** Restart requirement of a config value. */
     public enum RestartType {
@@ -576,8 +563,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             };
         }
 
-        // ---- boolean ----
-
         public BooleanValue define(String key, boolean defaultValue) {
             return defineBoolean(pathOf(key), () -> defaultValue);
         }
@@ -600,8 +585,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             value.valueSpec = (ValueSpec) storage.getRaw(full);
             return value;
         }
-
-        // ---- generic ----
 
         public <T> ConfigValue<T> define(String key, T defaultValue) {
             return defineInternal(pathOf(key), defaultValue);
@@ -660,8 +643,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             value.valueSpec = (ValueSpec) storage.getRaw(full);
             return value;
         }
-
-        // ---- enum ----
 
         private <V extends Enum<V>> EnumValue<V> defineEnumAt(List<String> full, Supplier<V> defaultSupplier,
                                                               EnumGetMethod converter,
@@ -795,8 +776,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
                 }
             };
         }
-
-        // ---- defineInRange primitives ----
 
         private Predicate<Object> rangeValidator(Number min, Number max) {
             return o -> {
@@ -957,8 +936,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             return defineShortInRange(pathOf(key), defaultValue, min, max);
         }
 
-        // ---- generic defineInRange ----
-
         private <V extends Comparable<? super V>> ConfigValue<V> defineRangeAt(List<String> full,
                                                                                Supplier<V> defaultValue,
                                                                                V min, V max, Class<V> clazz) {
@@ -992,8 +969,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             return defineRangeAt(pathOf(key), defaultValue, min, max, clazz);
         }
 
-        // ---- defineInList ----
-
         public <T> ConfigValue<T> defineInList(String key, T defaultValue, Collection<? extends T> acceptableValues) {
             return defineInList(pathOf(key), () -> defaultValue, acceptableValues, defaultValue == null ? null : defaultValue.getClass());
         }
@@ -1020,8 +995,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             value.valueSpec = (ValueSpec) storage.getRaw(full);
             return value;
         }
-
-        // ---- defineList / defineListAllowEmpty ----
 
         @SuppressWarnings("unchecked")
         private <T> Predicate<Object> listValidator(Predicate<Object> elementValidator, boolean allowEmpty) {
@@ -1139,8 +1112,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             return defineListAllowEmpty(key, defaultValue, elementValidator);
         }
 
-        // ---- build ----
-
         public <T> Pair<T, ForgeConfigSpec> configure(Function<Builder, T> consumer) {
             T value = consumer.apply(this);
             return Pair.of(value, build());
@@ -1150,8 +1121,6 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             return new ForgeConfigSpec(this);
         }
     }
-
-    // ------------------------------------------------------------------------------------------
 
     public static class ConfigValue<T> implements Supplier<T> {
 

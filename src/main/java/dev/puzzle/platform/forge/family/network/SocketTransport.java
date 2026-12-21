@@ -29,16 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * 跨进程 / 跨 JVM 的 TCP 套接字传输（中性实现，仅依赖 JDK {@link java.net}）。
- *
- * <p>帧格式：{@code varint 消息id} · {@code byte 方向序号} · {@code varint 负载长度} · {@code 负载字节}。
- * 入站帧由后台读取线程回灌给 {@link InboundConsumer}；出站帧在写锁内成帧写出。</p>
- *
- * <p><b>诚实限制</b>：本传输是独立进程间的真实 TCP 字节往返，<strong>尚未</strong>接入 Minecraft
- * 客户端/服务端的 Netty 通道（{@code ClientPacketListener} / {@code ServerGamePacketListenerImpl}）；
- * 真实 MC 连接联调在后续波次由 shim 层桥接。读取线程即网络线程，处理器在该线程回调，主线程切回未做。</p>
- */
+/** 跨进程 / 跨 JVM 的 TCP 套接字传输（中性实现，仅依赖 JDK java.net）。 */
 public final class SocketTransport implements NetworkTransport {
 
     private static final int DIR_SERVER_TO_CLIENT = 0;
@@ -119,8 +110,6 @@ public final class SocketTransport implements NetworkTransport {
         }
     }
 
-    // ------------------------------------------------------------------ internals
-
     private void readLoop() {
         while (!closed.get()) {
             try {
@@ -159,10 +148,7 @@ public final class SocketTransport implements NetworkTransport {
         }
     }
 
-    /**
-     * Read the leading message-id varint. Returns {@code -1} when the peer closed at a frame
-     * boundary; any other short read after the first byte is reported as a truncated frame.
-     */
+    /** Read the leading message-id varint. */
     private static int readMessageId(InputStream in) throws IOException {
         int b = in.read();
         if (b < 0) {

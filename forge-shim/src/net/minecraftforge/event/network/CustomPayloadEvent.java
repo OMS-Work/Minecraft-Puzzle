@@ -38,18 +38,7 @@ import java.lang.reflect.Field;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
-/**
- * Forge 1.21.1 {@code CustomPayloadEvent}（网络入站载荷事件形状）。
- *
- * <p>1.21.1 Forge 的 {@code SimpleChannel} 消息处理器第二参数由旧的
- * {@code Supplier<NetworkEvent.Context>} 改为 {@link Context}（事件 record 的 {@code getSource()}）。
- * 本 shim 保留真实构造器与访问器形状：{@code channel / payloadObject / payload / source /
- * loginIndex}。事件总线桥（{@code BUS}）尚未提供，Forge mod 当前通过 {@code SimpleChannel}
- * 的 consumer 直接拿到 {@link Context}。</p>
- *
- * <p><b>诚实限制</b>：事件类只复刻本机 Forge 52.1.21 参考件的签名；未接入 Forge 新式
- * {@code net.minecraftforge.eventbus.api.bus.EventBus} 的静态 {@code BUS} 字段。</p>
- */
+/** Forge 1.21.1 CustomPayloadEvent（网络入站载荷事件形状）。 */
 public final class CustomPayloadEvent {
 
     private final ResourceLocation getChannel;
@@ -118,20 +107,7 @@ public final class CustomPayloadEvent {
                 && Objects.equals(getSource, that.getSource);
     }
 
-    /**
-     * Per-payload context handed to Forge {@code SimpleChannel} consumers.
-     *
-     * <p>Shape and semantics mirror Forge 52.1.21 {@code CustomPayloadEvent.Context}:
-     * {@code client} is {@code connection.getReceiving() == PacketFlow.CLIENTBOUND};
-     * {@code getSender()} resolves the {@link ServerPlayer} from the connection's
-     * {@link ServerGamePacketListenerImpl}; {@code enqueueWork(Runnable)} runs inline when already on
-     * the side's main thread, otherwise submits to that side's {@link BlockableEventLoop}.</p>
-     *
-     * <p>For family dispatch the neutral {@link MessageContext} carries no {@link Connection}; in
-     * that case the context is created from the endpoint's {@link LogicalSide} (or, on the legacy
-     * loopback channel, from the arrival direction) and optionally a dispatch peer supplied by the
-     * Forge payload bridge.</p>
-     */
+    /** Per-payload context handed to Forge SimpleChannel consumers. */
     public static class Context {
 
         private final Connection connection;

@@ -24,13 +24,7 @@ import dev.puzzle.kernel.TransformStage;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * A declarative patch rule (forge-block refactor plan §3.3 / §4.3): a named, versioned, attributable
- * bytecode patch that targets one or more classes and declares which synthetic members it provides.
- * Every rule is bound to a concrete {@link ClassTransformer}; {@link #transformer()} exposes that
- * transformer tagged with the rule's id/version so the pipeline attribution report states exactly
- * which rule changed a class.
- */
+/** A declarative patch rule (forge-block refactor plan §3.3 / §4.3): a named, versioned, attributable bytecode patch that targets one or more classes and declares which synthetic members it provides. */
 public final class PatchRule {
 
     private final String id;

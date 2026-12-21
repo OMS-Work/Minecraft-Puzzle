@@ -18,20 +18,7 @@
  */
 package dev.puzzle.platform.forge.family.attachment;
 
-/**
- * 附件数据同步消息（阶段 E 补齐；同 JVM loopback 往返）。
- *
- * <p>消息携带目标 owner 的中性标识、附件键与中性序列化形态；接收端把载荷还原到
- * {@link AttachmentService}。载荷以 {@link String} 传输，具体类型由附件序列化契约
- * （{@link AttachmentSerializer}）在应用侧解码。</p>
- *
- * <p><b>诚实限制</b>：当前派发只走同 JVM loopback 队列，不建立真实跨进程 socket；
- * 真实跨端连接与分侧派发属后续阶段（并行 WS-F2 负责），本类型不依赖网络包内部实现。</p>
- *
- * @param ownerRef 目标 owner 的中性标识（{@link AttachmentSyncService#registerOwner(Object)} 分配）
- * @param key      附件命名标识（约定 {@code modid:capability}）
- * @param payload  中性序列化形态（字符串传输）
- */
+/** 附件数据同步消息（阶段 E 补齐；同 JVM loopback 往返）。 */
 public record AttachmentSyncMessage(String ownerRef, String key, String payload) {
 
     public AttachmentSyncMessage {

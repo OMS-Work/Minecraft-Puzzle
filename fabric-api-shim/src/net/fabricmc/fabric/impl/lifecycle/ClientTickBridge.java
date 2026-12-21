@@ -18,10 +18,7 @@
  */
 package net.fabricmc.fabric.impl.lifecycle;
 
-/**
- * Client tick bridge: forwards the vanilla {@code Minecraft.tick()} entry/exit patched by
- * {@code dev.puzzle.compat.TickEventsCompat} to both the NeoForge and the Forge tick events.
- */
+/** Client tick bridge: forwards the vanilla Minecraft.tick() entry/exit patched by dev.puzzle.compat.TickEventsCompat to both the NeoForge and the Forge tick events. */
 public final class ClientTickBridge {
 
     private ClientTickBridge() {

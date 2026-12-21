@@ -22,9 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * Puzzle fallback for the Bookshelf {@code INetworkHandler} service surface.
- */
+/** Puzzle fallback for the Bookshelf INetworkHandler service surface. */
 public interface INetworkHandler {
 
     <T extends CustomPacketPayload> void register(IPacket<T> packet);

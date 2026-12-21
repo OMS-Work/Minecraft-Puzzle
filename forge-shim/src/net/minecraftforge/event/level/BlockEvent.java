@@ -55,11 +55,7 @@ public class BlockEvent extends Event {
         return state;
     }
 
-    /**
-     * Fired before a server player breaks a block. Cancelling (or setting {@code expToDrop} to a
-     * negative value) prevents the break; the current bridge honours cancellation only, so
-     * {@code expToDrop} write-back is a documented gap.
-     */
+    /** Fired before a server player breaks a block. */
     @Cancelable
     public static class BreakEvent extends BlockEvent {
 
@@ -84,20 +80,7 @@ public class BlockEvent extends Event {
         }
     }
 
-    /**
-     * Fired when an entity (usually a player) places a block. Cancelling prevents the placement.
-     *
-     * <p>Shape only in this lane: no placement path is patched to post the event yet. In Forge
-     * 52.x the hook is {@code ForgeHooks.onPlaceItemIntoWorld(UseOnContext)}: vanilla {@code setBlock}
-     * calls are captured through the Level snapshot machinery ({@code captureBlockSnapshots} /
-     * {@code capturedBlockSnapshots} / {@code BlockSnapshot.create}) around the {@code Item#useOn}
-     * call, and those snapshots feed this event's {@code placedBlock} / {@code placedAgainst}.
-     * Puzzle's vanilla {@code Level} has none of that capture state, so a faithful trigger needs a
-     * Level-level snapshot instrument; a cancelled placement must also revert the captured
-     * snapshots. The cancel/revert path cannot be reproduced with the two proven ASM envelopes
-     * without fresh locals (which throw {@code NegativeArraySizeException} under COMPUTE_FRAMES), so
-     * this remains a documented gap. Note 1.21.1 has no {@code BlockEvent.PlaceEvent}.</p>
-     */
+    /** Fired when an entity (usually a player) places a block. */
     @Cancelable
     public static class EntityPlaceEvent extends BlockEvent {
 
@@ -134,13 +117,7 @@ public class BlockEvent extends Event {
         }
     }
 
-    /**
-     * Fired when one placement replaces several blocks at once (e.g. a bed, door or double
-     * plant). The state exposed is where the placed block would sit if placement were single.
-     *
-     * <p>Same snapshot-capture gap as {@link EntityPlaceEvent}: the multi-block snapshot list is
-     * not produced on any patched path yet.</p>
-     */
+    /** Fired when one placement replaces several blocks at once (e.g. a bed, door or double plant). */
     @Cancelable
     public static class EntityMultiPlaceEvent extends EntityPlaceEvent {
 

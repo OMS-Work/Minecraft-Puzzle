@@ -26,21 +26,7 @@ import java.net.ServerSocket;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-/**
- * 跨进程 / 跨 JVM 网络往返独立工具（阶段 F 目标 B 证据）。
- *
- * <p>用法：</p>
- * <ul>
- *   <li>{@code server <port>}：服务端进程，accept 一条连接，登记 C2S ping，收到后回 S2C pong；
- *       连接关闭后退出。</li>
- *   <li>{@code client <port>}：客户端进程，连接后发 ping，等待 pong；收到 pong 退出码 0，
- *       超时退出码 1。</li>
- *   <li>{@code self}：单进程内开一对本地套接字端点，复现双向往返（便于在无独立进程时自检）。</li>
- * </ul>
- *
- * <p><b>诚实限制</b>：本工具证明的是独立进程间真实 TCP 字节往返，尚未接入 Minecraft
- * 客户端/服务端 Netty 通道；处理器运行在套接字读取线程，主线程切回未做。</p>
- */
+/** 跨进程 / 跨 JVM 网络往返独立工具（阶段 F 目标 B 证据）。 */
 public final class NetworkSocketRoundTrip {
 
     private NetworkSocketRoundTrip() {

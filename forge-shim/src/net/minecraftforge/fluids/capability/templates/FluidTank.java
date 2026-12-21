@@ -25,14 +25,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 
 import java.util.function.Predicate;
 
-/**
- * A single-tank fluid handler (Forge 1.21.1 {@code capability.templates.FluidTank}).
- *
- * <p>Fill/drain follow the real Forge contract: {@link IFluidHandler.FluidAction#SIMULATE} only
- * reports the hypothetical movement without touching the stored fluid; {@code EXECUTE} applies
- * it. A validator rejects disallowed fluids; a tank holding one fluid refuses a different one.
- * NBT round-trip persists the fluid and the capacity.</p>
- */
+/** A single-tank fluid handler (Forge 1.21.1 capability.templates.FluidTank). */
 public class FluidTank implements IFluidHandler, IFluidTank {
 
     protected Predicate<FluidStack> validator = stack -> true;

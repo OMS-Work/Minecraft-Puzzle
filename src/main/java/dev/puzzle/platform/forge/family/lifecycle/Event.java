@@ -20,14 +20,7 @@ package dev.puzzle.platform.forge.family.lifecycle;
 
 import java.util.Objects;
 
-/**
- * 平台无关的事件基类（重构方案 §3.5）：携带可取消状态与可选的 {@link Result} 返回值，
- * 语义对齐 Forge EventBus 的 {@code Event}（不可取消事件调用 {@link #setCanceled(boolean)}
- * 抛 {@link UnsupportedOperationException}；无返回值事件调用 {@link #getResult()} /
- * {@link #setResult(Result)} 抛 {@link UnsupportedOperationException}）。
- *
- * <p>本类属于 {@code platform-forge-family} 自己的事件模型，不依赖任何平台/原版类型（I1 精神）。</p>
- */
+/** 平台无关的事件基类（重构方案 §3.5）：携带可取消状态与可选的 Result 返回值， 语义对齐 Forge EventBus 的 Event（不可取消事件调用 #setCanceled(boolean) 抛 UnsupportedOperationException；无返回值事件调用 #getResult() / #setResult(Result) 抛 UnsupportedOperationException）。 */
 public class Event {
 
     /** Event result for events that declare one (Forge {@code Event.Result} shape). */

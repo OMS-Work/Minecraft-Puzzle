@@ -30,14 +30,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * Refmap reader: parses Mixin refmap JSON shipped inside a mod jar.
- *
- * <p>Ported from the Fabric adapter's {@code FabricMixinSupport}. A refmap maps a mixin class
- * (internal name) to its Yarn-reference -> intermediary-reference entries. Both the legacy
- * {@code mappings} section and the {@code data.<namespace>} section are merged; a broken config or
- * refmap never aborts the remap.</p>
- */
+/** Refmap reader: parses Mixin refmap JSON shipped inside a mod jar. */
 public final class RefmapReader {
 
     private RefmapReader() {

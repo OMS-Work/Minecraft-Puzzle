@@ -22,25 +22,7 @@ import dev.puzzle.platform.forge.family.network.SocketTransport;
 
 import java.net.ServerSocket;
 
-/**
- * 跨进程 / 跨 JVM 附件同步往返独立工具（阶段 E 目标 5 证据）。
- *
- * <p>与 {@code NetworkSocketRoundTrip} 复用同一条家族 {@code SocketTransport} 通道：服务端进程
- * 在 SERVER 侧端点挂上 TCP 传输，客户端进程在 CLIENT 侧端点挂上 TCP 传输；附件同步消息经
- * {@link AttachmentSyncService} 编解码后跨进程字节往返，接收端处理器把载荷应用到已登记的
- * owner。</p>
- *
- * <p>用法：</p>
- * <ul>
- *   <li>{@code server <port>}：服务端进程，accept 一条连接，等待一条附件同步消息并应用；</li>
- *   <li>{@code client <port>}：客户端进程，连接后发送一条附件同步消息，短暂等待后退出；</li>
- *   <li>{@code self}：单进程内开一对本地套接字端点，复现往返（便于在无独立进程时自检）。</li>
- * </ul>
- *
- * <p><b>诚实限制</b>：本工具证明的是独立进程间真实 TCP 字节往返，尚未接入 Minecraft
- * 客户端/服务端 Netty 通道；处理器运行在套接字读取线程，主线程切回未做；收件人仍为
- * 稳定 owner 引用，不做真实玩家路由。</p>
- */
+/** 跨进程 / 跨 JVM 附件同步往返独立工具（阶段 E 目标 5 证据）。 */
 public final class AttachmentSyncSocketRoundTrip {
 
     /** Stable owner reference shared between the two processes. */

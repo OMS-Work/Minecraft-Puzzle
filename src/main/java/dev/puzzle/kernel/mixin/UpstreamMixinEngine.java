@@ -23,28 +23,11 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 
 import java.util.function.Supplier;
 
-/**
- * Adapter for the vendored upstream Mixin engine ({@code sponge-mixin-0.8.7} plus
- * {@code mixinextras-fabric-0.4.1}).
- *
- * <p>This is the P3 decision-gate recommended default: annotation processing, injection points,
- * accessor/invoker generation and priority ordering are all supplied by upstream Mixin instead
- * of Puzzle's own orchestration. The transformer is handed in through a {@link Supplier} so this
- * adapter does not bootstrap the Mixin environment itself; the existing boot path remains the
- * single place that constructs and binds the transformer, and no production call site is
- * replaced by this adapter.</p>
- *
- * <p>Failure policy mirrors the legacy transformer: any {@link Throwable} from upstream Mixin
- * degrades to the original class bytes rather than aborting class loading.</p>
- */
+/** Adapter for the vendored upstream Mixin engine (sponge-mixin-0.8.7 plus mixinextras-fabric-0.4.1). */
 public final class UpstreamMixinEngine implements IMixinEngine {
 
     private final Supplier<IMixinTransformer> transformerSupplier;
 
-    /**
-     * @param transformerSupplier active upstream transformer, or a supplier returning {@code null}
-     *                             when the environment has not been bootstrapped yet
-     */
     public UpstreamMixinEngine(Supplier<IMixinTransformer> transformerSupplier) {
         this.transformerSupplier = transformerSupplier != null ? transformerSupplier : () -> null;
     }

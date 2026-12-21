@@ -31,20 +31,7 @@ import net.minecraftforge.network.simple.handler.SimplePacket;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-/**
- * One registered payload on a {@code PayloadChannelShim} (shim-internal record).
- *
- * <p>Stores the payload type, its stream codec, the inbound handler and the packet flow it was
- * registered on. For the handler-protocol path the {@link #contextKey} identifies the
- * {@code AttributeKey<CTX>} bound to the stage; the payload itself must implement
- * {@link SimplePacket} and its {@code handle(CTX, Context)} is invoked on dispatch. The
- * {@link #mainThread} flag records whether the entry was registered through {@code addMain},
- * so the channel can route main-thread handlers through the attached main-thread dispatcher while
- * network-thread handlers run inline on the inbound thread.</p>
- *
- * @param <BUF> buffer type carried by the codec
- * @param <MSG> concrete payload type
- */
+/** One registered payload on a PayloadChannelShim (shim-internal record). */
 public record PayloadEntry<BUF extends FriendlyByteBuf, MSG extends CustomPacketPayload>(
         CustomPacketPayload.Type<MSG> type,
         StreamCodec<BUF, MSG> codec,

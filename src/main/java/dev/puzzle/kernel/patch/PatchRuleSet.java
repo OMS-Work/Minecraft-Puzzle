@@ -26,11 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * An immutable set of {@link PatchRule}s for one Minecraft version line. Rules are versioned data:
- * the same rule id can be re-declared per MC line (1.21.1, ...) and the manifest lists every rule
- * with its id, version, stage and provided symbols for reports and link-audit reconciliation.
- */
+/** An immutable set of PatchRules for one Minecraft version line. */
 public final class PatchRuleSet {
 
     private final String name;

@@ -29,17 +29,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Vanilla 1.21.1 never fires NeoForge's interaction events; modded items therefore appear inert
- * (right click does nothing). Fire RightClickItem / RightClickBlock before the vanilla body and
- * honour {@code setCanceled}.
- *
- * <p>Forge's {@code PlayerInteractEvent.RightClickItem} is fired from the same {@code use} site, so
- * an item-use veto becomes {@code InteractionResultHolder.fail}. Forge's
- * {@code PlayerInteractEvent.RightClickBlock} (and the left-click variants) are still shapes only:
- * Forge's {@code useBlock}/{@code useItem} split cannot be reproduced by the single boolean this
- * hook exposes without duplicating the whole fail-return sequence per branch.</p>
- */
+/** Vanilla 1.21.1 never fires NeoForge's interaction events; modded items therefore appear inert (right click does nothing). */
 public final class PlayerInteractEventCompat {
 
     private static final String TARGET = "net.minecraft.world.item.ItemStack";

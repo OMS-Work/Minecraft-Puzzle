@@ -31,30 +31,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/**
- * RegistryService 冻结模型（重构方案 §3.3 RegistryService，P4 阶段 D 落地）。
- *
- * <p>Forge 系为 {@link RegistryMode#STAGED} 时序：注册项在注册窗口内暂存（值或延迟工厂），
- * 随后由平台事件（RegisterEvent）驱动按注册表批量落地到真实注册表，最后 {@link #freeze()}
- * 关闭窗口、落地剩余条目并生成不可变快照。窗口关闭或冻结后的任何写入（{@link #register} /
- * {@link #stage}）以及冻结后的落地调用（{@link #land} / {@link #landAll}）都直接抛
- * {@link IllegalStateException}，而不是静默忽略。</p>
- *
- * <p>本类位于共享内核 {@code platform-forge-family}，保持零平台/原版编译期依赖：真正把条目写入
- * 原版注册表的动作通过 {@link LandingHandler} 回调由 forge-shim 桥接注入。</p>
- *
- * <p>语义约定：</p>
- * <ul>
- *   <li>重复 key（registryKey + id）保持 first-wins：后到的注册被忽略（{@link #stage} 返回
- *       {@code false}），先到的暂存值/工厂保留；</li>
- *   <li>{@link #register} 暂存已构造的值，可立即经 {@link #lookup} 查到；{@link #stage}
- *       暂存延迟工厂，工厂只在落地（或冻结兜底落地）时求值一次并缓存结果；</li>
- *   <li>{@link #freeze()} 幂等：第二次调用不改变快照、不重新落地；</li>
- *   <li>所有公开方法线程安全（同步）。</li>
- * </ul>
- *
- * @param <T> registered value type
- */
+/** RegistryService 冻结模型（重构方案 §3.3 RegistryService，P4 阶段 D 落地）。 */
 public final class RegistryService<T> {
 
     /** One staged/landed registration with a resolved value. */
@@ -66,11 +43,7 @@ public final class RegistryService<T> {
         }
     }
 
-    /**
-     * Platform landing callback: writes one resolved entry into the real registry and returns the
-     * value actually accepted there (which may be a pre-existing value when the platform keeps the
-     * first registration). Implementations live in the platform adapter / shim bridge, never here.
-     */
+    /** Platform landing callback: writes one resolved entry into the real registry and returns the value actually accepted there (which may be a pre-existing value when the platform keeps the first registration). */
     @FunctionalInterface
     public interface LandingHandler<T> {
         T land(String registryKey, String id, T value);
@@ -134,12 +107,7 @@ public final class RegistryService<T> {
         return mode;
     }
 
-    /**
-     * Stage an already-materialised registration during the open registration window. Duplicate
-     * (registryKey, id) pairs keep the first staged value.
-     *
-     * @throws IllegalStateException when the registration window is closed or the registry is frozen
-     */
+    /** Stage an already-materialised registration during the open registration window. */
     public synchronized void register(String registryKey, String id, T value) {
         Objects.requireNonNull(registryKey, "registryKey");
         Objects.requireNonNull(id, "id");
@@ -155,13 +123,7 @@ public final class RegistryService<T> {
         slots.put(key, slot);
     }
 
-    /**
-     * Stage a deferred registration whose value is materialised by {@code factory} at landing
-     * time. Duplicate (registryKey, id) pairs keep the first staged entry (first-wins).
-     *
-     * @return {@code true} when the entry was newly staged, {@code false} for a duplicate key
-     * @throws IllegalStateException when the registration window is closed or the registry is frozen
-     */
+    /** Stage a deferred registration whose value is materialised by factory at landing time. */
     public synchronized boolean stage(String registryKey, String id, Supplier<? extends T> factory) {
         Objects.requireNonNull(registryKey, "registryKey");
         Objects.requireNonNull(id, "id");
@@ -217,14 +179,7 @@ public final class RegistryService<T> {
         this.freezeListener = listener;
     }
 
-    /**
-     * Land every unlanded staged entry of one registry through the landing handler (resolving
-     * deferred factories at this moment). Failures are recorded in {@link #failures()} and leave
-     * the entry unlanded for a later retry; other entries of the batch still land.
-     *
-     * @return number of entries landed by this call
-     * @throws IllegalStateException when the registry is already frozen
-     */
+    /** Land every unlanded staged entry of one registry through the landing handler (resolving deferred factories at this moment). */
     public synchronized int land(String registryKey) {
         Objects.requireNonNull(registryKey, "registryKey");
         if (frozen) {
@@ -242,12 +197,7 @@ public final class RegistryService<T> {
         return landed;
     }
 
-    /**
-     * Land every unlanded staged entry across all registry keys, in declaration order.
-     *
-     * @return number of entries landed by this call
-     * @throws IllegalStateException when the registry is already frozen
-     */
+    /** Land every unlanded staged entry across all registry keys, in declaration order. */
     public synchronized int landAll() {
         if (frozen) {
             throw new IllegalStateException("registry is frozen; landing is closed");
@@ -302,11 +252,7 @@ public final class RegistryService<T> {
         failures.put(slot.key(), new Failure(slot.registryKey, slot.id, stage, cause));
     }
 
-    /**
-     * Freeze the registry window and publish an immutable snapshot. Lands any still-unlanded
-     * entries first (best effort: failures are recorded, never thrown). Idempotent: further calls
-     * do not re-land entries and keep the same snapshot.
-     */
+    /** Freeze the registry window and publish an immutable snapshot. */
     public synchronized void freeze() {
         if (frozen) {
             return;
@@ -344,10 +290,7 @@ public final class RegistryService<T> {
         return frozen ? frozenSnapshot : List.of();
     }
 
-    /**
-     * Look up a registration with a resolved value by registry key and id. Deferred entries are
-     * visible here once landed (or once their value was supplied via {@link #register}).
-     */
+    /** Look up a registration with a resolved value by registry key and id. */
     public synchronized Optional<Entry> lookup(String registryKey, String id) {
         Slot<T> slot = slots.get(key(registryKey, id));
         if (slot == null || !slot.visible()) {

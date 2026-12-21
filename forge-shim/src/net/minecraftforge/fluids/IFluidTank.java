@@ -20,10 +20,7 @@ package net.minecraftforge.fluids;
 
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
-/**
- * A mutable fluid tank view (Forge 1.21.1 {@code IFluidTank}). Implemented by tank templates and
- * exposed to mods that read a container's contents directly.
- */
+/** A mutable fluid tank view (Forge 1.21.1 IFluidTank). */
 public interface IFluidTank {
 
     /** The fluid currently held; {@link FluidStack#EMPTY} when empty. */

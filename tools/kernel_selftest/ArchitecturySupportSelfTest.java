@@ -56,22 +56,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
-/**
- * Self-test for the W2-2 Architectury support starter slice:
- *
- * <ol>
- *   <li>{@link Platform} family predicates and side resolution;</li>
- *   <li>{@link EnvExecutor} side-aware run/resolve;</li>
- *   <li>event factory: consumer loop, actor loop, result aggregation, result mapping;</li>
- *   <li>{@link NetworkManager} / {@link NetworkChannel} receiver registry, can-receive predicates,
- *       probe dispatch and packet wrapping;</li>
- *   <li>{@link RegistrarManager} / {@link Registrar} / {@link RegistrySupplier} / {@link DeferredRegister}
- *       staging, id/key resolution, holder view and listener firing.</li>
- * </ol>
- *
- * <p>Run: java -cp build/classes:libs/*:run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar
- * tools/kernel_selftest/ArchitecturySupportSelfTest.java</p>
- */
+/** Self-test for the W2-2 Architectury support starter slice:. */
 public final class ArchitecturySupportSelfTest {
 
     private static int passed;
@@ -86,8 +71,6 @@ public final class ArchitecturySupportSelfTest {
             System.out.println("  FAIL " + name);
         }
     }
-
-    // ============================ probe network types ============================
 
     /** Probe payload used to exercise the typed receiver registry. */
     record ProbePayload() implements CustomPacketPayload {
@@ -137,8 +120,6 @@ public final class ArchitecturySupportSelfTest {
         }
     }
 
-    // ============================ platform / env ============================
-
     private static void verifyPlatform() {
         System.out.println("  -- platform: family predicates and side resolution");
         check("runtime reports forge-like", Platform.isForgeLike());
@@ -175,8 +156,6 @@ public final class ArchitecturySupportSelfTest {
         String specific = EnvExecutor.getEnvSpecific(() -> () -> "client", () -> () -> "server");
         check("getEnvSpecific picks the dedicated side", "server".equals(specific));
     }
-
-    // ============================ event ============================
 
     private static void verifyEvent() {
         System.out.println("  -- event: consumer loop / actor loop / result aggregation");
@@ -230,8 +209,6 @@ public final class ArchitecturySupportSelfTest {
         check("compound maps onto InteractionResultHolder", "obj".equals(holder.getObject()));
     }
 
-    // ============================ networking ============================
-
     private static void verifyNetwork() {
         System.out.println("  -- networking: receiver registry / can-receive / probe dispatch");
         ResourceLocation bufferId = ResourceLocation.fromNamespaceAndPath("w2-2", "probe");
@@ -278,8 +255,6 @@ public final class ArchitecturySupportSelfTest {
                 new ProbeMessage("wrap"), RegistryAccess.EMPTY);
         check("channel wraps a message into a vanilla packet", wrapped != null);
     }
-
-    // ============================ registry ============================
 
     private static void verifyRegistry() {
         System.out.println("  -- registry: registrar / supplier / deferred register");
@@ -348,8 +323,6 @@ public final class ArchitecturySupportSelfTest {
             System.exit(1);
         }
     }
-
-    // ============================ Forge-bus → Architectury event bridge (round13) ============================
 
     private static void verifyEventBridge() {
         check("EventHandler reports not initialized before init", !EventHandler.isInitialized());

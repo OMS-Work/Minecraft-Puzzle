@@ -20,13 +20,7 @@ package net.minecraftforge.items;
 
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Item handler capability surface (Forge 1.21.1 {@code IItemHandler}).
- *
- * <p>Insert/extract take a {@code simulate} flag: when true the call reports what would happen
- * without mutating the handler. {@link #insertItem} returns the remainder (empty when everything
- * was accepted); {@link #extractItem} returns the extracted stack (empty when nothing was taken).
- */
+/** Item handler capability surface (Forge 1.21.1 IItemHandler). */
 public interface IItemHandler {
 
     /** Number of slots in this handler. */
@@ -35,18 +29,10 @@ public interface IItemHandler {
     /** The stack in {@code slot}; never null ({@link ItemStack#EMPTY} when empty). */
     ItemStack getStackInSlot(int slot);
 
-    /**
-     * Insert {@code stack} into {@code slot}.
-     *
-     * @return the leftover stack (empty when fully accepted)
-     */
+    /** Insert stack into slot. */
     ItemStack insertItem(int slot, ItemStack stack, boolean simulate);
 
-    /**
-     * Extract up to {@code amount} from {@code slot}.
-     *
-     * @return the extracted stack (empty when nothing was taken)
-     */
+    /** Extract up to amount from slot. */
     ItemStack extractItem(int slot, int amount, boolean simulate);
 
     /** Maximum stack size allowed in {@code slot}. */

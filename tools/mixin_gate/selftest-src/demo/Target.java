@@ -18,10 +18,7 @@
  */
 package demo;
 
-/**
- * Synthetic target class for the self-owned native injector self-test. Compiled alongside
- * {@code TargetMixin} and transformed by {@code SelfNativeInjector} in the test JVM.
- */
+/** Synthetic target class for the self-owned native injector self-test. */
 public class Target {
 
     private int value = 7;

@@ -23,10 +23,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * Marks an event class as cancellable (Forge's event bus reads this annotation when
- * {@link Event#isCancelable()} is queried).
- */
+/** Marks an event class as cancellable (Forge's event bus reads this annotation when Event#isCancelable() is queried). */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 public @interface Cancelable {

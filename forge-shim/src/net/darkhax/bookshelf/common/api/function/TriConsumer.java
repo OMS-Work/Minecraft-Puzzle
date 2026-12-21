@@ -18,9 +18,7 @@
  */
 package net.darkhax.bookshelf.common.api.function;
 
-/**
- * Puzzle fallback three-argument consumer.
- */
+/** Puzzle fallback three-argument consumer. */
 @FunctionalInterface
 public interface TriConsumer<A, B, C> {
 

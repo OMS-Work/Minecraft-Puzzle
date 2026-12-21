@@ -27,16 +27,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * BoxLib config screen base class (minimal shape from BoxLib 14.4.2).
- *
- * <p>CoordinatesDisplay 13.2.0's {@code ConfigScreen} extends this class, stores the parent screen
- * in the inherited {@link #parent} field and overrides {@link #getName()},
- * {@link #initFooter(int, int)} and {@link #initConfigButtons()}. BoxLib is a separate prerequisite
- * mod; this class only acts as a fallback when BoxLib is not installed. The interactive client
- * widgets ({@code BBooleanButton}, {@code BConfigScreenButton}, ...) are not shimmed, so the
- * config screen contents are not functional here.</p>
- */
+/** BoxLib config screen base class (minimal shape from BoxLib 14.4.2). */
 public abstract class BOptionScreen extends Screen implements BOptionHelper {
 
     protected Screen parent;

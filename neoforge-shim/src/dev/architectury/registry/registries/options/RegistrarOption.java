@@ -18,11 +18,6 @@
  */
 package dev.architectury.registry.registries.options;
 
-/**
- * Architectury registrar option marker (shape follows 13.x
- * {@code dev.architectury.registry.registries.options.RegistrarOption}). Concrete option kinds are
- * not bridged in this slice; the marker exists so {@code RegistrarBuilder.option(...)} compiles
- * against the real API surface.
- */
+/** Architectury registrar option marker (shape follows 13.x dev.architectury.registry.registries.options.RegistrarOption). */
 public interface RegistrarOption {
 }

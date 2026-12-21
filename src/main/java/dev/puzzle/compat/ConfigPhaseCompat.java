@@ -30,23 +30,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Configuration-phase handshake wiring (1.21.1 mojmap signatures, verified with javap).
- *
- * <p>Three injection points:</p>
- * <ul>
- *   <li>{@code ServerConfigurationPacketListenerImpl.startConfiguration()} — server announces its
- *       local version over the raw connection as soon as configuration begins, before the player
- *       enters the world.</li>
- *   <li>{@code ServerCommonPacketListenerImpl.handleCustomPayload(ServerboundCustomPayloadPacket)}
- *       — routes an inbound configuration-phase payload to the server bridge, disconnecting the
- *       connection on a version mismatch. The PLAY server listener overrides this method, so the
- *       existing {@code ServerPayloadCompat} path keeps owning PLAY dispatch without double routing.</li>
- *   <li>{@code ClientConfigurationPacketListenerImpl.handleCustomPayload(CustomPacketPayload)} —
- *       routes an inbound configuration-phase payload to the client bridge; when our handler ran the
- *       packet is consumed.</li>
- * </ul>
- */
+/** Configuration-phase handshake wiring (1.21.1 mojmap signatures, verified with javap). */
 public final class ConfigPhaseCompat {
 
     private static final String SERVER_CONFIG = "net.minecraft.server.network.ServerConfigurationPacketListenerImpl";
@@ -139,12 +123,7 @@ public final class ConfigPhaseCompat {
         return false;
     }
 
-    /**
-     * Route an inbound client-side configuration payload; consume it when our handler ran. The raw
-     * {@link net.minecraft.network.Connection} is passed to the Forge bridge because
-     * {@code Minecraft.player} is still null pre-world, so a version mismatch can disconnect the
-     * raw connection directly instead of going through the client packet listener.
-     */
+    /** Route an inbound client-side configuration payload; consume it when our handler ran. */
     private static boolean patchClientConfigPayload(ClassNode node) {
         for (MethodNode method : node.methods) {
             if (!"handleCustomPayload".equals(method.name) || method.desc == null

@@ -20,25 +20,9 @@ package net.minecraftforge.network.simple.handler;
 
 import net.minecraftforge.event.network.CustomPayloadEvent;
 
-/**
- * Forge 1.21.1 {@code SimplePacket}（handler 协议载荷形状）。
- *
- * <p>对齐上游 {@code net.minecraftforge.network.simple.handler.SimplePacket}：载荷实现本接口，
- * 入站时由 {@code PayloadHandlerFlow} 取出连接上按 {@code AttributeKey} 绑定的上下文对象，
- * 再回调 {@link #handle(Object, CustomPayloadEvent.Context)}。返回值对应上游
- * {@code CustomPayloadEvent} 是否已被处理器消费。</p>
- *
- * @param <C> 连接上下文类型（由 {@code protocol(AttributeKey<C>, NetworkProtocol)} 绑定）
- */
+/** Forge 1.21.1 SimplePacket（handler 协议载荷形状）。 */
 public interface SimplePacket<C> {
 
-    /**
-     * Handle an inbound packet on its target side.
-     *
-     * @param context resolved context attached to the connection under the handler key,
-     *                {@code null} when the connection carries no such attribute
-     * @param event   per-payload event context (connection / sender / side)
-     * @return {@code true} when the packet was consumed by this handler
-     */
+    /** Handle an inbound packet on its target side. */
     boolean handle(C context, CustomPayloadEvent.Context event);
 }

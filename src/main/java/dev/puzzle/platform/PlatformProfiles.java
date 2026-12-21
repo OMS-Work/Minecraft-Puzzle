@@ -25,13 +25,7 @@ import dev.puzzle.platform.neoforge.NeoForgeProfile;
 
 import java.util.List;
 
-/**
- * Forge 系配置档的 opt-in 装配入口（P4 阶段 H）。
- *
- * <p>默认关闭：不调用 {@link #register()} 时 {@code PlatformAdapters} 里仍是既有适配器视图，
- * 启动链路行为零变化。显式开启方式：系统属性 {@code -Dpuzzle.platform.family.profiles=true}
- * （{@code Bootstrap} 在发现模组后调用 {@link #registerIfEnabled()}）。</p>
- */
+/** Forge 系配置档的 opt-in 装配入口（P4 阶段 H）。 */
 public final class PlatformProfiles {
 
     /** System property: opt-in registration of the forge-family profiles into PlatformAdapters. */
@@ -45,11 +39,7 @@ public final class PlatformProfiles {
         return Boolean.getBoolean(REGISTER_PROPERTY);
     }
 
-    /**
-     * Register the Forge &amp; NeoForge profile descriptors when the opt-in property is set.
-     *
-     * @return {@code true} when registration happened
-     */
+    /** Register the Forge &amp; NeoForge profile descriptors when the opt-in property is set. */
     public static boolean registerIfEnabled() {
         if (!registrationEnabled()) {
             return false;

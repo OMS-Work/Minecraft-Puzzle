@@ -27,14 +27,7 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Restores Forge's {@code BucketItem.getFluid()}.
- *
- * <p>Forge opens the private {@code content} field with an access transformer and adds
- * {@code public Fluid getFluid()}; mods (Tag Tooltips among them) call it directly, which fails with
- * {@code NoSuchMethodError} on a vanilla class. The field is readable from inside the class itself,
- * so the method is simply appended — no access widening needed.</p>
- */
+/** Restores Forge's BucketItem.getFluid(). */
 public final class BucketItemFluidCompat {
 
     private static final String TARGET = "net.minecraft.world.item.BucketItem";

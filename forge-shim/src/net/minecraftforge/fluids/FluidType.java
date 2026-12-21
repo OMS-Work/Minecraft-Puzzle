@@ -21,14 +21,7 @@ package net.minecraftforge.fluids;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Rarity;
 
-/**
- * Fluid type properties (Forge 1.21.1 {@code net.minecraftforge.fluids.FluidType}).
- *
- * <p>Holds the static display/physical attributes a fluid declares: description id, light level,
- * density, temperature, viscosity and rarity. Behavioural hooks (entity movement, path types,
- * sounds, boating) are accepted through the {@link Properties} builder and retained as flags;
- * the block/entity interaction paths are not modeled in this lane (see honest limits).</p>
- */
+/** Fluid type properties (Forge 1.21.1 net.minecraftforge.fluids.FluidType). */
 public class FluidType {
 
     /** One bucket's worth of fluid, in the internal fluid unit. */

@@ -33,21 +33,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-
-/**
- * Bytecode engine behind one {@link EventBridgeRule}. It injects a HEAD static bridge call into the
- * rule's vanilla target method, pushing arguments according to the rule's {@link ArgMapping} list.
- *
- * <p>Safety envelope (carried over from the proven interact/right-click compat patches):</p>
- * <ul>
- *   <li>{@link ClassWriter}(0) — no {@code COMPUTE_FRAMES} pass; the continuation label carries an
- *       explicit {@code F_SAME} frame. The COMPUTE_FRAMES envelope in this repo cannot allocate new
- *       locals, and this engine deliberately adds none.</li>
- *   <li>Cancellation either returns a fixed value or a fixed static field; no parameter/result
- *       write-back yet (a later extension).</li>
- *   <li>Idempotent: a second pass on an already-bridged method leaves the bytes untouched.</li>
- * </ul>
- */
+/** Bytecode engine behind one EventBridgeRule. */
 public final class EventBridgeEngine {
 
     private final EventBridgeRule rule;

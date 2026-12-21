@@ -23,14 +23,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.items.IItemHandler;
 
-/**
- * Built-in Forge capability tokens (Forge 1.21.1 {@code ForgeCapabilities}).
- *
- * <p>Tokens are singletons: providers match a request by token identity ({@code capability ==
- * ForgeCapabilities.ITEM_HANDLER}). The static descriptors carry no default provider; instances
- * are resolved from the providers attached to the owning object through the capability bridge
- * ({@code CapabilityAttachBridge.resolve}).</p>
- */
+/** Built-in Forge capability tokens (Forge 1.21.1 ForgeCapabilities). */
 public final class ForgeCapabilities {
 
     /** Standard fluid handler capability (block entity / entity / level context). */

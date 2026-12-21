@@ -24,9 +24,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-/**
- * Puzzle fallback for the Bookshelf block-entity renderer registrar record.
- */
+/** Puzzle fallback for the Bookshelf block-entity renderer registrar record. */
 public record RegisterBlockEntityRenderer(
         BiConsumer<BlockEntityType<?>, BlockEntityRendererProvider<?>> bindFunc) {
 

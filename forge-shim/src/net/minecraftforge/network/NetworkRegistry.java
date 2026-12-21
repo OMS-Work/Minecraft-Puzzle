@@ -21,18 +21,7 @@ package net.minecraftforge.network;
 import dev.puzzle.platform.forge.family.network.LogicalSide;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Forge {@code NetworkRegistry}（1.21.1 形状）。
- *
- * <p>{@link ChannelBuilder} 复现
- * {@code NetworkRegistry.ChannelBuilder.named(rl).networkProtocolVersion("1").simpleChannel()}
- * 入口；产出的 {@link SimpleChannel} 委托家族内核 {@code ChannelService} 完成消息编解码与派发。
- * 未指定侧别时保留既有同 JVM loopback 行为；指定侧别后按客户端/服务端分侧派发，并记录
- * {@code clientAcceptedVersions} / {@code serverAcceptedVersions} 供握手比对。</p>
- *
- * <p>版本范围表达式（如 {@code "[1,2)"}）待接入真实平台协商后补全；当前最小实现为精确相等匹配，
- * 通配符 {@code "*"} 接受任意版本。</p>
- */
+/** Forge NetworkRegistry（1.21.1 形状）。 */
 public final class NetworkRegistry {
 
     private NetworkRegistry() {

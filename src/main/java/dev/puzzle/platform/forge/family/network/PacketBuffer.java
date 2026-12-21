@@ -18,13 +18,7 @@
  */
 package dev.puzzle.platform.forge.family.network;
 
-/**
- * 中性字节缓冲门面（重构方案 §3.5）。
- *
- * <p>家族内核不引用 {@code FriendlyByteBuf} / netty 等平台或原版类型；shim 适配器在两侧把
- * 平台缓冲桥接到本接口。编解码器只依赖本接口，保证家族代码在 Forge / NeoForge 配置档之间
- * 可复用。</p>
- */
+/** 中性字节缓冲门面（重构方案 §3.5）。 */
 public interface PacketBuffer {
 
     /** Write a Minecraft-style varint. */

@@ -50,15 +50,7 @@ public abstract class ClientPacketListenerMixin {
         }
     }
 
-    /**
-     * Posts Forge's {@code ClientPlayerNetworkEvent.LoggingIn} once the login payload is applied.
-     *
-     * <p>1.21.1 Mojmap note: {@code minecraft} and {@code connection} are declared on the
-     * superclass {@code ClientCommonPacketListenerImpl}, not on {@code ClientPacketListener}; a
-     * {@code @Shadow} on the subclass mixin fails to locate them on the enter-world path. The
-     * public {@link #getConnection()} accessor and {@link Minecraft#getInstance()} are used
-     * instead, so no inherited shadow lookup is required.</p>
-     */
+    /** Posts Forge's ClientPlayerNetworkEvent.LoggingIn once the login payload is applied. */
     @Inject(method = "handleLogin", at = @At("TAIL"))
     private void puzzle$forgeLoggingIn(ClientboundLoginPacket packet, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();

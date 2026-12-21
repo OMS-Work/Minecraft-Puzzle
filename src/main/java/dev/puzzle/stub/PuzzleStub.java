@@ -23,16 +23,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * Marks a generated shape stub (class or method) produced by {@code tools/gen_shims.py}.
- *
- * <p>Retention is RUNTIME so {@link StubTracker} and diagnostics can enumerate the registered
- * stub set at runtime; the annotation records the source signature the stub was generated from
- * (official jar / classfile descriptor) so a silent no-op can be traced back to its origin.</p>
- *
- * <p>Hand-written semantic classes must <em>not</em> carry this annotation; it identifies the
- * "shape present, behavior not wired" boundary documented in LONGTAIL_PLAN §2.2.</p>
- */
+/** Marks a generated shape stub (class or method) produced by tools/gen_shims.py. */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD, ElementType.CONSTRUCTOR})
 public @interface PuzzleStub {

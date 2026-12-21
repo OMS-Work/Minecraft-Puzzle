@@ -216,8 +216,6 @@ public final class ClientRegistrationDriver {
         }
     }
 
-    // ---- registration callbacks -------------------------------------------------------------
-
     static void registerKeyMapping(KeyMapping keyMapping) {
         Options opts = options();
         if (opts == null) {

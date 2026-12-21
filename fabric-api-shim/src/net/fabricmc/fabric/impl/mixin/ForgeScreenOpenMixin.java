@@ -35,11 +35,7 @@ public abstract class ForgeScreenOpenMixin {
     @Shadow
     public Screen screen;
 
-    /**
-     * Posts the opening event. When it is canceled the vanilla {@code setScreen} body is
-     * prevented; when a listener swapped the screen, the replacement is stashed on the bridge and
-     * applied by the companion {@link #puzzle$replaceOpening(Screen)} argument rewrite.
-     */
+    /** Posts the opening event. */
     @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
     private void puzzle$screenOpening(Screen newScreen, CallbackInfo ci) {
         // A null target closes the current screen; it goes through the vanilla body untouched,
@@ -54,11 +50,7 @@ public abstract class ForgeScreenOpenMixin {
         }
     }
 
-    /**
-     * Rewrites the {@code newScreen} argument with the event's replacement when a listener called
-     * {@code setNewScreen}. A plain HEAD inject cannot mutate the incoming argument, so the
-     * replacement is applied here through the bridge's stashed result.
-     */
+    /** Rewrites the newScreen argument with the event's replacement when a listener called setNewScreen. */
     @ModifyVariable(method = "setScreen", at = @At("HEAD"), index = 1)
     private Screen puzzle$replaceOpening(Screen original) {
         return ForgeClientEvents.openingReplacement(original);

@@ -34,30 +34,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * The kernel's transform pipeline: an immutable, ordered list of {@link ClassTransformer}s applied
- * left-to-right to a class before {@code defineClass}.
- *
- * <p>Ordering is {@code (stage, priority, registration index)} — stable and deterministic. On top of
- * the original plain chain the pipeline adds the four properties required by the forge-block
- * refactor plan:</p>
- * <ul>
- *   <li><b>Attribution</b> — every apply records which transformers touched the class, with byte
- *       lengths and SHA-256 before/after; {@link #report(String, Throwable)} renders the chain for
- *       crash logs ({@code VerifyError}/{@code ClassFormatError}).</li>
- *   <li><b>Dump</b> — {@code -Dpuzzle.dump.transform=<dir>} writes before/after bytes for each
- *       transformer that changed the class.</li>
- *   <li><b>Conflict detection</b> — duplicate transformer names inside one stage, or two owners
- *       explicitly claiming the same non-zero priority in a stage, are surfaced via
- *       {@link #conflicts()}.</li>
- *   <li><b>Optional caching</b> — {@code -Dpuzzle.transform.cache=true} memoises results by
- *       {@code (className, side, platform, pipeline snapshot, input hash)}. Off by default so the
- *       legacy behaviour is unchanged byte-for-byte.</li>
- * </ul>
- *
- * <p>The pipeline holds no mutable per-apply state (attribution is a bounded concurrent side table),
- * so concurrent class loading is safe as long as the transformers themselves are thread-safe.</p>
- */
+/** The kernel's transform pipeline: an immutable, ordered list of ClassTransformers applied left-to-right to a class before defineClass. */
 public final class TransformPipeline {
 
     /** One ordered slot in the pipeline. */
@@ -308,10 +285,7 @@ public final class TransformPipeline {
         return steps == null ? List.of() : steps;
     }
 
-    /**
-     * Renders the attribution report for a class, optionally tied to a linkage/verify failure.
-     * Used by the class loader when {@code defineClass} throws.
-     */
+    /** Renders the attribution report for a class, optionally tied to a linkage/verify failure. */
     public String report(String className, Throwable failure) {
         TransformContext ctx = new TransformContext(className, loader, defaultSide, defaultPlatform,
                 HierarchyResolver.OBJECT_ONLY);

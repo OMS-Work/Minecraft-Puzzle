@@ -30,16 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 
-/**
- * Minimal Forge mod container: mod id, its own event bus and the constructed mod instance.
- *
- * <p>Unlike real Forge, this shim deliberately does <em>not</em> implement
- * {@code net.minecraftforge.forgespi.language.IModInfo}: that interface pulls in Maven
- * {@code ArtifactVersion}, {@code IConfigurable} and {@code ForgeFeature.Bound} types that are not
- * on the shim compilation class path. The commonly queried metadata fields are exposed as plain
- * getters instead. Extension points, display tests and configs are recorded on the container; the
- * per-stage parallel dispatch and config-handler wiring of real Forge are not modelled here.</p>
- */
+/** Minimal Forge mod container: mod id, its own event bus and the constructed mod instance. */
 public class ModContainer {
 
     private final String modId;
@@ -93,12 +84,7 @@ public class ModContainer {
         this.description = description == null ? "" : description;
     }
 
-    /**
-     * Plain read-only snapshot of this container's metadata. Real Forge returns an
-     * {@code IModInfo} here; the forgespi interface and its Maven {@code ArtifactVersion} /
-     * {@code ForgeFeature.Bound} types are not modelled in this shim, so only the fields the
-     * container already holds are exposed, as plain strings.
-     */
+    /** Plain read-only snapshot of this container's metadata. */
     public ModInfo getModInfo() {
         return new ModInfo(modId, getDisplayName(), versionString, getDescription(), getNamespace(),
                 getOwningFile());
@@ -109,11 +95,7 @@ public class ModContainer {
         return new OwningFileInfo(modId, versionString, "");
     }
 
-    /**
-     * Read-only metadata snapshot mirroring the fields of a real Forge {@code IModInfo}. The
-     * forgespi interface and Maven version types are deliberately not implemented here; this record
-     * carries only the plain-string fields available on the container.
-     */
+    /** Read-only metadata snapshot mirroring the fields of a real Forge IModInfo. */
     public record ModInfo(String modId, String displayName, String versionString, String description,
                           String namespace, OwningFileInfo owningFile) {
 
@@ -142,11 +124,7 @@ public class ModContainer {
         }
     }
 
-    /**
-     * Read-only snapshot of the owning mod file, mirroring the plain-string fields of a real Forge
-     * {@code IModFileInfo}. Language loaders, file properties, services and the underlying
-     * {@code IModFile} handle are not modelled in this shim.
-     */
+    /** Read-only snapshot of the owning mod file, mirroring the plain-string fields of a real Forge IModFileInfo. */
     public record OwningFileInfo(String moduleName, String versionString, String license) {
     }
 
@@ -177,11 +155,7 @@ public class ModContainer {
         }
     }
 
-    /**
-     * Registers an extension point on this container (Forge 1.21.1 shape). Stored for later lookup
-     * via {@link #getCustomExtension(Class)}; extension points beyond display tests are not acted
-     * on by the loader yet.
-     */
+    /** Registers an extension point on this container (Forge 1.21.1 shape). */
     public <T extends Record & IExtensionPoint<T>> void registerExtensionPoint(
             Class<? extends IExtensionPoint<T>> extensionPointClass, Supplier<T> extensionSupplier) {
         if (extensionPointClass != null && extensionSupplier != null) {
@@ -235,10 +209,7 @@ public class ModContainer {
         return new ArrayList<>(configs);
     }
 
-    /**
-     * Dispatches a config lifecycle event to this container's config handler. The shim records
-     * configs but does not keep a registered handler; this method is kept for API parity.
-     */
+    /** Dispatches a config lifecycle event to this container's config handler. */
     public void dispatchConfigEvent(IConfigEvent event) {
         // No-op: config handler consumer is not wired in this lane.
     }

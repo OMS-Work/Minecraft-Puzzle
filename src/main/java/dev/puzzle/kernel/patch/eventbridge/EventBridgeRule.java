@@ -20,23 +20,7 @@ package dev.puzzle.kernel.patch.eventbridge;
 
 import java.util.List;
 
-/**
- * Declarative event-bridge rule (LONGTAIL_PLAN §2.3): a single wiring from one vanilla injection
- * point to one bridge event-post method, described as data rather than a hand-written compat class.
- *
- * <p>Rule fields:</p>
- * <ul>
- *   <li><b>target</b> — vanilla owner (dotted) + method name + JVMC descriptor, and the HEAD
- *       injection point (the only site in the first batch).</li>
- *   <li><b>bridge</b> — static bridge owner (internal, slash-separated) + method + descriptor;
- *       arguments are pushed according to {@link #args()}.</li>
- *   <li><b>cancellation</b> — whether the bridge returns a cancel boolean, and the fixed return
- *       emitted when the event is canceled.</li>
- * </ul>
- *
- * <p>The kernel holds no platform types: every owner/descriptor is an opaque string. New event
- * families only add one rule plus one probe; no per-family compat class.</p>
- */
+/** Declarative event-bridge rule (LONGTAIL_PLAN §2.3): a single wiring from one vanilla injection point to one bridge event-post method, described as data rather than a hand-written compat class. */
 public final class EventBridgeRule {
 
     private final String id;

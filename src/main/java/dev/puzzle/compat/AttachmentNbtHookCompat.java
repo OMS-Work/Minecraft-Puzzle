@@ -35,33 +35,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
 
-/**
- * Injects the attachment NBT persistence hooks into the vanilla save / load paths.
- *
- * <p>Real Forge persists capabilities through the object's {@code CapabilityDispatcher}
- * ({@code serializeNBT(HolderLookup.Provider)} / {@code deserializeNBT(HolderLookup.Provider,
- * CompoundTag)}), which the entity / block entity / item stack save and load methods call. This
- * compat mirrors those entry points: the save-path method ends with a call to
- * {@code CapabilityAttachBridge#writeAttachments(Object, Tag, HolderLookup.Provider)}, which exports
- * the owner's attachment snapshot through the family {@code AttachmentSerializer} contract and
- * writes it into a {@link net.minecraft.nbt.CompoundTag} subtag; the load-path method ends with a
- * call to {@code readAttachments(Object, Tag, HolderLookup.Provider)}, which restores the snapshot
- * onto the (new) owner.</p>
- *
- * <p>Target methods (1.21.1 mojmap signatures verified with {@code javap}):</p>
- * <ul>
- *   <li>{@code Entity#saveWithoutId(CompoundTag) → CompoundTag} (write); {@code Entity#load(CompoundTag)
- *       → void} (read);</li>
- *   <li>{@code BlockEntity#saveAdditional(CompoundTag, Provider) → void} (write); {@code
- *       BlockEntity#loadAdditional(CompoundTag, Provider) → void} (read);</li>
- *   <li>{@code ItemStack#save(Provider, Tag) → Tag} (write; the static {@code parse(Provider, Tag)}
- *       factory cannot be hooked to read back — the read side is restored through
- *       {@code CapabilityAttachBridge#readItemStack}).</li>
- * </ul>
- *
- * <p>Idempotent: a method that already carries the bridge NBT call is skipped. Frames are computed
- * through {@link FrameSafeWriter} against the game class loader.</p>
- */
+/** Injects the attachment NBT persistence hooks into the vanilla save / load paths. */
 public final class AttachmentNbtHookCompat {
 
     private static final String BRIDGE = "net/minecraftforge/impl/CapabilityAttachBridge";

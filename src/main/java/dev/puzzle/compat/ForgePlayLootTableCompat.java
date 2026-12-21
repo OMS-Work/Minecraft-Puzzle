@@ -28,15 +28,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Fires Forge's {@code LootTableLoadEvent} at the per-table deserialization point in the 1.21.1
- * data-registry reload path ({@code LootDataType#deserialize}).
- *
- * <p>Mirroring Forge 52.x: after the codec parse produces an {@link java.util.Optional} result, the
- * optional is handed to the bridge; a present {@code LootTable} is posted to the event bus.
- * Canceling drops the table (empty optional); a mod replacement through {@code setTable} is
- * registered instead. Non-table datatypes (predicates / modifiers) pass through untouched.</p>
- */
+/** Fires Forge's LootTableLoadEvent at the per-table deserialization point in the 1.21.1 data-registry reload path (LootDataType#deserialize). */
 public final class ForgePlayLootTableCompat {
 
     private static final String LOOT_DATA_TYPE = "net.minecraft.world.level.storage.loot.LootDataType";
@@ -86,10 +78,7 @@ public final class ForgePlayLootTableCompat {
         return writer.toByteArray();
     }
 
-    /**
-     * Before each {@code ARETURN}: swap the original optional below the name, call the bridge,
-     * leave the (possibly replaced) optional on the stack for the original return.
-     */
+    /** Before each ARETURN: swap the original optional below the name, call the bridge, leave the (possibly replaced) optional on the stack for the original return. */
     private static InsnList rewriteReturn() {
         InsnList list = new InsnList();
         list.add(new VarInsnNode(Opcodes.ALOAD, 1));

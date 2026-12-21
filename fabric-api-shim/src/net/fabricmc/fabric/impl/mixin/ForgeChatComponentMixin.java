@@ -26,13 +26,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fires Forge's {@code CustomizeGuiOverlayEvent.Chat} around {@link ChatComponent#render}.
- *
- * <p>HEAD posts the event and, when a listener moved the overlay, pushes a translated pose; RETURN
- * pops that pose. With no listener registered the helpers return without touching the pose, so the
- * render offset stays zero and vanilla behaviour is unchanged.</p>
- */
+/** Fires Forge's CustomizeGuiOverlayEvent.Chat around ChatComponent#render. */
 @Mixin(ChatComponent.class)
 public abstract class ForgeChatComponentMixin {
 

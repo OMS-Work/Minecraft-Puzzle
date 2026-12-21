@@ -33,11 +33,7 @@ public class MinecraftForge {
     public static void initialize() {
     }
 
-    /**
-     * Forge mods call this from their constructor to plug a config screen factory into the mod
-     * list. Puzzle has no Forge config screen host yet, so the factory is only recorded.
-     * Signatures use wildcards so this common class never links client-only types on a server.
-     */
+    /** Forge mods call this from their constructor to plug a config screen factory into the mod list. */
     public static void registerConfigScreen(java.util.function.Function<?, ?> factory) {
         if (factory != null) {
             CONFIG_SCREENS.add(factory);

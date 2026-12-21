@@ -59,15 +59,11 @@ public final class PlatformForgeFamilyRegistrySelfTest {
         }
     }
 
-    // ===================== H. bridge service wiring (single family path) =====================
-
     private static void verifyBridgeService() {
         var service = net.minecraftforge.registries.ForgeRegistryBridge.service();
         check("bridge service non-null", service != null);
         check("bridge service mode STAGED", service != null && service.mode() == RegistryMode.STAGED);
     }
-
-    // ===================== A. legacy contract (must not regress existing self-test) =====================
 
     private static void verifyLegacyContract() {
         RegistryService<String> registry = new RegistryService<>(RegistryMode.STAGED);
@@ -118,8 +114,6 @@ public final class PlatformForgeFamilyRegistrySelfTest {
         check("second freeze idempotent", registry.snapshot().size() == 3 && registry.landedCount() == 3);
     }
 
-    // ===================== B. STAGED window model =====================
-
     private static void verifyWindowModel() {
         RegistryService<String> registry = new RegistryService<>(RegistryMode.STAGED);
         registry.stage("minecraft:item", "probe:a", () -> "A");
@@ -161,8 +155,6 @@ public final class PlatformForgeFamilyRegistrySelfTest {
         check("register after freeze rejected", throwsIse(() -> registry.register("minecraft:item", "probe:late", "late")));
         check("freeze does not land rejected entries", registry.size() == 1);
     }
-
-    // ===================== C. deferred staging + batched landing =====================
 
     private static void verifyDeferredLanding() {
         RegistryService<String> registry = new RegistryService<>(RegistryMode.STAGED);
@@ -244,8 +236,6 @@ public final class PlatformForgeFamilyRegistrySelfTest {
                         && secondFactory.get() == 0);
     }
 
-    // ===================== D. failures and retry =====================
-
     private static void verifyFailuresAndRetry() {
         RegistryService<String> registry = new RegistryService<>(RegistryMode.STAGED);
         AtomicInteger supplierCalls = new AtomicInteger();
@@ -320,8 +310,6 @@ public final class PlatformForgeFamilyRegistrySelfTest {
                         && listenerBoom.failures().size() == 1);
     }
 
-    // ===================== E. views and counts =====================
-
     private static void verifyViewsAndCounts() {
         RegistryService<String> registry = new RegistryService<>(RegistryMode.STAGED);
         registry.register("minecraft:item", "mod:item_a", "a");
@@ -351,8 +339,6 @@ public final class PlatformForgeFamilyRegistrySelfTest {
         check("landedCount counts landed entries", registry.landedCount() == 2);
     }
 
-    // ===================== F. handler accepted value + listener =====================
-
     private static void verifyHandlerAcceptedValueAndListener() {
         RegistryService<String> registry = new RegistryService<>(RegistryMode.STAGED);
         List<String> seen = new ArrayList<>();
@@ -380,8 +366,6 @@ public final class PlatformForgeFamilyRegistrySelfTest {
         check("landingHandler() getter returns installed handler",
                 registry.landingHandler() != null && noHandler.landingHandler() == null);
     }
-
-    // ===================== G. null args + concurrency =====================
 
     private static void verifyNullArguments() {
         RegistryService<String> registry = new RegistryService<>(RegistryMode.STAGED);
@@ -461,8 +445,6 @@ public final class PlatformForgeFamilyRegistrySelfTest {
         check("concurrent duplicate key has exactly one winner",
                 winners.get() == 1 && race.size() == 1);
     }
-
-    // ===================== helpers =====================
 
     private static RegistryService.Failure findFailure(List<RegistryService.Failure> failures, String id) {
         for (RegistryService.Failure failure : failures) {

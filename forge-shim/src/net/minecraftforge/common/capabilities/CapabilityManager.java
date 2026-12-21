@@ -28,18 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Registry of registered {@link Capability} tokens (Forge 1.21.1 {@code CapabilityManager} shape).
- *
- * <p>Registration happens through the mod-bus {@link RegisterCapabilitiesEvent} before
- * {@code FMLCommonSetupEvent}; this manager keeps name → capability and token → capability indexes
- * and exposes the provider resolution helper used by attached objects. The backing store for the
- * attached instances themselves is the family {@code AttachmentService}; this registry only holds
- * the capability descriptors.</p>
- *
- * <p>Thread-safe: every index read/write goes through the internal lock; {@link #registered()}
- * returns an immutable snapshot.</p>
- */
+/** Registry of registered Capability tokens (Forge 1.21.1 CapabilityManager shape). */
 public final class CapabilityManager {
 
     private static final Map<String, Capability<?>> BY_NAME = new LinkedHashMap<>();
@@ -49,27 +38,12 @@ public final class CapabilityManager {
     private CapabilityManager() {
     }
 
-    /**
-     * Register a capability without a held default instance.
-     *
-     * @param type     capability instance type
-     * @param name     capability name (non-blank, conventionally {@code modid:capability})
-     * @param provider provider supplying instances on demand
-     * @return the registered capability handle
-     */
+    /** Register a capability without a held default instance. */
     public static <T> Capability<T> register(Class<T> type, String name, ICapabilityProvider provider) {
         return register(type, name, null, provider);
     }
 
-    /**
-     * Register a capability with an optional default instance.
-     *
-     * @param type           capability instance type
-     * @param name           capability name (non-blank)
-     * @param defaultInstance optional held instance; may be {@code null}
-     * @param provider       provider supplying instances on demand
-     * @return the registered capability handle
-     */
+    /** Register a capability with an optional default instance. */
     public static <T> Capability<T> register(Class<T> type, String name, T defaultInstance,
                                              ICapabilityProvider provider) {
         Objects.requireNonNull(type, "type");
@@ -112,10 +86,7 @@ public final class CapabilityManager {
         }
     }
 
-    /**
-     * Resolve {@code capability} from {@code provider} for the given side. Returns an empty
-     * {@link LazyOptional} when the provider is absent or yields no instance.
-     */
+    /** Resolve capability from provider for the given side. */
     public static <T> LazyOptional<T> resolve(ICapabilityProvider provider, Capability<T> capability,
                                             Direction side) {
         if (provider == null || capability == null) {

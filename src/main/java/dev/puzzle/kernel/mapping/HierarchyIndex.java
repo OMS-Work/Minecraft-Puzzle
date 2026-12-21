@@ -32,14 +32,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Inheritance-aware class hierarchy index built from ASM {@link ClassNode}s.
- *
- * <p>Members are resolved along the superclass chain and all ancestor interfaces. Bridge and
- * synthetic members are filtered: a concrete non-bridge declaration wins; a bridge/synthetic is
- * only returned as a last-resort fallback. The index is read-only after registration and safe for
- * concurrent reads.</p>
- */
+/** Inheritance-aware class hierarchy index built from ASM ClassNodes. */
 public final class HierarchyIndex {
 
     /** A member located inside its declaring class. */
@@ -67,10 +60,7 @@ public final class HierarchyIndex {
         return classes.get(internalName);
     }
 
-    /**
-     * Ancestor internal names for {@code internalName}, breadth-first across superclasses and
-     * interfaces, de-duplicated. Does not include the class itself.
-     */
+    /** Ancestor internal names for internalName, breadth-first across superclasses and interfaces, de-duplicated. */
     public List<String> ancestors(String internalName) {
         List<String> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
@@ -105,10 +95,7 @@ public final class HierarchyIndex {
         return out;
     }
 
-    /**
-     * Resolves a method against the declaring class first, then ancestors. Prefers a non-bridge,
-     * non-synthetic declaration; keeps a bridge/synthetic as the fallback.
-     */
+    /** Resolves a method against the declaring class first, then ancestors. */
     public LocatedMethod findMethod(String owner, String name, String desc) {
         List<String> chain = new ArrayList<>();
         chain.add(owner);

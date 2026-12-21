@@ -24,9 +24,7 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
 
 import net.darkhax.bookshelf.common.api.loot.LootPoolEntryDescriber;
 
-/**
- * Puzzle fallback for the Bookshelf loot-description registrar record.
- */
+/** Puzzle fallback for the Bookshelf loot-description registrar record. */
 public record RegisterLootDescription(
         BiConsumer<LootPoolEntryType, LootPoolEntryDescriber> registryFunc) {
 }

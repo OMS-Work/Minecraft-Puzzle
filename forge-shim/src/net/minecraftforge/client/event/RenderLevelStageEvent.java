@@ -27,16 +27,7 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.event.IModBusEvent;
 import org.joml.Matrix4f;
 
-/**
- * Level render stage event (1.21.1 shape).
- *
- * <p>Fired at times during {@code LevelRenderer.renderLevel}; check {@link #getStage()} before
- * rendering custom geometry. The bridge posts {@link Stage#AFTER_LEVEL} once per level frame from
- * the {@code LevelRenderer#renderLevel} RETURN mixin (see {@code ForgeLevelRenderMixin}). The
- * pose stack, camera and frustum are passed through where the render hook exposes them; the bridge
- * may leave them {@code null} when the vanilla render path does not provide a value, so mod
- * listeners must null-check these accessors.</p>
- */
+/** Level render stage event (1.21.1 shape). */
 public class RenderLevelStageEvent extends Event {
 
     private final Stage stage;

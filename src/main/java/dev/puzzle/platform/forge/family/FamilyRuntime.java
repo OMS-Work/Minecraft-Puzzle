@@ -30,18 +30,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * opt-in 的家族运行时装配入口（P4 阶段 B）。默认全部关闭，不改变既有启动链路行为；
- * 由系统属性显式开启：
- *
- * <ul>
- *   <li>{@code -Dpuzzle.platform.family.access=true}：把 {@link AccessChangeTransformer}
- *       （ACCESS / priority 100）挂进类加载流水线，在 AccessWidener（ACCESS / 0）之后、Mixin 之前
- *       应用 Forge AT 访问变更表；</li>
- *   <li>{@code -Dpuzzle.platform.family.at.file=<path>[;<path>...]}：额外加载的 AT 文件
- *       （Forge {@code accesstransformer.cfg} 语法，多路径用平台路径分隔符分隔）。</li>
- * </ul>
- */
+/** opt-in 的家族运行时装配入口（P4 阶段 B）。 */
 public final class FamilyRuntime {
 
     /** System property: opt-in the family ACCESS-stage transformer. */
@@ -71,10 +60,7 @@ public final class FamilyRuntime {
         }
     }
 
-    /**
-     * Lines of the bundled AT plus every file named by {@link #AT_FILE_PROPERTY}. Missing or
-     * unreadable files are reported and skipped; this method never throws.
-     */
+    /** Lines of the bundled AT plus every file named by #AT_FILE_PROPERTY. */
     public static List<String> atLines() {
         List<String> lines = new ArrayList<>(bundledAtLines());
         String extra = System.getProperty(AT_FILE_PROPERTY, "");
@@ -100,10 +86,7 @@ public final class FamilyRuntime {
         return AccessChangeTable.fromAtLines(bundledAtLines());
     }
 
-    /**
-     * Build the ACCESS-stage transformer from the bundled AT resource plus any configured extra
-     * AT files. Parsing diagnostics are printed; malformed lines never abort the build.
-     */
+    /** Build the ACCESS-stage transformer from the bundled AT resource plus any configured extra AT files. */
     public static AccessChangeTransformer accessTransformer() {
         AccessTransformerBridge.ParseResult parsed = AccessTransformerBridge.parse(atLines());
         for (String diagnostic : parsed.diagnostics()) {

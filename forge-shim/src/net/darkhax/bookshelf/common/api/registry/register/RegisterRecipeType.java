@@ -22,9 +22,7 @@ import java.util.function.Consumer;
 
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Puzzle fallback for the Bookshelf {@code RegisterRecipeType} record.
- */
+/** Puzzle fallback for the Bookshelf RegisterRecipeType record. */
 public record RegisterRecipeType(String owner, Consumer<ResourceLocation> registerFunc) {
 
     public void add(String id) {

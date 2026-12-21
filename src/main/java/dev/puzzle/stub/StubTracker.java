@@ -31,22 +31,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-/**
- * Runtime hit counter for generated shape stubs.
- *
- * <p>Every generated stub method calls {@link #hit(String, String, String, String)} the first
- * time it is invoked; the tracker counts every call, dedupes the log line (first hit plus a
- * fixed-throttle repeat) so a hot stub cannot flood the console, and keeps a machine-readable
- * snapshot for the self-test / diagnostics. A stub that runs but silently does nothing is the
- * "shape correct, feature missing" failure mode this guard exists to surface (LONGTAIL_PLAN §2.2).</p>
- *
- * <p>Configuration (system properties):</p>
- * <ul>
- *   <li>{@code puzzle.stub.off=true} — disable all stub hit recording.</li>
- *   <li>{@code puzzle.stub.trace=true} — log every hit (no throttle).</li>
- *   <li>{@code puzzle.stub.every=N} — repeat a logged hit every N calls (default 50).</li>
- * </ul>
- */
+/** Runtime hit counter for generated shape stubs. */
 public final class StubTracker {
 
     /** One registered stub entry parsed from {@code META-INF/puzzle-stubs.json}. */
@@ -100,14 +85,7 @@ public final class StubTracker {
         return mod == null || mod.isBlank() ? "unknown" : mod;
     }
 
-    /**
-     * Record a stub invocation. Called by generated stub bytecode; safe to call from any thread.
-     *
-     * @param owner  stub owner internal name (slash-separated)
-     * @param member stub member name ("" for class stub / constructor)
-     * @param desc   JVMC descriptor ("" when none)
-     * @param note   free-form source note recorded in the stub manifest
-     */
+    /** Record a stub invocation. */
     public static void hit(String owner, String member, String desc, String note) {
         if (DISABLED) {
             return;

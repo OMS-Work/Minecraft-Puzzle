@@ -28,17 +28,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 
-/**
- * References the Forge patch members that are injected onto vanilla classes at load time.
- *
- * <p>The signatures below match the members injected by {@code dev.puzzle.kernel.patch.PatchRules}
- * (rules {@code keymapping-forge-api}, {@code bucketitem-get-fluid}, {@code entitytype-get-tags},
- * {@code commandsourcestack-get-unsided-level}, {@code guigraphics-drawstring-float}). The conformance
- * harness compiles this probe against an offline-patched game jar so the linkage contract can be
- * checked at build time; full runtime verification still requires the complete loader environment.
- * The build driver records unresolved symbols in build-status.json / report.json; this file exists
- * to pin the exact linkage contract the loader must satisfy.</p>
- */
+/** References the Forge patch members that are injected onto vanilla classes at load time. */
 final class PatchedVanillaProbes {
 
     private PatchedVanillaProbes() {

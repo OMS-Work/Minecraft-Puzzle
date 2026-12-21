@@ -29,11 +29,7 @@ import net.darkhax.bookshelf.common.api.ModEntry;
 import net.darkhax.bookshelf.common.api.PhysicalSide;
 import net.darkhax.bookshelf.common.api.registry.register.MenuRegister;
 
-/**
- * Bookshelf platform helper contract. Mirrors the 1.21.1 / 21.1.60 surface;
- * the real implementation ships in the mod jar. The puzzle fallback supplies
- * a minimal dedicated-server view.
- */
+/** Bookshelf platform helper contract. */
 public interface IPlatformHelper {
 
     Path getGamePath();

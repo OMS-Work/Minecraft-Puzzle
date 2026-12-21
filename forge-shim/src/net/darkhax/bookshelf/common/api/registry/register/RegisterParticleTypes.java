@@ -24,9 +24,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Puzzle fallback for the Bookshelf particle-type registrar record.
- */
+/** Puzzle fallback for the Bookshelf particle-type registrar record. */
 public record RegisterParticleTypes(
         String owner,
         BiFunction<ResourceLocation, Boolean, Supplier<SimpleParticleType>> typeFactory) {

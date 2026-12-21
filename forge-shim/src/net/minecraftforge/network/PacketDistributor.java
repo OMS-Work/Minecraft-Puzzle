@@ -32,15 +32,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.List;
 
-/**
- * 发送目标分发器（1.21.1 {@code PacketDistributor} 形状）。
- *
- * <p>真实连接上的收件人选择按 1.21.1 {@code ServerPlayer} / {@code ServerLevel} /
- * {@code ChunkMap} API 落路由：{@link PacketTarget#PLAYER}、{@link PacketTarget#ALL}、
- * {@link PacketTarget#EXCEPT}、{@link PacketTarget#TRACKING_ENTITY}、
- * {@link PacketTarget#TRACKING_CHUNK}、{@link PacketTarget#NEAR}、{@link PacketTarget#DIMENSION}。
- * 非 PLAY 阶段、连接不可用或收件人对象类型不匹配时降级为家族传输（loopback / 自测套接字）并记录。</p>
- */
+/** 发送目标分发器（1.21.1 PacketDistributor 形状）。 */
 public final class PacketDistributor {
 
     private PacketDistributor() {
@@ -65,8 +57,6 @@ public final class PacketDistributor {
         /** To every player in a dimension. */
         DIMENSION
     }
-
-    // ------------------------------------------------------------------ real routing
 
     /** Send a payload to one player over the live connection. */
     public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
@@ -136,8 +126,6 @@ public final class PacketDistributor {
         minecraft.getConnection().send(new ServerboundCustomPayloadPacket(payload));
     }
 
-    // ------------------------------------------------------------------ target mapping
-
     /** Map a distributor target to its transport direction. */
     public static NetworkDirection directionFor(PacketTarget target) {
         return target == PacketTarget.SERVER
@@ -145,13 +133,7 @@ public final class PacketDistributor {
                 : NetworkDirection.SERVER_TO_CLIENT;
     }
 
-    /**
-     * Route {@code message} to {@code channel} according to {@code target}.
-     *
-     * <p>When the message is a {@link CustomPacketPayload} and a live connection/recipient is
-     * available, the packet is sent over the real connection; otherwise it degrades to the family
-     * transport (loopback / self-test socket). Non-payload messages always use the family transport.</p>
-     */
+    /** Route message to channel according to target. */
     public static <MSG> void send(SimpleChannel channel, PacketTarget target, MSG message) {
         if (channel == null || target == null || message == null) {
             return;
@@ -173,12 +155,7 @@ public final class PacketDistributor {
         }
     }
 
-    /**
-     * Route {@code message} to the selected recipient over the real connection.
-     *
-     * @param recipient a {@link ServerPlayer}, {@link Entity}, {@link ServerLevel} or a
-     *                  {@code ServerLevel + ChunkPos} holder matching {@code target}; may be null
-     */
+    /** Route message to the selected recipient over the real connection. */
     @SuppressWarnings("unchecked")
     public static <MSG> void send(SimpleChannel channel, PacketTarget target, MSG message,
                                   Object recipient) {

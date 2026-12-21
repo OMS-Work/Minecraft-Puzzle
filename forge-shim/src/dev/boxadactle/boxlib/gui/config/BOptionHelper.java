@@ -24,9 +24,7 @@ import net.minecraft.network.chat.CommonComponents;
 
 import java.util.function.Consumer;
 
-/**
- * BoxLib config screen button-factory helpers (minimal subset used by CoordinatesDisplay 13.2.0).
- */
+/** BoxLib config screen button-factory helpers (minimal subset used by CoordinatesDisplay 13.2.0). */
 public interface BOptionHelper {
 
     default int getButtonHeight() {

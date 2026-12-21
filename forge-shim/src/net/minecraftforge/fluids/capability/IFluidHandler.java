@@ -20,13 +20,7 @@ package net.minecraftforge.fluids.capability;
 
 import net.minecraftforge.fluids.FluidStack;
 
-/**
- * Fluid handler capability surface (Forge 1.21.1 {@code IFluidHandler}).
- *
- * <p>Actions are dispatched through {@link FluidAction}: {@code SIMULATE} computes the result
- * without mutating the tank; {@code EXECUTE} applies the change for real. {@code fill} returns
- * the amount accepted; {@code drain} returns the drained fluid stack (empty when nothing fits).</p>
- */
+/** Fluid handler capability surface (Forge 1.21.1 IFluidHandler). */
 public interface IFluidHandler {
 
     /** Whether an operation is a simulation or a real execution. */
@@ -55,11 +49,7 @@ public interface IFluidHandler {
     /** Whether {@code stack} may be accepted by {@code tank}. */
     boolean isFluidValid(int tank, FluidStack stack);
 
-    /**
-     * Fill {@code tank} with {@code resource}.
-     *
-     * @return the amount actually (or hypothetically, when simulating) accepted
-     */
+    /** Fill tank with resource. */
     int fill(FluidStack resource, FluidAction action);
 
     /** Drain a fluid matching {@code resource} from the handler. */

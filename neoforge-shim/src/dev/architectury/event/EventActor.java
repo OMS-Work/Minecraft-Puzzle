@@ -18,13 +18,7 @@
  */
 package dev.architectury.event;
 
-/**
- * Architectury event actor: acts on the target object and returns an {@link EventResult}.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.event.EventActor}.</p>
- *
- * @param <T> acted-upon object type
- */
+/** Architectury event actor: acts on the target object and returns an EventResult. */
 @FunctionalInterface
 public interface EventActor<T> {
 

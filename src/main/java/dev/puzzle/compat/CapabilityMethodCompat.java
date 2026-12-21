@@ -31,19 +31,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Grafts the Forge-style {@code getCapability(Capability, Direction)} method onto the vanilla
- * capability roots (Entity / BlockEntity / ItemStack / Level).
- *
- * <p>Real Forge resolves capabilities through the object's capability dispatcher; in this lane the
- * injected method delegates straight to {@code CapabilityAttachBridge.resolve(owner, capability,
- * side)}, which reads the providers attached to the owner in the family {@code AttachmentService}
- * (both auto-attached through the creation hook and explicitly attached through the event). The
- * first present {@code LazyOptional} wins; empty when no attached provider supplies the token.</p>
- *
- * <p>Idempotent: a root that already carries the Forge method (by name + descriptor) is left bare.
- * Frames are computed through {@link FrameSafeWriter} against the game class loader.</p>
- */
+/** Grafts the Forge-style getCapability(Capability, Direction) method onto the vanilla capability roots (Entity / BlockEntity / ItemStack / Level). */
 public final class CapabilityMethodCompat {
 
     private static final String BRIDGE = "net/minecraftforge/impl/CapabilityAttachBridge";
@@ -59,12 +47,7 @@ public final class CapabilityMethodCompat {
             "(Lnet/minecraftforge/common/capabilities/Capability;Lnet/minecraft/core/Direction;)"
                     + "Lnet/minecraftforge/common/util/LazyOptional;";
 
-    /**
-     * Forge world-level query descriptor installed on {@code Level} only:
-     * {@code getCapability(Capability, BlockPos, Direction)} (inherited in Forge from the
-     * {@code IForgeLevel} / block-getter extension; {@code FluidUtil.getFluidHandler(Level, BlockPos,
-     * Direction)} and mods call it as {@code level.getCapability(cap, pos, side)}).
-     */
+    /** Installs the world-level getCapability(Capability, BlockPos, Direction) descriptor on Level. */
     public static final String GET_CAPABILITY_AT_DESC =
             "(Lnet/minecraftforge/common/capabilities/Capability;Lnet/minecraft/core/BlockPos;"
                     + "Lnet/minecraft/core/Direction;)Lnet/minecraftforge/common/util/LazyOptional;";
@@ -140,11 +123,7 @@ public final class CapabilityMethodCompat {
         return method;
     }
 
-    /**
-     * {@code getCapability(cap, pos, side)}: delegates to
-     * {@code CapabilityAttachBridge.resolveAt(this, pos, cap, side)}, i.e. look up the block
-     * entity at {@code pos} and resolve the capability on it.
-     */
+    /** getCapability(cap, pos, side): delegates to CapabilityAttachBridge.resolveAt(this, pos, cap, side), i.e. look up the block entity at pos and resolve the capability on it. */
     private static MethodNode buildResolveAtMethod() {
         MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "getCapability",
                 GET_CAPABILITY_AT_DESC, null, null);

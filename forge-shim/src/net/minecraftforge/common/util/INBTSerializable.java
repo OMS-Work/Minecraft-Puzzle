@@ -21,17 +21,7 @@ package net.minecraftforge.common.util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.Tag;
 
-/**
- * Minimal faithful shape of Forge's {@code INBTSerializable<T>} (Forge 1.21.1,
- * {@code common.util}). An object implementing this contract can serialize its state to an NBT
- * {@link Tag} and restore it from one.
- *
- * <p>The family attachment layer stays NBT-neutral; the neutral codec contract lives in
- * {@code dev.puzzle.platform.forge.family.attachment.AttachmentSerializer}. This shim interface
- * aligns the Forge-facing capability serializers with the real 1.21.1 API shape.</p>
- *
- * @param <T> NBT tag type produced by the serializer
- */
+/** Minimal faithful shape of Forge's INBTSerializable (Forge 1.21.1, common.util). */
 public interface INBTSerializable<T extends Tag> {
 
     /** Serialize the current state into a new NBT tag. */

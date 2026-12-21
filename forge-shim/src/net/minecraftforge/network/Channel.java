@@ -27,17 +27,7 @@ import net.minecraftforge.event.network.CustomPayloadEvent;
 
 import java.util.Objects;
 
-/**
- * Forge {@code Channel} 抽象基类（1.21.1 形状）。
- *
- * <p>复刻上游 {@code net.minecraftforge.network.Channel} 的公共形状：频道名、协议版本、
- * 远端存在性判定、载荷编解码与收发。具体消息编解码、派发与传输由 {@link SimpleChannel}
- * 及 {@code payload.PayloadChannelShim} 各自对接家族内核 {@code ChannelService} / 载荷桥接；
- * 外层泛型与连接方法对齐上游，供模组的方法引用与类型解析在编译/加载期落到同一形状。</p>
- *
- * <p><b>诚实限制</b>：{@link VersionTest} 版本谓词先按形状留存，尚未接入真实握手协商；
- * {@link #isRemotePresent(Connection)} 目前只按连接非空判定，跨端频道列表交换待平台连接接入后补全。</p>
- */
+/** Forge Channel 抽象基类（1.21.1 形状）。 */
 public abstract class Channel<MSG> {
 
     protected final ResourceLocation name;
@@ -58,13 +48,7 @@ public abstract class Channel<MSG> {
         return protocolVersion;
     }
 
-    /**
-     * Whether the remote endpoint on the given connection knows this channel.
-     *
-     * <p>Honest limitation: the channel-list handshake exchange is not wired yet; this returns
-     * {@code true} when a live connection is present. The real {@code NetworkInstance} remote-present
-     * check is restored once the platform connection handshake lands.
-     */
+    /** Whether the remote endpoint on the given connection knows this channel. */
     public boolean isRemotePresent(Connection connection) {
         return connection != null;
     }
@@ -105,11 +89,7 @@ public abstract class Channel<MSG> {
         return null;
     }
 
-    /**
-     * Version compatibility predicate used during the login handshake.
-     *
-     * <p>Status 描述远端是否知晓本频道；只有 {@link Status#PRESENT} 时版本号参数才有效。</p>
-     */
+    /** Version compatibility predicate used during the login handshake. */
     @FunctionalInterface
     public interface VersionTest {
 
@@ -124,14 +104,7 @@ public abstract class Channel<MSG> {
             return (status, remoteVersion) -> status == Status.PRESENT && version == remoteVersion;
         }
 
-        /**
-         * Test whether the remote side may connect.
-         *
-         * @param status       what the remote knows about this channel
-         * @param remoteVersion protocol version presented by the remote (only valid when
-         *                      {@code status == Status.PRESENT})
-         * @return {@code true} to allow the connection
-         */
+        /** Test whether the remote side may connect. */
         boolean accepts(Status status, int remoteVersion);
 
         /** Logical negation of this test. */

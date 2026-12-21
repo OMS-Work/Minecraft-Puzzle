@@ -26,55 +26,21 @@ import net.minecraftforge.network.Channel;
 
 import java.util.function.BiConsumer;
 
-/**
- * Forge 1.21.1 {@code PayloadHandlerFlow}（handler 协议单方向载荷登记流形状）。
- *
- * <p>对齐上游 {@code net.minecraftforge.network.payload.handler.PayloadHandlerFlow}：
- * 在选定阶段与方向上登记载荷类型与编解码器。无显式 consumer 的登记要求载荷实现
- * {@code SimplePacket<CTX>}，入站由其 {@code handle(CTX, Context)} 回调；带 consumer 的
- * 重载与普通 {@code PayloadFlow.add} 行为一致。{@link #build()} 产出绑定这些载荷的
- * {@link Channel}。</p>
- *
- * @param <BUF>  buffer type carried by the flow
- * @param <BASE> base payload type carried by the flow
- */
+/** Forge 1.21.1 PayloadHandlerFlow（handler 协议单方向载荷登记流形状）。 */
 public interface PayloadHandlerFlow<BUF extends FriendlyByteBuf, BASE extends CustomPacketPayload>
         extends PayloadHandlerProtocol<BUF, BASE> {
 
-    /**
-     * Register a handler packet type on this flow; the inbound payload itself must implement
-     * {@code SimplePacket<CTX>}.
-     *
-     * @param type  payload type registry key
-     * @param codec stream codec for the payload
-     * @param <MSG> concrete payload type
-     * @return this flow for chaining further registrations
-     */
+    /** Register a handler packet type on this flow; the inbound payload itself must implement SimplePacket . */
     <MSG extends BASE> PayloadHandlerFlow<BUF, BASE> add(
             CustomPacketPayload.Type<MSG> type,
             StreamCodec<BUF, MSG> codec);
 
-    /**
-     * Register a handler packet type marked as main-thread handler (upstream {@code addMain}).
-     *
-     * @param type  payload type registry key
-     * @param codec stream codec for the payload
-     * @param <MSG> concrete payload type
-     * @return this flow for chaining further registrations
-     */
+    /** Register a handler packet type marked as main-thread handler (upstream addMain). */
     <MSG extends BASE> PayloadHandlerFlow<BUF, BASE> addMain(
             CustomPacketPayload.Type<MSG> type,
             StreamCodec<BUF, MSG> codec);
 
-    /**
-     * Register a payload type on this flow with an explicit inbound consumer.
-     *
-     * @param type     payload type registry key
-     * @param codec    stream codec for the payload
-     * @param consumer inbound handler invoked with the decoded payload and its context
-     * @param <MSG>    concrete payload type
-     * @return this flow for chaining further registrations
-     */
+    /** Register a payload type on this flow with an explicit inbound consumer. */
     <MSG extends BASE> PayloadHandlerFlow<BUF, BASE> add(
             CustomPacketPayload.Type<MSG> type,
             StreamCodec<BUF, MSG> codec,

@@ -23,13 +23,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * 通道版本握手载荷（真实连接）。
- *
- * <p>进世界前后交换通道标识与本地协议版本；对端按家族 {@link dev.puzzle.platform.forge.family.network.ProtocolVersion}
- * 表达式校验，不匹配时以可读错误断开连接。载荷类型在 {@code PayloadChannel.CODECS} 注册，
- * 避免编码阶段抛出 "Unknown custom packet payload"。</p>
- */
+/** 通道版本握手载荷（真实连接）。 */
 public record HandshakePayload(String channelId, String version) implements CustomPacketPayload {
 
     /** Shared handshake payload type id used across Fabric / NeoForge / Forge bridges. */

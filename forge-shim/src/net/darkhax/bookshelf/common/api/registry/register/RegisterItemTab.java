@@ -27,9 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Puzzle fallback for the Bookshelf item-tab registrar record.
- */
+/** Puzzle fallback for the Bookshelf item-tab registrar record. */
 public record RegisterItemTab(
         String owner, BiConsumer<ResourceLocation, CreativeModeTab> registerFunc) {
 

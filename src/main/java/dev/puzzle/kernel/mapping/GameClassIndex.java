@@ -28,13 +28,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.ZipFile;
 
-/**
- * Indexes game class methods so bare inject selectors can be resolved to an overload.
- *
- * <p>Ported from the Fabric adapter's {@code FabricMixinSupport}. The index is a global, lazily
- * populated cache; registration is best-effort and an unreadable jar only leaves the corresponding
- * methods unresolved.</p>
- */
+/** Indexes game class methods so bare inject selectors can be resolved to an overload. */
 public final class GameClassIndex {
 
     private static final ConcurrentHashMap<String, List<String[]>> GAME_METHODS =

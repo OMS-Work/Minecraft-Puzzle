@@ -42,16 +42,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Runtime registry for Forge {@code ForgeConfigSpec}s.
- *
- * <p>{@code ModLoadingContext.registerConfig} records every spec here. Before
- * {@code FMLCommonSetupEvent} the lifecycle driver calls {@link #loadAll()} (or {@link #loadFor}
- * for mods constructed late, e.g. client-only mods built during {@code Minecraft.<init>}): each
- * config is loaded from {@code config/<fileName>} through NightConfig, corrected/validated by the
- * spec, attached to the spec via {@code acceptConfig}, saved back to disk, and finally announced
- * with a {@link ModConfigEvent.Loading} on the owning mod's event bus.</p>
- */
+/** Runtime registry for Forge ForgeConfigSpecs. */
 public final class ForgeConfigRegistry {
 
     private static final class Entry {
@@ -148,11 +139,7 @@ public final class ForgeConfigRegistry {
         }
     }
 
-    /**
-     * Re-reads an already-loaded config from disk and announces a {@link ModConfigEvent.Reloading}
-     * on its owning mod bus. Returns {@code false} when the mod/type is unknown or the entry was
-     * skipped by side isolation (nothing to reload).
-     */
+    /** Re-reads an already-loaded config from disk and announces a ModConfigEvent.Reloading on its owning mod bus. */
     public static synchronized boolean reloadRegistered(String modId, ModConfig.Type type) {
         List<Entry> entries = BY_MOD.get(modId);
         if (entries == null) {
@@ -172,10 +159,7 @@ public final class ForgeConfigRegistry {
         return false;
     }
 
-    /**
-     * Human-readable snapshot of the configs a mod actually loaded on this side, as
-     * {@code <TYPE>:<fileName>} entries (used by probes / self-tests to assert side isolation).
-     */
+    /** Human-readable snapshot of the configs a mod actually loaded on this side, as : entries (used by probes / self-tests to assert side isolation). */
     public static synchronized List<String> loadedConfigs(String modId) {
         List<String> out = new ArrayList<>();
         List<Entry> entries = BY_MOD.get(modId);
@@ -190,13 +174,7 @@ public final class ForgeConfigRegistry {
         return out;
     }
 
-    // ------------------------------------------------------------------ SERVER -> CLIENT sync
-
-    /**
-     * Exports the active SERVER configs on this side as neutral sync messages (Forge semantics: the
-     * dedicated server pushes its SERVER spec values to joining clients). Only loaded/active entries
-     * are exported; skipped side-isolated entries are omitted.
-     */
+    /** Exports the active SERVER configs on this side as neutral sync messages (Forge semantics: the dedicated server pushes its SERVER spec values to joining clients). */
     public static synchronized List<ConfigSyncMessage> exportServerSyncMessages() {
         List<ConfigSyncMessage> out = new ArrayList<>();
         for (List<Entry> entries : BY_MOD.values()) {
@@ -218,15 +196,7 @@ public final class ForgeConfigRegistry {
         return out;
     }
 
-    /**
-     * Applies an inbound synced snapshot to the matching local spec (client side). The snapshot is
-     * attached in memory only — it is not written to disk, mirroring real Forge SERVER config sync.
-     * A first application announces {@link ModConfigEvent.Loading}; later applications announce
-     * {@link ModConfigEvent.Reloading}.
-     *
-     * @return {@code true} when an entry matched and the snapshot was applied; {@code false} when
-     *         no matching mod/type/file is registered locally.
-     */
+    /** Applies an inbound synced snapshot to the matching local spec (client side). */
     public static synchronized boolean applySyncMessage(ConfigSyncMessage message) {
         if (message == null) {
             return false;
@@ -275,11 +245,7 @@ public final class ForgeConfigRegistry {
         return true;
     }
 
-    /**
-     * Login trigger: export this side's active SERVER configs and broadcast them to the joining
-     * player over the family S2C channel. Per-player routing over the live Minecraft connection is
-     * still a documented gap; here the family transport degrades to the loopback queue.
-     */
+    /** Login trigger: export this side's active SERVER configs and broadcast them to the joining player over the family S2C channel. */
     public static void syncServerConfigsToPlayer(ServerPlayer player) {
         List<ConfigSyncMessage> messages = exportServerSyncMessages();
         ConfigSyncService.broadcastServerSync(messages);

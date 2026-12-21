@@ -18,11 +18,7 @@
  */
 package dev.puzzle.platform.forge.family.network;
 
-/**
- * 消息解码器：从中性 {@link PacketBuffer} 读出消息。
- *
- * @param <MSG> 消息类型
- */
+/** 消息解码器：从中性 PacketBuffer 读出消息。 */
 @FunctionalInterface
 public interface MessageDecoder<MSG> {
 

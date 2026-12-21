@@ -18,10 +18,7 @@
  */
 package dev.puzzle.kernel;
 
-/**
- * A transformer failed while handling a class. Carries the attribution report so a crash log states
- * exactly which stage/owner produced the bytes that broke.
- */
+/** A transformer failed while handling a class. */
 public final class TransformException extends RuntimeException {
 
     private final String className;

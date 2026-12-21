@@ -51,36 +51,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-/**
- * Bridges Forge client render / screen lifecycle events into the shared game event bus.
- *
- * <p>Glue code (see {@code net.fabricmc.fabric.impl.mixin.ForgeItemStackTooltipMixin},
- * {@code ForgeChatComponentMixin}, {@code ForgeScreenInitMixin}) calls the helpers below; every
- * helper must never throw — a failure inside a mod listener is reported and swallowed so the game
- * loop keeps going.</p>
- *
- * <p>When no listener is registered for a given event, the helpers return without touching the
- * vanilla list, pose or screen, so the behaviour is byte-identical to a non-modded client.</p>
- */
+/** Bridges Forge client render / screen lifecycle events into the shared game event bus. */
 public final class ForgeClientEvents {
 
     /** Kept open across the HEAD/RETURN injects of {@code ChatComponent.render}. */
     private static final ThreadLocal<Boolean> CHAT_POSED = new ThreadLocal<>();
 
-    /**
-     * Replacement screen stashed by {@link #screenOpening(Screen, Screen)} for the
-     * {@code @ModifyVariable} on {@code Minecraft#setScreen}; cleared after the argument is
-     * rewritten. Holds {@code null} when the event was canceled (the open must be prevented).
-     */
+    /** Replacement screen stashed by #screenOpening(Screen, Screen) for the @ModifyVariable on Minecraft#setScreen; cleared after the argument is rewritten. */
     private static final ThreadLocal<Screen> OPENING_REPLACEMENT = new ThreadLocal<>();
 
-    /**
-     * Right-side {@link TooltipComponent} entries retained from the latest
-     * {@link RenderTooltipEvent.GatherComponents} event, for the probe/bridge to read back. The
-     * vanilla {@code Component} tooltip list cannot represent a custom {@code TooltipComponent}; a
-     * render-pipeline hook on {@code GuiGraphics} would be required to append the matching
-     * {@code ClientTooltipComponent} to the rendered list (see docs/round8/forge-events.md).
-     */
+    /** Right-side TooltipComponent entries retained from the latest RenderTooltipEvent.GatherComponents event, for the probe/bridge to read back. */
     private static final ThreadLocal<java.util.List<TooltipComponent>> RIGHT_RETAINED =
             ThreadLocal.withInitial(ArrayList::new);
 
@@ -91,10 +71,6 @@ public final class ForgeClientEvents {
         System.out.println("[Puzzle] Forge client " + what + " bridge failed: " + failure);
     }
 
-    /**
-     * @return the number of listeners registered for a concrete event type; {@code -1} when the
-     *         bus does not expose the count (callers should post anyway in that case).
-     */
     private static int listenerCount(Class<?> eventType) {
         try {
             return ((EventBus) MinecraftForge.EVENT_BUS).listenerCount(eventType);
@@ -103,30 +79,7 @@ public final class ForgeClientEvents {
         }
     }
 
-    // ---- tooltip components (RenderTooltipEvent.GatherComponents) ----
-
-    /**
-     * Converts the vanilla {@code List<Component>} into the Forge
-     * {@code List<Either<FormattedText, TooltipComponent>>} shape, posts the
-     * {@link RenderTooltipEvent.GatherComponents} event, and converts the mod-adjusted elements back
-     * to {@link Component}.
-     *
-     * <p>Round-trip rules:</p>
-     * <ul>
-     *   <li>{@code Either.left} elements that are already {@link Component} are written back in
-     *   order;</li>
-     *   <li>{@code Either.right} {@link TooltipComponent} entries are custom client-side components
-     *   with no generic text representation. They cannot be losslessly converted back into a
-     *   {@link Component}, so such entries are skipped on write-back;</li>
-     *   <li>a {@code FormattedText} left element that is not a {@link Component} is skipped for the
-     *   same reason.</li>
-     * </ul>
-     *
-     * @param stack  the tooltip's item stack
-     * @param lines  the vanilla tooltip lines returned by {@code ItemStack.getTooltipLines}
-     * @return the original list reference when no listener ran; otherwise a new list with the
-     *         write-back elements (empty when the event was cancelled, matching Forge semantics).
-     */
+    /** Converts the vanilla List into the Forge List > shape, posts the RenderTooltipEvent.GatherComponents event, and converts the mod-adjusted elements back to Component. */
     public static List<Component> gatherComponents(ItemStack stack, List<Component> lines,
             net.minecraft.world.item.Item.TooltipContext context, Player player, TooltipFlag flag) {
         if (stack == null || lines == null) {
@@ -182,17 +135,7 @@ public final class ForgeClientEvents {
         return out;
     }
 
-    // ---- chat overlay (CustomizeGuiOverlayEvent.Chat) ----
-
-    /**
-     * HEAD of {@code ChatComponent.render}: posts the chat overlay event and, when a listener
-     * changed the position, pushes a pose translated by the event's offset. The matching pop
-     * happens in {@link #onChatRenderEnd(GuiGraphics)}.
-     *
-     * <p>Default anchor mirrors real Forge: {@code posX = 0}, {@code posY = chat.getHeight() - 40}.
-     * The Y delta is divided by the chat scale, exactly like the vanilla offsetting the component
-     * applies to its own messages.</p>
-     */
+    /** HEAD of ChatComponent.render: posts the chat overlay event and, when a listener changed the position, pushes a pose translated by the event's offset. */
     public static void onChatRenderStart(ChatComponent chat, GuiGraphics graphics, float partialTick) {
         if (chat == null || graphics == null) {
             return;
@@ -231,17 +174,7 @@ public final class ForgeClientEvents {
         }
     }
 
-    // ---- empty-hand / air right click (PlayerInteractEvent.RightClickEmpty) ----
-
-    /**
-     * Posts the non-cancellable {@link PlayerInteractEvent.RightClickEmpty} from the client
-     * empty-hand / air-click path.
-     *
-     * <p>Mirroring Forge 52.x, the event fires per hand when the held stack is empty and the hit
-     * target is {@code null} or a {@code MISS} result. The event cannot be cancelled: the vanilla
-     * right-click body always runs. The headless / dedicated-server matrix never reaches this
-     * client-only {@code Minecraft#startUseItem} path, so the trigger is not exercised offline.</p>
-     */
+    /** Posts the non-cancellable PlayerInteractEvent.RightClickEmpty from the client empty-hand / air-click path. */
     public static void rightClickEmpty(Minecraft minecraft) {
         if (minecraft == null || minecraft.player == null) {
             return;
@@ -262,8 +195,6 @@ public final class ForgeClientEvents {
             }
         }
     }
-
-    // ---- screen init (ScreenEvent.Init.Pre / Post) ----
 
     /** HEAD of {@code Screen.init(Minecraft, int, int)}: posts {@link ScreenEvent.Init.Pre}. */
     public static void screenInitPre(Screen screen, List<GuiEventListener> listeners,
@@ -297,22 +228,7 @@ public final class ForgeClientEvents {
         }
     }
 
-    // ---- screen opening (ScreenEvent.Opening) ----
-
-    /**
-     * HEAD of {@code Minecraft.setScreen(Screen)}: posts {@link ScreenEvent.Opening}.
-     *
-     * @param currentScreen the screen currently open (may be {@code null})
-     * @param newScreen     the screen that vanilla is about to open
-     * @return {@code null} when the event was cancelled and the open should be prevented; otherwise
-     *         the (possibly listener-swapped) screen to open. With no listener registered the
-     *         original {@code newScreen} is returned untouched.
-     *
-     *         <p>The listener-swapped replacement is stashed in {@link #OPENING_REPLACEMENT} so the
-     *         matching {@code @ModifyVariable} on the {@code setScreen} argument can rewrite it
-     *         (a plain HEAD injector cannot change the incoming argument). The cancel path and all
-     *         accessors work through this bridge.</p>
-     */
+    /** HEAD of Minecraft.setScreen(Screen): posts ScreenEvent.Opening. */
     public static Screen screenOpening(Screen currentScreen, Screen newScreen) {
         if (newScreen == null) {
             OPENING_REPLACEMENT.remove();
@@ -340,19 +256,12 @@ public final class ForgeClientEvents {
         return replacement;
     }
 
-    /**
-     * {@code @ModifyVariable} companion for {@code Minecraft#setScreen}: returns the screen
-     * stashed by {@link #screenOpening(Screen, Screen)} when a listener swapped it, otherwise the
-     * original argument. A {@code null} stashed value means the event was canceled; the HEAD
-     * inject already canceled the vanilla body, so the rewritten argument is irrelevant there.
-     */
+    /** @ModifyVariable companion for Minecraft#setScreen: returns the screen stashed by #screenOpening(Screen, Screen) when a listener swapped it, otherwise the original argument. */
     public static Screen openingReplacement(Screen original) {
         Screen replacement = OPENING_REPLACEMENT.get();
         OPENING_REPLACEMENT.remove();
         return replacement != null ? replacement : original;
     }
-
-    // ---- screen render (ScreenEvent.Render.Pre / Post) ----
 
     /** HEAD of {@code Screen.render}: posts {@link ScreenEvent.Render.Pre}. */
     public static void screenRenderPre(Screen screen, GuiGraphics graphics, int mouseX, int mouseY,
@@ -387,8 +296,6 @@ public final class ForgeClientEvents {
             report("ScreenEvent.Render.Post", failure);
         }
     }
-
-    // ---- HUD render (RenderGuiOverlayEvent.Pre / Post) ----
 
     /** HEAD of {@code Gui#render}: posts the Forge {@link RenderGuiOverlayEvent.Pre}. */
     public static void onGuiRenderPre(GuiGraphics graphics, DeltaTracker tickCounter) {
@@ -427,8 +334,6 @@ public final class ForgeClientEvents {
             report("RenderGuiOverlayEvent.Post", failure);
         }
     }
-
-    // ---- level render (RenderLevelStageEvent.AFTER_LEVEL) ----
 
     /** RETURN of {@code LevelRenderer#renderLevel}: posts the AFTER_LEVEL stage on the Forge bus. */
     public static void onLevelRender(LevelRenderer renderer, Camera camera, DeltaTracker tickCounter,

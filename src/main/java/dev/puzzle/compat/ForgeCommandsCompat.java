@@ -27,15 +27,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Fires Forge's {@code RegisterCommandsEvent} right after the vanilla {@code Commands} object is
- * built — the same place Forge patches ({@code CommandsConstructed}).
- *
- * <p>Puzzle's Fabric command callback only runs when a player joins, which is far too late (and
- * would skip the event entirely on a server nobody joins). The {@code Commands} constructor still
- * holds the {@code CommandSelection} and {@code CommandBuildContext} arguments in locals 1 and 2,
- * so the whole event payload is available without any extra plumbing.</p>
- */
+/** Fires Forge's RegisterCommandsEvent right after the vanilla Commands object is built — the same place Forge patches (CommandsConstructed). */
 public final class ForgeCommandsCompat {
 
     private static final String TARGET = "net.minecraft.commands.Commands";

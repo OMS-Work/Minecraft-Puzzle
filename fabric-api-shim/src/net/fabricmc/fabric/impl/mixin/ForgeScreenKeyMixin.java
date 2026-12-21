@@ -25,14 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Fires Forge's {@code ScreenEvent.KeyPressed} events around {@code Screen.keyPressed} (the same
- * method Forge patches). {@code KeyReleased} is inherited from {@code ContainerEventHandler}'s
- * default method and is wired in {@link ForgeContainerInputMixin}.
- *
- * <p>Following Forge semantics, the {@code Post} event only fires when the screen did not handle
- * the key itself, and cancelling {@code Post} makes the key count as handled.</p>
- */
+/** Fires Forge's ScreenEvent.KeyPressed events around Screen.keyPressed (the same method Forge patches). */
 @Mixin(Screen.class)
 public abstract class ForgeScreenKeyMixin {
 

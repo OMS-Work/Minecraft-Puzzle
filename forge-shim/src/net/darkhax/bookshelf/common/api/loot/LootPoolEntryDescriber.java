@@ -24,9 +24,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 
-/**
- * Puzzle fallback for the Bookshelf loot-entry describer callback.
- */
+/** Puzzle fallback for the Bookshelf loot-entry describer callback. */
 public interface LootPoolEntryDescriber {
 
     void getPotentialDrops(RegistryAccess registries, LootPoolEntryContainer entry, Consumer<ItemStack> consumer);

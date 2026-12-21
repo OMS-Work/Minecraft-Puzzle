@@ -23,11 +23,7 @@ import net.minecraftforge.fml.config.IConfigEvent;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.IModBusEvent;
 
-/**
- * Forge config load / reload events, posted on the owning mod's event bus (MOD bus).
- * {@link Loading} fires once when the config file is loaded during startup, {@link Reloading}
- * when an already-loaded config is re-read.
- */
+/** Forge config load / reload events, posted on the owning mod's event bus (MOD bus). */
 public class ModConfigEvent extends Event implements IModBusEvent, IConfigEvent {
 
     private final ModConfig config;

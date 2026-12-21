@@ -29,15 +29,7 @@ import dev.puzzle.kernel.transform.PatchTransformer;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Declarative registry of patch rules for the current MC line (1.21.1). This is the
- * {@code kernel-patch} side of the forge-block refactor: every entry is a named, versioned rule
- * bound to its transformer and declaring the symbols it injects into vanilla classes.
- *
- * <p>The list is driven by the link auditor's {@code patch-rule} category: a missing vanilla member
- * is either covered by a rule here (reported as {@code patch-rule-covered} with the rule
- * coordinate) or remains an actionable gap.</p>
- */
+/** Declarative registry of patch rules for the current MC line (1.21.1). */
 public final class PatchRules {
 
     /** Minecraft version line these rule sets target. */

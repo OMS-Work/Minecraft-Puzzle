@@ -18,11 +18,7 @@
  */
 package dev.puzzle.platform.forge.family.lifecycle;
 
-/**
- * Forge 系 mod 生命周期阶段（重构方案 §3.5）：FML 阶段经 mod bus 生命周期事件驱动。
- * 声明顺序即时序契约，与内核状态机
- * {@code discover → construct → register → init → setup → complete} 对齐。
- */
+/** Forge 系 mod 生命周期阶段（重构方案 §3.5）：FML 阶段经 mod bus 生命周期事件驱动。 */
 public enum LifecyclePhase {
 
     /** Mod construction: {@code @Mod} classes instantiated, field injection begins. */

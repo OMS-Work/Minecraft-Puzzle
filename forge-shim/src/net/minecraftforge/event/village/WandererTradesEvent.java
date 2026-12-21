@@ -23,16 +23,7 @@ import java.util.List;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * Fired to gather the wandering merchant's generic and rare trade lists.
- *
- * <p>Mirror of Forge 1.21.1 {@code WandererTradesEvent}: the wanderer picks a few trades from
- * {@link #getGenericTrades()} and one rare trade from {@link #getRareTrades()}. Registered on the
- * {@code MinecraftForge.EVENT_BUS} alongside {@link VillagerTradesEvent}.</p>
- *
- * <p><b>诚实限制</b>：本 shim 尚未在流浪商人交易逻辑里派发该事件；监听器可注册，交易汇聚待
- * 服务端村庄交易桥接接入后补全。</p>
- */
+/** Fired to gather the wandering merchant's generic and rare trade lists. */
 public class WandererTradesEvent extends Event {
 
     protected final List<VillagerTrades.ItemListing> generic;

@@ -30,13 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Composes an intermediary tiny file with Mojang proguard mappings and emits a single tiny v2
- * file ({@code intermediary -> named}).
- *
- * <p>Ported from the Fabric adapter's {@code FabricMappings}. The composition is pure mapping
- * parsing: no platform type, game jar or loader service is referenced here.</p>
- */
+/** Composes an intermediary tiny file with Mojang proguard mappings and emits a single tiny v2 file (intermediary -> named). */
 public final class TinyMappingComposer {
 
     private TinyMappingComposer() {
@@ -48,10 +42,7 @@ public final class TinyMappingComposer {
     private record Clazz(String official, String intermediary, List<Member> members) {
     }
 
-    /**
-     * Composes {@code intermediaryTiny} against the given proguard mapping files and writes the
-     * result to {@code target}.
-     */
+    /** Composes intermediaryTiny against the given proguard mapping files and writes the result to target. */
     public static void compose(Path intermediaryTiny, List<Path> proguardFiles, Path target)
             throws IOException {
         // --- proguard: obf -> named ------------------------------------------------

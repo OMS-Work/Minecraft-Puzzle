@@ -20,13 +20,7 @@ package dev.puzzle.conformance.mixinmod;
 
 import dev.puzzle.api.ModInitializer;
 
-/**
- * Tier A probe entrypoint.
- *
- * <p>Kept in a sibling package of {@code dev.puzzle.conformance.mixin} because Mixin reserves the
- * mixin-config package (and its sub-packages) for mixin classes; an entrypoint referenced directly
- * from that package triggers an {@code IllegalClassLoadError}.</p>
- */
+/** Tier A probe entrypoint. */
 public final class ProbeMixinMod implements ModInitializer {
 
     @Override

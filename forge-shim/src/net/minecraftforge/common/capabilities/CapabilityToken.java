@@ -20,13 +20,7 @@ package net.minecraftforge.common.capabilities;
 
 import java.util.Objects;
 
-/**
- * Type token identifying a registered {@link Capability}. The token is an opaque identity handle;
- * capability instances are resolved by token through the {@code ICapabilityProvider} rather than by
- * class equality.
- *
- * @param <T> capability instance type
- */
+/** Type token identifying a registered Capability. */
 public final class CapabilityToken<T> {
 
     private final Class<T> type;

@@ -18,15 +18,6 @@
  */
 package dev.puzzle.kernel.mixin.self;
 
-/**
- * One {@code @Shadow} field recorded by the native injector.
- *
- * <p>Shadow fields are resolved against the existing target class members; the injector verifies
- * a matching field is present instead of copying a synthetic declaration into the target.</p>
- *
- * @param name    field name
- * @param desc    field descriptor
- * @param isFinal whether the shadowed field is declared final on the target
- */
+/** One @Shadow field recorded by the native injector. */
 public record SelfShadowField(String name, String desc, boolean isFinal) {
 }

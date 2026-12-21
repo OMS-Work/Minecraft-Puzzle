@@ -18,8 +18,6 @@
  */
 package net.darkhax.bookshelf.common.api;
 
-/**
- * Puzzle fallback record for Bookshelf {@code ModEntry} metadata.
- */
+/** Puzzle fallback record for Bookshelf ModEntry metadata. */
 public record ModEntry(String modId, String name, String description, String version) {
 }

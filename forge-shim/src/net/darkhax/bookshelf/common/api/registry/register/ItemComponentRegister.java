@@ -23,9 +23,7 @@ import java.util.function.UnaryOperator;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Puzzle fallback for the Bookshelf item-component registrar callback.
- */
+/** Puzzle fallback for the Bookshelf item-component registrar callback. */
 public interface ItemComponentRegister {
 
     <T> void accept(String name, UnaryOperator<DataComponentType.Builder<T>> operator);

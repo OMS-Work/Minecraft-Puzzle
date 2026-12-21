@@ -28,14 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Architectury registrar manager: per-mod-id holder of cached {@link Registrar} instances.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.registry.registries.RegistrarManager}.
- * Registrars are cached per registry key and resolve against the shared family registry service /
- * vanilla registry. Custom-registry builders currently resolve the same vanilla-backed view;
- * registry creation itself is a listed residual.</p>
- */
+/** Architectury registrar manager: per-mod-id holder of cached Registrar instances. */
 public final class RegistrarManager {
 
     private static final Map<String, RegistrarManager> MANAGERS = new ConcurrentHashMap<>();

@@ -24,9 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.CatVariant;
 
-/**
- * Puzzle fallback for the Bookshelf cat-variant registrar record.
- */
+/** Puzzle fallback for the Bookshelf cat-variant registrar record. */
 public record RegisterCatVariant(String owner, BiConsumer<ResourceKey<CatVariant>, ResourceLocation> func) {
 
     public void add(String id) {

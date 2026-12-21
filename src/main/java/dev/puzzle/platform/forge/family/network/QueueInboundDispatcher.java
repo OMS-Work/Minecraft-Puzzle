@@ -21,12 +21,7 @@ package dev.puzzle.platform.forge.family.network;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/**
- * 可手动排空的入站队列调度器（自测 / 回退路径用）。
- *
- * <p>任务先入队，在 {@link #drain()} 被调用前绝不执行；排空时记录执行线程，用于断言
- * 「handler 在主线程执行、且队列排空前不执行」。真实连接上由 shim 层的主线程调度器替换。</p>
- */
+/** 可手动排空的入站队列调度器（自测 / 回退路径用）。 */
 public final class QueueInboundDispatcher implements InboundDispatcher {
 
     private final Deque<Runnable> queue = new ArrayDeque<>();

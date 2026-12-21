@@ -22,12 +22,7 @@ import dev.puzzle.platform.forge.family.FamilyProfile;
 import dev.puzzle.platform.forge.family.FamilyProfileSpec;
 import dev.puzzle.platform.forge.family.FamilyRuntime;
 
-/**
- * {@code platform-neoforge} 配置档（重构方案 §3.1 / §5 P4 阶段 H）：NeoForge 21.1.x 线的版本差异配置。
- * 与 {@code platform-forge} 共享 {@link dev.puzzle.platform.forge.family.ForgePlatformFamily}，
- * 仅 API 包（{@code net.neoforged}）、描述符（{@code META-INF/neoforge.mods.toml}）与订阅注解不同。
- * 默认不注册进 {@code PlatformAdapters}。
- */
+/** platform-neoforge 配置档（重构方案 §3.1 / §5 P4 阶段 H）：NeoForge 21.1.x 线的版本差异配置。 */
 public final class NeoForgeProfile extends FamilyProfile {
 
     public static final String ID = "neoforge";

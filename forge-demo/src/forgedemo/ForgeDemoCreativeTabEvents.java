@@ -24,13 +24,7 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Independent MOD-bus subscriber for the Forge creative-tab contents event.
- *
- * <p>Appends the demo item to every built tab and logs one line per tab (tabs already seen are
- * skipped so the chat/log does not flood). Registered through
- * {@code @Mod.EventBusSubscriber(bus = MOD)}, the same way {@link ForgeDemo.ModBusSubscriber} is.</p>
- */
+/** Independent MOD-bus subscriber for the Forge creative-tab contents event. */
 @Mod.EventBusSubscriber(modid = "forgedemo", bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ForgeDemoCreativeTabEvents {
 

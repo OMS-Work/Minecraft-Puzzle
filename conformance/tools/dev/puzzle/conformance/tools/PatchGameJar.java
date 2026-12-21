@@ -36,16 +36,7 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 
-/**
- * Offline game-jar patcher for the conformance harness.
- *
- * <p>Applies the {@link PatchRules} transformer set (the five 1.21.1 Forge patch rules) to the
- * matching vanilla classes in the plain mojmap game jar and writes a patched copy under
- * {@code conformance/build/}. The patched jar is a compile-time classpath input for the Tier A
- * probes; it is not committed and does not replace the loader's runtime transform pipeline.</p>
- *
- * <p>Usage: {@code PatchGameJar <src-game.jar> <dst-patched.jar>}.</p>
- */
+/** Offline game-jar patcher for the conformance harness. */
 public final class PatchGameJar {
 
     private PatchGameJar() {

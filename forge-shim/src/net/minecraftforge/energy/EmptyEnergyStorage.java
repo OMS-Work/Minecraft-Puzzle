@@ -18,13 +18,7 @@
  */
 package net.minecraftforge.energy;
 
-/**
- * Stateless empty energy storage (Forge 1.21.1 {@code EmptyEnergyStorage}).
- *
- * <p>Used as a no-op capability placeholder: receipt and extraction always report zero, the
- * stored and maximum energy are zero, and neither direction is enabled. The shared {@link #INSTANCE}
- * singleton mirrors the reference class.</p>
- */
+/** Stateless empty energy storage (Forge 1.21.1 EmptyEnergyStorage). */
 public class EmptyEnergyStorage implements IEnergyStorage {
 
     /** Shared no-op storage instance. */

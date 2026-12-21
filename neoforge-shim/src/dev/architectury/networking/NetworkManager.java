@@ -37,16 +37,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Architectury network manager: per-side payload/buffer receiver registry and outbound dispatch.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.networking.NetworkManager}. Receivers
- * are kept in a side-keyed registry; outbound sends delegate to the existing Forge-family
- * {@link PacketDistributor} (real connection when a recipient/connection is present, guarded
- * otherwise). The inbound bridge that feeds Forge-family payloads into these receivers is not wired
- * in this slice (listed residual in the W2-2 evidence doc); the receiver registry, can-receive
- * predicates and the probe-side dispatch hook are exercised by the kernel self-test.</p>
- */
+/** Architectury network manager: per-side payload/buffer receiver registry and outbound dispatch. */
 public final class NetworkManager {
 
     private NetworkManager() {
@@ -106,8 +97,6 @@ public final class NetworkManager {
     private static final Map<Side, Map<CustomPacketPayload.Type<?>, NetworkReceiver<?>>> PAYLOAD_RECEIVERS =
             new ConcurrentHashMap<>();
 
-    // ------------------------------------------------------------ registration
-
     /** Register a raw-buffer receiver for the given side and packet id. */
     public static void registerReceiver(Side side, ResourceLocation id,
                                         NetworkReceiver<RegistryFriendlyByteBuf> receiver) {
@@ -143,8 +132,6 @@ public final class NetworkManager {
             CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec) {
         // No-op in this slice: codec retained for parity; inbound dispatch not wired yet.
     }
-
-    // ------------------------------------------------------------ outbound dispatch
 
     /** Send a raw buffer to one player over the live connection (no-op without a connection). */
     public static void sendToPlayer(ServerPlayer player, ResourceLocation id, FriendlyByteBuf buf) {
@@ -192,8 +179,6 @@ public final class NetworkManager {
         PacketDistributor.sendToServer(payload);
     }
 
-    // ------------------------------------------------------------ can-receive
-
     /** Whether a C2S receiver is registered for the given packet id. */
     public static boolean canServerReceive(ResourceLocation id) {
         return receiverFor(Side.C2S, id) != null;
@@ -213,8 +198,6 @@ public final class NetworkManager {
     public static boolean canPlayerReceive(ServerPlayer player, CustomPacketPayload.Type<?> type) {
         return payloadReceiverFor(Side.S2C, type) != null;
     }
-
-    // ------------------------------------------------------------ side helpers
 
     /** Server -> client side. */
     public static Side s2c() {
@@ -236,8 +219,6 @@ public final class NetworkManager {
         return Side.C2S;
     }
 
-    // ------------------------------------------------------------ packet wrapping
-
     /** Wrap the raw buffer in the vanilla custom-payload packet for the given side (no send). */
     public static Packet<?> toPacket(Side side, ResourceLocation id, FriendlyByteBuf buf) {
         CustomPacketPayload payload = new BufferPayload(id, buf);
@@ -250,8 +231,6 @@ public final class NetworkManager {
     public static java.util.List<Packet<?>> toPackets(Side side, ResourceLocation id, FriendlyByteBuf buf) {
         return java.util.List.of(toPacket(side, id, buf));
     }
-
-    // ------------------------------------------------------------ internal lookup
 
     private static NetworkReceiver<RegistryFriendlyByteBuf> receiverFor(Side side, ResourceLocation id) {
         Map<ResourceLocation, NetworkReceiver<RegistryFriendlyByteBuf>> byId = BUFFER_RECEIVERS.get(side);

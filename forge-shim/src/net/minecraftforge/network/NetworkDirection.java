@@ -24,13 +24,7 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/**
- * Forge 消息方向（1.21.1 {@code NetworkDirection} 形状）。
- *
- * <p>映射到家族内核的中性方向枚举；本枚举只做平台侧语义标签，不承载真实连接。为避免与家族类型
- * 同名简单名冲突，家族类型一律以全限定名引用。常量名对齐上游 {@code NetworkDirection}：
- * {@code PLAY_TO_CLIENT} / {@code PLAY_TO_SERVER} 等为既有方向的别名。</p>
- */
+/** Forge 消息方向（1.21.1 NetworkDirection 形状）。 */
 public enum NetworkDirection {
 
     /** Server -> client. */
@@ -71,17 +65,7 @@ public enum NetworkDirection {
         return family;
     }
 
-    /**
-     * Wrap a channel message in the vanilla custom-payload packet for this direction.
-     *
-     * @param channel channel the message belongs to (shape parity; encoding is resolved per payload
-     *                type on the receiving side)
-     * @param message message payload
-     * @param <T>     packet listener type
-     * @param <MSG>   payload type
-     * @return vanilla custom-payload packet ready to send
-     * @throws IllegalArgumentException if the message is not a {@link CustomPacketPayload}
-     */
+    /** Wrap a channel message in the vanilla custom-payload packet for this direction. */
     public <T extends PacketListener, MSG> Packet<T> buildPacket(Channel<MSG> channel, MSG message) {
         if (!(message instanceof CustomPacketPayload payload)) {
             throw new IllegalArgumentException(

@@ -22,9 +22,7 @@ import java.util.function.BiConsumer;
 
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Puzzle fallback for the Bookshelf generic {@code Register} record.
- */
+/** Puzzle fallback for the Bookshelf generic Register record. */
 public record Register<T>(String owner, BiConsumer<ResourceLocation, T> registerFunc) {
 
     public void add(String id, T value) {

@@ -29,17 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * 合成成员注入桥接契约（重构方案 §3.3 / §4.1）：把内核 {@code kernel.patch.PatchRules}
- * 声明式规则暴露给 Forge 系平台运行时。
- *
- * <p>本桥接只做查询与归因转发：<b>不重复实现规则</b>，不在此处改写字节码；规则的解析、
- * 归因（{@code patch:<id>@<version>}）与幂等性仍由 kernel-patch 负责。后续波次替换
- * {@code dev.puzzle.compat.*} 合成成员注入时，平台侧只消费本契约。</p>
- *
- * <p>当前规则集绑定 MC 1.21.1；版本线切换时由 kernel-patch 的 {@link PatchRules#current()}
- * 统一提供，本桥接不缓存规则快照。</p>
- */
+/** 合成成员注入桥接契约（重构方案 §3.3 / §4.1）：把内核 kernel.patch.PatchRules 声明式规则暴露给 Forge 系平台运行时。 */
 public final class SyntheticMemberBridge {
 
     private SyntheticMemberBridge() {

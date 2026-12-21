@@ -28,20 +28,7 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Parses a compiled mixin class bytecode into a {@link SelfMixinDescriptor} for the native
- * injector.
- *
- * <p>The scanner speaks the vendored sponge-mixin annotation vocabulary (same annotation FQCNs
- * the upstream engine uses) but resolves everything itself through ASM; it does not call into
- * the legacy {@code dev.puzzle.mixin} layer or the upstream transformer. Unsupported annotation
- * families are simply not collected — they are reported as unsupported by the gate harness
- * instead of being silently applied.</p>
- *
- * <p>Recognised annotations: {@code @Mixin}, {@code @Inject}, {@code @Shadow},
- * {@code @Accessor}, {@code @Invoker}. {@code @Redirect}, {@code @ModifyArg},
- * {@code @ModifyVariable}, {@code @ModifyConstant}, {@code @Overwrite} are not parsed here.</p>
- */
+/** Parses a compiled mixin class bytecode into a SelfMixinDescriptor for the native injector. */
 public final class SelfMixinScanner {
 
     private static final String ANN_MIXIN = "org/spongepowered/asm/mixin/Mixin";
@@ -53,13 +40,7 @@ public final class SelfMixinScanner {
     private SelfMixinScanner() {
     }
 
-    /**
-     * Scans the mixin class bytes.
-     *
-     * @param mixinBytes compiled mixin class bytes
-     * @return parsed descriptor
-     * @throws IllegalArgumentException when the target class cannot be resolved from {@code @Mixin}
-     */
+    /** Scans the mixin class bytes. */
     public static SelfMixinDescriptor scan(byte[] mixinBytes) {
         ClassNode node = new ClassNode();
         new ClassReader(mixinBytes).accept(node, 0);
@@ -184,10 +165,7 @@ public final class SelfMixinScanner {
                 mixinInternal, method.name, method.desc);
     }
 
-    /**
-     * Parses an invocation target like {@code Lnet/minecraft/util/RandomSource;nextFloat()F}
-     * into owner, name and descriptor.
-     */
+    /** Parses an invocation target like Lnet/minecraft/util/RandomSource;nextFloat()F into owner, name and descriptor. */
     static String[] parseInvokeTarget(String target) {
         if (target.startsWith("L") && target.contains(";")) {
             int semi = target.indexOf(';');

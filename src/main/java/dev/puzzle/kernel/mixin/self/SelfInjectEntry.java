@@ -18,20 +18,7 @@
  */
 package dev.puzzle.kernel.mixin.self;
 
-/**
- * One {@code @Inject} hook recorded for the native injector.
- *
- * @param targetMethodName   target method name (e.g. {@code "compute"})
- * @param targetMethodDesc  target method descriptor, or {@code null} to match by name only
- * @param at                 injection point: {@code HEAD} / {@code RETURN} / {@code TAIL} /
- *                           {@code INVOKE}
- * @param invokeTargetOwner matched invocation owner (internal name) for {@code INVOKE}, else null
- * @param invokeTargetName   matched invocation method name for {@code INVOKE}, else null
- * @param invokeTargetDesc   matched invocation descriptor for {@code INVOKE}, else null
- * @param callbackOwner      callback static method owner (internal name)
- * @param callbackName       callback static method name
- * @param callbackDesc      callback static method descriptor
- */
+/** One @Inject hook recorded for the native injector. */
 public record SelfInjectEntry(
         String targetMethodName,
         String targetMethodDesc,

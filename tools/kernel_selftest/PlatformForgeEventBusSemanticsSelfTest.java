@@ -28,27 +28,7 @@ import net.minecraftforge.eventbus.api.IEventListener;
 import net.minecraftforge.eventbus.api.IEventExceptionHandler;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/**
- * Self-test for the Forge eventbus lifecycle / builder / dispatch semantics that the real
- * {@code eventbus-6.2.33.jar} bytecode pins down:
- *
- * <ol>
- *   <li>bus shut-down state: {@code shutdown()} drops future posts (return {@code false}, no
- *       listener runs); {@code start()} re-opens the bus; {@code BusBuilder.startShutdown()} builds
- *       a bus that starts shut down;</li>
- *   <li>{@code checkTypesOnDispatch()} + {@code markerType(interface)} guard: non-marker events are
- *       rejected with {@link IllegalArgumentException}; a class marker type is rejected at build
- *       time;</li>
- *   <li>the {@link IEventExceptionHandler} receives the real bus, event, listener array, failing
- *       listener index and throwable (both the consumer and reflection-annotated listener paths);</li>
- *   <li>dispatch snapshot semantics: listeners added or removed during a post do not change the
- *       listener set that post sees;</li>
- *   <li>{@code @Cancelable} is recognized through the superclass chain.</li>
- * </ol>
- *
- * <p>Run: java -cp build/classes:libs/*:run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar
- * tools/kernel_selftest/PlatformForgeEventBusSemanticsSelfTest.java</p>
- */
+/** Self-test for the Forge eventbus lifecycle / builder / dispatch semantics that the real eventbus-6.2.33.jar bytecode pins down:. */
 public final class PlatformForgeEventBusSemanticsSelfTest {
 
     private static int passed;
@@ -63,8 +43,6 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
             System.out.println("  FAIL " + name);
         }
     }
-
-    // ============================== probe events ==============================
 
     static class ProbeEvent extends Event {
     }
@@ -84,8 +62,6 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
 
     static class PlainProbeEvent extends Event {
     }
-
-    // ============================ lifecycle tests ============================
 
     private static void verifyLifecycle() {
         System.out.println("  -- lifecycle: shutdown/start/startShutdown");
@@ -116,8 +92,6 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
                 && startingCalls.equals(List.of("starting")));
     }
 
-    // ========================== type-check builder tests ========================
-
     private static void verifyTypeCheck() {
         System.out.println("  -- builder: checkTypesOnDispatch / markerType");
         boolean classMarkerRejected = false;
@@ -146,8 +120,6 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
         }
         check("typed bus rejects non-marker event", wrongTypeRejected);
     }
-
-    // ====================== exception handler callback tests ====================
 
     /** Reflection-annotated subscriber whose listener throws. */
     static final class ThrowingSubscriber {
@@ -206,8 +178,6 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
                             && "mh-boom".equals(((Throwable) rec[3]).getMessage()));
         }
     }
-
-    // ========================== dispatch snapshot tests ========================
 
     static final class FirstSnapshotSubscriber {
         final EventBus bus;
@@ -269,8 +239,6 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
         check("removed listener does not run on the next post",
                 ownerCalls.equals(List.of("first", "second", "first")));
     }
-
-    // ====================== cancelable inheritance tests ========================
 
     private static void verifyCancelableInheritance() {
         System.out.println("  -- @Cancelable superclass-chain recognition");

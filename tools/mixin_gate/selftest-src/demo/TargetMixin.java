@@ -26,10 +26,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 
-/**
- * Mixin exercised by the native injector self-test: {@code @Inject} HEAD hook, {@code @Shadow}
- * field, {@code @Accessor} getter, {@code @Invoker} wrapper.
- */
+/** Mixin exercised by the native injector self-test: @Inject HEAD hook, @Shadow field, @Accessor getter, @Invoker wrapper. */
 @Mixin(Target.class)
 public abstract class TargetMixin {
 

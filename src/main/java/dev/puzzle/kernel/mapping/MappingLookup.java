@@ -25,21 +25,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Intermediary -> Mojmap lookup built from a composed tiny file.
- *
- * <p>Ported from the Fabric adapter's {@code Lookup}; kept here so the mapping engine has no
- * platform dependency. Multiple fallback indexes are retained to match the original resolver
- * behaviour exactly:</p>
- * <ul>
- *     <li>owner + member name (methods / fields);</li>
- *     <li>owner + descriptor;</li>
- *     <li>owner-less name index, with ambiguous names removed;</li>
- *     <li>reverse class index for descriptors pointing at named classes.</li>
- * </ul>
- *
- * Instances are read-only after construction and safe to share across threads.
- */
+/** Intermediary -> Mojmap lookup built from a composed tiny file. */
 public final class MappingLookup {
 
     private final MappingSet set;

@@ -424,10 +424,7 @@ public final class GameClassLoader extends URLClassLoader {
                 == dev.puzzle.kernel.TransformSide.DEDICATED_SERVER;
     }
 
-    /**
-     * Game, loader, Puzzle and platform/shim classes are never degraded by the client-only guard;
-     * only classes bundled inside a mod jar are eligible.
-     */
+    /** Game, loader, Puzzle and platform/shim classes are never degraded by the client-only guard; only classes bundled inside a mod jar are eligible. */
     private static boolean shouldGuard(String name) {
         if (name.startsWith("net.minecraft.")) {
             return false;
@@ -443,11 +440,7 @@ public final class GameClassLoader extends URLClassLoader {
         return rawClassBytes(internalName.replace('/', '.'));
     }
 
-    /**
-     * Faithful loadability probe: a type counts as present only when it can actually be defined
-     * through this loader. A resource entry that fails to link (the dedicated-server case for some
-     * client types) must not read as present, otherwise the guard cannot predict the linkage error.
-     */
+    /** Faithful loadability probe: a type counts as present only when it can actually be defined through this loader. */
     private boolean isPresent(String internalName) {
         String dotted = internalName.replace('/', '.');
         try {

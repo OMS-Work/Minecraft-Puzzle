@@ -30,35 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * CLI entry point for the linkage auditor.
- *
- * <p>Usage (Windows PowerShell):</p>
- * <pre>
- * java -cp "build\classes;libs\*" dev.puzzle.diag.LinkageAuditMain \
- *   --mods run-test\mods --runtime run-test\.puzzle\game\minecraft-1.21.1-mojmap.jar --runtime build\classes --runtime libs --out linkage-report.json
- * </pre>
- *
- * <p>Usage (Git Bash):</p>
- * <pre>
- * java -cp "build/classes:libs/*" dev.puzzle.diag.LinkageAuditMain \
- *   --mods run-test/mods --runtime run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar --runtime build/classes --runtime libs --out linkage-report.json
- * </pre>
- *
- * <p>Parameters:</p>
- * <ul>
- *   <li>{@code --mods <dir|jar[,jar...]}: mod directory or explicit jar / {@code *.PulMod} list.</li>
- *   <li>{@code --runtime <jar|dir[,jar|dir...]}: runtime classpath entries; repeatable. A directory
- *       is treated both as a class root and as a holder of top-level {@code *.jar} files.</li>
- *   <li>{@code --out <path>}: report JSON destination.</li>
- *   <li>{@code --include-vanilla-members <true|false>}: when false, skip member-level checks on
- *       {@code net.minecraft.*} owners (class existence only). Default {@code true}.</li>
- *   <li>{@code --quiet}: suppress console summary.</li>
- * </ul>
- *
- * <p>Paths are handled through {@link java.nio.file.Path}; splits accept both {@link java.io.File#pathSeparator}
- * and commas, so the same command line works on Windows and Git Bash.</p>
- */
+/** CLI entry point for the linkage auditor. */
 public final class LinkageAuditMain {
 
     private LinkageAuditMain() {

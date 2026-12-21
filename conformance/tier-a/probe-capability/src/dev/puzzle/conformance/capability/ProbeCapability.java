@@ -50,17 +50,7 @@ import net.minecraftforge.items.ItemStackHandler;
 import java.lang.reflect.Method;
 import java.util.Map;
 
-/**
- * Tier A probe: Forge capability registration, attachment, token resolution, serialization
- * round-trip and loopback attachment sync.
- *
- * <p>On the mod-bus {@link RegisterCapabilitiesEvent} the probe registers its capability token;
- * on the game-bus {@link AttachCapabilitiesEvent} it attaches a provider resolving that token. The
- * real Entity / BlockEntity / ItemStack / Level constructors post the attach event through the
- * round7 creation hook; each listener is filtered by the generic event type. The probe also drives
- * the same contract against a synthetic owner (attach → {@link AttachmentService} storage → token
- * resolution) and prints the resulting evidence.</p>
- */
+/** Tier A probe: Forge capability registration, attachment, token resolution, serialization round-trip and loopback attachment sync. */
 @Mod("probe-capability")
 public final class ProbeCapability {
 
@@ -113,14 +103,7 @@ public final class ProbeCapability {
         exerciseContract();
     }
 
-    /**
-     * Game-bus attachment hook fired from the real Entity / BlockEntity / ItemStack / Level
-     * constructors (round7 阶段 E 创建钩子). Attaches the probe provider to the freshly created
-     * object, resolves the token through the object-level {@link CapabilityAttachBridge} backed by
-     * the family {@link AttachmentService}, exercises the serialize → deserialize → resolve round-trip
-     * and pushes a loopback attachment sync message. One evidence line per object type is logged
-     * so the frequent ItemStack creation path does not flood the run log.
-     */
+    /** Game-bus attachment hook fired from the real Entity / BlockEntity / ItemStack / Level constructors (round7 阶段 E 创建钩子). */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void attach(AttachCapabilitiesEvent<?> event) {
         Object obj = event.getObject();
@@ -163,10 +146,7 @@ public final class ProbeCapability {
         attachmentSyncRoundTrip(obj);
     }
 
-    /**
-     * Attach → serialize → deserialize → resolve round-trip: export the source owner's snapshot,
-     * restore it onto a synthetic owner, then resolve the capability through the bridge.
-     */
+    /** Attach → serialize → deserialize → resolve round-trip: export the source owner's snapshot, restore it onto a synthetic owner, then resolve the capability through the bridge. */
     private void serializationRoundTrip(Object source) {
         Map<String, Object> snapshot = AttachmentService.global().export(source);
         Object restoreOwner = new Object();
@@ -177,10 +157,7 @@ public final class ProbeCapability {
                 + restored.isPresent() + " instance=" + restored.orElse(null));
     }
 
-    /**
-     * Loopback attachment sync: send the serialized payload over the family attachment channel;
-     * the receive-side handler restores it on the registered source owner.
-     */
+    /** Loopback attachment sync: send the serialized payload over the family attachment channel; the receive-side handler restores it on the registered source owner. */
     private void attachmentSyncRoundTrip(Object owner) {
         AttachmentSyncService.registerOwner(owner);
         Map<String, Object> snapshot = AttachmentService.global().export(owner);
@@ -193,12 +170,7 @@ public final class ProbeCapability {
                 + " applied=" + (AttachmentSyncService.appliedCount() > before));
     }
 
-    /**
-     * Synthetic-owner contract walk that complements the real creation hook: attach →
-     * {@link AttachmentService} mirror → resolve by token, printed as stable baseline evidence. The
-     * real object creation path is exercised through the {@link #attach(AttachCapabilitiesEvent)}
-     * game-bus listener.
-     */
+    /** Synthetic-owner contract walk that complements the real creation hook: attach → AttachmentService mirror → resolve by token, printed as stable baseline evidence. */
     private void exerciseContract() {
         Object owner = new Object();
         AttachCapabilitiesEvent<Object> attachEvent = new AttachCapabilitiesEvent<>(Object.class, owner);
@@ -215,12 +187,7 @@ public final class ProbeCapability {
         exerciseHandlerCapabilities();
     }
 
-    /**
-     * Walk the standard Forge item/fluid handler capabilities through the attached-provider
-     * bridge: attach an {@link ItemStackHandler} and a {@link FluidTank} to a synthetic owner,
-     * resolve them by {@link ForgeCapabilities} token, and exercise a real insert / fill so the
-     * evidence line reflects live handler state rather than an empty present check.
-     */
+    /** Walk Forge item/fluid handler capabilities through the attached-provider bridge on synthetic owners, using ForgeCapabilities tokens. */
     private void exerciseHandlerCapabilities() {
         Object handlerOwner = new Object();
         ItemStackHandler itemHandler = new ItemStackHandler(2);

@@ -30,17 +30,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Forge 系配置档基类（重构方案 §3.1 / §3.4）：共享 {@link ForgePlatformFamily} 的版本线与语义
- * （MC 1.21.1 / JDK 21 / {@link RegistryMode#STAGED}），把 Forge 与 NeoForge 的差异收敛到
- * {@link FamilyProfileSpec}。
- *
- * <p>配置档实现 {@link PlatformAdapter} 并携带平台默认 transformer（ACCESS 阶段的
- * {@link AccessChangeTransformer}，规则来自配置档的 AT 资源）。与家族描述符一样，配置档默认
- * <b>不</b>注册进 {@code PlatformAdapters}，只有显式 opt-in
- * （{@code -Dpuzzle.platform.family.profiles=true} 或调用
- * {@code dev.puzzle.platform.PlatformProfiles.register()}）才装配。</p>
- */
+/** Forge 系配置档基类（重构方案 §3.1 / §3.4）：共享 ForgePlatformFamily 的版本线与语义 （MC 1.21.1 / JDK 21 / RegistryMode#STAGED），把 Forge 与 NeoForge 的差异收敛到 FamilyProfileSpec。 */
 public class FamilyProfile implements PlatformAdapter {
 
     private final FamilyProfileSpec spec;

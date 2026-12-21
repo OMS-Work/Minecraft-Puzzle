@@ -27,13 +27,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Fires Forge's {@code PlayerEvent.PlayerLoggedInEvent} / {@code PlayerLoggedOutEvent}.
- *
- * <p>Puzzle's Fabric shim has no {@code ServerPlayConnectionEvents}, and a mixin on
- * {@code PlayerList} would have to be registered globally, so the two vanilla join/leave entry
- * points are patched directly instead — same approach as {@link GameEventCompat}.</p>
- */
+/** Fires Forge's PlayerEvent.PlayerLoggedInEvent / PlayerLoggedOutEvent. */
 public final class ForgePlayerEventCompat {
 
     private static final String TARGET = "net.minecraft.server.players.PlayerList";

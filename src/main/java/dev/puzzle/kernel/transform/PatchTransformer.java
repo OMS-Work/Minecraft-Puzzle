@@ -24,15 +24,7 @@ import dev.puzzle.kernel.TransformStage;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
-/**
- * A single named bytecode patch exposed as a {@link ClassTransformer}. The predicate is the patch's
- * own name guard (see {@code XxxCompat.appliesTo}); the transform is the patch body. Keeping them as
- * one object lets every compat patch become an ordinary, independently ordered step in the pipeline
- * instead of a hard-coded line in {@code CompatPatches}.
- *
- * <p>Compat patches live in {@link TransformStage#PATCH} by default and are attributed as
- * {@code compat:<name>} unless an explicit owner is supplied.</p>
- */
+/** A single named bytecode patch exposed as a ClassTransformer. */
 public final class PatchTransformer implements ClassTransformer {
 
     private final String name;

@@ -20,15 +20,7 @@ package dev.puzzle.kernel.mixin.self;
 
 import java.util.List;
 
-/**
- * A parsed mixin descriptor: everything the native injector applies to one target class.
- *
- * @param targetBinaryName  dotted binary name of the target class (e.g. {@code "demo.Target"})
- * @param injects           {@code @Inject} hooks
- * @param shadows           {@code @Shadow} fields
- * @param accessors         {@code @Accessor} generated members
- * @param invokers          {@code @Invoker} generated members
- */
+/** A parsed mixin descriptor: everything the native injector applies to one target class. */
 public record SelfMixinDescriptor(
         String targetBinaryName,
         List<SelfInjectEntry> injects,

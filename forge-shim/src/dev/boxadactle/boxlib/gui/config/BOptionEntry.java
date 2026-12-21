@@ -18,9 +18,7 @@
  */
 package dev.boxadactle.boxlib.gui.config;
 
-/**
- * BoxLib config entry contract (shape from BoxLib 14.4.2, referenced by CoordinatesDisplay 13.2.0).
- */
+/** BoxLib config entry contract (shape from BoxLib 14.4.2, referenced by CoordinatesDisplay 13.2.0). */
 public interface BOptionEntry<T> {
 
     T handleInput(T value);

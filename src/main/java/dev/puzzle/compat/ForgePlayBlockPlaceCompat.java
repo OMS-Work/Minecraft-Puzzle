@@ -32,21 +32,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Fires Forge's {@code BlockEvent.EntityPlaceEvent} / {@code EntityMultiPlaceEvent} from the
- * vanilla block-item placement entry points.
- *
- * <p>Mirroring Forge 52.x: the generic place event fires from {@code BlockItem#useOn} before the
- * placement body; the multi-place event fires from {@code BlockItem#place} (beds / doors / double
- * plants). A canceled event vetoes the vanilla placement with {@code InteractionResult.FAIL}; when
- * no mod cancels, the original method body runs unchanged.</p>
- *
- * <p>Bytecode note: this follows the proven event-bridge envelope (see EventBridgeEngine) — a HEAD
- * injected boolean cancel hook, a fixed {@code FAIL} return, an explicit {@code F_SAME} frame at
- * the continuation, and {@code ClassWriter(0)} (no {@code COMPUTE_FRAMES}). No fresh local is
- * allocated. The event's finer {@code cancellationResult} / snapshot revert are not honored in
- * this lane (see {@code ForgeEvents#onMultiPlace}).</p>
- */
+/** Fires Forge's BlockEvent.EntityPlaceEvent / EntityMultiPlaceEvent from the vanilla block-item placement entry points. */
 public final class ForgePlayBlockPlaceCompat {
 
     private static final String BLOCK_ITEM = "net.minecraft.world.item.BlockItem";

@@ -28,28 +28,7 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
-/**
- * 平台无关的附件（capability/attachment）底层抽象（重构方案 §3.5 / §4.1，ADR-0003 阶段 E）。
- *
- * <p>按 <b>owner + key</b> 两级挂载附件实例：owner 为被挂载对象（实体、方块实体、物品栈、
- * 关卡等），key 为能力命名标识（ conventionally 形如 {@code modid:capability}）。本服务只负责
- * 归属、键值存储与不可变快照，不绑定任何 Forge / NeoForge / 原版类型，也不做类加载或
- * {@code defineClass}。</p>
- *
- * <p>语义约束：</p>
- * <ul>
- *   <li>线程安全：所有读写都在同一把内部锁内完成，快照返回的是不可变副本；</li>
- *   <li>owner 弱引用持有（{@link WeakHashMap}）：被挂载对象被回收后其附件条目随之清除，
- *       不会长期悬挂内存；</li>
- *   <li>回调可选：挂载时可注册移除回调（替换或显式移除时触发）；回调抛出的异常被隔离，
- *       不破坏后续存储操作；</li>
- *   <li>快照不可变：{@link #entries(Object)} / {@link #snapshot(Object)} 返回只读视图，
- *       调用方无法反向修改内部表。</li>
- * </ul>
- *
- * <p>Forge 侧能力契约（{@code Capability} / {@code ICapabilityProvider} /
- * {@code AttachCapabilitiesEvent}）以本服务为后端；NeoForge attachment 桥后续对齐同一抽象。</p>
- */
+/** 平台无关的附件（capability/attachment）底层抽象（重构方案 §3.5 / §4.1，ADR-0003 阶段 E）。 */
 public final class AttachmentService {
 
     /** Immutable snapshot entry: attachment key + attached value. */
@@ -82,18 +61,12 @@ public final class AttachmentService {
         return GLOBAL;
     }
 
-    /**
-     * Attach a value to {@code owner} under {@code key}. Replacing an existing entry fires the
-     * previous entry's remove callback. A null/blank key or null value is rejected.
-     */
+    /** Attach a value to owner under key. */
     public <T> void attach(Object owner, String key, T value) {
         attach(owner, key, value, null);
     }
 
-    /**
-     * Attach a value with an optional remove callback. The callback is invoked when the entry is
-     * replaced, explicitly removed, or the owner's entries are cleared.
-     */
+    /** Attach a value with an optional remove callback. */
     @SuppressWarnings("unchecked")
     public <T> void attach(Object owner, String key, T value, Consumer<T> onRemove) {
         Objects.requireNonNull(owner, "owner");
@@ -132,11 +105,7 @@ public final class AttachmentService {
         return get(owner, key).isPresent();
     }
 
-    /**
-     * Remove the attachment under {@code owner} + {@code key}, firing its remove callback.
-     *
-     * @return the previous value, or {@code null} when absent
-     */
+    /** Remove the attachment under owner + key, firing its remove callback. */
     @SuppressWarnings("unchecked")
     public <T> T remove(Object owner, String key) {
         Objects.requireNonNull(owner, "owner");
@@ -219,12 +188,7 @@ public final class AttachmentService {
         }
     }
 
-    // ------------------------------------------------------------------ serialization
-
-    /**
-     * Register the neutral serializer for an attachment key. Replacing an existing serializer
-     * does not touch already attached values. A null serializer is rejected.
-     */
+    /** Register the neutral serializer for an attachment key. */
     public void registerSerializer(String key, AttachmentSerializer<?> serializer) {
         if (key == null || key.isBlank()) {
             throw new IllegalArgumentException("attachment key must not be blank");
@@ -249,13 +213,7 @@ public final class AttachmentService {
         }
     }
 
-    /**
-     * Export every attachment on {@code owner} as a neutral serializable snapshot. Entries with a
-     * registered serializer are passed through {@link AttachmentSerializer#write(Object)}; entries
-     * without one are copied raw (they are not persisted beyond process memory). A serializer that
-     * throws is isolated: its entry is skipped and the failure printed, the rest of the snapshot
-     * survives.
-     */
+    /** Export every attachment on owner as a neutral serializable snapshot. */
     public Map<String, Object> export(Object owner) {
         Objects.requireNonNull(owner, "owner");
         synchronized (lock) {
@@ -283,12 +241,7 @@ public final class AttachmentService {
         }
     }
 
-    /**
-     * Restore attachments on {@code owner} from a neutral snapshot produced by
-     * {@link #export(Object)}. Entries with a registered serializer are restored through
-     * {@link AttachmentSerializer#read(Object)}; others are attached raw. Restored entries carry
-     * no remove callback (the original lifecycle belongs to the source owner).
-     */
+    /** Restore attachments on owner from a neutral snapshot produced by #export(Object). */
     @SuppressWarnings("unchecked")
     public void importExport(Object owner, Map<String, Object> snapshot) {
         Objects.requireNonNull(owner, "owner");

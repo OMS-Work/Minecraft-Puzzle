@@ -27,13 +27,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Restores Forge's {@code EntityType.getTags()}.
- *
- * <p>Forge adds {@code public Stream<TagKey<EntityType<?>>> getTags()} to {@code EntityType}
- * (mods use it to read entity tags, Tag Tooltips among them). The vanilla holder already exposes the
- * same data, so the method is appended as a one-line delegate.</p>
- */
+/** Restores Forge's EntityType.getTags(). */
 public final class EntityTypeGetTagsCompat {
 
     private static final String TARGET = "net.minecraft.world.entity.EntityType";

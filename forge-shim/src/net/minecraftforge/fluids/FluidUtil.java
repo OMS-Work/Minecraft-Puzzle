@@ -36,40 +36,13 @@ import net.minecraftforge.items.ItemHandlerHelper;
 
 import java.util.Optional;
 
-/**
- * Fluid container/transfer helpers (Forge 1.21.1 {@code FluidUtil}).
- *
- * <p>The core transfer path ({@link #tryFluidTransfer}) is real: it simulates a drain from the
- * source, simulates a fill into the destination, and only commits both sides when {@code execute}
- * is true. Item-stack container lookup resolves the {@code FLUID_HANDLER_ITEM} capability through
- * the attached-provider bridge. The container ↔ tank helpers ({@code tryFillContainer} /
- * {@code tryEmptyContainer} and their stow variants) build on that transfer: a simulation is
- * committed only when it fits both sides, and the resulting container stack is handed back.</p>
- *
- * <p><b>世界查询（round13）</b>：{@link #getFluidHandler(Level, BlockPos, Direction)} 走
- * {@code CapabilityAttachBridge.resolveAt(level, pos, FLUID_HANDLER, side)}（等价于 Forge 的
- * {@code level.getCapability(FLUID_HANDLER, pos, side)}：取 {@code level.getBlockEntity(pos)} 上挂载的
- * provider 解析）；{@link #interactWithFluidHandler(Player, InteractionHand, Level, BlockPos, Direction)}
- * 先解析该位置的处理器，再委托给裸处理器重载。</p>
- *
- * <p><b>诚实限制</b>：{@code tryPickUpFluid}/{@code tryPlaceFluid}（世界内实际倒流体、替换/破坏方块、
- * 桶装灌装/倒出音效）仍未接世界写入链路；{@code interactWithFluidHandler} 的玩家背包查找仍只走手持栈，
- * 不经玩家 {@code ITEM_HANDLER} 能力；{@link #getFilledBucket} 仅解析水/熔岩桶，带 NBT tag 的流体与
- * 自定义流体桶回退通用桶占位。</p>
- */
+/** Fluid container/transfer helpers (Forge 1.21.1 FluidUtil). */
 public final class FluidUtil {
 
     private FluidUtil() {
     }
 
-    // ------------------------------------------------------------------ transfer
-
-    /**
-     * Transfer up to {@code maxDrain} from {@code source} to {@code dest}.
-     *
-     * @param execute when false, only the hypothetical movement is computed; nothing mutates
-     * @return the fluid actually (or hypothetically) transferred; {@link FluidStack#EMPTY} when none
-     */
+    /** Transfer up to maxDrain from source to dest. */
     public static FluidStack tryFluidTransfer(IFluidHandler source, IFluidHandler dest, int maxDrain,
             boolean execute) {
         if (source == null || dest == null || maxDrain <= 0) {
@@ -91,11 +64,7 @@ public final class FluidUtil {
         return transferred;
     }
 
-    /**
-     * Transfer a fluid matching {@code resource} from {@code source} to {@code dest}.
-     *
-     * @return the transferred fluid; {@link FluidStack#EMPTY} when nothing fits
-     */
+    /** Transfer a fluid matching resource from source to dest. */
     public static FluidStack tryFluidTransfer(IFluidHandler source, IFluidHandler dest, FluidStack resource,
             boolean execute) {
         if (source == null || dest == null || resource == null || resource.isEmpty()) {
@@ -117,8 +86,6 @@ public final class FluidUtil {
         return transferred;
     }
 
-    // ------------------------------------------------------------ container lookup
-
     /** Resolve the fluid handler attached to an item stack, if any. */
     public static LazyOptional<IFluidHandlerItem> getFluidHandler(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
@@ -137,34 +104,12 @@ public final class FluidUtil {
         return contained.isEmpty() ? Optional.empty() : Optional.of(contained.copy());
     }
 
-    /**
-     * Look up the fluid handler at a world position: the block entity at {@code pos} on
-     * {@code level} is asked for its {@code FLUID_HANDLER} capability on {@code side}
-     * ({@code null} side = unsided). Mirrors Forge's {@code level.getCapability(FLUID_HANDLER, pos,
-     * side)}; empty when the position holds no block entity or no attached provider supplies a
-     * handler.
-     */
+    /** Look up the fluid handler at a world position: the block entity at pos on level is asked for its FLUID_HANDLER capability on side (null side = unsided). */
     public static LazyOptional<IFluidHandler> getFluidHandler(Level level, BlockPos pos, Direction side) {
         return CapabilityAttachBridge.resolveAt(level, pos, ForgeCapabilities.FLUID_HANDLER, side);
     }
 
-    // ------------------------------------------------------------- container actions
-
-    /**
-     * Fill a held container from the given fluid source handler.
-     *
-     * <p>Mirrors the real Forge contract: the container's {@code FLUID_HANDLER_ITEM} capability is
-     * resolved from a scratch copy of the stack; a simulation drains the source and fills the
-     * container, and when {@code doFill} is true the feasible transfer is committed on both sides.
-     * The returned result carries the updated container stack. Sound playback is not modeled in
-     * this lane.</p>
-     *
-     * @param container  held fluid container (not mutated directly)
-     * @param fluidSource handler drained to fill the container
-     * @param maxAmount  largest amount to transfer
-     * @param player     player for bucket-fill sound; null for no sound
-     * @param doFill     true to commit the transfer, false to simulate only
-     */
+    /** Fill a held container from the given fluid source handler. */
     public static FluidActionResult tryFillContainer(ItemStack container, IFluidHandler fluidSource, int maxAmount,
             Player player, boolean doFill) {
         if (container == null || container.isEmpty() || fluidSource == null || maxAmount <= 0) {
@@ -193,19 +138,7 @@ public final class FluidUtil {
         return new FluidActionResult(itemHandler.getContainer());
     }
 
-    /**
-     * Empty a held container into the given fluid destination handler.
-     *
-     * <p>Simulation drains the container and fills the destination; when {@code doEmpty} is true
-     * the feasible transfer is committed. The returned result carries the updated container stack.
-     * Sound playback is not modeled in this lane.</p>
-     *
-     * @param container   held filled container (not mutated directly)
-     * @param fluidDestination handler filled from the container
-     * @param maxAmount   largest amount to transfer
-     * @param player      player for bucket-empty sound; null for no sound
-     * @param doEmpty     true to commit the transfer, false to simulate only
-     */
+    /** Empty a held container into the given fluid destination handler. */
     public static FluidActionResult tryEmptyContainer(ItemStack container, IFluidHandler fluidDestination, int maxAmount,
             Player player, boolean doEmpty) {
         if (container == null || container.isEmpty() || fluidDestination == null || maxAmount <= 0) {
@@ -230,14 +163,7 @@ public final class FluidUtil {
         return new FluidActionResult(itemHandler.getContainer());
     }
 
-    /**
-     * Fill a held container from a source handler and stow the resulting stack into an inventory.
-     *
-     * <p>Minimal faithful subset: the fill transfer is attempted first; when an inventory is
-     * supplied the resulting container is inserted stacked, with any leftover returned in the
-     * result. Creative-mode container preservation, full-stack split handling and overflow
-     * {@code giveItemToPlayer} stowage are not modeled in this lane.</p>
-     */
+    /** Fill a held container from a source handler and stow the resulting stack into an inventory. */
     public static FluidActionResult tryFillContainerAndStow(ItemStack container, IFluidHandler fluidSource,
             IItemHandler inventory, int maxAmount, Player player, boolean doFill) {
         if (container == null || container.isEmpty()) {
@@ -259,15 +185,7 @@ public final class FluidUtil {
         return new FluidActionResult(stowed);
     }
 
-    /**
-     * Empty a held container into a destination handler and stow the resulting stack into an
-     * inventory.
-     *
-     * <p>Minimal faithful subset: the emptying transfer is attempted first; when an inventory is
-     * supplied the resulting container is inserted stacked, with any leftover returned in the
-     * result. Creative-mode container preservation, full-stack split handling and overflow
-     * {@code giveItemToPlayer} stowage are not modeled in this lane.</p>
-     */
+    /** Empty a held container into a destination handler and stow the resulting stack into an inventory. */
     public static FluidActionResult tryEmptyContainerAndStow(ItemStack container, IFluidHandler fluidDestination,
             IItemHandler inventory, int maxAmount, Player player, boolean doEmpty) {
         if (container == null || container.isEmpty()) {
@@ -289,12 +207,7 @@ public final class FluidUtil {
         return new FluidActionResult(stowed);
     }
 
-    /**
-     * Player-held fluid interaction against the fluid handler at {@code (level, pos, side)}: the
-     * world handler is resolved through {@link #getFluidHandler(Level, BlockPos, Direction)} and
-     * the call is delegated to {@link #interactWithFluidHandler(Player, InteractionHand,
-     * IFluidHandler)}. Returns {@code false} when the position exposes no handler.
-     */
+    /** Player-held fluid interaction at (level, pos, side): resolves the world handler via #getFluidHandler and delegates to it. */
     public static boolean interactWithFluidHandler(Player player, InteractionHand hand, Level level,
             BlockPos pos, Direction side) {
         IFluidHandler handler = getFluidHandler(level, pos, side).resolve();
@@ -304,15 +217,7 @@ public final class FluidUtil {
         return interactWithFluidHandler(player, hand, handler);
     }
 
-    /**
-     * Player-held fluid interaction against a bare handler.
-     *
-     * <p>The held stack is first tried as a container being filled from the handler; if that does
-     * not fit, the held container is emptied into the handler. On success the updated container
-     * replaces the held stack. The real Forge path resolves the player's {@code ITEM_HANDLER}
-     * capability and routes through the stow variants; that player-inventory lookup is not modeled
-     * in this lane.</p>
-     */
+    /** Player-held fluid interaction against a bare handler. */
     public static boolean interactWithFluidHandler(Player player, InteractionHand hand, IFluidHandler handler) {
         if (player == null || hand == null || handler == null) {
             return false;
@@ -354,10 +259,7 @@ public final class FluidUtil {
     public static void destroyBlockOnFluidPlacement(Level level, BlockPos pos) {
     }
 
-    /**
-     * A filled bucket for the given fluid. Water and lava resolve to their vanilla filled buckets;
-     * tagged fluids and custom fluids fall back to the generic empty bucket placeholder.
-     */
+    /** A filled bucket for the given fluid. */
     public static ItemStack getFilledBucket(FluidStack fluid) {
         if (fluid == null || fluid.isEmpty()) {
             return ItemStack.EMPTY;

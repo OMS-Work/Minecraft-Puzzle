@@ -25,14 +25,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/**
- * 统一的访问变更表（重构方案 §3.3）：Forge AT 行经 {@link AccessTransformerBridge} 解析后落到本表，
- * 由 ACCESS 阶段的 {@link AccessChangeTransformer} 消费。不可变、线程安全、可重放。
- *
- * <p>表按类内部名（{@code net/minecraft/...}）索引，记录：类级放宽/去 final，字段级（按名字匹配）
- * 与方法级（按 {@code name + descriptor} 精确匹配，构造器为 {@code <init>}）的访问级别与 final 变更。
- * 只表达“放宽/改 final”，不收窄访问级别。</p>
- */
+/** 统一的访问变更表（重构方案 §3.3）：Forge AT 行经 AccessTransformerBridge 解析后落到本表， 由 ACCESS 阶段的 AccessChangeTransformer 消费。 */
 public final class AccessChangeTable {
 
     /** Access change for one class member. */
@@ -169,12 +162,7 @@ public final class AccessChangeTable {
         private Builder() {
         }
 
-        /**
-         * Apply one parsed AT entry. Rules are keyed on the resolved Mojmap-side owner / member /
-         * descriptor; the raw SRG tokens stay on the entry for attribution.
-         *
-         * @return {@code true} when the entry produced an effective change (widening or final change)
-         */
+        /** Apply one parsed AT entry. */
         public Builder add(AccessTransformerBridge.AtEntry entry) {
             Objects.requireNonNull(entry, "entry");
             boolean widen = entry.access().widens();

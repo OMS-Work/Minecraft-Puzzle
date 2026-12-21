@@ -25,14 +25,7 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.common.MinecraftForge;
 
-/**
- * Bridges vanilla client keyboard / mouse / network events into Forge's shared event bus
- * ({@code MinecraftForge.EVENT_BUS}).
- *
- * <p>Glue code lives in the client-only mixins {@code ForgeKeyboardHandlerMixin} and
- * {@code ForgeMouseHandlerMixin}, plus {@code ClientPacketListenerMixin}. Handler failures are
- * logged but never propagated back into vanilla input processing.</p>
- */
+/** Bridges vanilla client keyboard / mouse / network events into Forge's shared event bus (MinecraftForge.EVENT_BUS). */
 public final class ForgeInputEvents {
 
     private ForgeInputEvents() {

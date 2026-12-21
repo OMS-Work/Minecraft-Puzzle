@@ -33,13 +33,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * G2 pipeline-property self test (forge-block refactor plan §6): stage/priority ordering, conflict
- * detection, attribution, failure reporting, dump, idempotency, optional cache and context
- * propagation. Runs as a single-file source program:
- *
- * <pre>java -cp build/classes tools/kernel_selftest/KernelPipelineSelfTest.java</pre>
- */
+/** G2 pipeline-property self test (forge-block refactor plan §6): stage/priority ordering, conflict detection, attribution, failure reporting, dump, idempotency, optional cache and context propagation. */
 public final class KernelPipelineSelfTest {
 
     private static int checks;

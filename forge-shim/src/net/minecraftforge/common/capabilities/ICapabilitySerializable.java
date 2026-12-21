@@ -21,11 +21,6 @@ package net.minecraftforge.common.capabilities;
 import net.minecraft.nbt.Tag;
 import net.minecraftforge.common.util.INBTSerializable;
 
-/**
- * Minimal faithful shape of Forge's {@code ICapabilitySerializable<T>} (Forge 1.21.1).
- * A capability provider that can also persist its state to NBT implements this combined contract.
- *
- * @param <T> NBT tag type produced by the serializer
- */
+/** Minimal faithful shape of Forge's ICapabilitySerializable (Forge 1.21.1). */
 public interface ICapabilitySerializable<T extends Tag> extends ICapabilityProvider, INBTSerializable<T> {
 }

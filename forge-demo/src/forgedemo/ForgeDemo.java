@@ -99,10 +99,7 @@ public final class ForgeDemo {
         System.out.println("[ForgeDemo] constructed");
     }
 
-    /**
-     * F2 acceptance probes: one line per bridged server-side event. Every probe logs only its first
-     * occurrence so a long test run does not flood the log.
-     */
+    /** F2 acceptance probes: one line per bridged server-side event. */
     private static void registerServerBridgeProbes() {
         AtomicBoolean serverTick = new AtomicBoolean();
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
@@ -170,11 +167,7 @@ public final class ForgeDemo {
                 });
     }
 
-    /**
-     * Live network probe: register the payload codec + family handler, push an S2C hello on
-     * player login, and reply C2S from the client. Markers record the executing thread so the
-     * main-thread dispatch can be asserted from the reference logs.
-     */
+    /** Live network probe: register the payload codec + family handler, push an S2C hello on player login, and reply C2S from the client. */
     private static void registerNetworkProbes() {
         ChannelHandshake.ensureHandshakeEndpoint();
         net.fabricmc.fabric.impl.networking.PayloadChannel.registerCodec(

@@ -94,11 +94,7 @@ public final class DiffHarness {
     /** Per-target transform cache so a real target is transformed at most once per probe run. */
     private static final Map<String, byte[]> TRANSFORM_CACHE = new LinkedHashMap<>();
 
-    /**
-     * Real-target bound feature ids per target class. A feature listed here actually registered a
-     * native descriptor against the real vanilla target; everything else records passthrough even
-     * when its family is marked supported by the synthetic self-test probe.
-     */
+    /** Real-target bound feature ids per target class. */
     private static final Map<String, List<String>> BOUND_FEATURES = new LinkedHashMap<>();
 
     /** Native injector family support matrix (self-owned injector, round 8). */
@@ -272,11 +268,7 @@ public final class DiffHarness {
         }
     }
 
-    /**
-     * Registers the built-in self-owned native probe descriptors against the real vanilla
-     * targets and transforms them once. Only active when the selected engine is the self
-     * adapter; the upstream probe keeps its original passthrough behaviour unchanged.
-     */
+    /** Registers the built-in self-owned native probe descriptors against the real vanilla targets and transforms them once. */
     private static Map<String, Object> probeNative(IMixinEngine engine,
                                                    Map<String, byte[]> realTargets) {
         Map<String, Object> out = new LinkedHashMap<>();

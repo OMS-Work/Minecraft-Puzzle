@@ -22,17 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Process-wide registry of descriptors pending for the self-owned native injector.
- *
- * <p>Descriptors are registered by the conformance / gate probes (parsed from compiled mixin
- * classes through {@link SelfMixinScanner}, or built directly by the offline harness). The
- * injector looks up descriptors per target class at transform time. The registry is thread-safe:
- * class loading transforms classes concurrently.</p>
- *
- * <p>Experimental fallback only; the default production engine remains the vendored upstream
- * Mixin (ADR-0002). This registry does not replace any legacy {@code dev.puzzle.mixin} wiring.</p>
- */
+/** Process-wide registry of descriptors pending for the self-owned native injector. */
 public final class SelfMixinRegistry {
 
     private static final List<SelfMixinDescriptor> DESCRIPTORS = new CopyOnWriteArrayList<>();

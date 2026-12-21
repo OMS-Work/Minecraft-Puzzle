@@ -26,13 +26,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fires Forge's {@code ScreenEvent.Render.Pre} / {@code ScreenEvent.Render.Post} around
- * {@link Screen#render(GuiGraphics, int, int, float)}.
- *
- * <p>The helpers are gated on the listener count: with no listener registered the pose, graphics
- * and screen are left exactly as vanilla found them, so rendering behaviour is unchanged.</p>
- */
+/** Fires Forge's ScreenEvent.Render.Pre / ScreenEvent.Render.Post around Screen#render(GuiGraphics, int, int, float). */
 @Mixin(Screen.class)
 public abstract class ForgeScreenRenderMixin {
 

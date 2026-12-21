@@ -25,13 +25,7 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 
-/**
- * Forge helper tier definition for modded tools, implementing {@link Tier}.
- *
- * <p>Mirror of Forge 1.21.1 {@code ForgeTier}: carries tool durability, mining speed, attack
- * damage bonus, enchantment value, the block tags the tier breaks / fails to drop, and a
- * lazily-resolved repair ingredient. Mods construct it to define a custom tool material.</p>
- */
+/** Forge helper tier definition for modded tools, implementing Tier. */
 public final class ForgeTier implements Tier {
 
     private final int uses;

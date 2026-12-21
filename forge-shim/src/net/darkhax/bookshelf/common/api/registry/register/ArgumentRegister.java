@@ -21,9 +21,7 @@ package net.darkhax.bookshelf.common.api.registry.register;
 import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 
-/**
- * Puzzle fallback for the Bookshelf command-argument registrar callback.
- */
+/** Puzzle fallback for the Bookshelf command-argument registrar callback. */
 public interface ArgumentRegister {
 
     <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void accept(

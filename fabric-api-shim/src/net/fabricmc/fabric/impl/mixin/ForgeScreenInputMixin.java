@@ -25,11 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Fires Forge's {@code ScreenEvent} mouse events for container screens (inventories), whose
- * {@code mouseClicked} / {@code mouseReleased} / {@code mouseDragged} overrides bypass the
- * {@code ContainerEventHandler} default methods patched by {@link ForgeContainerInputMixin}.
- */
+/** Fires Forge ScreenEvent mouse events for container screens whose mouse overrides bypass ContainerEventHandler defaults. */
 @Mixin(AbstractContainerScreen.class)
 public abstract class ForgeScreenInputMixin {
 

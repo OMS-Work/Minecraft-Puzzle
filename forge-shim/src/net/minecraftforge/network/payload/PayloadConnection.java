@@ -28,44 +28,14 @@ import net.minecraftforge.network.simple.handler.SimplePacket;
 
 import java.util.function.Consumer;
 
-/**
- * Forge 1.21.1 {@code PayloadConnection}（新式载荷通道连接形状）。
- *
- * <p>对齐上游 {@code net.minecraftforge.network.payload.PayloadConnection}：按协议阶段
- * （{@link #configuration()} / {@link #login()} / {@link #play()} / {@link #any()}）取出
- * {@link PayloadProtocol}，再由其按方向（clientbound / serverbound）取得 {@link PayloadFlow}
- * 登记载荷类型。{@code ChannelBuilder.payloadChannel()} 的返回类型即本接口的
- * {@code PayloadConnection<CustomPacketPayload>} 特化。</p>
- *
- * <p>Handler 协议路径：以 {@link AttributeKey} 调用 {@link #protocol(AttributeKey, NetworkProtocol)}
- * 取得 {@code PayloadHandlerProtocol}；该阶段登记的载荷须实现 {@link SimplePacket}，入站时
- * 回调其 {@code handle(CTX, Context)}。</p>
- *
- * @param <BASE> base payload type carried by this connection
- */
+/** Forge 1.21.1 PayloadConnection（新式载荷通道连接形状）。 */
 public interface PayloadConnection<BASE extends CustomPacketPayload> {
 
-    /**
-     * Open a protocol stage for the given network protocol.
-     *
-     * @param protocol the network protocol stage
-     * @param <BUF>    buffer type carried by the protocol
-     * @param <NEWBASE> payload type registered under this protocol
-     * @return the protocol handle used to bind flows and payload types
-     */
+    /** Open a protocol stage for the given network protocol. */
     <BUF extends FriendlyByteBuf, NEWBASE extends CustomPacketPayload>
             PayloadProtocol<BUF, NEWBASE> protocol(NetworkProtocol<BUF> protocol);
 
-    /**
-     * Open a handler protocol stage bound to the given attribute key.
-     *
-     * @param key      attribute key identifying the connection-bound handler context
-     * @param protocol the network protocol stage
-     * @param <BUF>    buffer type carried by the protocol
-     * @param <CTX>    handler context type attached to the connection
-     * @param <NEWBASE> payload type registered under this protocol (must implement {@link SimplePacket})
-     * @return the handler protocol handle used to bind flows and handler payloads
-     */
+    /** Open a handler protocol stage bound to the given attribute key. */
     <BUF extends FriendlyByteBuf, CTX,
             NEWBASE extends SimplePacket<CTX> & CustomPacketPayload>
             PayloadHandlerProtocol<BUF, NEWBASE> protocol(AttributeKey<CTX> key, NetworkProtocol<BUF> protocol);

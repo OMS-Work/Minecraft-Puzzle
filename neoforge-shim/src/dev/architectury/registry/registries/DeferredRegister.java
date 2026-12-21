@@ -27,15 +27,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 
-/**
- * Architectury deferred register: accumulates deferred entry suppliers for one registry.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.registry.registries.DeferredRegister}.
- * Entries are staged through the owning {@link Registrar} at {@link #register(ResourceLocation, Supplier)}
- * time; final landing follows the family registry lifecycle.</p>
- *
- * @param <T> registered value type
- */
+/** Architectury deferred register: accumulates deferred entry suppliers for one registry. */
 public final class DeferredRegister<T> {
 
     private final Supplier<RegistrarManager> managerSupplier;

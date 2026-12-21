@@ -36,18 +36,7 @@ import net.darkhax.bookshelf.common.api.registry.register.MenuRegister;
 import net.darkhax.bookshelf.common.api.util.IGameplayHelper;
 import net.darkhax.bookshelf.common.api.util.IPlatformHelper;
 
-/**
- * Bookshelf service locator fallback.
- *
- * <p>Mirrors the 1.21.1 / 21.1.60 {@code Services} field shape
- * ({@code PLATFORM}, {@code CONTENT_PROVIDERS}, {@code GAMEPLAY},
- * {@code NETWORK}). Service discovery goes through the thread context
- * classloader so providers packaged inside the mod jar are visible; when no
- * provider ships (for a Bookshelf-dependent add-on without the library), the
- * platform helper falls back to a dedicated-server neutral implementation and
- * the remaining services resolve to {@code null} rather than throwing during
- * bootstrap.</p>
- */
+/** Bookshelf service locator fallback. */
 public final class Services {
 
     public static final IPlatformHelper PLATFORM;

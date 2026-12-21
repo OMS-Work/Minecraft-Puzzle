@@ -30,10 +30,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
 
-/**
- * Fires Forge's FML lifecycle events on every Forge mod's own bus (the counterpart of the NeoForge
- * {@code LifecycleEventDriver}).
- */
+/** Fires Forge's FML lifecycle events on every Forge mod's own bus (the counterpart of the NeoForge LifecycleEventDriver). */
 public final class ForgeLifecycleDriver {
 
     private static boolean fired;
@@ -65,11 +62,7 @@ public final class ForgeLifecycleDriver {
 
     private static boolean clientSetupDone;
 
-    /**
-     * Delivers the setup-stage lifecycle events to a container that was created after the main
-     * {@link #fire()} pass (client-only Forge mods are constructed during {@code Minecraft.<init>}).
-     * No-op for containers that already existed when {@link #fire()} ran.
-     */
+    /** Delivers the setup-stage lifecycle events to a container that was created after the main #fire() pass (client-only Forge mods are constructed during Minecraft. ). */
     public static synchronized void fireLate(ModContainer container) {
         if (!fired || clientSetupDone || container == null || container.getEventBus() == null) {
             return;
@@ -88,10 +81,7 @@ public final class ForgeLifecycleDriver {
         System.out.println("[Puzzle] fired late forge lifecycle events for " + container.getModId());
     }
 
-    /**
-     * Loads registered {@code ForgeConfigSpec}s right before the common setup window so mods see
-     * their config values (and receive {@code ModConfigEvent.Loading}) before FMLCommonSetupEvent.
-     */
+    /** Loads registered ForgeConfigSpecs right before the common setup window so mods see their config values (and receive ModConfigEvent.Loading) before FMLCommonSetupEvent. */
     private static void loadConfigs(ModContainer only) {
         try {
             if (only == null) {
@@ -175,10 +165,7 @@ public final class ForgeLifecycleDriver {
         }
     }
 
-    /**
-     * Reads a private vanilla field reflectively, mirroring the NeoForge {@code ClientRegistrationDriver}
-     * helper. Returns {@code null} when the field cannot be located or cast.
-     */
+    /** Reads a private vanilla field reflectively, mirroring the NeoForge ClientRegistrationDriver helper. */
     private static <T> T reflectField(Object target, String name, Class<T> type) {
         if (target == null) {
             return null;

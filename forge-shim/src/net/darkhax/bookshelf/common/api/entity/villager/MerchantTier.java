@@ -18,9 +18,7 @@
  */
 package net.darkhax.bookshelf.common.api.entity.villager;
 
-/**
- * Puzzle fallback for the Bookshelf {@code MerchantTier} villager rank enum.
- */
+/** Puzzle fallback for the Bookshelf MerchantTier villager rank enum. */
 public enum MerchantTier {
     NOVICE(0),
     APPRENTICE(10),

@@ -75,8 +75,6 @@ public final class PlatformForgeFamilySelfTest {
         }
     }
 
-    // ----- event model fixtures (section F) -----
-
     static class DispatchEvent extends Event {
         DispatchEvent() {
             super(true);
@@ -319,8 +317,6 @@ public final class PlatformForgeFamilySelfTest {
         }
     }
 
-    // ===================== E helper wrapper kept separate for readability =====================
-
     private static final class RegistryServiceHolder {
         static void verify() {
             dev.puzzle.platform.forge.family.registry.RegistryService<String> registry =
@@ -357,8 +353,6 @@ public final class PlatformForgeFamilySelfTest {
             check("second freeze idempotent", registry.snapshot().size() == 3);
         }
     }
-
-    // ===================== F. event dispatch =====================
 
     private static void verifyEventDispatch() {
         // priorities: HIGHEST(200) first .. MONITOR(-300) last; higher number runs first
@@ -489,8 +483,6 @@ public final class PlatformForgeFamilySelfTest {
                 new LifecyclePhaseEvent(LifecyclePhase.CONSTRUCT, LifecyclePhase.REGISTRY).isCancelable() == false);
     }
 
-    // ===================== F2. forge-shim bus result/cancel semantics =====================
-
     @net.minecraftforge.eventbus.api.Event.HasResult
     static final class ForgeResultEvent extends net.minecraftforge.eventbus.api.Event {
     }
@@ -502,12 +494,7 @@ public final class PlatformForgeFamilySelfTest {
     static final class ForgePlainEvent extends net.minecraftforge.eventbus.api.Event {
     }
 
-    /**
-     * Forge eventbus 6.2.x semantics (verified against eventbus-6.2.33.jar: {@code EventBusEngine}
-     * holds no {@code Result} reference). The bus never merges DENY/ALLOW across listeners; each
-     * listener reads and writes the mutable result field, and the consumer's {@code getResult()}
-     * reads whatever the last listener wrote.
-     */
+    /** Forge eventbus 6.2.x semantics (verified against eventbus-6.2.33.jar: EventBusEngine holds no Result reference). */
     private static void verifyForgeBusResultSemantics() {
         net.minecraftforge.eventbus.EventBus bus = new net.minecraftforge.eventbus.EventBus();
         List<net.minecraftforge.eventbus.api.Event.Result> writes = new ArrayList<>();
@@ -567,8 +554,6 @@ public final class PlatformForgeFamilySelfTest {
         check("enqueueWork exceptional completes exceptionally",
                 bad.isDone() && bad.isCompletedExceptionally());
     }
-
-    // ===================== G. AT access-change table + transformer =====================
 
     private static void verifyAccessTransformer() {
         // real Forge AT syntax: trailing comment + compact name(desc) token + -f suffix
@@ -726,8 +711,6 @@ public final class PlatformForgeFamilySelfTest {
         }
         return null;
     }
-
-    // ===================== H. profiles =====================
 
     private static void verifyProfiles() {
         FamilyProfile forge = ForgeProfile.instance();

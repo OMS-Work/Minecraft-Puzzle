@@ -24,15 +24,7 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.event.IModBusEvent;
 import net.minecraftforge.impl.ForgeReloadListeners;
 
-/**
- * Forge 1.21.1 server data-pack reload listener registration event, posted to each Forge mod
- * bus during the FML lifecycle window (after {@code FMLCommonSetupEvent}).
- *
- * <p>Listeners registered here are installed on the dedicated server's
- * {@code ReloadableServerResources} resource manager by {@link ForgeReloadListeners} and run on
- * every server resource reload (the initial startup reload included). This is the server-side
- * counterpart of {@code RegisterClientReloadListenersEvent} (client resources).</p>
- */
+/** Forge 1.21.1 server data-pack reload listener registration event, posted to each Forge mod bus during the FML lifecycle window (after FMLCommonSetupEvent). */
 public class AddReloadListenerEvent extends Event implements IModBusEvent {
 
     /** Registers a server data-pack reload listener without an explicit id. */

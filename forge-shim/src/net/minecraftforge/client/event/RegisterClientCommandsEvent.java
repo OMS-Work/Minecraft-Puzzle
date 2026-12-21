@@ -23,15 +23,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * Forge's client-command registration event.
- *
- * <p>Shape stub: the payload and accessors match Forge 1.21.1 so mods that reference the class can
- * be loaded and subscribed, but Puzzle does not fire it yet — vanilla builds the client-side command
- * dispatcher inside the packet listener, which Puzzle has no clean injection point for. Listeners
- * therefore never run; nothing else about them is affected (BoxLib's client listener class used to
- * abort with {@code NoClassDefFoundError} and now registers normally).</p>
- */
+/** Forge's client-command registration event. */
 public class RegisterClientCommandsEvent extends Event {
 
     private final CommandDispatcher<CommandSourceStack> dispatcher;

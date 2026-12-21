@@ -38,26 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
-/**
- * Minimal synchronous event bus with the MinecraftForge 6.x API shape.
- *
- * <p>The consumer-only {@code addListener} overloads recover the event type from the lambda with
- * {@code TypeResolver}, the same way the NeoForge shim bus does, so method references such as
- * {@code bus.addListener(this::onCommonSetup)} reach the right event.</p>
- *
- * <p>Dispatch semantics mirror Forge 6.x: listeners run {@code HIGHEST} → {@code LOWEST} in
- * registration order within a priority; once an event is canceled only listeners registered with
- * {@code receiveCanceled = true} are called; {@code @SubscribeEvent(priority / receiveCanceled)}
- * controls the same fields for annotated methods; {@link #unregister(Object)} removes every
- * listener owned by the given instance (or static subscriber class).</p>
- *
- * <p>Lifecycle mirrors the real {@code eventbus-6.2.33} bytecode: {@link #shutdown()} flips the
- * bus shut, after which {@link #post(Event)} returns {@code false} without invoking any listener;
- * {@link #start()} re-opens the bus. A bus built through {@code BusBuilder.startShutdown()} starts
- * shut down. When {@code checkTypesOnDispatch} is enabled, every posted event must be an
- * instance of the configured marker type, otherwise {@link IllegalArgumentException} is thrown
- * before dispatch.</p>
- */
+/** Minimal synchronous event bus with the MinecraftForge 6.x API shape. */
 public final class EventBus implements IEventBus {
 
     private static final EventPriority[] ORDER = {
@@ -145,11 +126,7 @@ public final class EventBus implements IEventBus {
         this(null, false, false, Event.class);
     }
 
-    /**
-     * Wires the builder options verified against {@code eventbus-6.2.33}: the exception handler, the
-     * initial shut-down state ({@code BusBuilder.startShutdown()}), the dispatch marker-type check
-     * and the marker type itself.
-     */
+    /** Wires the builder options verified against eventbus-6.2.33: the exception handler, the initial shut-down state (BusBuilder.startShutdown()), the dispatch marker-type check and the marker type itself. */
     public EventBus(IEventExceptionHandler exceptionHandler, boolean startShutdown,
              boolean checkTypesOnDispatch, Class<?> markerType) {
         this.exceptionHandler = exceptionHandler;
@@ -238,11 +215,7 @@ public final class EventBus implements IEventBus {
         this.exceptionHandler = exceptionHandler;
     }
 
-    /**
-     * Reports a listener failure to the configured {@link IEventExceptionHandler} with the real
-     * listener array and failing-listener index, mirroring the real eventbus dispatch catch block.
-     * When no handler is installed the bus's own default handler logs the failure to stdout.
-     */
+    /** Reports a listener failure to the configured IEventExceptionHandler with the real listener array and failing-listener index, mirroring the real eventbus dispatch catch block. */
     private void reportListenerFailure(Event event, Listener listener, int index, Throwable t) {
         IEventListener[] listeners = listener == null
                 ? new IEventListener[0] : new IEventListener[]{listener};
@@ -318,11 +291,7 @@ public final class EventBus implements IEventBus {
                 null, null, genericClassFilter);
     }
 
-    /**
-     * Non-generic convenience overload for callers that already hold the raw event class: stores
-     * both the generic type filter and the concrete event type without relying on type inference.
-     * Kept under a distinct name so it does not clash with the interface's generic overload.
-     */
+    /** Non-generic convenience overload for callers that already hold the raw event class: stores both the generic type filter and the concrete event type without relying on type inference. */
     @SuppressWarnings("unchecked")
     public void addGenericListenerRaw(Class<?> genericFilter, EventPriority priority,
                                        boolean receiveCancelled, Class<?> eventType,

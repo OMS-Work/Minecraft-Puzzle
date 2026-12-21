@@ -20,16 +20,7 @@ package dev.puzzle.kernel.patch;
 
 import java.util.Objects;
 
-/**
- * One symbol a {@link PatchRule} makes available on a target class at runtime (synthetic member
- * injection). The link auditor consults the declared rules so a symbol that vanilla does not ship
- * but a rule injects is reported as {@code patch-rule-covered} instead of an open gap.
- *
- * @param kind  {@code method} or {@code field}; constructors are methods named {@code <init>}
- * @param owner target class in internal form ({@code net/minecraft/client/KeyMapping})
- * @param name  member name ({@code <init>} for constructors, {@code ""} for whole-class stubs)
- * @param desc  JVM descriptor (empty for whole-class provides)
- */
+/** One symbol a PatchRule makes available on a target class at runtime (synthetic member injection). */
 public record ProvidedMember(String kind, String owner, String name, String desc) {
 
     public ProvidedMember {

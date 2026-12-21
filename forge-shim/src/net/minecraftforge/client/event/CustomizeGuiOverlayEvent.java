@@ -47,13 +47,7 @@ public abstract class CustomizeGuiOverlayEvent extends Event {
         return partialTick;
     }
 
-    /**
-     * Fired when the chat HUD overlay is drawn.
-     *
-     * <p>Limitation: the chat overlay only draws over an in-game HUD; the title screen does not
-     * render it, so the listener offset is not exercised in the headless / title-screen matrix and
-     * awaits a real in-world HUD scene to verify.</p>
-     */
+    /** Fired when the chat HUD overlay is drawn. */
     public static class Chat extends CustomizeGuiOverlayEvent {
 
         private int posX;

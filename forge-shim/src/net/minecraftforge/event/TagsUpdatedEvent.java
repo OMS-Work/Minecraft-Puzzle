@@ -21,13 +21,7 @@ package net.minecraftforge.event;
 import net.minecraft.core.RegistryAccess;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * Fired after a tag reload so mods can react to (or force) a data reload.
- *
- * <p>Forge fires it from {@code ReloadableServerResources.updateRegistryTags}; Puzzle hooks the
- * same method. When the registry access cannot be recovered {@link #getRegistryAccess()} may be
- * {@code null} — callers should null-check it.</p>
- */
+/** Fired after a tag reload so mods can react to (or force) a data reload. */
 public class TagsUpdatedEvent extends Event {
 
     private final RegistryAccess registryAccess;

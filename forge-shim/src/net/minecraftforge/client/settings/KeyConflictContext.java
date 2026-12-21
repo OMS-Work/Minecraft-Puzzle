@@ -20,15 +20,10 @@ package net.minecraftforge.client.settings;
 
 import net.minecraft.client.Minecraft;
 
-/**
- * Built-in key conflict contexts (Forge 1.21.1 shape).
- */
+/** Built-in key conflict contexts (Forge 1.21.1 shape). */
 public enum KeyConflictContext implements IKeyConflictContext {
 
-    /**
-     * Universal key bindings are used in every context and will conflict with any other context.
-     * Key bindings are universal by default.
-     */
+    /** Universal key bindings are used in every context and will conflict with any other context. */
     UNIVERSAL {
         @Override
         public boolean isActive() {
@@ -41,9 +36,7 @@ public enum KeyConflictContext implements IKeyConflictContext {
         }
     },
 
-    /**
-     * Gui key bindings are only used when a {@link net.minecraft.client.gui.screens.Screen} is open.
-     */
+    /** Gui key bindings are only used when a net.minecraft.client.gui.screens.Screen is open. */
     GUI {
         @Override
         public boolean isActive() {
@@ -56,10 +49,7 @@ public enum KeyConflictContext implements IKeyConflictContext {
         }
     },
 
-    /**
-     * In-game key bindings are only used when a
-     * {@link net.minecraft.client.gui.screens.Screen} is not open.
-     */
+    /** In-game key bindings are only used when a net.minecraft.client.gui.screens.Screen is not open. */
     IN_GAME {
         @Override
         public boolean isActive() {

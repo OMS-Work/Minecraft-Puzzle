@@ -23,13 +23,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * Fired when a {@link LootTable} is loaded from JSON during server resource load/reload.
- *
- * <p>Shape only in this lane: the 1.21.1 loot-table load path runs through the generic data-map
- * registry, and no clean per-table injection point is patched here. Cancelling the event would make
- * the table empty; {@link #setTable(LootTable)} would replace it before it registers.</p>
- */
+/** Fired when a LootTable is loaded from JSON during server resource load/reload. */
 @Cancelable
 public class LootTableLoadEvent extends Event {
 

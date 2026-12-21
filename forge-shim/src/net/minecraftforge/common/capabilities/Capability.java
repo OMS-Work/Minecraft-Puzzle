@@ -20,12 +20,7 @@ package net.minecraftforge.common.capabilities;
 
 import java.util.Objects;
 
-/**
- * Registered capability handle (Forge 1.21.1 shape). A capability pairs a named type token with the
- * provider that supplies its instances; lookup/equality is by token identity.
- *
- * @param <T> capability instance type
- */
+/** Registered capability handle (Forge 1.21.1 shape). */
 public final class Capability<T> {
 
     private final String name;

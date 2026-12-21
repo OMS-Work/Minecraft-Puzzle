@@ -22,15 +22,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * Inheritance-aware member resolution combined with the namespace lookup.
- *
- * <p>Resolution order matches the original Fabric adapter: first locate the declaration along the
- * superclass/interface chain (bridge/synthetic filtered), then map the member name through the
- * lookup, falling back to the owner-less name index. The resolver itself holds no mutable state;
- * it is safe to use concurrently as long as the backing {@link HierarchyIndex} is not modified
- * during the call.</p>
- */
+/** Inheritance-aware member resolution combined with the namespace lookup. */
 public final class MemberResolver {
 
     /** One resolved member: the declaring owner, the original name/descriptor and the mapped name. */

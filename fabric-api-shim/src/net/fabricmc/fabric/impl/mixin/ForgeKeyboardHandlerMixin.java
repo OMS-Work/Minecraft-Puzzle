@@ -25,10 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fires Forge's {@code InputEvent.Key} for every keyboard callback, matching the method Forge
- * patches on {@code KeyboardHandler#keyPress}. The event is not cancellable in Forge 1.21.1.
- */
+/** Fires Forge's InputEvent.Key for every keyboard callback, matching the method Forge patches on KeyboardHandler#keyPress. */
 @Mixin(KeyboardHandler.class)
 public abstract class ForgeKeyboardHandlerMixin {
 

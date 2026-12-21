@@ -22,18 +22,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 
-/**
- * Bridges vanilla screen input methods into Forge's shared event bus ({@code MinecraftForge.EVENT_BUS}).
- *
- * <p>Glue code (see {@code net.fabricmc.fabric.impl.mixin.ForgeScreenInputMixin} and
- * {@code ForgeContainerInputMixin}) calls the {@code *Pre} helper at method entry and the
- * {@code *Post} helper before every return. A screen method that overrides another (for example
- * {@code AbstractContainerScreen.mouseClicked} calling {@code super.mouseClicked}) would otherwise
- * fire the Forge event twice; {@link #ACTIVE} keeps only the outermost invocation as the owner of
- * the event pair, nested calls pass through untouched.</p>
- *
- * <p>Only loaded on the client (the glue classes are in the client-only mixin list).</p>
- */
+/** Bridges vanilla screen input methods into Forge's shared event bus (MinecraftForge.EVENT_BUS). */
 public final class ForgeScreenEvents {
 
     private static final ThreadLocal<Object> ACTIVE = new ThreadLocal<>();

@@ -28,12 +28,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * Forge client tooltip events (1.21.1 shape).
- *
- * <p>{@link GatherComponents} is defined with the exact Forge signature so mods that listen to it
- * resolve; the tooltip pipeline bridge that posts it is tracked in {@code docs/FORGE_COMPAT.md}.</p>
- */
+/** Forge client tooltip events (1.21.1 shape). */
 public abstract class RenderTooltipEvent extends Event {
 
     protected final ItemStack itemStack;

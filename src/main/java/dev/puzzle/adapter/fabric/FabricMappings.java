@@ -29,14 +29,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Composes Fabric's intermediary mappings with Mojang's proguard mappings and emits a single
- * tiny v2 file ({@code intermediary -> named}).
- *
- * <p>Thin adapter delegator: the parsing and composition logic lives in
- * {@link TinyMappingComposer} (kernel). This class only holds loader glue — bundled-resource
- * extraction, cache checks and proguard file discovery.</p>
- */
+/** Composes Fabric's intermediary mappings with Mojang's proguard mappings and emits a single tiny v2 file (intermediary -> named). */
 public final class FabricMappings {
 
     private FabricMappings() {

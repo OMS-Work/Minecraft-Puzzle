@@ -44,40 +44,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Object-creation bridge for the Forge capability lane (ADR-0003 阶段 E / round7 阶段 E 创建钩子).
- *
- * <p>Static entry points are called from injected vanilla bytecode at the tail of the {@link Entity},
- * {@link BlockEntity}, {@link ItemStack} and {@link Level} constructors (see
- * {@code dev.puzzle.compat.AttachCreationHookCompat}). Each entry point builds a typed
- * {@link AttachCapabilitiesEvent} and posts it to the shared game bus; mod listeners attach their
- * providers through {@code addCapability}, which mirrors onto the family {@link AttachmentService}
- * under {@code owner = the freshly created object}.</p>
- *
- * <p>Performance / recursion guards:</p>
- * <ul>
- *   <li>cheap early-out: when no listener is registered for {@link AttachCapabilitiesEvent}, the
- *       bridge returns before building the event; this keeps the extremely frequent {@link ItemStack}
- *       construction path light while no capability mod is loaded;</li>
- *   <li>every post is wrapped so a listener failure cannot break the vanilla construction path;</li>
- *   <li>the bridge only stores the object reference and dispatches the event; it never constructs
- *       another vanilla object, so constructor re-entrancy is avoided.</li>
- * </ul>
- *
- * <p>The object-level {@link #resolve(Object, Capability, Direction)} helper reads the providers
- * attached to an owner (both auto-attached through the creation hook and explicitly attached
- * through the event) and resolves the requested token, first present optional winning. Optional
- * instances handed out through {@code resolve} are tracked per owner; {@link #detach(Object)}
- * invalidates every tracked optional so callers still holding one see it go empty (mirroring the
- * real Forge {@code CapabilityDispatcher.invalidate()} traversal).</p>
- *
- * <p>NBT persistence: {@link #writeAttachments(Object, Tag, HolderLookup.Provider)} exports the
- * owner's attachment snapshot through the family {@link AttachmentSerializer} contract and writes
- * it into a {@link CompoundTag} subtag; {@link #readAttachments(Object, Tag, HolderLookup.Provider)}
- * restores the snapshot onto a (new) owner. The neutral → NBT codec covers String / Number /
- * Boolean / byte[] / Map / List, Java arrays, enums, {@link ResourceLocation} and {@link ItemStack};
- * any other shape is passed through as a string and is not reliably persisted.</p>
- */
+/** Object-creation bridge for the Forge capability lane (ADR-0003 阶段 E / round7 阶段 E 创建钩子). */
 public final class CapabilityAttachBridge {
 
     /** CompoundTag subtag holding the owner's attachment snapshot on save / load. */
@@ -141,17 +108,7 @@ public final class CapabilityAttachBridge {
         fire(level);
     }
 
-    /**
-     * Resolve {@code capability} from every provider attached to {@code owner} (auto-attached
-     * through the creation hook and explicitly attached through the event). The first present
-     * optional wins; empty when no attached provider supplies the token. The present optional is
-     * registered in the per-owner handed-out trace so a later {@link #detach(Object)} invalidates
-     * it too.
-     *
-     * @param owner      the object the providers are attached to
-     * @param capability token to resolve
-     * @param side       capability side (block/fluid context); may be {@code null}
-     */
+    /** Resolve capability from every provider attached to owner (auto-attached through the creation hook and explicitly attached through the event). */
     public static <T> LazyOptional<T> resolve(Object owner, Capability<T> capability, Direction side) {
         if (owner == null || capability == null) {
             return LazyOptional.empty();
@@ -182,19 +139,7 @@ public final class CapabilityAttachBridge {
         }
     }
 
-    /**
-     * World-level capability query: resolve the block entity at {@code pos} on {@code level} and
-     * hand the query to {@link #resolve(Object, Capability, Direction)} on that block entity. This
-     * is the semantics behind Forge's 3-argument {@code Level#getCapability(Capability, BlockPos,
-     * Direction)} (installed onto {@code Level} by
-     * {@code dev.puzzle.compat.CapabilityMethodCompat}) and therefore behind
-     * {@code FluidUtil.getFluidHandler(Level, BlockPos, Direction)}.
-     *
-     * <p>The block-entity lookup is reflective ({@code level.getBlockEntity(BlockPos)}) so the
-     * bridge stays usable with any level-shaped object and does not force a {@code Level} subclass;
-     * a missing or throwing lookup degrades to {@link LazyOptional#empty()}. {@code null} level,
-     * position or capability also resolve empty.</p>
-     */
+    /** World-level capability query: resolve the block entity at pos on level and hand the query to #resolve(Object, Capability, Direction) on that block entity. */
     public static <T> LazyOptional<T> resolveAt(Object level, Object pos, Capability<T> capability,
             Direction side) {
         if (level == null || pos == null || capability == null) {
@@ -230,13 +175,7 @@ public final class CapabilityAttachBridge {
         }
     }
 
-    /**
-     * Detach every attachment on {@code owner}: run the event-registered detach listeners (each
-     * isolated so one failure cannot break the rest), invalidate every optional handed out for the
-     * owner (listeners on those optionals are notified), then clear the owner's entries from the
-     * family {@link AttachmentService}, firing each entry's remove callback. After detach,
-     * {@link #resolve(Object, Capability, Direction)} returns empty for the owner.
-     */
+    /** Detach every attachment on owner: run isolated detach listeners and invalidate every optional handed out for it. */
     public static void detach(Object owner) {
         if (owner == null) {
             return;
@@ -269,12 +208,7 @@ public final class CapabilityAttachBridge {
         return handed == null ? 0 : handed.size();
     }
 
-    /**
-     * Detach the block entity currently at {@code pos} on {@code level}. The vanilla
-     * {@code Level#removeBlockEntity(BlockPos)} entry point calls this after the block entity has
-     * been removed from the chunk. Lookup is reflective so the bridge does not hold a
-     * {@code BlockPos} / {@code Level} compile-time reference.
-     */
+    /** Detach the block entity currently at pos on level. */
     public static void detachBlockEntityAt(Object level, Object pos) {
         if (level == null || pos == null) {
             return;
@@ -288,11 +222,7 @@ public final class CapabilityAttachBridge {
         }
     }
 
-    /**
-     * Detach every block entity held by the unloading chunk. The vanilla
-     * {@code ServerLevel#unload(LevelChunk)} entry point calls this; chunk-level entity eviction
-     * otherwise travels through {@code Level#removeBlockEntity} / {@code Entity#setRemoved}.
-     */
+    /** Detach every block entity held by the unloading chunk. */
     public static void detachChunk(Object chunk) {
         if (chunk == null) {
             return;
@@ -310,17 +240,7 @@ public final class CapabilityAttachBridge {
         }
     }
 
-    // ------------------------------------------------------------------ NBT persistence
-
-    /**
-     * Export the owner's attachment snapshot and write it into a {@link CompoundTag} subtag of
-     * {@code tag}. Non-compound tags are skipped (isolated). Serialization failures per entry are
-     * already isolated by the family {@link AttachmentService#export(Object)}.
-     *
-     * @param owner      the object the attachments are attached to
-     * @param tag        save-data tag the snapshot is written into
-     * @param registries registry lookup provider (reserved for component codec lookups; nullable)
-     */
+    /** Export the owner's attachment snapshot and write it into a CompoundTag subtag of tag. */
     public static void writeAttachments(Object owner, Tag tag, HolderLookup.Provider registries) {
         if (!(tag instanceof CompoundTag compound) || owner == null) {
             return;
@@ -336,15 +256,7 @@ public final class CapabilityAttachBridge {
         compound.put(ATTACHMENTS_KEY, attachments);
     }
 
-    /**
-     * Restore the attachment snapshot saved under {@link #ATTACHMENTS_KEY} onto {@code owner}.
-     * Entries without a serializer are attached raw by the family service. Non-compound tags and
-     * missing subtags are tolerated.
-     *
-     * @param owner      the object the snapshot is restored onto (the new load target)
-     * @param tag        load-data tag the snapshot is read from
-     * @param registries registry lookup provider (reserved; nullable)
-     */
+    /** Restore the attachment snapshot saved under #ATTACHMENTS_KEY onto owner. */
     public static void readAttachments(Object owner, Tag tag, HolderLookup.Provider registries) {
         if (!(tag instanceof CompoundTag compound) || owner == null) {
             return;
@@ -363,16 +275,7 @@ public final class CapabilityAttachBridge {
         AttachmentService.global().importExport(owner, snapshot);
     }
 
-    /**
-     * Reconstruct an {@link ItemStack} from its saved NBT tag through the static
-     * {@code ItemStack.parse(Provider, Tag)} factory. The static factory cannot be hooked at the
-     * {@link ItemStack} constructor, so the read side is restored here for any serializer that
-     * persists a stack as its NBT compound.
-     *
-     * @param tag         saved stack tag (compound)
-     * @param registries  registry lookup provider (nullable)
-     * @return the parsed stack, or empty when the tag cannot be parsed
-     */
+    /** Reconstruct an ItemStack from its saved NBT tag through the static ItemStack.parse(Provider, Tag) factory. */
     public static Optional<ItemStack> readItemStack(Tag tag, HolderLookup.Provider registries) {
         if (tag == null) {
             return Optional.empty();
@@ -405,8 +308,6 @@ public final class CapabilityAttachBridge {
             }
         }
     }
-
-    // ------------------------------------------------------------------ neutral ↔ NBT codec
 
     private static Tag neutralToTag(Object value, HolderLookup.Provider registries) {
         if (value == null) {

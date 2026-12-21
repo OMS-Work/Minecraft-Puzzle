@@ -24,21 +24,7 @@ import net.minecraftforge.event.entity.player.PlayerXpEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Tier A probe: declarative event-bridge coverage (LONGTAIL_PLAN §2.3).
- *
- * <p>At compile time the probe references the five event types wired by the declarative
- * {@code EventBridgeRule} registry — {@link PlayerXpEvent.PickupXp},
- * {@link PlayerInteractEvent.RightClickEmpty}, {@link PlayerInteractEvent.LeftClickBlock},
- * {@link PlayerInteractEvent.EntityInteract}, and {@link PlayerInteractEvent.EntityInteractSpecific} —
- * so their shapes (constructors, getters, cancel semantics) must resolve against the packaged
- * shims. At runtime it subscribes one listener per event on the Forge event bus and prints a
- * registration marker; when the bridge fires, each listener records a hit marker the conformance
- * harness can assert in the run log.</p>
- *
- * <p>This probe does not depend on a hand-written compat class: the bridge injection points are
- * declared purely by {@code EventBridgeRules} and exercised by the kernel-gate self-test.</p>
- */
+/** Tier A probe: declarative event-bridge coverage (LONGTAIL_PLAN §2.3). */
 @Mod("probe-eventbridge")
 public final class ProbeEventBridge {
 

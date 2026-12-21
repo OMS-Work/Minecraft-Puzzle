@@ -33,19 +33,7 @@ import java.net.ServerSocket;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Tier A probe: Forge SimpleChannel register / encode / decode / handler round-trip, plus stage F
- * side gating, handshake and real TCP socket evidence.
- *
- * <p>First the legacy in-JVM loopback ping round-trip (unchanged baseline). Then a side-aware
- * channel reports its side and exercises version handshake accept / reject. Finally two independent
- * family endpoints are wired over a real localhost TCP socket; a C2S ping is answered by an S2C
- * pong, proving the byte round-trip outside the loopback queue.</p>
- *
- * <p><b>Honest scope</b>: the socket path here is an in-process pair over a real TCP loopback; it is
- * NOT wired to the Minecraft client/server Netty channel yet. Handlers run on the socket reader
- * thread. Two-process evidence is produced by {@code tools/network_transport_check.sh}.</p>
- */
+/** Tier A probe: Forge SimpleChannel register / encode / decode / handler round-trip, plus stage F side gating, handshake and real TCP socket evidence. */
 @Mod("probe-network")
 public final class ProbeNetwork {
 
@@ -72,8 +60,6 @@ public final class ProbeNetwork {
         reportSocketRoundTrip();
     }
 
-    // ------------------------------------------------------------------ side + handshake
-
     private void reportSideAndHandshake() {
         SimpleChannel sideServer = NetworkRegistry.ChannelBuilder
                 .named(ResourceLocation.fromNamespaceAndPath("probe-network", "side"))
@@ -88,8 +74,6 @@ public final class ProbeNetwork {
         System.out.println("[probe-network] handshake rejected remote=2 -> "
                 + sideServer.acceptsVersion("2"));
     }
-
-    // ------------------------------------------------------------------ socket round-trip
 
     private void reportSocketRoundTrip() {
         try (ServerSocket ss = new ServerSocket(0)) {
@@ -151,8 +135,6 @@ public final class ProbeNetwork {
             System.out.println("[probe-network] socket round-trip error=" + e.getMessage());
         }
     }
-
-    // ------------------------------------------------------------------ payloads
 
     /** Loopback probe payload: an integer sequence plus a greeting string (FBB codec). */
     public record ProbePing(int sequence, String greeting) {

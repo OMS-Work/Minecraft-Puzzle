@@ -22,12 +22,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.eventbus.api.Cancelable;
 
-/**
- * Fired at the head of {@code LivingEntity.hurt} so damage can be scaled or the hit cancelled.
- *
- * <p>The bridge in {@code dev.puzzle.compat.GameEventCompat} writes {@link #getAmount()} back into
- * the damage local, so {@code setAmount} really changes the applied damage.</p>
- */
+/** Fired at the head of LivingEntity.hurt so damage can be scaled or the hit cancelled. */
 @Cancelable
 public class LivingHurtEvent extends LivingEvent {
 

@@ -196,11 +196,7 @@ public final class FabricRemapper {
         return target;
     }
 
-    /**
-     * Safety net: tiny-remapper occasionally leaves interface/record members with their intermediary
-     * names. Map any remaining {@code method_*}/{@code field_*} through the unique-name index and
-     * strip signatures in the same pass.
-     */
+    /** Safety net: tiny-remapper occasionally leaves interface/record members with their intermediary names. */
     private static void cleanup(Path input, Path output, MappingLookup lookup) throws IOException {
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(input));
              ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(output))) {

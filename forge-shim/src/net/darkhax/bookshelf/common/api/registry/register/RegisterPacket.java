@@ -24,9 +24,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 import net.darkhax.bookshelf.common.api.network.IPacket;
 
-/**
- * Puzzle fallback for the Bookshelf packet registrar record.
- */
+/** Puzzle fallback for the Bookshelf packet registrar record. */
 public record RegisterPacket(String owner, Consumer<IPacket<?>> registerFunc) {
 
     public <T extends CustomPacketPayload> IPacket<T> add(IPacket<T> packet) {

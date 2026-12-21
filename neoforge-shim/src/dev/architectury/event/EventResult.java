@@ -20,15 +20,7 @@ package dev.architectury.event;
 
 import net.minecraft.world.InteractionResult;
 
-/**
- * Architectury event result: whether further evaluation is interrupted, plus an optional tri-state
- * value ({@code true} / {@code false} / {@code null} = default).
- *
- * <p>Immutable; factories mirror Architectury 13.x {@code dev.architectury.event.EventResult}.
- * {@link #asMinecraft()} maps the result onto the vanilla {@link InteractionResult} the same way
- * Architectury does: no interruption → {@code PASS}; interrupted with a null value → {@code PASS};
- * interrupted true → {@code CONSUME}; interrupted false → {@code FAIL}.</p>
- */
+/** Architectury event result: whether further evaluation is interrupted, plus an optional tri-state value (true / false / null = default). */
 public final class EventResult {
 
     private static final EventResult PASS = new EventResult(false, null);

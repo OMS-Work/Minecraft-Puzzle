@@ -27,16 +27,7 @@ import dev.puzzle.kernel.transform.PatchTransformer;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Declarative registry of event-bridge rules (LONGTAIL_PLAN §2.3). Each rule wires one vanilla
- * injection point to one static bridge method; a new event family adds one rule here plus one
- * conformance probe, no hand-written compat class.
- *
- * <p>Rules are wrapped in {@link PatchRule}s so they share the existing {@link PatchRuleSet}
- * attribution pipeline ({@code patch:<id>@<version>}), coverage queries, and manifest reports.
- * These rules do not synthesize members, so their {@code provides} lists are empty; the covered
- * symbols are the bridge methods the rules call into.</p>
- */
+/** Declarative registry of event-bridge rules (LONGTAIL_PLAN §2.3). */
 public final class EventBridgeRules {
 
     /** Version line these rules target (shared with {@link PatchRules}). */

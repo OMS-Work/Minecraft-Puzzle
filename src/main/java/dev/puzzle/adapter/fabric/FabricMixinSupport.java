@@ -35,15 +35,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-/**
- * Fabric ships mixin annotations with <em>Yarn</em> names plus a refmap that maps them to
- * intermediary. Puzzle's remapper works intermediary -> Mojmap, so annotations are first rewritten
- * to intermediary with the refmap, then tiny-remapper's MixinExtension takes them the rest of the way.
- *
- * <p>Thin adapter delegator: the lookup index, refmap parsing, selector rewriting and game-class
- * index live in {@link dev.puzzle.kernel.mapping}. This class only keeps jar orchestration, refmap
- * config stripping and class-version capping.</p>
- */
+/** Fabric ships mixin annotations with Yarn names plus a refmap that maps them to intermediary. */
 public final class FabricMixinSupport {
 
     private static volatile Lookup runtimeLookup;
@@ -52,11 +44,7 @@ public final class FabricMixinSupport {
     private FabricMixinSupport() {
     }
 
-    /**
-     * Rewrites intermediary selectors left in a mixin class loaded from a non-Fabric jar (for
-     * example NeoForge mods compiled against a Fabric mapping set without a refmap). Bytecode
-     * references are already Mojmap in those jars; only annotation selectors need mapping.
-     */
+    /** Rewrites intermediary selectors left in a mixin class loaded from a non-Fabric jar (for example NeoForge mods compiled against a Fabric mapping set without a refmap). */
     public static byte[] rewriteRuntimeMixinSelectors(byte[] bytes) {
         Lookup lookup = runtimeLookup();
         if (lookup == null) {
@@ -120,10 +108,7 @@ public final class FabricMixinSupport {
         return RefmapReader.read(zip);
     }
 
-    /**
-     * Writes a copy of the mod jar where mixin annotations use intermediary references and mixin
-     * configs no longer reference a refmap.
-     */
+    /** Writes a copy of the mod jar where mixin annotations use intermediary references and mixin configs no longer reference a refmap. */
     static Path preprocess(Path modJar, Path cacheDir, String key,
                            Map<String, Map<String, String>> refmaps, Lookup lookup) throws IOException {
         Map<String, String> globalRefs = new LinkedHashMap<>();

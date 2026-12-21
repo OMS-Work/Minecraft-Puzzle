@@ -25,15 +25,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.INBTSerializable;
 
-/**
- * Slot-backed in-memory item handler (Forge 1.21.1 {@code ItemStackHandler}).
- *
- * <p>Insert/extract honor the {@code simulate} flag: simulation reports the hypothetical result
- * without mutating the slot list. Inserting stacks onto an existing slot requires the same item
- * and components; the per-slot limit defaults to 64 and is capped by the stack's own max size.
- * NBT serialization persists each non-empty slot so the handler can round-trip through a
- * container's saved data.</p>
- */
+/** Slot-backed in-memory item handler (Forge 1.21.1 ItemStackHandler). */
 public class ItemStackHandler implements IItemHandler, IItemHandlerModifiable, INBTSerializable<CompoundTag> {
 
     protected NonNullList<ItemStack> stacks;

@@ -24,15 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.lang.reflect.Field;
 
-/**
- * Captures the real connection/player of an inbound Forge payload for the current dispatch.
- *
- * <p>The family {@code ChannelService} carries only neutral context. The Forge payload bridge
- * captures the connection (and server player, when known) in a thread-local while dispatching a
- * real payload; {@link RealConnectionDispatcher} re-attaches the captured peer when the handler
- * task is queued onto the main thread, so {@code CustomPayloadEvent.Context.getSender()} /
- * {@code getConnection()} see the real peer inside the consumer.</p>
- */
+/** Captures the real connection/player of an inbound Forge payload for the current dispatch. */
 final class InboundPeer {
 
     record Peer(Connection connection, ServerPlayer sender) {

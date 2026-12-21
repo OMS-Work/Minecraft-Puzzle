@@ -18,11 +18,7 @@
  */
 package dev.puzzle.platform.forge.family.network;
 
-/**
- * 消息处理器：往返到达后被回调。
- *
- * @param <MSG> 消息类型
- */
+/** 消息处理器：往返到达后被回调。 */
 @FunctionalInterface
 public interface MessageHandler<MSG> {
 

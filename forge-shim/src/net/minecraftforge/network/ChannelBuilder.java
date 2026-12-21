@@ -22,18 +22,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.payload.PayloadConnection;
 
-/**
- * Forge {@code ChannelBuilder}（1.21.1 形状）。
- *
- * <p>复刻上游 {@code net.minecraftforge.network.ChannelBuilder} 的流式构造入口：
- * {@code ChannelBuilder.named(rl).networkProtocolVersion(n).optional().acceptedVersions(test)
- * .simpleChannel()}。产出的 {@link SimpleChannel} 委托既有 {@link NetworkRegistry} 体系
- * 注册到家族内核 {@code ChannelService}。</p>
- *
- * <p><b>诚实限制</b>：{@link Channel.VersionTest} 版本谓词与 optional 标记先按形状留存，
- * 尚未接入真实握手协商；家族内核当前按协议版本字符串精确相等匹配，跨进程连接的版本范围
- * 协商待平台连接接入后补全。</p>
- */
+/** Forge ChannelBuilder（1.21.1 形状）。 */
 public final class ChannelBuilder {
 
     private final ResourceLocation name;
@@ -82,10 +71,7 @@ public final class ChannelBuilder {
         return this;
     }
 
-    /**
-     * Allow a client to connect to a server missing this channel, and vice versa
-     * (includes vanilla connections).
-     */
+    /** Allow a client to connect to a server missing this channel, and vice versa (includes vanilla connections). */
     public ChannelBuilder optional() {
         this.optional = true;
         return this;
@@ -110,15 +96,7 @@ public final class ChannelBuilder {
                 .simpleChannel();
     }
 
-    /**
-     * Build the modern payload connection ({@code PayloadConnection<CustomPacketPayload>}).
-     *
-     * <p>Mirrors Forge 1.21.1 {@code ChannelBuilder.payloadChannel()}: the returned connection
-     * opens protocol stages (configuration / login / play / any) whose flows register
-     * {@link CustomPacketPayload} types with their stream codecs and handlers. The materialized
-     * channel is backed by the shim payload registry, bridged inbound through
-     * {@link ForgePayloadBridge}.</p>
-     */
+    /** Build the modern payload connection (PayloadConnection ). */
     public PayloadConnection<CustomPacketPayload> payloadChannel() {
         return new PayloadConnectionImpl(name, networkProtocolVersion, optional,
                 clientAcceptedVersions, serverAcceptedVersions);

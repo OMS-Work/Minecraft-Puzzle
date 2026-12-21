@@ -26,24 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Minimal offline runtime linkage check for the patched vanilla members.
- *
- * <p>Runs on the JVM system classloader, whose classpath lists the offline-patched game jar ahead
- * of the plain mojmap jar (see {@code tools/conformance.py}). The check reflectively resolves the
- * Forge-injected members on the five target classes; where an instance can be cheaply constructed,
- * each injected method is invoked on its own so a single dependency failure cannot mask the others.
- * Members whose constructor requires live Minecraft/engine state are only resolved and recorded as
- * skipped, never marked PASS by assumption.</p>
- *
- * <p>This check does <strong>not</strong> go through {@code GameClassLoader} / {@code TransformPipeline}
- * and does not boot the server; it proves the patched bytes are loadable and the injected members
- * link, not that the full in-game contract holds. Invocation failures in the offline box are
- * recorded verbatim (dependency version mismatch / registry bootstrap state) and are not promoted to
- * a pass.</p>
- *
- * <p>Usage: {@code RuntimeLinkageCheck <patched.jar> <plain.jar> <build/classes> <libs-dir>}.</p>
- */
+/** Minimal offline runtime linkage check for the patched vanilla members. */
 public final class RuntimeLinkageCheck {
 
     private RuntimeLinkageCheck() {

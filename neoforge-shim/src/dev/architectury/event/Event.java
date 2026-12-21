@@ -18,15 +18,7 @@
  */
 package dev.architectury.event;
 
-/**
- * Architectury event: a registry of listeners plus an aggregating invoker.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.event.Event}. Concrete instances are
- * produced by {@link EventFactory}; the invoker applies the event's aggregator over the current
- * listener list.</p>
- *
- * @param <T> listener type
- */
+/** Architectury event: a registry of listeners plus an aggregating invoker. */
 public interface Event<T> {
 
     /** Aggregator applied to the current listener list; dispatched when the event fires. */

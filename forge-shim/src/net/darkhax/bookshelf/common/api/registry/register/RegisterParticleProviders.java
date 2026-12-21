@@ -26,9 +26,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Puzzle fallback for the Bookshelf particle-provider registrar record.
- */
+/** Puzzle fallback for the Bookshelf particle-provider registrar record. */
 public record RegisterParticleProviders(
         String owner,
         BiConsumer<SimpleParticleType, SimpleParticleProviderBuilder> registerSimple) {
@@ -45,9 +43,7 @@ public record RegisterParticleProviders(
     public void add(SimpleParticleType type, SimpleParticleProviderBuilder builder) {
     }
 
-    /**
-     * Factory that builds a particle provider for a sprite set.
-     */
+    /** Factory that builds a particle provider for a sprite set. */
     public interface SimpleParticleProviderBuilder {
 
         <T extends SpriteSet> ParticleProvider<SimpleParticleType> build(T spriteSet);

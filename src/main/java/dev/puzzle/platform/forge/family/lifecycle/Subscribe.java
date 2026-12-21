@@ -23,13 +23,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * Marks a single-parameter method as an event handler for {@link EventBus#registerAnnotated(Object)}.
- * Shape mirrors Forge's {@code @SubscribeEvent} (priority + receive-cancelled flag);
- * {@link EventBus} also recognises the platform annotations by name
- * ({@code net.minecraftforge.eventbus.api.SubscribeEvent} / {@code net.neoforged.bus.api.SubscribeEvent})
- * without taking a compile-time dependency on them.
- */
+/** Marks a single-parameter method as an event handler for EventBus#registerAnnotated(Object). */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
 public @interface Subscribe {

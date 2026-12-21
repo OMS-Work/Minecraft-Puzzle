@@ -23,17 +23,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * GUI overlay render event (1.21.1 shape).
- *
- * <p>Upstream Forge removed this event after 1.20.5 in favour of the layered GUI rendering system;
- * the reference Forge source is itself commented out. The {@code overlay} payload is kept as an
- * {@link Object} because vanilla's overlay descriptor is package-private in the Mojang jar.
- *
- * <p>The Pre/Post phases are fired once per HUD frame from the {@code Gui#render} HEAD/RETURN
- * mixin (see {@code ForgeGuiRenderMixin}); the bridge passes {@code null} for the overlay payload
- * because this hook mirrors the whole HUD render rather than one named overlay.</p>
- */
+/** GUI overlay render event (1.21.1 shape). */
 public abstract class RenderGuiOverlayEvent extends Event {
 
     private final Window window;
@@ -66,12 +56,7 @@ public abstract class RenderGuiOverlayEvent extends Event {
         return overlay;
     }
 
-    /**
-     * Fired <b>before</b> a GUI overlay is rendered to the screen.
-     *
-     * <p>This event is {@linkplain Cancelable cancellable}. If cancelled, the overlay will not be
-     * rendered and the corresponding {@link Post} will not fire.</p>
-     */
+    /** Fired before a GUI overlay is rendered to the screen. */
     @Cancelable
     public static class Pre extends RenderGuiOverlayEvent {
         public Pre(Window window, GuiGraphics guiGraphics, float partialTick, Object overlay) {

@@ -275,10 +275,7 @@ public final class CreativeTabGuard {
         }
     }
 
-    /**
-     * Delivers the Forge {@code BuildCreativeModeTabContentsEvent} from the same patch point as the
-     * NeoForge driver. Resolved reflectively so this core guard never imports Forge classes.
-     */
+    /** Delivers the Forge BuildCreativeModeTabContentsEvent from the same patch point as the NeoForge driver. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void fireForgeContents(Object tab, Object parameters, java.util.List contents) {
         ClassLoader loader = gameLoader;

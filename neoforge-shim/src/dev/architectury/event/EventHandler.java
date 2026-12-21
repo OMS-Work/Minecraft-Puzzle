@@ -36,33 +36,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 
-/**
- * Architectury event handler bootstrap ({@code dev.architectury.event.EventHandler}, 13.0.8 shape).
- *
- * <p>{@link #init()} is idempotent: the first call subscribes the common-event bridge on the shared
- * Forge-family game bus ({@code MinecraftForge.EVENT_BUS}), later calls are no-ops. The bridge
- * mirrors the common slice of real Architectury's {@code EventHandlerImplCommon}
- * (mapping verified from {@code architectury-13.0.8-neoforge.jar} bytecode):</p>
- *
- * <ul>
- *   <li>{@code ServerAboutToStartEvent} → {@link LifecycleEvent#SERVER_BEFORE_START}</li>
- *   <li>{@code ServerStartingEvent} → {@link LifecycleEvent#SERVER_STARTING}</li>
- *   <li>{@code ServerStartedEvent} → {@link LifecycleEvent#SERVER_STARTED}</li>
- *   <li>{@code ServerStoppingEvent} → {@link LifecycleEvent#SERVER_STOPPING}</li>
- *   <li>{@code ServerStoppedEvent} → {@link LifecycleEvent#SERVER_STOPPED}</li>
- *   <li>{@code ServerTickEvent.Pre/Post} → {@link TickEvent#SERVER_PRE}/{@link TickEvent#SERVER_POST}</li>
- *   <li>{@code LevelTickEvent.Pre/Post} (only {@link ServerLevel} levels) →
- *       {@link TickEvent#SERVER_LEVEL_PRE}/{@link TickEvent#SERVER_LEVEL_POST}</li>
- *   <li>{@code PlayerTickEvent.Pre/Post} → {@link TickEvent#PLAYER_PRE}/{@link TickEvent#PLAYER_POST}</li>
- *   <li>{@code PlayerLoggedInEvent} ({@link ServerPlayer}) → {@link PlayerEvent#PLAYER_JOIN}</li>
- *   <li>{@code PlayerLoggedOutEvent} ({@link ServerPlayer}) → {@link PlayerEvent#PLAYER_QUIT}</li>
- * </ul>
- *
- * <p><b>诚实限制</b>：客户端专用事件（{@code ClientLifecycleEvent}、{@code ClientTickEvent}、
- * {@code ClientPlayerEvent}、GUI/渲染事件）以及命令、聊天、方块/实体交互、爆炸、战利品等其余 common
- * 事件尚未声明/桥接；{@code LifecycleEvent.SERVER_LEVEL_LOAD/UNLOAD/SAVE} 与 {@code SETUP} 未自动发布；
- * {@code EventFactory.attachToForge*} 仍是形状桩。上述均记录在 FORGE_COMPAT §7.8 残余清单。</p>
- */
+/** Architectury event handler bootstrap (dev.architectury.event.EventHandler, 13.0.8 shape). */
 public final class EventHandler {
 
     private static boolean initialized;

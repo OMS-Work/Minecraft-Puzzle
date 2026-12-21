@@ -30,24 +30,7 @@ import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
-/**
- * Collects the server-side reload listeners Forge mods register through
- * {@link net.minecraftforge.event.AddReloadListenerEvent} and installs them against the live server
- * resource manager.
- *
- * <p>Vanilla dedicated server boots with a {@code MultiPackResourceManager} (it does not create the
- * {@code ReloadableResourceManager} wrapper that holds the listener list), so the listener is also
- * run explicitly by the dedicated-server bridge once the resource pipeline has completed
- * (ServerStartedEvent). On any {@code ReloadableResourceManager} that does exist (e.g. the client),
- * the listener is registered through the normal {@code registerReloadListener} path instead.</p>
- *
- * <p><b>Reload lifecycle</b>: a datapack reload can replace the resource manager. Every previously
- * registered listener is re-installed onto the replacement manager (deduplicated per manager); the
- * collector keeps no "installed once" cursor that would drop listeners on the second manager.
- * Network channels and configs are mod-construction-time registrations that persist across a vanilla
- * reload (mods are not reconstructed); the config registry re-reads persisted values through
- * {@code reloadRegistered} rather than being re-registered.</p>
- */
+/** Collects the server-side reload listeners Forge mods register through net.minecraftforge.event.AddReloadListenerEvent and installs them against the live server resource manager. */
 public final class ForgeReloadListeners {
 
     private record Entry(ResourceLocation id, PreparableReloadListener listener) {
@@ -82,12 +65,7 @@ public final class ForgeReloadListeners {
         installAll(value);
     }
 
-    /**
-     * Installs all registered listeners onto the given manager and runs each
-     * {@link ResourceManagerReloadListener} callback once against it. This is the dedicated-server
-     * bridge entry: vanilla does not wrap the server manager in a reloadable manager here, so the
-     * bridge triggers the reload after the resource pipeline completes.
-     */
+    /** Installs all registered listeners onto the given manager and runs each ResourceManagerReloadListener callback once against it. */
     public static synchronized void installAndInvokePending(ResourceManager value) {
         if (value == null) {
             return;

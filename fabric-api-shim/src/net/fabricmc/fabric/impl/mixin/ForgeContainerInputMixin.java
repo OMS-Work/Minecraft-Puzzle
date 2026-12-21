@@ -25,13 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Fires Forge's {@code ScreenEvent} mouse events for every {@code Screen} that uses the vanilla
- * {@code ContainerEventHandler} default input methods (title screen, options, book screens and
- * the {@code mouseScrolled} path shared by all screens). {@code AbstractContainerScreen}'s own
- * overrides are handled by {@link ForgeScreenInputMixin}; {@code ForgeScreenEvents} drops the
- * nested {@code super} call so each input produces exactly one event pair.
- */
+/** Fires Forge's ScreenEvent mouse events for every Screen that uses the vanilla ContainerEventHandler default input methods (title screen, options, book screens and the mouseScrolled path shared by all screens). */
 @Mixin(ContainerEventHandler.class)
 public interface ForgeContainerInputMixin {
 

@@ -21,19 +21,7 @@ package net.minecraftforge.items.wrapper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 
-/**
- * Forge 1.21.1 {@code net.minecraftforge.items.wrapper.PlayerMainInvWrapper}: {@link InvWrapper}
- * restricted to a player's main inventory ({@code Inventory.items}, 36 slots — hotbar 0-8 followed
- * by the main backpack slots; the armor and off-hand compartments are excluded).
- *
- * <p>Used as the fallback {@code ForgeCapabilities.ITEM_HANDLER} view of a player when no
- * capability provider has been attached to the player object (see
- * {@link net.minecraftforge.items.ItemHandlerHelper#giveItemToPlayer}).</p>
- *
- * <p><b>诚实限制</b>：Forge 在插入/抽取后会通过玩家容器菜单广播变更并触发
- * {@code PlayerContainerEvent}；本 lane 只调用 {@link Inventory#setChanged()} 标记变更，不广播菜单、
- * 不发容器事件。</p>
- */
+/** Forge 1.21.1 PlayerMainInvWrapper: InvWrapper restricted to the player's main inventory. */
 public class PlayerMainInvWrapper extends InvWrapper {
 
     private final int mainSize;
@@ -42,10 +30,7 @@ public class PlayerMainInvWrapper extends InvWrapper {
         this(player.getInventory());
     }
 
-    /**
-     * Inventory-backed constructor (the {@link Player} overload delegates here). Kept package-visible
-     * so the wrapper can be exercised without a live player instance.
-     */
+    /** Inventory-backed constructor (the Player overload delegates here). */
     PlayerMainInvWrapper(Inventory inventory) {
         super(inventory);
         this.mainSize = inventory.items.size();

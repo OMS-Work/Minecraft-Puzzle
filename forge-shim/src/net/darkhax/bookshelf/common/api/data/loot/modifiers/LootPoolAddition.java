@@ -21,8 +21,6 @@ package net.darkhax.bookshelf.common.api.data.loot.modifiers;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 
-/**
- * Puzzle fallback for the Bookshelf {@code LootPoolAddition} record.
- */
+/** Puzzle fallback for the Bookshelf LootPoolAddition record. */
 public record LootPoolAddition(ResourceLocation id, LootPoolEntryContainer entry) {
 }

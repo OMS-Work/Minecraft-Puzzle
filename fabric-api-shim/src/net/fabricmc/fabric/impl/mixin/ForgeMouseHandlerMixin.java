@@ -25,11 +25,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fires Forge's {@code InputEvent.MouseButton.Pre}/{@code Post} around
- * {@code MouseHandler#onPress}, matching the method Forge patches. Cancelling {@code Pre} skips
- * the vanilla mouse button handling.
- */
+/** Fires Forge's InputEvent.MouseButton.Pre/Post around MouseHandler#onPress, matching the method Forge patches. */
 @Mixin(MouseHandler.class)
 public abstract class ForgeMouseHandlerMixin {
 

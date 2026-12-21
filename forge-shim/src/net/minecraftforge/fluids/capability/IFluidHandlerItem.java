@@ -20,10 +20,7 @@ package net.minecraftforge.fluids.capability;
 
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Fluid handler backed by an item stack (Forge 1.21.1 {@code IFluidHandlerItem}). Exposes the
- * container item the handler operates on.
- */
+/** Fluid handler backed by an item stack (Forge 1.21.1 IFluidHandlerItem). */
 public interface IFluidHandlerItem extends IFluidHandler {
 
     /** The item stack this handler wraps. */

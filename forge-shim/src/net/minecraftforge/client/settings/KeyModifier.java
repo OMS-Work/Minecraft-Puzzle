@@ -26,15 +26,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
- * Key modifier (Forge 1.21.1 shape). The declaration order is part of the API: enum ordinals
- * match the reference Forge enum ({@code CONTROL=0, SHIFT=1, ALT=2, NONE=3}), so mods that
- * compiled switch tables against Forge keep working.
- *
- * <p>GLFW key codes are inlined as literals so the shim does not take a hard compile-time
- * dependency on the lwjgl-glfw jar: 340/344 = left/right shift, 341/345 = left/right control,
- * 342/346 = left/right alt, 343/347 = left/right super.</p>
- */
+/** Key modifier (Forge 1.21.1 shape). */
 public enum KeyModifier {
 
     CONTROL {

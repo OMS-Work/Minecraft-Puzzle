@@ -18,17 +18,7 @@
  */
 package dev.puzzle.kernel;
 
-/**
- * One step in the class-loading transform pipeline. Transformers are ordered by
- * {@link #stage()} then {@link #priority()} (then registration order) and applied to ids that
- * reach {@code GameClassLoader.findClass} for which {@link #appliesTo(String)} is true.
- *
- * <p>This is the kernel primitive of the forge-block refactor: every platform or mod may declare
- * bytecode edits, but only here — attributable ({@link #owner()}), ordered ({@link #stage()} /
- * {@link #priority()}) and dumpable.</p>
- *
- * <p>Implementations must be thread-safe: class loading transforms classes concurrently.</p>
- */
+/** One step in the class-loading transform pipeline. */
 public interface ClassTransformer {
 
     /** Pipeline stage. Defaults to {@link TransformStage#PATCH} for legacy patch transformers. */
@@ -57,10 +47,7 @@ public interface ClassTransformer {
     /** Rewrites the class bytes. Only called when {@link #appliesTo} returned true. */
     byte[] transform(String name, byte[] bytes);
 
-    /**
-     * Context-aware entry point used by {@link TransformPipeline}. Legacy transformers only see the
-     * class name; context-aware ones override this to read side/platform/loader/hierarchy.
-     */
+    /** Context-aware entry point used by TransformPipeline. */
     default byte[] transform(TransformContext ctx, byte[] bytes) {
         return transform(ctx.className(), bytes);
     }

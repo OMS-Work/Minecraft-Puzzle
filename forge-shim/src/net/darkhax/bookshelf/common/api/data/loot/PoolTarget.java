@@ -22,10 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-/**
- * Puzzle fallback for the Bookshelf {@code PoolTarget} record. The built-in
- * target constants are not exercised on the dedicated-server bootstrap path.
- */
+/** Puzzle fallback for the Bookshelf PoolTarget record. */
 public record PoolTarget(ResourceLocation table, int index, int hash) {
 
     public static PoolTarget of(ResourceKey<LootTable> table, int index, int hash) {

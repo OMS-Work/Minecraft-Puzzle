@@ -20,12 +20,7 @@ package dev.architectury.registry.registries;
 
 import dev.architectury.registry.registries.options.RegistrarOption;
 
-/**
- * Architectury registrar builder (shape follows 13.x
- * {@code dev.architectury.registry.registries.RegistrarBuilder}).
- *
- * @param <T> registered value type
- */
+/** Architectury registrar builder (shape follows 13.x dev.architectury.registry.registries.RegistrarBuilder). */
 public interface RegistrarBuilder<T> {
 
     /** Build the registrar with the options collected so far. */

@@ -28,15 +28,7 @@ import net.minecraftforge.network.payload.handler.PayloadHandlerFlow;
 import net.minecraftforge.network.payload.handler.PayloadHandlerProtocol;
 import net.minecraftforge.network.simple.handler.SimplePacket;
 
-/**
- * Concrete {@link PayloadHandlerProtocol} for one network stage bound to a handler attribute key.
- *
- * <p>Opens a {@link PayloadHandlerFlow} for the requested packet direction; protocol switches
- * delegate back to the owning {@link PayloadConnectionImpl}.</p>
- *
- * @param <BUF>  buffer type carried by the protocol
- * @param <BASE> base payload type carried by the protocol
- */
+/** Concrete PayloadHandlerProtocol for one network stage bound to a handler attribute key. */
 final class PayloadHandlerProtocolImpl<BUF extends FriendlyByteBuf, BASE extends CustomPacketPayload>
         implements PayloadHandlerProtocol<BUF, BASE> {
 

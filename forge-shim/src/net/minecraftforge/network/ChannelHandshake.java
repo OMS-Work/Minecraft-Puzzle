@@ -29,10 +29,7 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * 真实连接上的通道版本握手：注册握手载荷 codec、按家族表达式校验远端版本，不匹配时在进世界前
- * 用可读错误断开连接。Fabric / NeoForge / Forge 三路桥接共用本校验路径。
- */
+/** 真实连接上的通道版本握手：注册握手载荷 codec、按家族表达式校验远端版本，不匹配时在进世界前 用可读错误断开连接。 */
 public final class ChannelHandshake {
 
     private static volatile boolean codecRegistered;
@@ -52,11 +49,7 @@ public final class ChannelHandshake {
         }
     }
 
-    /**
-     * Validate a server-side inbound handshake against the family channel.
-     *
-     * @return true when accepted; false when rejected and the connection was disconnected
-     */
+    /** Validate a server-side inbound handshake against the family channel. */
     public static boolean validateServer(ServerPlayer player, HandshakePayload payload) {
         ChannelService service = ChannelService.find(payload.channelId());
         if (service == null) {
@@ -73,11 +66,7 @@ public final class ChannelHandshake {
         return false;
     }
 
-    /**
-     * Validate a client-side inbound handshake against the family channel.
-     *
-     * @return true when accepted; false when rejected and the connection was disconnected
-     */
+    /** Validate a client-side inbound handshake against the family channel. */
     public static boolean validateClient(HandshakePayload payload) {
         ChannelService service = ChannelService.find(payload.channelId());
         if (service == null) {
@@ -121,16 +110,7 @@ public final class ChannelHandshake {
                 ? LogicalSide.CLIENT : LogicalSide.SERVER;
     }
 
-    /**
-     * Resolve (creating once) the side-aware handshake endpoint for this process. The advertised
-     * version and accepted expression are overridable by system properties so a version-mismatch
-     * scenario can be driven deterministically:
-     *
-     * <ul>
-     *   <li>{@code puzzle.handshake.localVersion} — version this process advertises (default "1")</li>
-     *   <li>{@code puzzle.handshake.accepted} — versions accepted on both sides (default local)</li>
-     * </ul>
-     */
+    /** Resolve (creating once) the side-aware handshake endpoint for this process. */
     public static ChannelService ensureHandshakeEndpoint() {
         ensureCodecRegistered();
         ChannelService existing = ChannelService.find(HANDSHAKE_CHANNEL);
@@ -142,10 +122,7 @@ public final class ChannelHandshake {
         return ChannelService.endpoint(HANDSHAKE_CHANNEL, local, localSide(), accepted, accepted);
     }
 
-    /**
-     * On player login, announce this process's version over every registered family endpoint so
-     * the connecting peer validates it before the player enters the world.
-     */
+    /** On player login, announce this process's version over every registered family endpoint so the connecting peer validates it before the player enters the world. */
     public static void announceAllToPlayer(ServerPlayer player) {
         ensureCodecRegistered();
         for (ChannelService service : ChannelService.endpoints()) {
@@ -153,10 +130,7 @@ public final class ChannelHandshake {
         }
     }
 
-    /**
-     * After a client-side handshake is accepted, echo this process's version back to the server
-     * over the same channel so the server can validate it.
-     */
+    /** After a client-side handshake is accepted, echo this process's version back to the server over the same channel so the server can validate it. */
     public static void announceAcceptedClient(HandshakePayload payload) {
         ChannelService service = ChannelService.find(payload.channelId());
         if (service != null) {
@@ -164,11 +138,7 @@ public final class ChannelHandshake {
         }
     }
 
-    /**
-     * Configuration-phase announcement: as soon as the server enters configuration with the
-     * connecting client, send the local version over every family endpoint so the peer validates it
-     * before the player ever enters the world.
-     */
+    /** Configuration-phase announcement: as soon as the server enters configuration with the connecting client, send the local version over every family endpoint so the peer validates it before the player ever enters the world. */
     public static void announceConfiguration(Connection connection) {
         ensureCodecRegistered();
         ensureHandshakeEndpoint();
@@ -181,13 +151,7 @@ public final class ChannelHandshake {
         }
     }
 
-    /**
-     * Validate a client's inbound handshake against the server-side accepted expression,
-     * disconnecting the raw connection on mismatch. Used during configuration before a
-     * {@link ServerPlayer} exists.
-     *
-     * @return true when accepted; false when rejected and the connection was disconnected
-     */
+    /** Validate a client's inbound handshake against the server-side accepted expression, disconnecting the raw connection on mismatch. */
     public static boolean validateServerConnection(Connection connection, HandshakePayload payload) {
         ChannelService service = ChannelService.find(payload.channelId());
         if (service == null) {
@@ -204,14 +168,7 @@ public final class ChannelHandshake {
         return false;
     }
 
-    /**
-     * Validate an inbound handshake against the client-side accepted expression during the
-     * configuration phase, disconnecting the raw connection on mismatch. Unlike
-     * {@link #validateClient(HandshakePayload)} this does not depend on {@code Minecraft.player}
-     * (which is still null pre-world), so the rejection actually closes the connection.
-     *
-     * @return true when accepted; false when rejected and the connection was disconnected
-     */
+    /** Validate an inbound handshake against the client-side accepted expression during the configuration phase, disconnecting the raw connection on mismatch. */
     public static boolean validateClientConnection(Connection connection, HandshakePayload payload) {
         ChannelService service = ChannelService.find(payload.channelId());
         if (service == null) {

@@ -39,9 +39,7 @@ import net.minecraft.world.inventory.MenuType;
 
 import net.darkhax.bookshelf.common.api.registry.register.RegisterMenuScreen;
 
-/**
- * Puzzle fallback for the Bookshelf {@code IGameplayHelper} service surface.
- */
+/** Puzzle fallback for the Bookshelf IGameplayHelper service surface. */
 public interface IGameplayHelper {
 
     RandomSource RNG = RandomSource.create();

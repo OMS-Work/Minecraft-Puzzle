@@ -23,14 +23,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
-/**
- * 家族内核自有的内存字节缓冲实现（loopback 往返用）。
- *
- * <p>写入实例由 {@link #write()} 创建，调用 {@link #toByteArray()} 取快照；读取实例由
- * {@link #wrap(byte[])} 在快照字节上创建。两个模式分离，避免读写游标互相干扰。</p>
- *
- * <p>仅用于同 JVM 的 loopback 队列往返；真实跨端序列化由 shim 层接平台缓冲完成。</p>
- */
+/** 家族内核自有的内存字节缓冲实现（loopback 往返用）。 */
 public final class ByteArrayPacketBuffer implements PacketBuffer {
 
     private final ByteArrayOutputStream out;

@@ -107,8 +107,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         }
     }
 
-    // ===================== A. AttachmentService =====================
-
     private static void verifyAttachmentService() {
         AttachmentService svc = new AttachmentService();
         Object owner = new Object();
@@ -199,8 +197,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         check("concurrent attach/get completes without corruption", concurrentOk && concurrent.size(owner) == 2000);
     }
 
-    // ===================== B. LazyOptional =====================
-
     private static void verifyLazyOptional() {
         LazyOptional<String> present = LazyOptional.of("hello");
         check("present optional isPresent", present.isPresent());
@@ -230,8 +226,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         check("empty ifPresent is a no-op", none.get() == null);
         check("empty optional equals another empty", empty.equals(LazyOptional.empty()));
     }
-
-    // ===================== C. Forge capability shim =====================
 
     private static void verifyCapabilityShim() {
         // Default provider exposes an empty optional.
@@ -305,8 +299,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         }
     }
 
-    // ===================== D. Creation-hook object-level bridge =====================
-
     private static void verifyCreationHookBridge() {
         // The bridge exposes the four creation entry points plus the object-level resolver.
         java.util.Set<String> expected = java.util.Set.of(
@@ -347,8 +339,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
                 !CapabilityAttachBridge.resolve(owner, other, null).isPresent());
         check("owner records the attached provider", AttachmentService.global().size(owner) == 1);
     }
-
-    // ===================== E. serialization round-trip =====================
 
     private static ICapabilityProvider probeProvider() {
         return new ICapabilityProvider() {
@@ -404,8 +394,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
                 "raw-value".equals(fresh.get(rawOwner, "probe:raw").orElse(null)));
     }
 
-    // ===================== F. LazyOptional invalidate listeners =====================
-
     private static void verifyLazyOptionalListeners() {
         List<String> events = new ArrayList<>();
         LazyOptional<String> optional = LazyOptional.of(() -> "x");
@@ -431,8 +419,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         check("optional still resolves after invalidate", other.isPresent());
     }
 
-    // ===================== G. shim NBT serializable contract =====================
-
     private static void verifyShimNbtContract() {
         try {
             Class<?> nbtSerializable = Class.forName("net.minecraftforge.common.util.INBTSerializable");
@@ -454,8 +440,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
             check("shim NBT contract classes loadable", false);
         }
     }
-
-    // ===================== H. bridge detach lifecycle =====================
 
     private static void verifyBridgeDetach() {
         ICapabilityProvider provider = probeProvider();
@@ -487,8 +471,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         check("owner2 cleared after detach", AttachmentService.global().size(owner2) == 0);
     }
 
-    // ===================== I. generic event type filtering =====================
-
     private static void verifyGenericEventFiltering() {
         EventBus bus = new EventBus();
         List<String> entityHits = new ArrayList<>();
@@ -506,8 +488,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         check("BlockEntity-filtered listener receives BlockEntity event", beHits.size() == 1);
         check("Entity-filtered listener still receives only its own events", entityHits.size() == 1);
     }
-
-    // ===================== J. attachment sync round-trip =====================
 
     private static void verifyAttachmentSync() {
         AttachmentSyncService.registerMessages();
@@ -543,8 +523,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
                 new AttachmentSyncMessage("owner:unknown", "probe:x", "v"));
         check("unknown owner ref is not applied", !unknown);
     }
-
-    // ===================== K. graft compat surface =====================
 
     private static void verifyGraftSurface() {
         check("CapabilityMethodCompat appliesTo Entity",
@@ -640,8 +618,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         return node.methods;
     }
 
-    // ===================== L. handed-out optional retroactive invalidate =====================
-
     private static void verifyHandedOutInvalidate() {
         ICapabilityProvider provider = probeProvider();
         Capability<ProbeImpl> capability = CapabilityManager.register(
@@ -667,8 +643,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         // after detach) is owned by the LazyOptional semantics lane; the bridge records the
         // handed-out optional and fires its invalidate listener on detach.
     }
-
-    // ===================== N. NBT persistence entry points =====================
 
     private static void verifyNbtPersistence() {
         boolean writeDeclared = Arrays.stream(CapabilityAttachBridge.class.getMethods())
@@ -743,8 +717,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
         svc.clear(restored);
     }
 
-    // ===================== O. extended detach targets (entity removal / chunk unload) =====================
-
     private static void verifyExtendedDetachTargets() {
         check("detach hook appliesTo Entity",
                 dev.puzzle.compat.CapabilityDetachHookCompat.appliesTo("net.minecraft.world.entity.Entity"));
@@ -761,8 +733,6 @@ public final class PlatformForgeFamilyAttachmentSelfTest {
                 .anyMatch(m -> m.getName().equals("detachBlockEntityAt"));
         check("bridge exposes chunk / block-entity-at detach helpers", chunkHelper && blockEntityAtHelper);
     }
-
-    // ===================== P. neutral codec shapes: array / enum / ResourceLocation / ItemStack =====================
 
     private static void verifyCodecShapes() {
         boolean dfuPresent;

@@ -23,15 +23,7 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.event.IModBusEvent;
 
-/**
- * Client resource reload listener registration event (1.21.1 shape).
- *
- * <p>Listeners are registered through the Puzzle NeoForge shim
- * {@code net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent}, which the
- * existing {@code ReloadManagerCompat} hook attaches to the client-side resource manager. The event
- * is posted to each Forge mod bus from the client setup window in
- * {@code ForgeLifecycleDriver.postClientSetup()}.</p>
- */
+/** Client resource reload listener registration event (1.21.1 shape). */
 public class RegisterClientReloadListenersEvent extends Event implements IModBusEvent {
 
     private final net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent delegate =

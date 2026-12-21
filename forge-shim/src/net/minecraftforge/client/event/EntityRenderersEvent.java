@@ -34,15 +34,7 @@ import net.minecraftforge.fml.event.IModBusEvent;
 
 import java.util.function.Supplier;
 
-/**
- * Entity renderer registration events (1.21.1 shape).
- *
- * <p>Registration bookkeeping is delegated to the Puzzle NeoForge shim
- * {@code net.neoforged.neoforge.client.event.EntityRenderersEvent}, whose renderer / layer /
- * skull-model registries are installed into the vanilla statics by the loader's existing drivers.
- * The events are posted to each Forge mod bus from the client setup window in
- * {@code ForgeLifecycleDriver.postClientSetup()}.</p>
- */
+/** Entity renderer registration events (1.21.1 shape). */
 public abstract class EntityRenderersEvent extends Event implements IModBusEvent {
 
     protected EntityRenderersEvent() {

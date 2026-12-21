@@ -29,29 +29,7 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * SRG → Mojmap member resolver for Forge access transformers.
- *
- * <p>Forge 1.21.1 AT files shipped inside mod jars keep SRG member names
- * ({@code f_337426_} fields, {@code m_338442_} methods, {@code c_xxxx_} classes; Fabric-style
- * {@code field_xxxx}/{@code method_xxxx} accepted as well), while Puzzle's loaded game classes
- * are Mojmap named. The resolver translates owners, member names and descriptors from the SRG
- * side to the Mojmap side using the first available mapping source:</p>
- *
- * <ol>
- *   <li>explicit mapping file from the {@code puzzle.at.mappings} system property or the
- *       {@code PUZZLE_AT_MAPPINGS} environment variable;</li>
- *   <li>version-json referenced {@code client_mappings}/{@code server_mappings} cached locally;</li>
- *   <li>MCPConfig / Forge srg asset (joined tsrg/tiny/srg) on the libraries path;</li>
- *   <li>the AT line's own inline {@code # mojmap name} comment, kept per entry as a hint;</li>
- *   <li>fallback: keep the SRG token verbatim and flag the entry as unmapped (callers record a
- *       diagnostic/warning rather than aborting parsing).</li>
- * </ol>
- *
- * <p>Instances are immutable after construction and safe to share across threads. A missing or
- * unreadable mapping source degrades to an empty resolver: Mojmap-direct entries pass through
- * unchanged, and SRG entries rely on the inline-comment fallback.</p>
- */
+/** SRG → Mojmap member resolver for Forge access transformers. */
 public final class AtSrgMapper {
 
     private static final AtSrgMapper EMPTY = new AtSrgMapper(Map.of(), Map.of(), Map.of());
@@ -82,11 +60,7 @@ public final class AtSrgMapper {
         return classes.isEmpty() && fields.isEmpty() && methods.isEmpty();
     }
 
-    /**
-     * Whether the token looks like an SRG / intermediary member name rather than a Mojmap name.
-     * Accepted forms: {@code f_337426_}, {@code m_338442_}, {@code c_12345_}, {@code field_1234},
-     * {@code method_1234}, {@code comp_1234}.
-     */
+    /** Whether the token looks like an SRG / intermediary member name rather than a Mojmap name. */
     public static boolean isSrgName(String name) {
         if (name == null || name.isEmpty()) {
             return false;
@@ -102,14 +76,7 @@ public final class AtSrgMapper {
         return classes.getOrDefault(owner, owner);
     }
 
-    /**
-     * Resolve a field member name.
-     *
-     * @param owner field owner internal name (SRG side)
-     * @param name  field name (SRG side or already Mojmap)
-     * @param hint  inline {@code # comment} Mojmap name, may be blank
-     * @return Mojmap field name; falls back to the hint, then to the original token
-     */
+    /** Resolve a field member name. */
     public String resolveField(String owner, String name, String hint) {
         if (!isSrgName(name)) {
             return name;
@@ -121,15 +88,7 @@ public final class AtSrgMapper {
         return hint != null && !hint.isBlank() ? hint.trim() : name;
     }
 
-    /**
-     * Resolve a method / constructor member name.
-     *
-     * @param owner    method owner internal name (SRG side)
-     * @param name     method name (SRG side or already Mojmap)
-     * @param desc     method descriptor (SRG side; class references are mapped separately)
-     * @param hint     inline {@code # comment} Mojmap name, may be blank
-     * @return Mojmap method name; falls back to the hint, then to the original token
-     */
+    /** Resolve a method / constructor member name. */
     public String resolveMethod(String owner, String name, String desc, String hint) {
         if (!isSrgName(name)) {
             return name;
@@ -141,10 +100,7 @@ public final class AtSrgMapper {
         return hint != null && !hint.isBlank() ? hint.trim() : name;
     }
 
-    /**
-     * Resolve the class references inside a JVM descriptor through the class table; primitives,
-     * arrays and unknown classes keep their form.
-     */
+    /** Resolve the class references inside a JVM descriptor through the class table; primitives, arrays and unknown classes keep their form. */
     public String resolveDescriptor(String descriptor) {
         if (descriptor == null || descriptor.isEmpty()) {
             return descriptor;
@@ -170,29 +126,17 @@ public final class AtSrgMapper {
         return out.toString();
     }
 
-    /**
-     * Look up a field directly in the mapping table (no hint fallback).
-     *
-     * @return Mojmap field name, or {@code null} when the table has no entry
-     */
+    /** Look up a field directly in the mapping table (no hint fallback). */
     public String lookupField(String owner, String srgName) {
         return fields.get(owner + '\0' + srgName);
     }
 
-    /**
-     * Look up a method directly in the mapping table (no hint fallback).
-     *
-     * @return Mojmap method name, or {@code null} when the table has no entry
-     */
+    /** Look up a method directly in the mapping table (no hint fallback). */
     public String lookupMethod(String owner, String srgName, String desc) {
         return methods.get(owner + '\0' + srgName + '\0' + desc);
     }
 
-    /**
-     * Build a resolver from a mapping file on disk. Format is detected from the content:
-     * tiny v2, Forge tsrg2, or ProGuard/MCP legacy srg txt. Unreadable / unsupported files
-     * yield an empty resolver rather than throwing.
-     */
+    /** Build a resolver from a mapping file on disk. */
     public static AtSrgMapper fromPath(Path path) {
         if (path == null || !Files.isRegularFile(path)) {
             return EMPTY;
@@ -233,11 +177,7 @@ public final class AtSrgMapper {
         return EMPTY;
     }
 
-    /**
-     * Resolve the first available mapping source: explicit property/env path, then the cached
-     * version-json mappings, then MCPConfig / Forge srg assets on the libraries path. Never
-     * throws; an empty resolver is returned when no source is present or readable.
-     */
+    /** Resolve the first available mapping source: explicit property/env path, then the cached version-json mappings, then MCPConfig / Forge srg assets on the libraries path. */
     public static AtSrgMapper discover() {
         String explicit = System.getProperty("puzzle.at.mappings", "");
         if (explicit.isBlank()) {
@@ -361,11 +301,7 @@ public final class AtSrgMapper {
         return builder.build();
     }
 
-    /**
-     * ProGuard / MCP legacy srg txt. Class lines are {@code named -> notch:}; member lines are
-     * indented {@code Type name -> notch} / {@code Type name(args) -> notch}. The right side is
-     * treated as the source (SRG/notch) token and the left member name as the Mojmap target.
-     */
+    /** ProGuard / MCP legacy srg txt. */
     private static AtSrgMapper fromLegacySrg(String text) {
         Builder builder = builder();
         String owner = null;

@@ -32,15 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * MezzConfig API entry point (minimal in-memory implementation for the JEI server-config path).
- *
- * <p>Triggered by JEI 19.76.1.484 bytecode: {@code Configs.forMod(String)} →
- * {@code createServerSchemaBuilder(String, String)} → {@code addCategory(String)} →
- * {@code addBoolean(String, boolean)} → {@code build()}. The boolean values keep their declared
- * defaults in memory; no file persistence or client-side schema features are implemented yet.
- * When the real MezzConfig library mod is installed its classes are loaded ahead of this fallback.</p>
- */
+/** MezzConfig API entry point (minimal in-memory implementation for the JEI server-config path). */
 public final class Configs {
 
     private Configs() {

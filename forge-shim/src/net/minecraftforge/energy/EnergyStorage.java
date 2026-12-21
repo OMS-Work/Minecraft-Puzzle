@@ -24,16 +24,7 @@ import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.Tag;
 import net.minecraftforge.common.util.INBTSerializable;
 
-/**
- * In-memory energy storage (Forge 1.21.1 {@code EnergyStorage}, {@code net.minecraftforge.energy}).
- *
- * <p>Semantics mirror the real Forge class: receipt is capped by free capacity, the per-tick
- * {@code maxReceive} allowance and the requested amount; extraction is capped by stored energy,
- * {@code maxExtract} and the request. A non-positive {@code maxReceive} disables receipt, and a
- * non-positive {@code maxExtract} disables extraction. The initial energy is clamped to
- * {@code [0, capacity]}. NBT round-trip persists only the stored energy as an {@link IntTag},
- * matching the reference wire format.</p>
- */
+/** In-memory energy storage (Forge 1.21.1 EnergyStorage, net.minecraftforge.energy). */
 public class EnergyStorage implements IEnergyStorage, INBTSerializable<Tag> {
 
     /** Energy currently held (raw FE units). */
@@ -48,44 +39,22 @@ public class EnergyStorage implements IEnergyStorage, INBTSerializable<Tag> {
     /** Maximum energy extractable per extraction call; {@code <= 0} means extraction is disabled. */
     protected int maxExtract;
 
-    /**
-     * Create a storage that can both receive and extract up to {@code capacity}.
-     *
-     * @param capacity maximum stored energy and the default receive/extract allowance
-     */
+    /** Create a storage that can both receive and extract up to capacity. */
     public EnergyStorage(int capacity) {
         this(capacity, capacity, capacity, 0);
     }
 
-    /**
-     * Create a storage with a fixed receive allowance.
-     *
-     * @param capacity   maximum stored energy
-     * @param maxReceive maximum energy accepted per receipt call
-     */
+    /** Create a storage with a fixed receive allowance. */
     public EnergyStorage(int capacity, int maxReceive) {
         this(capacity, maxReceive, maxReceive, 0);
     }
 
-    /**
-     * Create a storage with separate receive and extract allowances.
-     *
-     * @param capacity   maximum stored energy
-     * @param maxReceive maximum energy accepted per receipt call
-     * @param maxExtract maximum energy extractable per extraction call
-     */
+    /** Create a storage with separate receive and extract allowances. */
     public EnergyStorage(int capacity, int maxReceive, int maxExtract) {
         this(capacity, maxReceive, maxExtract, 0);
     }
 
-    /**
-     * Full constructor.
-     *
-     * @param capacity   maximum stored energy
-     * @param maxReceive maximum energy accepted per receipt call
-     * @param maxExtract maximum energy extractable per extraction call
-     * @param energy     initial stored energy (clamped to {@code [0, capacity]})
-     */
+    /** Full constructor. */
     public EnergyStorage(int capacity, int maxReceive, int maxExtract, int energy) {
         this.capacity = capacity;
         this.maxReceive = maxReceive;

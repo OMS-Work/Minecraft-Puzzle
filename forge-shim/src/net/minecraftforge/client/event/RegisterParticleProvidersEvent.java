@@ -25,15 +25,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.event.IModBusEvent;
 
-/**
- * Particle provider registration event (1.21.1 shape).
- *
- * <p>{@link ParticleType}s are registered during the registry phase as usual; this event is only
- * for the {@link ParticleProvider}s. Registration bookkeeping is delegated to the Puzzle NeoForge
- * shim {@code net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent}, whose particle
- * engine registration path is mirrored by {@code ParticleEngineCompat}. The event is posted to
- * each Forge mod bus from the client setup window in {@code ForgeLifecycleDriver.postClientSetup()}.</p>
- */
+/** Particle provider registration event (1.21.1 shape). */
 public class RegisterParticleProvidersEvent extends Event implements IModBusEvent {
 
     private final net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent delegate;
@@ -43,10 +35,7 @@ public class RegisterParticleProvidersEvent extends Event implements IModBusEven
         this.delegate = new net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent();
     }
 
-    /**
-     * Constructs the event against the given particle engine, matching the reference Forge
-     * constructor. A {@code null} engine is tolerated: the delegate's registration methods no-op.
-     */
+    /** Constructs the event against the given particle engine, matching the reference Forge constructor. */
     public RegisterParticleProvidersEvent(ParticleEngine particleEngine) {
         this.delegate = new net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent(particleEngine);
     }
@@ -63,12 +52,7 @@ public class RegisterParticleProvidersEvent extends Event implements IModBusEven
         delegate.registerSprite(type, sprite);
     }
 
-    /**
-     * Registers a provider for a json-based particle type. The nested
-     * {@code ParticleEngine.SpriteParticleRegistration} type is package-private in the Mojang jar,
-     * so the argument is exposed as an {@link Object} and the descriptor is rewritten by the
-     * existing compat patch.
-     */
+    /** Registers a provider for a json-based particle type. */
     public <T extends ParticleOptions> void registerSpriteSet(ParticleType<T> type, Object spriteSet) {
         delegate.registerSpriteSet(type, spriteSet);
     }

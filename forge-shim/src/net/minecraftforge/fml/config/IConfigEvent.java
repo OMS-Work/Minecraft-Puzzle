@@ -20,11 +20,7 @@ package net.minecraftforge.fml.config;
 
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * Forge config lifecycle event contract (mirrors {@code net.minecraftforge.fml.config.IConfigEvent}
- * from fmlcore-1.21.1-52.1.21.jar). Concrete events are {@code ModConfigEvent.Loading} /
- * {@code ModConfigEvent.Reloading}; the static factories exist for API parity.
- */
+/** Forge config lifecycle event contract (mirrors net.minecraftforge.fml.config.IConfigEvent from fmlcore-1.21.1-52.1.21.jar). */
 public interface IConfigEvent {
 
     ModConfig getConfig();

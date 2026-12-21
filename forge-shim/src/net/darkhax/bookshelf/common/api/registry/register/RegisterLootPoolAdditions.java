@@ -28,9 +28,7 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.darkhax.bookshelf.common.api.data.loot.PoolTarget;
 import net.darkhax.bookshelf.common.api.data.loot.modifiers.LootPoolAddition;
 
-/**
- * Puzzle fallback for the Bookshelf loot-pool addition registrar record.
- */
+/** Puzzle fallback for the Bookshelf loot-pool addition registrar record. */
 public record RegisterLootPoolAdditions(String owner, RegisterFunc registerFunc) {
 
     public void add(PoolTarget target, ItemStack stack, int count) {
@@ -60,9 +58,7 @@ public record RegisterLootPoolAdditions(String owner, RegisterFunc registerFunc)
     public void add(ResourceLocation table, int index, int hash, LootPoolEntryContainer entry) {
     }
 
-    /**
-     * Registrar callback for a single loot-pool addition.
-     */
+    /** Registrar callback for a single loot-pool addition. */
     public interface RegisterFunc {
 
         void register(ResourceLocation table, int index, int hash, LootPoolAddition addition);

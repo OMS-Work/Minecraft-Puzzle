@@ -22,14 +22,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-/**
- * Architectury {@code GameInstance}: access to the running game instance on the current side.
- *
- * <p>Delegates to the existing Forge-family lifecycle holder. {@link #getClient()} references the
- * client instance and must only be called on the client side; on a dedicated server the client
- * class is absent and the call follows the same lazy-resolution rules as the rest of the Forge
- * shim.</p>
- */
+/** Architectury GameInstance: access to the running game instance on the current side. */
 public final class GameInstance {
 
     private GameInstance() {

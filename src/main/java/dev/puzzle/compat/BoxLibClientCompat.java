@@ -27,12 +27,7 @@ import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
-/**
- * BoxLib's {@code ClientUtils.getConfigFolder()} reads {@code Minecraft.getInstance().gameDirectory};
- * on a dedicated server the client instance is {@code null}, so the field read throws an NPE before
- * the mod configuration can resolve. A dedicated server has no real client instance, so the patch
- * substitutes the non-null Puzzle game-directory {@code config} folder instead of constructing one.
- */
+/** BoxLib's ClientUtils.getConfigFolder() reads Minecraft.getInstance().gameDirectory; on a dedicated server the client instance is null, so the field read throws an NPE before the mod configuration can resolve. */
 public final class BoxLibClientCompat {
 
     private static final String TARGET = "dev.boxadactle.boxlib.util.ClientUtils";

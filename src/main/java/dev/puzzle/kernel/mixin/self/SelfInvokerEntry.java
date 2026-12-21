@@ -18,13 +18,7 @@
  */
 package dev.puzzle.kernel.mixin.self;
 
-/**
- * One {@code @Invoker} generated member recorded by the native injector.
- *
- * @param generatedMethodName method name emitted onto the target class
- * @param targetMethodName   target private/protected method name
- * @param targetMethodDesc   target method descriptor, or {@code null} to match by name only
- */
+/** One @Invoker generated member recorded by the native injector. */
 public record SelfInvokerEntry(String generatedMethodName, String targetMethodName,
                                String targetMethodDesc) {
 }

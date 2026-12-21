@@ -23,27 +23,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * Base class of every Forge event (API-compatible subset of Forge 1.21.1).
- *
- * <p>Verified against {@code eventbus-6.2.31.jar} with {@code javap}: {@link #isCancelable()} and
- * {@link #hasResult()} are both resolved from annotations on the event class (walking the superclass
- * chain), cached through a {@link ClassValue}; the {@link Result} field starts at {@link Result#DEFAULT}.
- * The bus itself never merges DENY/ALLOW across listeners: each listener reads and writes the mutable
- * field, and precedence between results is enforced by the consumer code that calls {@link #getResult()}.
- *
- * <p>Cancellation semantics mirror the real {@code Event#setCanceled(boolean)} bytecode:
- * <ol>
- *   <li>a non-cancelable event throws {@link UnsupportedOperationException} (message carries the event
- *       class canonical name);</li>
- *   <li>cancelling after the MONITOR phase throws {@link IllegalStateException};</li>
- *   <li>otherwise the canceled flag is written.</li>
- * </ol>
- * The real bus tracks the phase internally through {@code seenPhase} and stamps the phase before each
- * listener group; this shim approximates that with the {@code phase} field marked by the bus on
- * dispatch. {@code seenPhase} reports {@code phase != null && phase.ordinal() >= phase.ordinal()},
- * matching the real eventbus bytecode.
- */
+/** Base class of every Forge event (API-compatible subset of Forge 1.21.1). */
 public class Event {
 
     private boolean isCanceled;
@@ -99,18 +79,12 @@ public class Event {
         setCanceled(true);
     }
 
-    /**
-     * Real eventbus internal check: the event has already been (or is being) dispatched in a phase
-     * whose ordinal is {@code >= phase.ordinal()}. {@code null} (not yet dispatched) counts as unseen.
-     */
+    /** Real eventbus internal check: the event has already been (or is being) dispatched in a phase whose ordinal is >= phase.ordinal(). null (not yet dispatched) counts as unseen. */
     private boolean seenPhase(EventPriority phase) {
         return this.phase != null && this.phase.ordinal() >= phase.ordinal();
     }
 
-    /**
-     * {@code true} only for events annotated with {@link HasResult} (Forge 6.x semantics: the
-     * annotation, not an implemented interface, decides whether an event carries a {@link Result}).
-     */
+    /** true only for events annotated with HasResult (Forge 6.x semantics: the annotation, not an implemented interface, decides whether an event carries a Result). */
     public boolean hasResult() {
         return HAS_RESULT.get(getClass());
     }
@@ -127,12 +101,7 @@ public class Event {
         return phase;
     }
 
-    /**
-     * Marks the phase the bus is dispatching in. Mirrors the real eventbus guards: a null argument is
-     * rejected, and moving to an earlier/equal phase after the event was already dispatched throws
-     * {@link IllegalArgumentException}. The bus stamps the phase per listener group in monotonic
-     * {@code HIGHEST → MONITOR} order, so this never fires during normal dispatch.
-     */
+    /** Marks the phase the bus is dispatching in. */
     public void setPhase(EventPriority phase) {
         java.util.Objects.requireNonNull(phase, "setPhase argument must not be null");
         if (seenPhase(phase)) {
@@ -142,12 +111,7 @@ public class Event {
         this.phase = phase;
     }
 
-    /**
-     * Marks an event class as carrying a tri-state {@link Result}. This mirrors the real
-     * {@code net.minecraftforge.eventbus.api.Event.HasResult} nested annotation (RUNTIME retention,
-     * TYPE target); the bus resolves {@link #hasResult()} through a {@link ClassValue} over the
-     * class and its superclasses.
-     */
+    /** Marks an event class as carrying a tri-state Result. */
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.TYPE)
     public @interface HasResult {

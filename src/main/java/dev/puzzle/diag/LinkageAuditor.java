@@ -56,15 +56,7 @@ import java.util.TreeSet;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * Linkage auditor (kernel-diag): scans mod jars with ASM, collects every class/member symbol
- * reference, diffs them against the symbols actually provided by the runtime classpath, and
- * classifies each gap as {@code patch-rule} / {@code shim} / {@code unsupported}.
- *
- * <p>See 《forge块重构方案》§4.1. The auditor is report-only: it never transforms bytecode and
- * never blocks loading. JDK / ASM standard-library references are excluded from gap analysis;
- * array types are unwrapped to their element type before classification.</p>
- */
+/** Linkage auditor: scans mod jars with ASM, diffs referenced symbols against the runtime classpath, and classifies each gap. */
 public final class LinkageAuditor {
 
     private final Map<String, ClassNode> runtimeClasses = new HashMap<>();
@@ -77,23 +69,12 @@ public final class LinkageAuditor {
         this.quiet = quiet;
     }
 
-    /**
-     * Convenience CLI entry so {@code dev.puzzle.diag.LinkageAuditor} and
-     * {@code dev.puzzle.diag.LinkageAuditMain} are interchangeable on the command line.
-     */
+    /** Convenience CLI entry so dev.puzzle.diag.LinkageAuditor and dev.puzzle.diag.LinkageAuditMain are interchangeable on the command line. */
     public static void main(String[] args) throws Exception {
         LinkageAuditMain.main(args);
     }
 
-    // ------------------------------------------------------------------ entry point
-
-    /**
-     * Runs the audit.
-     *
-     * @param modFiles      mod jars / {@code *.PulMod} files (already expanded from directories)
-     * @param runtimeInputs runtime jars, class roots, or libs directories
-     * @param gameJar       vanilla game jar label (recorded in the report; may be {@code null})
-     */
+    /** Runs the audit. */
     public LinkageReport audit(List<Path> modFiles, List<Path> runtimeInputs, Path gameJar) throws IOException {
         for (Path input : runtimeInputs) {
             addRuntimeEntry(input);
@@ -134,8 +115,6 @@ public final class LinkageAuditor {
         summary.byMod = byMod;
         return report;
     }
-
-    // ------------------------------------------------------------------ runtime index
 
     private void addRuntimeEntry(Path path) throws IOException {
         if (Files.isDirectory(path)) {
@@ -200,8 +179,6 @@ public final class LinkageAuditor {
         return node;
     }
 
-    // ------------------------------------------------------------------ mod scanning
-
     private ModRefs scanMod(Path mod) throws IOException {
         ModRefs refs = new ModRefs();
         if (Files.isDirectory(mod)) {
@@ -243,8 +220,6 @@ public final class LinkageAuditor {
         runtimeClasses.putIfAbsent(node.name, node);
         collect(node, refs);
     }
-
-    // ------------------------------------------------------------------ reference collection
 
     private void collect(ClassNode cn, ModRefs refs) {
         String source = cn.name;
@@ -362,8 +337,6 @@ public final class LinkageAuditor {
         });
     }
 
-    // ------------------------------------------------------------------ resolution
-
     private void resolveMod(String modName, ModRefs refs, List<LinkageReport.Missing> missing) {
         for (Map.Entry<String, Set<String>> entry : refs.classRefs.entrySet()) {
             String owner = entry.getKey();
@@ -469,8 +442,6 @@ public final class LinkageAuditor {
         missing.add(entry);
     }
 
-    // ------------------------------------------------------------------ classification
-
     static boolean excluded(String owner) {
         if (owner == null || owner.isEmpty()) {
             return true;
@@ -512,8 +483,6 @@ public final class LinkageAuditor {
         String pkg = slash > 0 ? owner.substring(0, slash) : owner;
         return "third-party library or other mod (" + pkg + ")";
     }
-
-    // ------------------------------------------------------------------ helpers
 
     static String normalize(String internal) {
         if (internal == null || internal.isEmpty()) {
@@ -558,8 +527,6 @@ public final class LinkageAuditor {
             .thenComparing(m -> m.owner, Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparing(m -> m.name, Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparing(m -> m.desc, Comparator.nullsFirst(Comparator.naturalOrder()));
-
-    // ------------------------------------------------------------------ internal models
 
     /** Collected references for one mod. */
     private static final class ModRefs {

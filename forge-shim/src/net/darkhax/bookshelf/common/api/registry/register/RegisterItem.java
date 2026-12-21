@@ -23,9 +23,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
-/**
- * Puzzle fallback for the Bookshelf {@code RegisterItem} record.
- */
+/** Puzzle fallback for the Bookshelf RegisterItem record. */
 public record RegisterItem(String owner, BiConsumer<ResourceLocation, Item> registerFunc) {
 
     public void addBlock(net.minecraft.world.level.block.Block block) {

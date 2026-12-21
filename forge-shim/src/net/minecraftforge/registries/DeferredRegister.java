@@ -34,18 +34,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/**
- * Forge's {@code DeferredRegister}.
- *
- * <p>Family delegation is the only registration path after the P5 cleanup (round8): entries are
- * staged into the {@code platform-forge-family} {@code RegistryService} (STAGED), the
- * {@code ForgeRegisterEventDriver} batch-lands each registry after its {@code RegisterEvent} has
- * been posted to every mod bus, and the service freezes once the whole pass ends. Writes after the
- * window closes / after freeze throw {@link IllegalStateException}. A bound NeoForge
- * {@code DeferredHolder} is kept for holder parity, but entries are deliberately NOT mirrored into
- * the NeoForge Pending queue: the central {@code flushAll()} fallback intentionally does not cover
- * family-staged entries, so the deferred supplier is evaluated exactly once at family landing.</p>
- */
+/** Forge's DeferredRegister. */
 public class DeferredRegister<T> {
 
     private final ResourceKey<? extends Registry<T>> registryKey;
@@ -90,11 +79,7 @@ public class DeferredRegister<T> {
         return object;
     }
 
-    /**
-     * Source-compatibility hook: Forge mods call this from their constructor. Entries were already
-     * staged at {@link #register(String, Supplier)} time; the driver batch-lands the registry after
-     * the RegisterEvent pass, so no per-bus listener is needed here anymore.
-     */
+    /** Source-compatibility hook: Forge mods call this from their constructor. */
     public void register(IEventBus bus) {
         // Intentionally empty after the legacy per-bus registration path was removed.
     }
@@ -119,11 +104,7 @@ public class DeferredRegister<T> {
         return TagKey.create(registryKey, id);
     }
 
-    /**
-     * Holder for a Forge-added registry (e.g. {@code ForgeRegistries.INGREDIENT_SERIALIZERS}).
-     * Puzzle fallback backs it with an in-memory registry; the dedicated-server bootstrap
-     * path only needs field resolution and read-back, not the full Forge registry lifecycle.
-     */
+    /** Holder for a Forge-added registry (e.g. ForgeRegistries.INGREDIENT_SERIALIZERS). */
     public static final class RegistryHolder<V> implements Supplier<IForgeRegistry<V>> {
 
         private final ResourceKey<? extends Registry<V>> registryKey;

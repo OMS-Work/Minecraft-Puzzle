@@ -42,19 +42,7 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-/**
- * Loads MinecraftForge mods ({@code META-INF/mods.toml}, javafml).
- *
- * <p>Since Forge 50 (1.20.6) the runtime uses Mojang's official mappings, so 1.21.1 Forge mods are
- * compiled against the same namespace Puzzle runs and need no bytecode remapping - only metadata
- * translation, a {@code @Mod} class lookup and the {@code net.minecraftforge.*} shim.</p>
- *
- * <p>A single {@code mods.toml} may declare several {@code [[mods]]} entries. Each entry's {@code @Mod}
- * classes and subscribers are bucketed by mod id; the descriptor keeps flat {@code main}/{@code client}
- * /{@code subscriber}/{@code subscriberClient} lists (union of every entry) and adds per-mod keys
- * {@code main:<modId>}, {@code client:<modId>}, {@code subscriber:<modId>},
- * {@code subscriberClient:<modId>} so entrypoints can be split per mod later.</p>
- */
+/** Loads MinecraftForge mods (META-INF/mods.toml, javafml). */
 public final class ForgeAdapter implements ModAdapter, dev.puzzle.kernel.spi.PlatformAdapter {
 
     @Override
@@ -262,11 +250,7 @@ public final class ForgeAdapter implements ModAdapter, dev.puzzle.kernel.spi.Pla
         }
     }
 
-    /**
-     * Scans every {@code .class} in the jar and buckets {@code @Mod} entrypoints and
-     * {@code @Mod.EventBusSubscriber} classes by their declared mod id. A subscriber without a
-     * {@code modid} attribute attaches to every declared entry.
-     */
+    /** Scans every .class in the jar and buckets @Mod entrypoints and @Mod.EventBusSubscriber classes by their declared mod id. */
     private static void scanModClasses(Path jar, List<ModEntry> entries,
                                        Map<String, List<String>> mainByMod,
                                        Map<String, List<String>> clientByMod,
@@ -331,10 +315,7 @@ public final class ForgeAdapter implements ModAdapter, dev.puzzle.kernel.spi.Pla
         return values.isEmpty() ? null : values.get(0);
     }
 
-    /**
-     * All comma separated values of a manifest main attribute. Manifest lines longer than 72 bytes
-     * are folded with a leading space on the next line, so unfold before matching.
-     */
+    /** All comma separated values of a manifest main attribute. */
     private static List<String> manifestAttributes(String manifest, String name) {
         List<String> values = new ArrayList<>();
         if (manifest == null || manifest.isEmpty()) {
@@ -403,12 +384,7 @@ public final class ForgeAdapter implements ModAdapter, dev.puzzle.kernel.spi.Pla
         return matcher.find() && "true".equalsIgnoreCase(matcher.group(1));
     }
 
-    /**
-     * Returns {@code [modId, "client"|null, subscriberMarker, subscriberModId]}:
-     * index 1 marks a client-only class ({@code @OnlyIn(Dist.CLIENT)} or a client-only
-     * {@code @Mod.EventBusSubscriber}), index 2 is set for {@code @Mod.EventBusSubscriber} classes
-     * and index 3 carries that annotation's {@code modid} attribute.
-     */
+    /** Returns [modId, "client"|null, subscriberMarker, subscriberModId] describing a Forge subscriber class. */
     private static String[] annotationValues(ClassReader reader) {
         String[] value = {null, null, null, null};
         reader.accept(new ClassVisitor(Opcodes.ASM9) {

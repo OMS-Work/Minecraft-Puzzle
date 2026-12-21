@@ -28,14 +28,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Forge's client screen input events (1.21.1 shape).
- *
- * <p>Mouse input events are fired by {@code net.minecraftforge.impl.ForgeScreenEvents} around the
- * vanilla {@code Screen} / {@code ContainerEventHandler} input methods. The {@code Pre} variants
- * are annotated {@link Cancelable}, matching Forge's event bus which derives cancellability from
- * that annotation.</p>
- */
+/** Forge's client screen input events (1.21.1 shape). */
 public abstract class ScreenEvent extends Event {
 
     private final Screen screen;
@@ -48,14 +41,7 @@ public abstract class ScreenEvent extends Event {
         return screen;
     }
 
-    /**
-     * Fired when a screen is being initialized. See the two subclasses for listening before and
-     * after the initialization.
-     *
-     * <p>Listeners added through this event may also be marked as renderable or narratable, if they
-     * inherit from {@link net.minecraft.client.gui.components.Renderable} and
-     * {@link net.minecraft.client.gui.narration.NarratableEntry} respectively.</p>
-     */
+    /** Fired when a screen is being initialized. */
     public static abstract class Init extends ScreenEvent {
 
         private final Consumer<GuiEventListener> add;
@@ -85,13 +71,7 @@ public abstract class ScreenEvent extends Event {
             remove.accept(listener);
         }
 
-        /**
-         * Fired before the screen's overridable initialization method is fired.
-         *
-         * <p>This event is {@linkplain Cancelable cancellable}. If the event is cancelled, the
-         * initialization method will not be called, and the widgets and children lists will not be
-         * cleared.</p>
-         */
+        /** Fired before the screen's overridable initialization method is fired. */
         @Cancelable
         public static class Pre extends Init {
             public Pre(Screen screen, List<GuiEventListener> list,
@@ -100,11 +80,7 @@ public abstract class ScreenEvent extends Event {
             }
         }
 
-        /**
-         * Fired after the screen's overridable initialization method is called.
-         *
-         * <p>This event is not {@linkplain Cancelable cancellable}.</p>
-         */
+        /** Fired after the screen's overridable initialization method is called. */
         public static class Post extends Init {
             public Post(Screen screen, List<GuiEventListener> list,
                         Consumer<GuiEventListener> add, Consumer<GuiEventListener> remove) {
@@ -113,10 +89,7 @@ public abstract class ScreenEvent extends Event {
         }
     }
 
-    /**
-     * Fired when a screen is being drawn. See the two subclasses for listening before and after
-     * drawing the screen.
-     */
+    /** Fired when a screen is being drawn. */
     public static abstract class Render extends ScreenEvent {
 
         private final GuiGraphics guiGraphics;
@@ -153,12 +126,7 @@ public abstract class ScreenEvent extends Event {
             return partialTick;
         }
 
-        /**
-         * Fired <b>before</b> the screen is drawn.
-         *
-         * <p>This event is {@linkplain Cancelable cancellable}. If the event is cancelled, the
-         * screen will not be drawn.</p>
-         */
+        /** Fired before the screen is drawn. */
         @Cancelable
         public static class Pre extends Render {
             public Pre(Screen screen, GuiGraphics guiGraphics, int mouseX, int mouseY,
@@ -176,13 +144,7 @@ public abstract class ScreenEvent extends Event {
         }
     }
 
-    /**
-     * Fired before any {@link Screen} is opened, to allow changing it or preventing it from being
-     * opened. The currently open screen may be {@code null} when no screen was open.
-     *
-     * <p>This event is {@linkplain Cancelable cancellable}. If this event is cancelled, then the
-     * {@code Screen} shall be prevented from opening and any previous screen will remain open.</p>
-     */
+    /** Fired before any Screen is opened, to allow changing it or preventing it from being opened. */
     @Cancelable
     public static class Opening extends ScreenEvent {
 
@@ -195,11 +157,7 @@ public abstract class ScreenEvent extends Event {
             this.newScreen = newScreen;
         }
 
-        /**
-         * Gets the currently open screen at the time of the event being fired.
-         *
-         * @return the currently open screen, or {@code null} if no screen was open
-         */
+        /** Gets the currently open screen at the time of the event being fired. */
         public Screen getCurrentScreen() {
             return currentScreen;
         }

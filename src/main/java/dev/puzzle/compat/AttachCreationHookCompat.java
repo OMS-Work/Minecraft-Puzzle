@@ -32,20 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.ListIterator;
 import java.util.Map;
 
-/**
- * Injects the Forge capability object-creation hook at the tail of the vanilla constructors.
- *
- * <p>For each target root, every eligible constructor ends with a call to
- * {@code net.minecraftforge.impl.CapabilityAttachBridge#onXxx(Object)}, which builds and posts the
- * {@code AttachCapabilitiesEvent} to the shared game bus. This mirrors Forge's
- * {@code ForgeEventFactory.gatherCapabilities} insertion points:
- * {@code Entity} constructor, {@code BlockEntity} constructor, {@code ItemStack} constructor and
- * {@code Level} construction.</p>
- *
- * <p>Idempotent: the transform skips any constructor that already carries the bridge call. The
- * {@link ItemStack} empty-marker constructor {@code (Void)} is intentionally left bare; only the
- * deepest delegating base constructor is hooked, so a real stack fires the attach event once.</p>
- */
+/** Injects the Forge capability object-creation hook at the tail of the vanilla constructors. */
 public final class AttachCreationHookCompat {
 
     private static final String BRIDGE = "net/minecraftforge/impl/CapabilityAttachBridge";

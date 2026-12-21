@@ -30,10 +30,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Forge's registry handles. Each field wraps the matching vanilla registry, so a lookup through
- * {@code ForgeRegistries.ITEMS} sees exactly the entries Puzzle registered.
- */
+/** Forge's registry handles. */
 public final class ForgeRegistries {
 
     public static final IForgeRegistry<net.minecraft.world.level.block.Block> BLOCKS =

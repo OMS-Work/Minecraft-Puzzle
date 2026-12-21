@@ -28,12 +28,7 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 
-/**
- * Adds Forge's {@code CommandSourceStack.getUnsidedLevel()} (Forge extension
- * {@code IForgeCommandSourceStack.getUnsidedLevel()}). Vanilla 1.21.1 keeps the private
- * {@code ServerLevel level} field and exposes {@code getLevel()}; the injected method simply
- * returns that field as {@code Level}.
- */
+/** Adds Forge's CommandSourceStack.getUnsidedLevel() (Forge extension IForgeCommandSourceStack.getUnsidedLevel()). */
 public final class CommandSourceStackCompat {
 
     private static final String TARGET = "net.minecraft.commands.CommandSourceStack";

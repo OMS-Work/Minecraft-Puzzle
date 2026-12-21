@@ -28,16 +28,7 @@ import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Bridges the pre-1.20.2 packet API: translated mods still call
- * {@code new ClientboundCustomPayloadPacket(ResourceLocation, FriendlyByteBuf)}, which no longer
- * exists. {@link LegacyPacketFix} rewrites those constructor calls into these factories.
- *
- * <p>1.21.1 encodes custom payloads through a type registry; a payload whose type was never
- * registered fails with "Unknown custom packet payload to encode". Modded 1.20.1 code used the old
- * channel API and therefore never registers a {@link CustomPacketPayload.Type}, so the factories
- * register a raw codec for the channel with Fabric's payload registry (best effort).</p>
- */
+/** Bridges the pre-1.20.2 packet API: translated mods still call new ClientboundCustomPayloadPacket(ResourceLocation, FriendlyByteBuf), which no longer exists. */
 public final class LegacyPackets {
 
     private static final Map<ResourceLocation, CustomPacketPayload.Type<RawPayload>> TYPES =

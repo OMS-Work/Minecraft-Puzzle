@@ -23,24 +23,7 @@ import org.spongepowered.asm.mixin.transformer.IMixinTransformer;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-/**
- * Selects the active {@link IMixinEngine} behind the kernel SPI.
- *
- * <p>Selection policy (P3 decision gate):</p>
- * <ul>
- *   <li><b>Default: upstream.</b> Without configuration the kernel sees the vendored sponge-mixin
- *       adapter, matching the recommended "upstream Mixin + MixinExtras, legacy orchestration out
- *       of the compatibility critical path" conclusion.</li>
- *   <li><b>Legacy fallback:</b> setting {@code -Dpuzzle.mixin.engine=self} (aliases
- *       {@code legacy} / {@code experimental} / {@code puzzle}) switches to the
- *       {@link SelfMixinEngine} adapter for the old {@code dev.puzzle.mixin} pipeline.</li>
- * </ul>
- *
- * <p>This selector does not replace any existing production call site. The current boot path still
- * constructs and binds its own transformer; the supplier here resolves that same active
- * transformer reflectively. A future boot wiring step may hand a dedicated upstream transformer in
- * through {@link #bindTransformer(Supplier)} without touching this selection policy.</p>
- */
+/** Selects the active IMixinEngine behind the kernel SPI. */
 public final class MixinEngines {
 
     /** System property choosing the Mixin engine. */
@@ -73,10 +56,7 @@ public final class MixinEngines {
         return engine;
     }
 
-    /**
-     * Binds a dedicated transformer supplier (future boot wiring). Replacing the binding clears the
-     * cached engine so the next selection rebuilds the adapter against the new supplier.
-     */
+    /** Binds a dedicated transformer supplier (future boot wiring). */
     public static void bindTransformer(Supplier<IMixinTransformer> supplier) {
         transformerBinding = supplier != null ? supplier : MixinEngines::resolveLegacyTransformer;
         engine = null;

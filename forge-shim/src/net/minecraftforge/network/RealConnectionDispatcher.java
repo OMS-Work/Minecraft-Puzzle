@@ -23,13 +23,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-/**
- * 真实连接入站任务主线程调度器（shim 层）。
- *
- * <p>入站帧先在网络线程解码；本实现把已解码 handler 任务排队到当前服务端或客户端主线程执行，
- * 对齐 {@code NetworkEvent.Context.enqueueWork}、NeoForge {@code IPayloadContext.enqueueWork} 与
- * Fabric 主线程语义。连接不可用（非 PLAY 阶段、loopback / 自测）时直接在当前线程执行。</p>
- */
+/** 真实连接入站任务主线程调度器（shim 层）。 */
 public final class RealConnectionDispatcher implements InboundDispatcher {
 
     /** Shared instance; stateless apart from the active connection lookups. */

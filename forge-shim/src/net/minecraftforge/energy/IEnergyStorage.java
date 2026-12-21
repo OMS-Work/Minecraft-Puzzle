@@ -18,34 +18,13 @@
  */
 package net.minecraftforge.energy;
 
-/**
- * Energy capability surface (Forge 1.21.1 {@code IEnergyStorage},
- * {@code net.minecraftforge.energy}).
- *
- * <p>Mirrors the real Forge contract: {@link #receiveEnergy(int, boolean)} and
- * {@link #extractEnergy(int, boolean)} return the amount accepted (or hypothetically accepted when
- * {@code simulate} is true); {@code canReceive} / {@code canExtract} gate whether the storage
- * accepts incoming or outgoing energy at all. Energy amounts are raw Forge FE units; this lane
- * does not model any energy conversion between mods.</p>
- */
+/** Energy capability surface (Forge 1.21.1 IEnergyStorage, net.minecraftforge.energy). */
 public interface IEnergyStorage {
 
-    /**
-     * Add energy to the storage.
-     *
-     * @param maxReceive maximum amount to receive
-     * @param simulate   when true, compute the hypothetical receipt without mutating stored energy
-     * @return the amount actually (or hypothetically) received
-     */
+    /** Add energy to the storage. */
     int receiveEnergy(int maxReceive, boolean simulate);
 
-    /**
-     * Remove energy from the storage.
-     *
-     * @param maxExtract maximum amount to extract
-     * @param simulate   when true, compute the hypothetical extraction without mutating stored energy
-     * @return the amount actually (or hypothetically) extracted
-     */
+    /** Remove energy from the storage. */
     int extractEnergy(int maxExtract, boolean simulate);
 
     /** The energy currently stored. */

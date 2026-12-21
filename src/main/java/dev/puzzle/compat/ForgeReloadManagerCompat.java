@@ -27,12 +27,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Attaches the Forge server-side reload listener collector to the first
- * {@code ReloadableResourceManager} that is created (the dedicated server's
- * {@code ReloadableServerResources} manager), mirroring the NeoForge {@code ClientReloadListeners}
- * hook installed by {@link ReloadManagerCompat}.
- */
+/** Attaches the Forge server reload listener collector to the first ReloadableResourceManager, mirroring NeoForge ClientReloadListeners. */
 public final class ForgeReloadManagerCompat {
 
     private static final String TARGET = "net/minecraft/server/packs/resources/ReloadableResourceManager";

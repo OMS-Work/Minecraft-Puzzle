@@ -22,17 +22,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.eventbus.api.Cancelable;
 
-/**
- * Forge experience events (1.21.1 shape).
- *
- * <p>Shapes verified with {@code javap} against {@code forge-universal.jar}:
- * {@code PlayerXpEvent(Player)} and its three cancelable inner classes
- * {@code PickupXp(Player, ExperienceOrb)}, {@code LevelChange(Player, int)} and
- * {@code XpChange(Player, int)}. The pickup payload is posted from the existing
- * {@code ExperienceOrb#playerTouch} injection is wired by {@code EventBridgeRules} rule
- * {@code forge-xp-pickup} into {@code ForgeEvents#playerPickupXp}; the vanilla XP application itself is not vetoed when a
- * listener cancels the event, matching the recorded limitation of other compat patches.</p>
- */
+/** Forge experience events (1.21.1 shape). */
 public class PlayerXpEvent extends PlayerEvent {
 
     public PlayerXpEvent(Player player) {

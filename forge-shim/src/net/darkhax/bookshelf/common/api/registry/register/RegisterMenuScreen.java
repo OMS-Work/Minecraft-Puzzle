@@ -25,9 +25,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.chat.Component;
 
-/**
- * Puzzle fallback for the Bookshelf {@code RegisterMenuScreen} menu-screen binder.
- */
+/** Puzzle fallback for the Bookshelf RegisterMenuScreen menu-screen binder. */
 public final class RegisterMenuScreen {
 
     public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void bind(
@@ -35,9 +33,7 @@ public final class RegisterMenuScreen {
         // Client-only binding; no-op on the dedicated server path.
     }
 
-    /**
-     * Factory that builds a client {@link Screen} for a menu instance.
-     */
+    /** Factory that builds a client Screen for a menu instance. */
     public interface ScreenFactory<T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> {
         U create(T menu, Inventory inventory, Component title);
     }

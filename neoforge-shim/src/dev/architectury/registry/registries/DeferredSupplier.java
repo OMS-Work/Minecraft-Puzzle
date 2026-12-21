@@ -23,15 +23,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Architectury deferred supplier: a lazy handle to a registry entry, with its registry and entry
- * ids.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.registry.registries.DeferredSupplier}.
- * The key defaults derive from {@link #getRegistryId()} and {@link #getId()}.</p>
- *
- * @param <T> registered value type
- */
+/** Architectury deferred supplier: a lazy handle to a registry entry, with its registry and entry ids. */
 public interface DeferredSupplier<T> extends OptionalSupplier<T> {
 
     /** Registry id this entry belongs to. */

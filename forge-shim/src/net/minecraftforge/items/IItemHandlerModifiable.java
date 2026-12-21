@@ -20,10 +20,7 @@ package net.minecraftforge.items;
 
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Mutable item handler (Forge 1.21.1 {@code IItemHandlerModifiable}): slots can be written
- * directly, bypassing the insert/extract simulation contract.
- */
+/** Mutable item handler (Forge 1.21.1 IItemHandlerModifiable): slots can be written directly, bypassing the insert/extract simulation contract. */
 public interface IItemHandlerModifiable extends IItemHandler {
 
     /** Replace the stack in {@code slot} with {@code stack}. */

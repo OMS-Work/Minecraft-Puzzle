@@ -20,18 +20,7 @@ package dev.puzzle.kernel;
 
 import java.util.Objects;
 
-/**
- * Everything a {@link ClassTransformer} may consult about the class being transformed.
- *
- * <p>Instances are immutable and cheap; the pipeline creates one per transform run. {@code className}
- * is dotted ({@code net.minecraft.server.Main}), matching {@code ClassLoader.findClass}.</p>
- *
- * @param className dotted binary name
- * @param loader    class loader that triggered the transform (may be null in standalone use)
- * @param side      logical side (CLIENT / DEDICATED_SERVER)
- * @param platform  platform id supplied by the active adapter (fabric / forge / neoforge / ...)
- * @param hierarchy loader-aware common-superclass resolver, never null
- */
+/** Everything a ClassTransformer may consult about the class being transformed. */
 public record TransformContext(String className, ClassLoader loader, TransformSide side,
                                String platform, HierarchyResolver hierarchy) {
 

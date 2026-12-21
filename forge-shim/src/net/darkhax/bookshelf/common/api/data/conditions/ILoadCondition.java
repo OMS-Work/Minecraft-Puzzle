@@ -18,9 +18,7 @@
  */
 package net.darkhax.bookshelf.common.api.data.conditions;
 
-/**
- * Puzzle fallback marker for the Bookshelf load-condition abstraction.
- */
+/** Puzzle fallback marker for the Bookshelf load-condition abstraction. */
 public interface ILoadCondition {
 
     boolean allowLoading();

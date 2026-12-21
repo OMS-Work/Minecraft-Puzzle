@@ -28,15 +28,7 @@ import net.minecraftforge.common.util.MutableHashedLinkedMap;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.event.IModBusEvent;
 
-/**
- * Forge creative-tab contents event (1.21.1 shape, fired on mod buses).
- *
- * <p>Vanilla declares {@code CreativeModeTab.TabVisibility} as a protected nested enum (Forge
- * widens it with an access transformer), so the visibility-typed overloads cannot be declared in
- * Java source compiled against the unmodified game jar. The common {@code accept(ItemStack)} /
- * {@code accept(ItemLike)} / {@code accept(Supplier)} surface is provided here; visibility-aware
- * overloads are tracked in {@code docs/FORGE_COMPAT.md}.</p>
- */
+/** Forge creative-tab contents event (1.21.1 shape, fired on mod buses). */
 public final class BuildCreativeModeTabContentsEvent extends Event implements IModBusEvent {
 
     private final CreativeModeTab tab;

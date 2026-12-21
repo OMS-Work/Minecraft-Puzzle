@@ -26,16 +26,7 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * Fired once per registered villager profession so mods can contribute trades.
- *
- * <p>Mirror of Forge 1.21.1 {@code VillagerTradesEvent}: the trades map is keyed by villager
- * level (1–5) and holds {@link VillagerTrades.ItemListing} lists per profession. The event lives
- * on the {@code MinecraftForge.EVENT_BUS}.</p>
- *
- * <p><b>诚实限制</b>：本 shim 尚未在村庄交易逻辑里派发该事件；监听器可注册到游戏事件总线，
- * 但交易列表的实际汇聚待服务端村庄交易桥接接入后补全。</p>
- */
+/** Fired once per registered villager profession so mods can contribute trades. */
 @Cancelable
 public class VillagerTradesEvent extends Event {
 

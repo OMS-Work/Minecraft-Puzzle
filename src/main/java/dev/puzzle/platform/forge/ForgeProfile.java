@@ -22,14 +22,7 @@ import dev.puzzle.platform.forge.family.FamilyProfile;
 import dev.puzzle.platform.forge.family.FamilyProfileSpec;
 import dev.puzzle.platform.forge.family.FamilyRuntime;
 
-/**
- * {@code platform-forge} 配置档（重构方案 §3.1 / §5 P4）：Forge 1.21.1-52.x 线的版本差异配置。
- *
- * <p>只描述差异（API 包 {@code net.minecraftforge}、描述符 {@code META-INF/mods.toml}、
- * 订阅注解 {@code net.minecraftforge.eventbus.api.SubscribeEvent}、AT 资源），共享语义来自
- * {@link dev.puzzle.platform.forge.family.ForgePlatformFamily}。默认不注册进
- * {@code PlatformAdapters}，见 {@code dev.puzzle.platform.PlatformProfiles} 的 opt-in 开关。</p>
- */
+/** platform-forge 配置档（重构方案 §3.1 / §5 P4）：Forge 1.21.1-52.x 线的版本差异配置。 */
 public final class ForgeProfile extends FamilyProfile {
 
     public static final String ID = "forge";

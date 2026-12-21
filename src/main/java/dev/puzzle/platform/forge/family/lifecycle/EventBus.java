@@ -33,25 +33,7 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-/**
- * 平台事件总线（重构方案 §3.5 / §4.1-5）：登记订阅者/处理器，携带优先级与可取消标记；
- * 总线冻结后拒绝新登记，已登记的处理器仍可继续分发。
- *
- * <p><b>分发语义（P4 阶段 C，对齐 Forge EventBus 6.x 的对外契约）：</b></p>
- * <ul>
- *   <li>处理器按事件类型分组；{@link #post(Event)} 按事件类继承链（父类 + 接口，全限定名或简单名）
- *       匹配处理器注册时的类型 token；</li>
- *   <li>同一事件内按整数 {@code priority} <b>从高到低</b>执行（{@link EventPriority#HIGHEST}
- *       = 200 最先，{@link EventPriority#MONITOR} = -300 最后）；同优先级按注册顺序稳定排序；</li>
- *   <li>事件被取消后，只有 {@code receiveCancelled=true} 的处理器继续收到事件；</li>
- *   <li>单个处理器抛出的异常交给异常处理器（默认打印），不中断其余处理器；</li>
- *   <li>{@code post} 返回事件最终是否处于取消状态（与 Forge {@code IEventBus.post} 一致）。</li>
- * </ul>
- *
- * <p>处理器可以通过 {@link #registerAnnotated(Object)} / {@link #registerAnnotatedClass(Class)}
- * 以反射方式登记：识别本包的 {@link Subscribe} 以及 Forge / NeoForge 的 {@code SubscribeEvent}
- * 注解（按注解全限定名识别，不引入编译期平台依赖）。</p>
- */
+/** 平台事件总线（重构方案 §3.5 / §4.1-5）：登记订阅者/处理器，携带优先级与可取消标记； 总线冻结后拒绝新登记，已登记的处理器仍可继续分发。 */
 public final class EventBus {
 
     /** Annotations recognised as event-handler markers (family + Forge + NeoForge). */
@@ -60,16 +42,7 @@ public final class EventBus {
             "net.minecraftforge.eventbus.api.SubscribeEvent",
             "net.neoforged.bus.api.SubscribeEvent");
 
-    /**
-     * One registered handler.
-     *
-     * @param subscriber       subscriber object (mod instance, static holder class, or {@link Consumer})
-     * @param eventType        event type token the handler subscribes to (fully-qualified or simple name)
-     * @param priority         dispatch priority, <b>higher runs first</b> ({@link EventPriority#weight()})
-     * @param receiveCancelled whether the handler still receives cancelled events
-     * @param method           annotated handler method for reflection-registered handlers; {@code null}
-     *                         for programmatic handlers (the subscriber is then invoked as a {@link Consumer})
-     */
+    /** One registered handler. */
     public record Handler(Object subscriber, String eventType, int priority, boolean receiveCancelled, Method method) {
         public Handler {
             Objects.requireNonNull(subscriber, "subscriber");
@@ -102,11 +75,7 @@ public final class EventBus {
         return kind;
     }
 
-    /**
-     * Install a listener-exception handler called when a handler throws during {@link #post(Event)}.
-     * Pass {@code null} to restore the default (print to stdout; stack trace when
-     * {@code -Dpuzzle.debug.events} is set).
-     */
+    /** Install a listener-exception handler called when a handler throws during #post(Event). */
     public void setExceptionHandler(BiConsumer<Handler, Throwable> handler) {
         this.exceptionHandler = handler;
     }
@@ -132,24 +101,14 @@ public final class EventBus {
         registrationOrder.add(handler);
     }
 
-    /**
-     * Reflectively register every single-parameter method of {@code subscriber}'s class hierarchy
-     * annotated with {@link Subscribe} or the Forge / NeoForge {@code SubscribeEvent} annotation.
-     *
-     * @return number of handlers registered
-     */
+    /** Reflectively register every single-parameter method of subscriber's class hierarchy annotated with Subscribe or the Forge / NeoForge SubscribeEvent annotation. */
     public synchronized int registerAnnotated(Object subscriber) {
         Objects.requireNonNull(subscriber, "subscriber");
         ensureOpen();
         return scanAnnotated(subscriber.getClass(), subscriber, false);
     }
 
-    /**
-     * Reflectively register the static annotated methods of a subscriber holder class
-     * (Forge's {@code EventBusSubscriber} pattern).
-     *
-     * @return number of handlers registered
-     */
+    /** Reflectively register the static annotated methods of a subscriber holder class (Forge's EventBusSubscriber pattern). */
     public synchronized int registerAnnotatedClass(Class<?> holder) {
         Objects.requireNonNull(holder, "holder");
         ensureOpen();
@@ -270,11 +229,7 @@ public final class EventBus {
         return before - registrationOrder.size();
     }
 
-    /**
-     * Dispatch an event to every matching handler and return whether it ended up canceled.
-     * Handlers run in descending priority order (registration order within one priority);
-     * handlers that throw are reported and skipped without aborting the dispatch.
-     */
+    /** Dispatch an event to every matching handler and return whether it ended up canceled. */
     public boolean post(Event event) {
         Objects.requireNonNull(event, "event");
         Set<String> typeNames = hierarchyNames(event.getClass());

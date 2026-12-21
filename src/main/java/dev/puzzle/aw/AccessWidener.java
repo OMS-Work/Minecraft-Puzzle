@@ -297,12 +297,7 @@ public final class AccessWidener {
         }
     }
 
-    /**
-     * Parses Forge / NeoForge access transformers. SRG member names and descriptors are resolved
-     * through the shared {@link AtSrgMapper} (external map → inline {@code # comment} hint →
-     * verbatim fallback); Mojmap-direct entries pass through unchanged. Unmapped SRG members are
-     * recorded for the startup summary instead of aborting parsing.
-     */
+    /** Parses Forge / NeoForge access transformers. */
     private static void parseAt(String text) {
         for (String rawLine : text.split("\\R")) {
             String line = rawLine.trim();

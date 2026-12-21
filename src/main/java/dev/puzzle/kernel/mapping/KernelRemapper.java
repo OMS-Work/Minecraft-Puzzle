@@ -34,23 +34,7 @@ import org.objectweb.asm.tree.MethodNode;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ASM-based bytecode remapper operating on a single class.
- *
- * <p>Ported from the Fabric adapter's leftover cleanup pass. It applies:</p>
- * <ul>
- *     <li>class, field, method, record-component and descriptor remapping through the
- *         {@link MappingLookup};</li>
- *     <li>string constants and invokedynamic SAM method names left in intermediary names;</li>
- *     <li>annotation selector strings (mixin annotations and nested annotation values);</li>
- *     <li>lambda bootstrap {@link Handle} references (LambdaMetafactory / AltMetafactory) and the
- *         handles carried in bootstrap arguments.</li>
- * </ul>
- *
- * The remapper is stateless per call and its backing lookup is read-only, so concurrent remap
- * calls are safe. Running the remapper twice on the same input yields identical bytes (idempotent):
- * names that are already in the target namespace are left untouched by every lookup fallback.
- */
+/** ASM-based bytecode remapper operating on a single class. */
 public final class KernelRemapper {
 
     /** Bootstrap method internal names for the standard lambda factories. */

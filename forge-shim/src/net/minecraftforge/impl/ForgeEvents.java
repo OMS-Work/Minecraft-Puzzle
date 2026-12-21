@@ -64,14 +64,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.fml.LogicalSide;
 
-/**
- * Bridges Puzzle lifecycle / game-loop hooks into Forge's shared game event bus.
- *
- * <p>Every entry point is called from injected vanilla bytecode (see
- * {@code dev.puzzle.compat.TickEventsCompat}, {@code GameEventCompat},
- * {@code ForgeServerPlayerEventCompat}, {@code ForgeTagsUpdatedCompat}) and must never throw:
- * a failure inside a mod listener is reported and swallowed so the game loop keeps going.</p>
- */
+/** Bridges Puzzle lifecycle / game-loop hooks into Forge's shared game event bus. */
 public final class ForgeEvents {
 
     private static final boolean DEBUG = Boolean.getBoolean("puzzle.debug.forge");
@@ -85,8 +78,6 @@ public final class ForgeEvents {
     private static void report(String what, Throwable failure) {
         System.out.println("[Puzzle] forge " + what + " bridge failed: " + failure);
     }
-
-    // ---- server lifecycle ----
 
     public static void serverAboutToStart(Object server) {
         try {
@@ -127,8 +118,6 @@ public final class ForgeEvents {
             report("ServerStoppedEvent", failure);
         }
     }
-
-    // ---- ticks (client tick keeps its own Fabric bridge) ----
 
     public static void clientTickPre() {
         try {
@@ -202,8 +191,6 @@ public final class ForgeEvents {
         }
     }
 
-    // ---- entities ----
-
     /** Returns the (possibly mod-adjusted) damage amount so the patch can store it back. */
     public static float onLivingHurt(LivingEntity entity, DamageSource source, float amount) {
         try {
@@ -216,11 +203,7 @@ public final class ForgeEvents {
         }
     }
 
-    /**
-     * Returns the (possibly mod-adjusted) damage amount so the patch can store it back.
-     * Fired after {@link #onLivingHurt} in the same {@code hurt} head injection; real Forge fires
-     * this event in {@code actuallyHurt}, which is a recorded timing difference.
-     */
+    /** Returns the (possibly mod-adjusted) damage amount so the patch can store it back. */
     public static float onLivingDamage(LivingEntity entity, DamageSource source, float amount) {
         try {
             LivingDamageEvent event = new LivingDamageEvent(entity, source, amount);
@@ -240,8 +223,6 @@ public final class ForgeEvents {
         }
     }
 
-    // ---- blocks / interaction ----
-
     /** Returns {@code true} when a mod cancelled the block break. */
     public static boolean onBlockBreak(Level level, Player player, BlockPos pos, BlockState state) {
         try {
@@ -254,12 +235,7 @@ public final class ForgeEvents {
         }
     }
 
-    /**
-     * Posts {@link BlockEvent.EntityPlaceEvent} at the block-item placement entry point.
-     *
-     * @return {@code true} when a mod canceled the placement and the vanilla body must be vetoed
-     *         with {@code InteractionResult.FAIL}.
-     */
+    /** Posts BlockEvent.EntityPlaceEvent at the block-item placement entry point. */
     public static boolean onBlockPlace(UseOnContext context) {
         if (context == null) {
             return false;
@@ -279,17 +255,7 @@ public final class ForgeEvents {
         }
     }
 
-    /**
-     * Posts {@link BlockEvent.EntityMultiPlaceEvent} at the multi-block placement path
-     * ({@code BlockItem#place}, e.g. beds / doors / double plants).
-     *
-     * <p>Shape limitation: Puzzle's vanilla {@code Level} has no snapshot capture state, so the
-     * multi-block snapshot list is a single-entry placeholder built from the clicked position; the
-     * real second-half snapshot capture and revert are not modeled here. Cancellation still vetoes
-     * the placement with {@code InteractionResult.FAIL}.</p>
-     *
-     * @return {@code true} when a mod canceled the placement.
-     */
+    /** Posts BlockEvent.EntityMultiPlaceEvent at the multi-block placement path (BlockItem#place, e.g. beds / doors / double plants). */
     public static boolean onMultiPlace(BlockPlaceContext context) {
         if (context == null) {
             return false;
@@ -341,15 +307,7 @@ public final class ForgeEvents {
         }
     }
 
-    // ---- entity interaction ----
-
-    /**
-     * Posts {@link PlayerInteractEvent.EntityInteract} from the server generic interact dispatch.
-     *
-     * @return {@code true} when a mod canceled the event and the vanilla interaction must be vetoed;
-     *         the veto returns {@code InteractionResult.FAIL} (the event's finer
-     *         {@code cancellationResult} is not honored yet — see the compat patch note).
-     */
+    /** Posts PlayerInteractEvent.EntityInteract from the server generic interact dispatch. */
     public static boolean entityInteract(Player player, Entity target, InteractionHand hand) {
         try {
             PlayerInteractEvent.EntityInteract event = new PlayerInteractEvent.EntityInteract(player, hand, target);
@@ -361,11 +319,7 @@ public final class ForgeEvents {
         }
     }
 
-    /**
-     * Posts {@link PlayerInteractEvent.EntityInteractSpecific} before the entity's own interaction.
-     *
-     * @return {@code true} when the event was canceled and the vanilla interaction must be vetoed.
-     */
+    /** Posts PlayerInteractEvent.EntityInteractSpecific before the entity's own interaction. */
     public static boolean entityInteractSpecific(Entity target, Player player,
                                                   Vec3 localPos, InteractionHand hand) {
         try {
@@ -379,12 +333,7 @@ public final class ForgeEvents {
         }
     }
 
-    /**
-     * Posts {@link PlayerInteractEvent.LeftClickBlock} at the server mining-action entry point.
-     *
-     * @return {@code true} when the action must be aborted: the event was canceled, or (outside
-     *         creative mode) the generic result was denied.
-     */
+    /** Posts PlayerInteractEvent.LeftClickBlock at the server mining-action entry point. */
     public static boolean leftClickBlock(ServerPlayerGameMode mode, ServerPlayer player, BlockPos pos,
                                         Direction face, ServerboundPlayerActionPacket.Action action) {
         try {
@@ -398,13 +347,7 @@ public final class ForgeEvents {
         }
     }
 
-    /**
-     * Posts {@link LootTableLoadEvent} at per-table deserialization.
-     *
-     * @return the original optional when the entry is not a loot table or the event failed; an
-     *         empty optional when the event canceled the load; otherwise the (possibly replaced)
-     *         table wrapped in an optional.
-     */
+    /** Posts LootTableLoadEvent at per-table deserialization. */
     public static java.util.Optional<LootTable> onLoadLootTable(ResourceLocation name,
                                                                 java.util.Optional<LootTable> table) {
         try {
@@ -422,8 +365,6 @@ public final class ForgeEvents {
             return table;
         }
     }
-
-    // ---- players ----
 
     public static void playerLoggedIn(ServerPlayer player) {
         if (player == null) {
@@ -450,11 +391,7 @@ public final class ForgeEvents {
         }
     }
 
-    /**
-     * Posts {@link PlayerXpEvent.PickupXp} from the {@code ExperienceOrb#playerTouch} injection.
-     * A canceled event is not honored by the vanilla XP application yet (injection wired by
-     * {@code EventBridgeRules} rule {@code forge-xp-pickup}).
-     */
+    /** Posts PlayerXpEvent.PickupXp from the ExperienceOrb#playerTouch injection. */
     public static void playerPickupXp(ExperienceOrb orb, Player player) {
         if (orb == null || player == null) {
             return;
@@ -465,8 +402,6 @@ public final class ForgeEvents {
             report("PlayerXpEvent.PickupXp", failure);
         }
     }
-
-    // ---- data ----
 
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher,
                                         Commands.CommandSelection selection,
@@ -503,10 +438,6 @@ public final class ForgeEvents {
         }
     }
 
-    /**
-     * @param resources the {@code ReloadableServerResources} instance whose tags were just updated
-     *                  (the registry access is recovered from its {@code registries} field).
-     */
     public static void onTagsUpdated(Object resources) {
         try {
             // Cheap early-out: nothing to do while no mod listens for tags (keeps registry

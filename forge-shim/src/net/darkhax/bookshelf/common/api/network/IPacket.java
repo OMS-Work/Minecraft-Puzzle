@@ -26,9 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 
-/**
- * Puzzle fallback for the Bookshelf {@code IPacket} payload abstraction.
- */
+/** Puzzle fallback for the Bookshelf IPacket payload abstraction. */
 public interface IPacket<T extends CustomPacketPayload> {
 
     CustomPacketPayload.Type<T> type();

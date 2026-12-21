@@ -22,18 +22,7 @@ import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.impl.ForgeReloadListeners;
 
-/**
- * Self-test for the Forge server-side reload listener collector across a manager replacement
- * (the {@code /reload} lifecycle): listeners registered before a reload must be re-installed onto
- * the replacement manager, not dropped by a one-shot install cursor.
- *
- * <p>The collector bookkeeping is exercised against {@link ResourceManager} proxies; the real
- * {@code registerReloadListener} call onto a vanilla {@link ReloadableResourceManager} is covered
- * by the conformance server run.</p>
- *
- * <p>Run: java -cp build/classes:libs/*:run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar
- * tools/kernel_selftest/PlatformForgeReloadListenersSelfTest.java</p>
- */
+/** Self-test for Forge reload listener collection across /reload: pre-reload listeners must be reinstalled on the new manager. */
 public final class PlatformForgeReloadListenersSelfTest {
 
     private static int passed;

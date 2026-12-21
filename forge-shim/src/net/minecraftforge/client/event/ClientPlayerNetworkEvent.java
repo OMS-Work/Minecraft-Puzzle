@@ -23,13 +23,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.Connection;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * Fired for different client connectivity events.
- *
- * <p>Shape mirrors Forge 1.21.1 ({@code forge-1.21.1-52.1.21}): {@link LoggingIn},
- * {@link LoggingOut} and {@link Clone}. Events are posted to {@code MinecraftForge.EVENT_BUS}
- * on the logical client only.</p>
- */
+/** Fired for different client connectivity events. */
 public abstract class ClientPlayerNetworkEvent extends Event {
 
     private final MultiPlayerGameMode multiPlayerGameMode;
@@ -58,10 +52,7 @@ public abstract class ClientPlayerNetworkEvent extends Event {
         return connection;
     }
 
-    /**
-     * Fired when the client player logs in to the server. The player should be initialized.
-     * Not cancellable.
-     */
+    /** Fired when the client player logs in to the server. */
     public static class LoggingIn extends ClientPlayerNetworkEvent {
 
         public LoggingIn(final MultiPlayerGameMode controller, final LocalPlayer player,
@@ -70,11 +61,7 @@ public abstract class ClientPlayerNetworkEvent extends Event {
         }
     }
 
-    /**
-     * Fired when the client player logs out. This event may also fire when a new integrated
-     * server is being created. The arguments may be {@code null} in those situations.
-     * Not cancellable.
-     */
+    /** Fired when the client player logs out. */
     public static class LoggingOut extends ClientPlayerNetworkEvent {
 
         public LoggingOut(final MultiPlayerGameMode controller, final LocalPlayer player,
@@ -98,10 +85,7 @@ public abstract class ClientPlayerNetworkEvent extends Event {
         }
     }
 
-    /**
-     * Fired when the client player respawns, creating a new player instance to replace the old
-     * player instance. Not cancellable.
-     */
+    /** Fired when the client player respawns, creating a new player instance to replace the old player instance. */
     public static class Clone extends ClientPlayerNetworkEvent {
 
         private final LocalPlayer oldPlayer;

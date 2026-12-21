@@ -21,17 +21,7 @@ package dev.puzzle.platform.forge.family;
 import dev.puzzle.kernel.spi.PlatformAdapter;
 import dev.puzzle.kernel.spi.RegistryMode;
 
-/**
- * Forge 系共享内核（重构方案 §3.1 {@code platform-forge-family}）的版本线描述符。
- *
- * <p>锁定基线（方案 §8.1）：Minecraft 1.21.1、JDK 21、Forge 1.21.1-52.x 线；注册表时序为
- * {@link RegistryMode#STAGED}（DeferredRegister 暂存、事件批量落地、冻结后不可写）。</p>
- *
- * <p><b>并存设计（P4 起步波次）</b>：本描述符实现 {@link PlatformAdapter} 仅为 SPI 契约对齐，
- * 不会被 {@code PlatformAdapters} 注册，也不进入默认启动链路；现有
- * {@code dev.puzzle.adapter.forge.ForgeAdapter} 与 {@code dev.puzzle.compat.*} 的运行时行为
- * 保持零变化。后续波次再由 opt-in 装配路径把家族内核接上。</p>
- */
+/** Forge 系共享内核（重构方案 §3.1 platform-forge-family）的版本线描述符。 */
 public final class ForgePlatformFamily implements PlatformAdapter {
 
     /** Stable family id shared by the Forge / NeoForge profiles. */

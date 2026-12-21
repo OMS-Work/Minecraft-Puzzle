@@ -18,12 +18,7 @@
  */
 package dev.puzzle.kernel;
 
-/**
- * Loader-aware type hierarchy lookup for bytecode writers that need a common super class
- * ({@code ClassWriter.getCommonSuperClass}). Implementations must never trigger recursive class
- * loading on a transform thread — answer from the indexed classpath or fall back to
- * {@code java/lang/Object}, which is always a valid (conservative) answer for frame computation.
- */
+/** Loader-aware type hierarchy lookup for bytecode writers that need a common super class (ClassWriter.getCommonSuperClass). */
 @FunctionalInterface
 public interface HierarchyResolver {
 

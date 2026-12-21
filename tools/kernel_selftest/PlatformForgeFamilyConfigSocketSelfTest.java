@@ -32,21 +32,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * Config-sync cross-endpoint self-test (w2-16 余项).
- *
- * <p>Spins up a real TCP loopback pair, attaches the SERVER and CLIENT config-sync endpoints to the
- * two {@link SocketTransport} ends, broadcasts a SERVER→CLIENT snapshot and asserts the decoded
- * message reaches the client applicator over the socket transport (origin {@code "socket"},
- * CLIENT side, S2C direction) with the snapshot intact. The inbound handler is routed through a
- * {@link QueueInboundDispatcher}: the task must stay queued until drained, then run on the draining
- * thread, mirroring the main-thread deferral contract.</p>
- *
- * <p><b>诚实限制</b>：这是独立进程间真实 TCP 字节往返，尚未接入 Minecraft 客户端/服务端 Netty
- * 通道；按单玩家收件人路由未实现；调度器为自测队列，真实连接上由 shim 层主线程调度器替换。</p>
- *
- * Run: java -cp build/classes:libs/*:<game jar> tools/kernel_selftest/PlatformForgeFamilyConfigSocketSelfTest.java
- */
+/** Config-sync cross-endpoint self-test (w2-16 余项). */
 public final class PlatformForgeFamilyConfigSocketSelfTest {
 
     private static int passed;

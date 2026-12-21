@@ -24,16 +24,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/**
- * Architectury event factory: builds {@link Event} instances over a shared listener list.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.event.EventFactory}. The listener list
- * is a {@link CopyOnWriteArrayList}; each factory supplies the aggregator the invoker applies to
- * the current listeners. The Forge-bus → Architectury common-event bridge lives in
- * {@link EventHandler#init()} (round13: lifecycle / player join-quit / server, level and player
- * tick); the generic {@code attachToForge*} helpers below are still shape stubs and listed as a
- * residual in FORGE_COMPAT §7.8.</p>
- */
+/** Architectury event factory: builds Event instances over a shared listener list. */
 public final class EventFactory {
 
     private EventFactory() {
@@ -82,11 +73,7 @@ public final class EventFactory {
         return new EventImpl<>(invoker);
     }
 
-    /**
-     * Loop event: the invoker fans out to every listener in registration order; the returned value
-     * is the last listener's result. {@code examples} / the class are accepted for API parity and
-     * are not inspected.
-     */
+    /** Loop event: the invoker fans out to every listener in registration order; the returned value is the last listener's result. examples / the class are accepted for API parity and are not inspected. */
     @SafeVarargs
     public static <T> Event<T> createLoop(T... examples) {
         return new EventImpl<>(listeners -> {
@@ -177,28 +164,17 @@ public final class EventFactory {
         return createEventActorLoop((T[]) null);
     }
 
-    // ------------------------------------------------------------------ Forge bridge stubs
-
-    /**
-     * Shape stub: real Architectury attaches the consumer event to the Forge event bus. In this
-     * slice the bus bridge is not wired; the event is returned unchanged.
-     */
+    /** Shape stub: real Architectury attaches the consumer event to the Forge event bus. */
     public static <T> Event<Consumer<T>> attachToForge(Event<Consumer<T>> event) {
         return event;
     }
 
-    /**
-     * Shape stub: real Architectury attaches the actor event to the Forge event bus. Returned
-     * unchanged here; bus bridge is a residual for a later slice.
-     */
+    /** Shape stub: real Architectury attaches the actor event to the Forge event bus. */
     public static <T> Event<EventActor<T>> attachToForgeEventActor(Event<EventActor<T>> event) {
         return event;
     }
 
-    /**
-     * Shape stub: real Architectury attaches the cancellable actor event to the Forge event bus.
-     * Returned unchanged here; bus bridge is a residual for a later slice.
-     */
+    /** Shape stub: real Architectury attaches the cancellable actor event to the Forge event bus. */
     public static <T> Event<EventActor<T>> attachToForgeEventActorCancellable(Event<EventActor<T>> event) {
         return event;
     }

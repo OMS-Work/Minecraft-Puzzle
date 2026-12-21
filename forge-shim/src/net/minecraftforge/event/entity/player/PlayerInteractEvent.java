@@ -32,14 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.fml.LogicalSide;
 
-/**
- * Forge player interaction events (1.21.1 shape).
- *
- * <p>{@code RightClickItem} / {@code RightClickBlock} are fired from the existing item-use patch
- * ({@code PlayerInteractEventCompat}); the entity-interact and left-click variants are shapes only:
- * the vanilla {@code Entity#interactAt/interact} and attack-mining paths are not patched in this
- * lane, so they have no trigger point yet.</p>
- */
+/** Forge player interaction events (1.21.1 shape). */
 public class PlayerInteractEvent extends PlayerEvent {
 
     private final InteractionHand hand;

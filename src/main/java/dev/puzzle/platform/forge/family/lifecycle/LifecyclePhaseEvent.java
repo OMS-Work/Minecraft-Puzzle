@@ -20,13 +20,7 @@ package dev.puzzle.platform.forge.family.lifecycle;
 
 import java.util.Objects;
 
-/**
- * Lifecycle phase transition event posted on the <b>mod bus</b> by
- * {@link DualBus#advanceTo(LifecyclePhase)} after the phase has been advanced.
- *
- * <p>Not cancelable; handlers can read {@link #previous()} and {@link #current()} to drive
- * phase-specific work (for example flushing staged registrations during {@link LifecyclePhase#REGISTRY}).</p>
- */
+/** Lifecycle phase transition event posted on the mod bus by DualBus#advanceTo(LifecyclePhase) after the phase has been advanced. */
 public final class LifecyclePhaseEvent extends Event {
 
     private final LifecyclePhase previous;

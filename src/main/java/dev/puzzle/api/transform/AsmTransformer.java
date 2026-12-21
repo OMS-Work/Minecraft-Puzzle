@@ -20,10 +20,7 @@ package dev.puzzle.api.transform;
 
 import dev.puzzle.kernel.TransformStage;
 
-/**
- * Mod-provided ASM transformer. Register implementations through the standard service file
- * {@code META-INF/services/dev.puzzle.api.transform.AsmTransformer} inside a mod jar.
- */
+/** Mod-provided ASM transformer. */
 public interface AsmTransformer {
 
     /** Pipeline stage; defaults to bytecode patch stage. */

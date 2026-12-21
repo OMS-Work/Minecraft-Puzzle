@@ -26,23 +26,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * P4 阶段 D：Forge 注册表到 {@code platform-forge-family} {@link RegistryService} 的桥。
- *
- * <p>P5 清理（round8）后，family STAGED→land→freeze 委托路径是唯一注册路径；旧的 opt-in 属性
- * {@code puzzle.platform.family.registry}、{@code =false} 退回口子、NeoForge Pending 镜像与
- * 直写原版注册表分支已删除。委托路径下：</p>
- * <ul>
- *   <li>{@link DeferredRegister#register(String, java.util.function.Supplier)} 把条目暂存进
- *       共享 {@link RegistryService}（first-wins，窗口关闭/冻结后写入抛
- *       {@link IllegalStateException}）；</li>
- *   <li>{@code ForgeRegisterEventDriver} 在每个注册表的 RegisterEvent 派发完毕后调用
- *       {@link #landRegistry}，由本桥的 {@link RegistryService.LandingHandler} 把暂存条目批量
- *       写入原版注册表（保留 first-wins，并通知 {@code RegistryCallbackCompat}）；</li>
- *   <li>全部注册表事件结束后调用 {@link #freeze()} 关闭窗口并发布不可变快照；此后
- *       {@link RegistryObject#get()}/{@link RegistryObject#isPresent()} 直接经 service 解析。</li>
- * </ul>
- */
+/** P4 阶段 D：Forge 注册表到 platform-forge-family RegistryService 的桥。 */
 public final class ForgeRegistryBridge {
 
     private static volatile RegistryService<Object> service = newService();
@@ -74,11 +58,7 @@ public final class ForgeRegistryBridge {
         return key.location().toString();
     }
 
-    /**
-     * Batch-land every staged entry of one registry after its RegisterEvent has been delivered to
-     * all mod buses. No-op once frozen (late pass): late staging itself already throws in the
-     * service, so nothing new can be queued after freeze.
-     */
+    /** Batch-land every staged entry of one registry after its RegisterEvent has been delivered to all mod buses. */
     public static int landRegistry(ResourceKey<? extends Registry<?>> key) {
         RegistryService<Object> current = service;
         String registryKey = key.location().toString();

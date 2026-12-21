@@ -18,9 +18,7 @@
  */
 package net.darkhax.bookshelf.common.api.network;
 
-/**
- * Puzzle fallback enum for Bookshelf {@code Destination} packet direction.
- */
+/** Puzzle fallback enum for Bookshelf Destination packet direction. */
 public enum Destination {
     SERVER_TO_CLIENT,
     CLIENT_TO_SERVER,

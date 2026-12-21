@@ -24,17 +24,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/**
- * Minimal faithful shape of Forge's {@code LazyOptional<T>} (Forge 1.21.1, {@code common.util}).
- *
- * <p>Wraps a lazy supplier of the capability instance; the resolved instance is cached until
- * {@link #invalidate()} is called. This lane implements the container/query contract
- * ({@code of/empty/resolve/isPresent/ifPresent/orElse/map/cast/invalidate}); the real Forge
- * invalidation lifecycle on entity/te removal is driven by the attach event wiring in
- * {@code AttachCapabilitiesEvent}.</p>
- *
- * @param <T> capability instance type
- */
+/** Minimal faithful shape of Forge's LazyOptional (Forge 1.21.1, common.util). */
 public final class LazyOptional<T> {
 
     private static final LazyOptional<?> EMPTY = new LazyOptional<>(() -> null);
@@ -105,10 +95,7 @@ public final class LazyOptional<T> {
         return (LazyOptional<U>) this;
     }
 
-    /**
-     * Drop the cached instance and notify every registered listener with this (now invalid)
-     * optional. The supplier is re-resolved on next access.
-     */
+    /** Drop the cached instance and notify every registered listener with this (now invalid) optional. */
     public void invalidate() {
         resolved = false;
         cached = null;
@@ -121,10 +108,7 @@ public final class LazyOptional<T> {
         }
     }
 
-    /**
-     * Register a listener fired when this optional is invalidated. The listener receives the
-     * optional itself; duplicates are not tracked.
-     */
+    /** Register a listener fired when this optional is invalidated. */
     public void addListener(Consumer<LazyOptional<T>> listener) {
         Objects.requireNonNull(listener, "listener");
         listeners.addIfAbsent(listener);

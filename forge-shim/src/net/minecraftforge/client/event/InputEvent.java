@@ -23,22 +23,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
 
-/**
- * Fired when an input is detected from the user's input devices.
- *
- * <p>Shape mirrors Forge 1.21.1 ({@code forge-1.21.1-52.1.21}): see {@link Key},
- * {@link MouseButton}, {@link MouseScrollingEvent} and {@link InteractionKeyMappingTriggered}.
- * Events are posted to {@code MinecraftForge.EVENT_BUS} on the logical client only.</p>
- */
+/** Fired when an input is detected from the user's input devices. */
 public abstract class InputEvent extends Event {
 
     protected InputEvent() {
     }
 
-    /**
-     * Fired when a mouse button is pressed/released. Sub-events get fired {@link Pre before}
-     * and {@link Post after} this happens.
-     */
+    /** Fired when a mouse button is pressed/released. */
     public static abstract class MouseButton extends InputEvent {
 
         private final int button;
@@ -66,10 +57,7 @@ public abstract class InputEvent extends Event {
             return this.modifiers;
         }
 
-        /**
-         * Fired before vanilla processes the mouse button. Cancelling this event skips the
-         * vanilla handling (keymappings and screens).
-         */
+        /** Fired before vanilla processes the mouse button. */
         @Cancelable
         public static class Pre extends MouseButton {
 
@@ -87,10 +75,7 @@ public abstract class InputEvent extends Event {
         }
     }
 
-    /**
-     * Fired when the mouse scroll wheel is used outside of a screen and a player is loaded,
-     * before being processed by vanilla.
-     */
+    /** Fired when the mouse scroll wheel is used outside of a screen and a player is loaded, before being processed by vanilla. */
     @Cancelable
     public static class MouseScrollingEvent extends InputEvent {
 
@@ -142,10 +127,7 @@ public abstract class InputEvent extends Event {
         }
     }
 
-    /**
-     * Fired when a keyboard key input occurs, such as pressing, releasing, or repeating a key.
-     * Not cancellable in Forge 1.21.1.
-     */
+    /** Fired when a keyboard key input occurs, such as pressing, releasing, or repeating a key. */
     public static class Key extends InputEvent {
 
         private final int key;
@@ -181,9 +163,7 @@ public abstract class InputEvent extends Event {
         }
     }
 
-    /**
-     * Fired when a keymapping that by default involves clicking the mouse buttons is triggered.
-     */
+    /** Fired when a keymapping that by default involves clicking the mouse buttons is triggered. */
     @Cancelable
     public static class InteractionKeyMappingTriggered extends InputEvent {
 

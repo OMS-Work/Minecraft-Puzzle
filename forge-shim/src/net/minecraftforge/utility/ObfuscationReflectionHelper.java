@@ -26,18 +26,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * 形状桩 (shape stub) for Forge's {@code ObfuscationReflectionHelper}.
- *
- * <p>Real Forge resolves obfuscated/SRG member names through the ModLauncher name mapping service.
- * Puzzle runs against mojmap names, so this helper walks the class hierarchy bottom-up and looks
- * the field up by the given name; if that fails it tries a couple of {@code f_} / trailing
- * {@code _} SRG-style spellings as a best effort. Members that still cannot be found raise a
- * {@link ReflectiveOperationException} wrapped in a {@link RuntimeException}.</p>
- *
- * <p>Signatures follow the Forge 1.21.1 fmlcore surface, with the classic typed-class overloads
- * kept for older source trees. This is a compatibility shim only: it does not remap names.</p>
- */
+/** 形状桩 (shape stub) for Forge's ObfuscationReflectionHelper. */
 public final class ObfuscationReflectionHelper {
 
     private ObfuscationReflectionHelper() {
@@ -123,8 +112,7 @@ public final class ObfuscationReflectionHelper {
         }
     }
 
-    /** Best-effort SRG-style spellings: exact name, stripped {@code f_} prefix / trailing
-     *  {@code _}, and appended trailing {@code _}. */
+    /** Best-effort SRG-style spellings: exact name, stripped f_ prefix / trailing _, and appended trailing _. */
     private static List<String> nameVariants(String name) {
         Set<String> variants = new LinkedHashSet<>();
         variants.add(name);

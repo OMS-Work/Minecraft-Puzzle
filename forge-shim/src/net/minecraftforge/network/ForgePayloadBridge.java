@@ -26,17 +26,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 
-/**
- * Forge {@code SimpleChannel} 第三路入站桥接（真实连接）。
- *
- * <p>Fabric {@code PayloadChannel} 与 NeoForge {@code NeoForgePayloads} 之外，真实连接上的
- * Forge 通道帧按 payload 类型 id 定位家族 {@link ChannelService}，已由平台 codec 解码的消息对象
- * 经 {@link ChannelService#dispatchInboundObject} 统一分派到家族 handler。平台类型只出现在本 shim
- * 层；家族内核不引用任何 Forge / 原版类型。</p>
- *
- * <p>线格式对齐 Forge 1.21.1 {@code SimpleChannel}：消息体前导一个 varint 判别索引；这里
- * 判别索引对应注册时绑定的整数消息 id，跨端以 payload 类型 id 寻址。</p>
- */
+/** Forge SimpleChannel 第三路入站桥接（真实连接）。 */
 public final class ForgePayloadBridge {
 
     private ForgePayloadBridge() {
@@ -53,10 +43,7 @@ public final class ForgePayloadBridge {
                 player == null ? null : InboundPeer.connectionOf(player.connection));
     }
 
-    /**
-     * Server-side configuration-phase dispatch: no {@link ServerPlayer} exists yet, so the raw
-     * {@link Connection} is used to disconnect on a version mismatch.
-     */
+    /** Server-side configuration-phase dispatch: no ServerPlayer exists yet, so the raw Connection is used to disconnect on a version mismatch. */
     public static boolean handleServerConnection(Connection connection, CustomPacketPayload payload) {
         if (payload == null || payload.type() == null) {
             return false;
@@ -72,11 +59,7 @@ public final class ForgePayloadBridge {
         return dispatch(payload, NetworkDirection.CLIENT_TO_SERVER, null, connection);
     }
 
-    /**
-     * Client-side configuration-phase dispatch: the raw {@link Connection} is passed in because
-     * {@code Minecraft.player} is still null pre-world; the handshake mismatch disconnects the
-     * raw connection directly. Non-handshake payloads fall through to the normal client dispatch.
-     */
+    /** Client-side configuration-phase dispatch: the raw Connection is passed in because Minecraft.player is still null pre-world; the handshake mismatch disconnects the raw connection directly. */
     public static boolean handleClientConnection(Connection connection, CustomPacketPayload payload) {
         if (payload == null || payload.type() == null) {
             return false;

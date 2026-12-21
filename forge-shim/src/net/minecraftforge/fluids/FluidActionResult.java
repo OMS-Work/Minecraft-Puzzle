@@ -20,12 +20,7 @@ package net.minecraftforge.fluids;
 
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Result of a container/fluid interaction (Forge 1.21.1 {@code FluidActionResult}).
- *
- * <p>Carries the resulting item stack and whether the action succeeded. A result built from an
- * empty stack is a failure; {@link #FAILURE} is the shared failure singleton.</p>
- */
+/** Result of a container/fluid interaction (Forge 1.21.1 FluidActionResult). */
 public class FluidActionResult {
 
     /** Shared failure result holding an empty stack. */

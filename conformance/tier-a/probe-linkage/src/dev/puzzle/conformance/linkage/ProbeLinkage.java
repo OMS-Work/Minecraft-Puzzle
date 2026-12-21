@@ -23,16 +23,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Tier A probe: Forge-patched vanilla member linkage.
- *
- * <p>This skeleton references plain mojmap game jar symbols; the Forge patch members (KeyMapping
- * modifier conflict helpers, CommandSourceStack#getUnsidedLevel, EntityType#getTags,
- * BucketItem#getFluid) are exercised by {@link PatchedVanillaProbes}, compiled against the offline
- * patched game jar. The offline runtime linkage check resolves the injected members but instance
- * invocation is blocked by dependency mismatch; see probe.json / report.json for the recorded
- * runtime-check result.</p>
- */
+/** Tier A probe: Forge-patched vanilla member linkage. */
 @Mod("probe-linkage")
 public final class ProbeLinkage {
 

@@ -62,11 +62,7 @@ import net.darkhax.bookshelf.common.api.registry.register.RegisterPotPatterns;
 import net.darkhax.bookshelf.common.api.registry.register.RegisterRecipeType;
 import net.darkhax.bookshelf.common.api.registry.register.RegisterVillagerTrades;
 
-/**
- * Puzzle fallback for the Bookshelf {@code IContentProvider} surface. Methods are
- * no-op defaults; the real mod content provider ships inside the mod jar and is
- * loaded by the child loader.
- */
+/** Puzzle fallback for the Bookshelf IContentProvider surface. */
 public interface IContentProvider {
 
     String contentNamespace();

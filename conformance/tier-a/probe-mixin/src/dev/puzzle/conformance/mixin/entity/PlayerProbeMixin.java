@@ -31,14 +31,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/**
- * Injector coverage: {@link Accessor}, {@link Invoker}, {@link Redirect}, {@link ModifyArg},
- * {@link ModifyVariable}, {@link ModifyConstant}.
- *
- * <p>Every injection point was resolved against the 1.21.1 Mojmap game bytecode: targets are
- * members/invocations that actually exist on {@link Player} (or its inherited methods). No
- * injector shares a target instruction with {@code ExtrasProbeMixin}.</p>
- */
+/** Injector coverage: Accessor, Invoker, Redirect, ModifyArg, ModifyVariable, ModifyConstant. */
 @Mixin(Player.class)
 public abstract class PlayerProbeMixin {
 
@@ -57,10 +50,7 @@ public abstract class PlayerProbeMixin {
         return false;
     }
 
-    /**
-     * Rewrite the pickup-delay argument passed to {@code ItemEntity.setPickUpDelay(int)} inside
-     * the three-argument {@code drop(ItemStack, boolean, boolean)} overload.
-     */
+    /** Rewrite the pickup-delay argument passed to ItemEntity.setPickUpDelay(int) inside the three-argument drop(ItemStack, boolean, boolean) overload. */
     @ModifyArg(method = "drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/item/ItemEntity;setPickUpDelay(I)V"),

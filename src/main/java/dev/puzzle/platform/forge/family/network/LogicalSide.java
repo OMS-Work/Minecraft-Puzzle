@@ -18,13 +18,7 @@
  */
 package dev.puzzle.platform.forge.family.network;
 
-/**
- * 逻辑侧别（中立描述，不引用任何平台/原版类型）。
- *
- * <p>一条 {@link NetworkDirection} 只能在其目标侧被处理：{@link NetworkDirection#CLIENT_TO_SERVER}
- * 由服务端处理，{@link NetworkDirection#SERVER_TO_CLIENT} 由客户端处理。侧别由 shim 层在接入
- * 真实连接（或跨进程传输）时告诉家族服务；同 JVM loopback 路径不做分侧派发。</p>
- */
+/** 逻辑侧别（中立描述，不引用任何平台/原版类型）。 */
 public enum LogicalSide {
 
     /** Dedicated server / integrated server side. */

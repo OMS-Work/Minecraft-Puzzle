@@ -27,12 +27,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fires the Forge {@code RenderGuiOverlayEvent.Pre/Post} around {@link Gui#render(GuiGraphics, DeltaTracker)}.
- *
- * <p>HEAD posts the Pre phase, RETURN posts the Post phase; the bridge posts only when a listener
- * is registered, so an unmodded client keeps vanilla behaviour byte-identical.</p>
- */
+/** Fires the Forge RenderGuiOverlayEvent.Pre/Post around Gui#render(GuiGraphics, DeltaTracker). */
 @Mixin(Gui.class)
 public abstract class ForgeGuiRenderMixin {
 

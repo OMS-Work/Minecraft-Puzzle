@@ -22,9 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.entity.player.Inventory;
 
-/**
- * Puzzle fallback for the Bookshelf {@code MenuRegister} client-menu registry record.
- */
+/** Puzzle fallback for the Bookshelf MenuRegister client-menu registry record. */
 public record MenuRegister(String owner) {
 
     public void add(String registryId, ClientMenuFactory<? extends AbstractContainerMenu> factory) {
@@ -33,9 +31,7 @@ public record MenuRegister(String owner) {
     public void add(ResourceLocation registryId, ClientMenuFactory<? extends AbstractContainerMenu> factory) {
     }
 
-    /**
-     * Factory that builds a client menu for a container screen.
-     */
+    /** Factory that builds a client menu for a container screen. */
     public interface ClientMenuFactory<T extends AbstractContainerMenu> {
         T create(int slot, Inventory inventory);
     }

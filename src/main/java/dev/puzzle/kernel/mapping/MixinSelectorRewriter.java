@@ -30,19 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Rewrites mixin annotation selectors against a {@link MappingLookup}.
- *
- * <p>Ported from the Fabric adapter's {@code FabricMixinSupport}. Mixin annotations ship with
- * Yarn names plus a refmap; the refmap first rewrites selectors to intermediary, then the lookup
- * maps them to Mojmap. Bare inject selectors are synthesized against the indexed game method
- * pool; empty {@code @Accessor}/{@code @Invoker} values are inferred from the handler name and
- * descriptor.</p>
- *
- * <p>The rewriter is stateless per call: all mutable scratch state lives in the local
- * {@code changed} flag and the passed-in class node. It is safe to invoke concurrently with
- * distinct class inputs.</p>
- */
+/** Rewrites mixin annotation selectors against a MappingLookup. */
 public final class MixinSelectorRewriter {
 
     private static final String MIXIN_ANN = "Lorg/spongepowered/asm/mixin/";
@@ -51,10 +39,7 @@ public final class MixinSelectorRewriter {
     private MixinSelectorRewriter() {
     }
 
-    /**
-     * Rewrites one mixin class: refmap-backed annotation mapping, accessor/invoker inference and
-     * inject selector synthesis.
-     */
+    /** Rewrites one mixin class: refmap-backed annotation mapping, accessor/invoker inference and inject selector synthesis. */
     public static byte[] rewriteClass(byte[] bytes, Map<String, String> refs, MappingLookup lookup) {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
@@ -82,11 +67,7 @@ public final class MixinSelectorRewriter {
         return writer.toByteArray();
     }
 
-    /**
-     * Rewrites intermediary selectors left in a mixin class loaded from a non-Fabric jar (for
-     * example NeoForge mods compiled against a Fabric mapping set without a refmap). Bytecode
-     * references are already Mojmap in those jars; only annotation selectors need mapping.
-     */
+    /** Rewrites intermediary selectors left in a mixin class loaded from a non-Fabric jar (for example NeoForge mods compiled against a Fabric mapping set without a refmap). */
     public static byte[] rewriteRuntimeMixinSelectors(byte[] bytes, MappingLookup lookup) {
         if (bytes == null || !containsIntermediarySelector(bytes)) {
             return bytes;
@@ -494,11 +475,7 @@ public final class MixinSelectorRewriter {
         }
     }
 
-    /**
-     * Keeps the reference form of the original annotation. Mixin treats a fully qualified
-     * {@code Lowner;name} in {@code @Inject(method=...)} as a target-class selector, so a bare name
-     * must stay a bare name - only the owner-less member name is taken from the refmap.
-     */
+    /** Keeps the reference form of the original annotation. */
     private static String stripOwnerForInjection(String annotationDesc, String mapped) {
         if (annotationDesc == null || !annotationDesc.contains("/injection/") || annotationDesc.endsWith("/At;")) {
             return mapped;

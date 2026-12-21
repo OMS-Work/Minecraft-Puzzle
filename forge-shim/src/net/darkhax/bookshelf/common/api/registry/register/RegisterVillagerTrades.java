@@ -30,9 +30,7 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 
 import net.darkhax.bookshelf.common.api.entity.villager.MerchantTier;
 
-/**
- * Puzzle fallback for the Bookshelf villager-trade registrar.
- */
+/** Puzzle fallback for the Bookshelf villager-trade registrar. */
 public class RegisterVillagerTrades {
 
     private final Map<VillagerProfession, Multimap<Integer, VillagerTrades.ItemListing>> villagerTrades =

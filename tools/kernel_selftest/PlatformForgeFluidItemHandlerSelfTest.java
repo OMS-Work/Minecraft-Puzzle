@@ -92,8 +92,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         }
     }
 
-    // ===================== A. FluidStack =====================
-
     private static void verifyFluidStack() {
         check("EMPTY is empty", FluidStack.EMPTY.isEmpty());
         check("EMPTY amount is 0", FluidStack.EMPTY.getAmount() == 0);
@@ -159,8 +157,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         check("NBT round-trip equals original", restored.equals(tagged));
     }
 
-    // ===================== B. FluidType =====================
-
     private static void verifyFluidType() {
         check("BUCKET_VOLUME is 1000", FluidType.BUCKET_VOLUME == 1000);
 
@@ -185,8 +181,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         check("fluid-stack getter delegates to type",
                 "fluid.test.water".equals(custom.getDescriptionId(new FluidStack(Fluids.WATER, 1))));
     }
-
-    // ===================== C. FluidTank =====================
 
     private static void verifyFluidTank() {
         FluidTank tank = new FluidTank(1000);
@@ -235,8 +229,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         check("tank NBT round-trip fluid", restored.getFluid().getFluid() == Fluids.WATER);
     }
 
-    // ===================== D. FluidUtil =====================
-
     private static void verifyFluidUtil() {
         FluidTank source = new FluidTank(1000);
         source.fill(new FluidStack(Fluids.WATER, 800), IFluidHandler.FluidAction.EXECUTE);
@@ -264,8 +256,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
                 !FluidUtil.getFilledBucket(new FluidStack(Fluids.WATER, 1000)).isEmpty());
         check("empty fluid bucket is empty", FluidUtil.getFilledBucket(FluidStack.EMPTY).isEmpty());
     }
-
-    // ===================== E. ItemStackHandler =====================
 
     private static void verifyItemStackHandler() {
         ItemStackHandler handler = new ItemStackHandler(3);
@@ -341,8 +331,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
                 back.get(net.minecraft.core.component.DataComponents.DAMAGE) == 3);
     }
 
-    // ===================== F. ItemHandlerHelper =====================
-
     private static void verifyItemHandlerHelper() {
         ItemStackHandler handler = new ItemStackHandler(3);
         ItemStack leftover = ItemHandlerHelper.insertItem(handler, new ItemStack(Items.DIRT, 64), false);
@@ -363,8 +351,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         emptyHandler.insertItem(0, new ItemStack(Items.DIRT, 64), false);
         check("populated inventory redstone > 0", ItemHandlerHelper.calcRedstoneFromInventory(emptyHandler) > 0);
     }
-
-    // ===================== D2. Container ↔ tank actions =====================
 
     private static void verifyFluidContainerActions() {
         // tryEmptyContainer: drain the held container into a destination tank.
@@ -462,8 +448,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
                 FluidUtil.getFilledBucket(tagged).getItem() == Items.BUCKET);
     }
 
-    // ===================== H. Energy storage =====================
-
     private static void verifyEnergyStorage() {
         EnergyStorage storage = new EnergyStorage(1000, 100, 50);
         check("fresh storage empty", storage.getEnergyStored() == 0);
@@ -519,8 +503,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         check("resolved energy receives up to allowance",
                 energyOpt.resolve().receiveEnergy(120, false) == 100);
     }
-
-    // ===================== G. Capability wiring =====================
 
     private record SimpleItemProvider(IFluidHandlerItem handler) implements ICapabilityProvider {
         @Override
@@ -634,8 +616,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         check("unmatched token stays empty", !unmatched.isPresent());
     }
 
-    // ===================== H. InvWrapper / PlayerMainInvWrapper / giveItemToPlayer (round13) =====================
-
     private static void verifyInventoryWrappers() {
         try {
             verifyInventoryWrappersUnsafe();
@@ -745,8 +725,6 @@ public final class PlatformForgeFluidItemHandlerSelfTest {
         inventoryField.set(player, inventory);
         return player;
     }
-
-    // ===================== I. world-level capability lookup (round13) =====================
 
     private static void verifyWorldFluidLookup() {
         BlockPos pos = new BlockPos(3, 64, -2);

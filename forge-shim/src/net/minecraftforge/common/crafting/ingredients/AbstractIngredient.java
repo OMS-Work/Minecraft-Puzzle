@@ -20,18 +20,7 @@ package net.minecraftforge.common.crafting.ingredients;
 
 import net.minecraft.world.item.crafting.Ingredient;
 
-/**
- * Common base for Forge custom ingredients, mirroring the Forge {@code AbstractIngredient}
- * API surface.
- *
- * <p>Note: Puzzle's vanilla {@link Ingredient} exposes only {@code private} constructors and is
- * declared {@code final}, so a Java subclass cannot be expressed against this game jar the way the
- * real Forge {@code AbstractIngredient extends Ingredient} does. The concrete ingredient ships in
- * the mod jar and carries its own {@code Ingredient} behaviour; this base only declares the methods
- * a Forge custom ingredient is expected to expose. The dedicated-server bootstrap path resolves
- * ingredient serializers but does not decode Bookshelf's custom ingredient instances, so the missing
- * {@code Ingredient} superclass link is not exercised on this line.</p>
- */
+/** Common base for Forge custom ingredients, mirroring the Forge AbstractIngredient API surface. */
 public abstract class AbstractIngredient {
 
     /** Empty constructor, for the sake of dynamic ingredients. */

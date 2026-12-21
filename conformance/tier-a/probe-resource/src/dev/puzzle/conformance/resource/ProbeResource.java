@@ -49,30 +49,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.impl.ForgeConfigRegistry;
 import net.minecraftforge.impl.ForgeReloadListeners;
 
-/**
- * Tier A probe: resource pack / data pack loading through the real server {@link ResourceManager}
- * plus the Forge {@code AddReloadListenerEvent} reload listener, and the Forge config spec wiring
- * across COMMON / CLIENT / SERVER types.
- *
- * <p>Resource side: the probe bundles a {@code SERVER_DATA} pack entry under the real
- * {@code data/<namespace>/<path>} layout used by Minecraft data packs. A server reload listener is
- * registered through {@link AddReloadListenerEvent}; on every server resource reload (the initial
- * startup reload included) the entry is located by {@link ResourceLocation} through the attached
- * {@link ResourceManager}, and its namespace / path / byte length are printed so the conformance
- * harness can assert the pack entry survived packaging and was served by the real resource path.
- * When the manager lookup misses, the bundled classloader entry is read as a clearly labelled
- * fallback rather than presented as a ResourceManager hit. A client-side reload listener is also
- * registered through {@link RegisterClientReloadListenersEvent}; it is a no-op on the dedicated
- * server.</p>
- *
- * <p>Config side: three {@link ForgeConfigSpec}s are registered — COMMON, CLIENT and SERVER — each
- * persisted to its own {@code config/probe-resource-<type>.toml}. Before {@code FMLCommonSetupEvent}
- * the Forge config registry loads them through NightConfig, corrects/validates them, attaches them
- * to the spec and saves them back to disk; {@code ModConfigEvent.Loading} / {@code Reloading} are
- * announced per type. On the dedicated server the CLIENT spec is skipped by side isolation; the
- * common-setup listener reads the live values, performs one in-memory write + save on the COMMON
- * spec, and triggers one SERVER config reload to prove the {@code Reloading} callback.</p>
- */
+/** Tier A probe: resource pack / data pack loading through the real server ResourceManager plus the Forge AddReloadListenerEvent reload listener, and the Forge config spec wiring across COMMON / CLIENT / SERVER types. */
 @Mod("probe-resource")
 public final class ProbeResource {
 

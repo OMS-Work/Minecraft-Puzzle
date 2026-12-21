@@ -24,13 +24,7 @@ import net.neoforged.api.distmarker.Dist;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-/**
- * Side-aware executor: runs / resolves a supplier only on the matching physical environment.
- *
- * <p>Delegates side detection to {@link Platform} (which reads the {@code puzzle.side} property),
- * mirroring Architectury 13.x {@code dev.architectury.utils.EnvExecutor} semantics: a mismatched
- * side neither runs the runnable nor resolves the supplier.</p>
- */
+/** Side-aware executor: runs / resolves a supplier only on the matching physical environment. */
 public final class EnvExecutor {
 
     private EnvExecutor() {
@@ -60,9 +54,7 @@ public final class EnvExecutor {
         return env == Platform.getEnvironment() ? Optional.ofNullable(supplier.get().get()) : Optional.empty();
     }
 
-    /**
-     * Resolve the client supplier on a client environment, the dedicated-server supplier otherwise.
-     */
+    /** Resolve the client supplier on a client environment, the dedicated-server supplier otherwise. */
     public static <T> T getEnvSpecific(Supplier<Supplier<T>> client, Supplier<Supplier<T>> dedicated) {
         return Platform.getEnvironment() == Env.CLIENT ? client.get().get() : dedicated.get().get();
     }

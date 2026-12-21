@@ -30,13 +30,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fires the Forge {@code RenderLevelStageEvent} (AFTER_LEVEL) after {@link LevelRenderer#renderLevel}
- * returns.
- *
- * <p>The RETURN inject runs once per level frame; the bridge posts the AFTER_LEVEL stage with the
- * renderer, camera, matrices and partial tick handed in by vanilla.</p>
- */
+/** Fires the Forge RenderLevelStageEvent (AFTER_LEVEL) after LevelRenderer#renderLevel returns. */
 @Mixin(LevelRenderer.class)
 public abstract class ForgeLevelRenderMixin {
 

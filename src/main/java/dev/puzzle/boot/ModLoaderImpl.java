@@ -212,17 +212,7 @@ public final class ModLoaderImpl implements Loader {
         }
     }
 
-    /**
-     * Every Forge mod on the client is constructed during {@code Minecraft.<init>} (Puzzle's
-     * {@code ClientInit} hook), which is what real Forge does in
-     * {@code ClientModLoader.gatherAndInitializeMods}: a Forge mod constructor may already reach for
-     * {@code Minecraft.getInstance()} (coordinates/overlay/config mods do — CoordinatesDisplay NPEs
-     * otherwise, because vanilla's bootstrap-only registry phase has no Minecraft instance yet).
-     *
-     * <p>The dedicated server keeps the registry-bootstrap-time construction: nothing there runs
-     * before the game instance exists, so the early window is strictly better (registries are still
-     * open, and {@code RegisterEvent}/{@code FMLCommonSetupEvent} ordering is unchanged).</p>
-     */
+    /** ClientInit hook: constructs every client Forge mod during Minecraft. */
     private boolean deferredForgeClient(ModDescriptor mod) {
         return mod.platform() == dev.puzzle.adapter.Platform.FORGE && "client".equals(side);
     }
@@ -277,10 +267,7 @@ public final class ModLoaderImpl implements Loader {
         logSummary();
     }
 
-    /**
-     * Forge mods built after the registry bootstrap still queue DeferredRegister entries and expect
-     * a RegisterEvent; drain both so a late-constructed mod is indistinguishable from an early one.
-     */
+    /** Forge mods built after the registry bootstrap still queue DeferredRegister entries and expect a RegisterEvent; drain both so a late-constructed mod is indistinguishable from an early one. */
     private void flushLateForgeRegistrations() {
         try {
             Class<?> driver = Class.forName("net.minecraftforge.impl.ForgeRegisterEventDriver",

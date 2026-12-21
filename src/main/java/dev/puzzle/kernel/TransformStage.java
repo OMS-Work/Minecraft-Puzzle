@@ -18,17 +18,7 @@
  */
 package dev.puzzle.kernel;
 
-/**
- * Ordered stages of the class-loading transform pipeline (see docs/KERNEL_REWRITE.md and the
- * forge-block refactor plan §3.2):
- *
- * <pre>RAW → REMAP → PATCH → ACCESS → MIXIN → DIST → FRAMES → POST → DEFINE</pre>
- *
- * <p>Within one stage transformers are ordered by {@link ClassTransformer#priority()} and then by
- * registration order, so a stage is a coarse, reviewable contract while priority is the fine grain.
- * Stages that the current loader does not yet populate (REMAP / DIST / FRAMES) stay in the enum so
- * that adapter-declared transformers can target them without changing the pipeline.</p>
- */
+/** Ordered stages of the class-loading transform pipeline (see docs/KERNEL_REWRITE.md and the forge-block refactor plan §3.2):. */
 public enum TransformStage {
 
     /** Obfuscated/intermediary → runtime namespace rewrites (kernel-mapping). */

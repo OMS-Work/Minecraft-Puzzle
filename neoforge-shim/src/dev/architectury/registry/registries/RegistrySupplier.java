@@ -30,16 +30,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-/**
- * Architectury registry supplier: a lazy {@link Holder} handle to one registered entry.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.registry.registries.RegistrySupplier}.
- * The Puzzle implementation resolves its value through the owning {@link Registrar} (family
- * {@code RegistryService} + vanilla registry fallback) and delegates {@link Holder} methods to the
- * resolved vanilla holder, falling back to a direct holder for already-wrapped values.</p>
- *
- * @param <T> registered value type
- */
+/** Architectury registry supplier: a lazy Holder handle to one registered entry. */
 public interface RegistrySupplier<T> extends DeferredSupplier<T>, Holder<T> {
 
     /** Manager that owns the registrar this supplier belongs to. */
@@ -53,11 +44,7 @@ public interface RegistrySupplier<T> extends DeferredSupplier<T>, Holder<T> {
         getRegistrar().listen(this, consumer);
     }
 
-    /**
-     * Holder-backed implementation used by {@link Registrar} / {@link DeferredRegister}.
-     *
-     * @param <T> registered value type
-     */
+    /** Holder-backed implementation used by Registrar / DeferredRegister. */
     final class HolderBacked<T> implements RegistrySupplier<T> {
 
         private final RegistrarManager manager;
@@ -125,8 +112,6 @@ public interface RegistrySupplier<T> extends DeferredSupplier<T>, Holder<T> {
             T value = get();
             return value == null ? null : Holder.direct(value);
         }
-
-        // ------------------------------------------------------------ Holder delegation
 
         @Override
         public T value() {

@@ -32,14 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Fires Forge's {@code ScreenEvent.Init.Pre} / {@code ScreenEvent.Init.Post} around
- * {@link Screen#init(Minecraft, int, int)}.
- *
- * <p>{@code Screen.rebuildWidgets()} also routes through this entry point, matching Forge's
- * behaviour. The listener list exposed to the event is the screen's {@code children} list; add /
- * remove consumers operate on that same list.</p>
- */
+/** Fires Forge's ScreenEvent.Init.Pre / ScreenEvent.Init.Post around Screen#init(Minecraft, int, int). */
 @Mixin(Screen.class)
 public abstract class ForgeScreenInitMixin {
 

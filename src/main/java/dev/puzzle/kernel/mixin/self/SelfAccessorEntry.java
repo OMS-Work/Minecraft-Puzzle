@@ -18,14 +18,7 @@
  */
 package dev.puzzle.kernel.mixin.self;
 
-/**
- * One {@code @Accessor} generated member recorded by the native injector.
- *
- * @param generatedMethodName method name emitted onto the target class
- * @param fieldName          target field name
- * @param fieldDesc          field descriptor, or {@code null} to resolve from the target class
- * @param setter             true for a setter accessor, false for a getter
- */
+/** One @Accessor generated member recorded by the native injector. */
 public record SelfAccessorEntry(String generatedMethodName, String fieldName, String fieldDesc,
                                 boolean setter) {
 }

@@ -30,15 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
-/**
- * Fires Forge's {@code RenderTooltipEvent.GatherComponents} at the vanilla tooltip-lines entry
- * point {@link ItemStack#getTooltipLines}. The vanilla {@code List<Component>} is converted to the
- * Forge {@code Either<FormattedText, TooltipComponent>} shape, posted on the shared event bus, and
- * the mod-adjusted elements are converted back to {@link Component}.
- *
- * <p>With no listener registered the original list reference is returned untouched, so line order,
- * empty-list semantics and {@code maxWidth} are unchanged.</p>
- */
+/** Fires Forge's RenderTooltipEvent.GatherComponents at the vanilla tooltip-lines entry point ItemStack#getTooltipLines. */
 @Mixin(ItemStack.class)
 public abstract class ForgeItemStackTooltipMixin {
 

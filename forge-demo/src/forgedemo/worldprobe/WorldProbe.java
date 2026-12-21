@@ -33,15 +33,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Forge world-scenario probes: real event listeners that print stable {@code [ForgeDemo] world-probe}
- * marker lines when the bridged events fire inside an auto-joined dedicated-server world.
- *
- * <p>Server-side and mod-bus listeners are registered explicitly from {@code ForgeDemo}; the
- * client-side game-bus subscribers are picked up by the {@link Mod.EventBusSubscriber} annotation on
- * the inner class. Render counters report the number of fires so the reference scenario can assert
- * the hook actually ran during real world rendering.</p>
- */
+/** Forge world-scenario probes: real event listeners that print stable [ForgeDemo] world-probe marker lines when the bridged events fire inside an auto-joined dedicated-server world. */
 public final class WorldProbe {
 
     /** Shared render counters, read by the client subscribers below. */

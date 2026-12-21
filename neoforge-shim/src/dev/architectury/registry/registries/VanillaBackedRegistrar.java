@@ -36,16 +36,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Vanilla-backed {@link Registrar}: resolves entries through the shared family {@code RegistryService}
- * (STAGED→land→freeze path) and falls back to the vanilla registry.
- *
- * <p>Registration, lookup, id/raw-id/holder access are real. Deferred-entry listener firing is a
- * listed residual: listeners registered before landing are stored, but the later-resolution
- * callback into the family landing path is not wired in this slice.</p>
- *
- * @param <T> registered value type
- */
+/** Vanilla-backed Registrar: resolves entries through the shared family RegistryService (STAGED→land→freeze path) and falls back to the vanilla registry. */
 final class VanillaBackedRegistrar<T> implements Registrar<T> {
 
     private final RegistrarManager manager;

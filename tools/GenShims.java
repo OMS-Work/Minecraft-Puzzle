@@ -35,16 +35,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
-/**
- * Reads a loader/API jar (including Fabric fat-jar nested modules) and dumps class signatures as
- * JSON for tools/gen_shims.py. Only signatures are extracted (no code): access flags, superclass,
- * interfaces, fields, methods and their descriptors/generics/exceptions.
- *
- * <p>Usage: {@code java GenShims <jar> <prefix,a,b> <out.json>}. Matching is on slash-separated
- * internal names; the helper walks nested {@code META-INF/jars/*.jar} entries as well.</p>
- *
- * <p>Compile on demand: {@code javac -cp libs/asm-9.8.jar:libs/asm-tree-9.8.jar tools/GenShims.java}.</p>
- */
+/** Reads a loader/API jar (including Fabric fat-jar nested modules) and dumps class signatures as JSON for tools/gen_shims.py. */
 public final class GenShims {
 
     private static final List<Map<String, Object>> CLASSES = new ArrayList<>();

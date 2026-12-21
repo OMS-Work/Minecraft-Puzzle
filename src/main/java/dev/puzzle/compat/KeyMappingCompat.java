@@ -29,17 +29,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Adds NeoForge's/Forge's key-conflict-context {@code KeyMapping} constructors plus the Forge
- * key-modifier extension API ({@code hasKeyModifierConflict}, {@code setKeyModifierAndCode},
- * {@code setToDefault}, getters/setters and {@code isActiveAndMatches}).
- *
- * <p>The API methods are straight-line delegates to {@code dev.puzzle.bridge.KeyMappingBridge}
- * (kept in Java so this class never needs branching bytecode, which would require stack-map frames
- * that {@code ClassWriter(0)} does not compute). Two synthetic fields back the Forge state:
- * {@code forge$keyConflictContext} and {@code forge$keyModifier}; null means the Forge default
- * ({@code KeyConflictContext.UNIVERSAL} / {@code KeyModifier.NONE}).</p>
- */
+/** Adds NeoForge's/Forge's key-conflict-context KeyMapping constructors plus the Forge key-modifier extension API (hasKeyModifierConflict, setKeyModifierAndCode, setToDefault, getters/setters and isActiveAndMatches). */
 public final class KeyMappingCompat {
 
     private static final String KM = "net/minecraft/client/KeyMapping";

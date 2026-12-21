@@ -28,24 +28,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * 附件数据同步服务（阶段 E 补齐）。
- *
- * <p>在家族 {@link ChannelService} 频道 {@code puzzle:attachment} 上登记
- * {@link AttachmentSyncMessage}：编码器把 owner 标识 / 附件键 / 载荷写入中性缓冲，
- * 解码器还原消息，接收端处理器把载荷经 {@link AttachmentService#importExport(Object, Map)}
- * 应用到目标 owner。</p>
- *
- * <p>传输路径：默认保留既有同 JVM loopback 队列往返；调用 {@link #attachTransport} 给某一侧
- * 挂上 {@link NetworkTransport}（跨进程 TCP {@code SocketTransport}，后续 F 线桥接到真实 MC
- * Netty 连接后自然走真实连接）后，该侧出站消息经所挂传输成帧送出，入站帧由传输回灌。
- * 未挂传输的一侧仍退化为 loopback。本服务只消费家族网络契约，不修改 {@code family.network}
- * 包。</p>
- *
- * <p><b>诚实限制</b>：跨进程传输目前为独立进程间真实 TCP 字节往返，尚未接入 Minecraft
- * 客户端/服务端 Netty 通道；处理器运行在套接字读取线程，主线程切回未做；方向仅记录进
- * 消息上下文，不做客户端/服务端分侧派发之外的收件人路由。</p>
- */
+/** 附件数据同步服务（阶段 E 补齐）。 */
 public final class AttachmentSyncService {
 
     /** Channel id for attachment sync messages (Forge {@code ResourceLocation} string form). */
@@ -85,24 +68,14 @@ public final class AttachmentSyncService {
         return LOOPBACK;
     }
 
-    /**
-     * Fetch the side-aware endpoint for {@code side}, creating it on demand. Endpoints are
-     * independent channels (two endpoints of the same id can coexist in one JVM).
-     */
+    /** Fetch the side-aware endpoint for side, creating it on demand. */
     public static ChannelService endpoint(LogicalSide side) {
         Objects.requireNonNull(side, "side");
         return ENDPOINTS.computeIfAbsent(side,
                 key -> ChannelService.endpoint(CHANNEL_ID, PROTOCOL_VERSION, key));
     }
 
-    /**
-     * Attach the outbound/inbound transport for {@code side}. After attaching, messages sent on
-     * this side go through the transport instead of the legacy loopback queue. The message codec
-     * and apply handler are registered on the endpoint idempotently.
-     *
-     * @param transport outbound/inbound transport (socket TCP now; real MC Netty later)
-     * @param side      logical side this endpoint runs on
-     */
+    /** Attach the outbound/inbound transport for side. */
     public static void attachTransport(NetworkTransport transport, LogicalSide side) {
         Objects.requireNonNull(transport, "transport");
         Objects.requireNonNull(side, "side");
@@ -118,10 +91,7 @@ public final class AttachmentSyncService {
         return side != null && TRANSPORTS.containsKey(side);
     }
 
-    /**
-     * Register an owner and return its stable neutral reference. Re-registering the same owner
-     * returns the previously assigned reference.
-     */
+    /** Register an owner and return its stable neutral reference. */
     public static String registerOwner(Object owner) {
         Objects.requireNonNull(owner, "owner");
         String existing = OWNER_REFS.get(owner);
@@ -134,10 +104,7 @@ public final class AttachmentSyncService {
         return ref;
     }
 
-    /**
-     * Register an owner under a caller-chosen stable reference (used by the cross-process round
-     * trip so the remote endpoint knows the reference ahead of the first message).
-     */
+    /** Register an owner under a caller-chosen stable reference (used by the cross-process round trip so the remote endpoint knows the reference ahead of the first message). */
     public static String registerOwner(Object owner, String stableRef) {
         Objects.requireNonNull(owner, "owner");
         Objects.requireNonNull(stableRef, "stableRef");
@@ -165,10 +132,7 @@ public final class AttachmentSyncService {
         return lastUnknownRef;
     }
 
-    /**
-     * Register the {@link AttachmentSyncMessage} codec and apply handler on the loopback channel
-     * and every side endpoint. Idempotent: a second call is a no-op.
-     */
+    /** Register the AttachmentSyncMessage codec and apply handler on the loopback channel and every side endpoint. */
     public static void registerMessages() {
         if (messagesRegistered) {
             return;
@@ -187,15 +151,7 @@ public final class AttachmentSyncService {
                 codec::encode, codec::decode, (message, context) -> apply(message));
     }
 
-    /**
-     * Send an attachment payload for {@code owner}. When a transport is attached for the current
-     * side, the message goes through that transport; otherwise it falls back to the loopback
-     * channel and drains before this method returns.
-     *
-     * @param owner   target owner (registered implicitly)
-     * @param key     attachment key
-     * @param payload neutral serializable payload (string form on the wire)
-     */
+    /** Send an attachment payload for owner. */
     public static void sendAttach(Object owner, String key, Object payload) {
         registerMessages();
         String ref = registerOwner(owner);
@@ -211,12 +167,7 @@ public final class AttachmentSyncService {
         SENT.incrementAndGet();
     }
 
-    /**
-     * Receive-side application: restore the message payload onto the registered target owner.
-     *
-     * @return {@code true} when the owner was known and the payload applied; {@code false} when
-     *         the reference is unknown (no target to attach to in this loopback instance)
-     */
+    /** Receive-side application: restore the message payload onto the registered target owner. */
     public static boolean apply(AttachmentSyncMessage message) {
         Object owner = OWNERS.get(message.ownerRef());
         if (owner == null) {

@@ -25,11 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Registry of platform adapters visible to the kernel. Adapters register themselves when the
- * adapter table is built; mixed packs (Fabric + Forge + NeoForge in one run) simply register more
- * than one adapter, which is why the active platform string may be a {@code +}-joined list.
- */
+/** Registry of platform adapters visible to the kernel. */
 public final class PlatformAdapters {
 
     private static final Map<String, PlatformAdapter> REGISTERED = new ConcurrentHashMap<>();

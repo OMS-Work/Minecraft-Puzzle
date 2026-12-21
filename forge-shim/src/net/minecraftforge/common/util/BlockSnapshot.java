@@ -24,13 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Shape stub of Forge's {@code BlockSnapshot}.
- *
- * <p>Only the state/pos/level accessors used by the Forge block placement events are backed here.
- * Block-entity NBT capture, {@code restore()} and weak-reference level retention are not bridged in
- * this lane; the real Forge snapshot is a captured, immutable world record.</p>
- */
+/** Shape stub of Forge's BlockSnapshot. */
 public class BlockSnapshot {
 
     private final ResourceKey<Level> dim;

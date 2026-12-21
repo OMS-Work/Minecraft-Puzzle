@@ -24,14 +24,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Compact puzzle fallback for the Bookshelf {@code CachedSupplier} lazy holder.
- *
- * Mirrors the 1.21.1 / 21.1.60 shape (delegate + cached flag + cached value)
- * closely enough for the dedicated-server bootstrap path. The real Bookshelf
- * class ships inside the mod jar; this shim backs the parent-loaded
- * {@code Services} fallback so the field descriptor resolves on every loader.
- */
+/** Compact puzzle fallback for the Bookshelf CachedSupplier lazy holder. */
 public class CachedSupplier<T> implements Supplier<T> {
 
     private final Supplier<T> delegate;

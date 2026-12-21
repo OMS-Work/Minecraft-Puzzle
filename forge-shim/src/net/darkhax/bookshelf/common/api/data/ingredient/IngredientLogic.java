@@ -22,9 +22,7 @@ import java.util.List;
 
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Puzzle fallback for the Bookshelf {@code IngredientLogic} predicate.
- */
+/** Puzzle fallback for the Bookshelf IngredientLogic predicate. */
 public interface IngredientLogic<T extends IngredientLogic<T>> {
 
     boolean test(ItemStack stack);

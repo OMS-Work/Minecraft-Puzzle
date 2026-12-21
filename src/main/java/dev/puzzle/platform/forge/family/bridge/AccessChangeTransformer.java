@@ -29,14 +29,7 @@ import org.objectweb.asm.Opcodes;
 
 import java.util.Objects;
 
-/**
- * ACCESS 阶段的 AccessTransformer 应用器（重构方案 §3.3 / §4.1-2）：消费 {@link AccessChangeTable}，
- * 在类加载流水线的 {@link TransformStage#ACCESS} 阶段按规则放宽类/字段/方法访问级别并调整
- * {@code ACC_FINAL}。
- *
- * <p>归因固定为 {@code stage=ACCESS / priority=100 / owner=platform:forge-family / name=access-transformer}，
- * 由内核 {@code TransformPipeline} 自动纳入变换归因报告与 dump。无规则命中时原样返回输入字节（幂等）。</p>
- */
+/** ACCESS 阶段的 AccessTransformer 应用器（重构方案 §3.3 / §4.1-2）：消费 AccessChangeTable， 在类加载流水线的 TransformStage#ACCESS 阶段按规则放宽类/字段/方法访问级别并调整 ACC_FINAL。 */
 public final class AccessChangeTransformer implements ClassTransformer {
 
     /** Attribution owner of the family access transformer. */

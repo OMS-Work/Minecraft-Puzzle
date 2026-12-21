@@ -22,12 +22,7 @@ import net.minecraftforge.eventbus.EventBus;
 
 import java.util.EnumSet;
 
-/**
- * Builder for mod event buses (Forge 6.2.33 shape, verified against {@code eventbus-6.2.33.jar}
- * with {@code javap}). The shut-down start state, the dispatch marker-type check and the marker
- * type are wired onto the bus; phase tracking and the mod launcher integration are accepted for
- * API compatibility but are not enforced by the Puzzle synchronous bus.
- */
+/** Builder for mod event buses (Forge 6.2.33 shape, verified against eventbus-6.2.33.jar with javap). */
 public interface BusBuilder {
 
     static BusBuilder builder() {

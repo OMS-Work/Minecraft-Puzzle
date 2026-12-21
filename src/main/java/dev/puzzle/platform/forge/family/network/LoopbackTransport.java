@@ -20,12 +20,7 @@ package dev.puzzle.platform.forge.family.network;
 
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-/**
- * 同 JVM 内存队列传输（既有 loopback 行为保留）。
- *
- * <p>出站帧进入本队列，由 {@link #drain()} 回灌给已挂载的入站消费者；不建立任何套接字，
- * 不跨进程。真实跨端传输见 {@link SocketTransport}。</p>
- */
+/** 同 JVM 内存队列传输（既有 loopback 行为保留）。 */
 public final class LoopbackTransport implements NetworkTransport {
 
     private final ConcurrentLinkedQueue<NetworkFrame> queue = new ConcurrentLinkedQueue<>();

@@ -22,11 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.Optional;
 
-/**
- * 1.20.1 criterion base class. Minecraft 1.21 removed it and turned
- * {@code CriterionTriggerInstance} into an interface, so mods built for 1.20.1 that extend this
- * class get a thin implementation from Puzzle+ instead of a missing superclass.
- */
+/** 1.20.1 criterion base class. */
 public class AbstractCriterionTriggerInstance implements SimpleCriterionTrigger.SimpleInstance {
 
     protected final ResourceLocation criterion;

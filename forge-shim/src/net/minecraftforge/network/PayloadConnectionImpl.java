@@ -39,16 +39,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
-/**
- * Concrete {@link PayloadConnection} backing {@code ChannelBuilder.payloadChannel()}.
- *
- * <p>Accumulates payload entries registered through the protocol/flow chain; {@link #build()}
- * materializes the {@link PayloadChannelShim} and binds every accumulated entry to it. The channel
- * is created once, matching upstream {@code PayloadChannel.Builder} behaviour. Handler-protocol
- * entries keep their {@code AttributeKey<CTX>} and resolve the connection-bound context from the
- * connection channel attribute first, then from this connection's attribute map (offline/selftest
- * fallback).</p>
- */
+/** Concrete PayloadConnection backing ChannelBuilder.payloadChannel(). */
 final class PayloadConnectionImpl implements PayloadConnection<CustomPacketPayload> {
 
     private final ResourceLocation name;
@@ -98,10 +89,7 @@ final class PayloadConnectionImpl implements PayloadConnection<CustomPacketPaylo
         pending.add(new PayloadEntry<>(type, codec, consumer, flow, true, null, null));
     }
 
-    /**
-     * Record a handler-protocol entry. When no explicit consumer is given, the inbound payload
-     * itself must implement {@link SimplePacket}; its {@code handle(CTX, Context)} is invoked.
-     */
+    /** Record a handler-protocol entry. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     synchronized <BUF extends FriendlyByteBuf, MSG extends CustomPacketPayload> void addHandler(
             AttributeKey<?> key, NetworkProtocol<BUF> protocol,

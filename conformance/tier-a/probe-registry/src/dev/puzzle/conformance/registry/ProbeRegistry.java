@@ -30,13 +30,7 @@ import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.RegisterEvent;
 import net.minecraftforge.registries.RegistryObject;
 
-/**
- * Tier A probe: DeferredRegister / RegistryObject registration and registry freeze.
- *
- * <p>Registers a probe item through the Forge deferred register, then resolves it back from the
- * shared registry after the registration window, exercising the family RegistryService
- * STAGED→land→freeze path (the only path after the round8 P5 cleanup).</p>
- */
+/** Tier A probe: DeferredRegister / RegistryObject registration and registry freeze. */
 @Mod("probe-registry")
 public final class ProbeRegistry {
 

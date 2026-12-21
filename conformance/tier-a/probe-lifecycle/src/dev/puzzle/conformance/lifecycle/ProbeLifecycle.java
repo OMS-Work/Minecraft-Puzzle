@@ -30,12 +30,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
-/**
- * Tier A probe: mod-bus lifecycle event order.
- *
- * <p>Records the lifecycle stages the mod bus posts, in post order, so the conformance report can
- * assert the loader fires common-setup → load-complete → server-started in the right sequence.</p>
- */
+/** Tier A probe: mod-bus lifecycle event order. */
 @Mod("probe-lifecycle")
 public final class ProbeLifecycle {
 

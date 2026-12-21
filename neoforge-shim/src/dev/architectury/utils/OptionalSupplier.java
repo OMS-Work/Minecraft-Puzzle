@@ -23,14 +23,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-/**
- * Architectury {@code OptionalSupplier}: a supplier that may or may not have resolved its value.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.utils.OptionalSupplier}; the default
- * methods are implemented against {@link #isPresent()} so subclasses only supply the value itself.</p>
- *
- * @param <T> supplied value type
- */
+/** Architectury OptionalSupplier: a supplier that may or may not have resolved its value. */
 public interface OptionalSupplier<T> extends Supplier<T> {
 
     /** Whether a resolved value is available right now. */

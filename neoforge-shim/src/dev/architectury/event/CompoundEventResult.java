@@ -20,13 +20,7 @@ package dev.architectury.event;
 
 import net.minecraft.world.InteractionResultHolder;
 
-/**
- * Architectury compound event result: an {@link EventResult} plus an attached object.
- *
- * <p>Shape follows Architectury 13.x {@code dev.architectury.event.CompoundEventResult}.</p>
- *
- * @param <T> attached object type
- */
+/** Architectury compound event result: an EventResult plus an attached object. */
 public class CompoundEventResult<T> {
 
     private final EventResult result;

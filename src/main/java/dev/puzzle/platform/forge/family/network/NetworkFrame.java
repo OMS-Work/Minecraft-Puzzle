@@ -18,17 +18,7 @@
  */
 package dev.puzzle.platform.forge.family.network;
 
-/**
- * 跨传输帧（中性字节信封，不引用平台/原版类型）。
- *
- * <p>出站帧由发送侧编码器产出后交给 {@link NetworkTransport}；入站帧由传输层读回后交给
- * {@link ChannelService} 按消息 id 解码、分侧派发。帧内只承载消息 id、方向与负载字节，
- * 不携带任何平台对象。</p>
- *
- * @param messageId 登记时绑定的整数消息 id（0..255）
- * @param direction 帧的传输方向
- * @param payload   编码后的负载字节（不含长度前缀）
- */
+/** 跨传输帧（中性字节信封，不引用平台/原版类型）。 */
 public record NetworkFrame(int messageId, NetworkDirection direction, byte[] payload) {
 
     public NetworkFrame {

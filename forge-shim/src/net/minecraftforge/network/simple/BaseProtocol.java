@@ -22,25 +22,10 @@ import net.minecraft.network.protocol.PacketFlow;
 
 import java.util.function.Consumer;
 
-/**
- * Forge 1.21.1 {@code BaseProtocol}（协议阶段 ↔ 方向流的泛型基类形状）。
- *
- * <p>对齐上游 {@code net.minecraftforge.network.simple.BaseProtocol}：{@code FLOW} 为方向流
- * 类型变量，{@code PROTOCOL} 为回链协议类型。方向便捷入口（{@link #clientbound()} /
- * {@link #serverbound()} / {@link #bidirectional()}）在字节码层擦除为 {@code Object} 返回，
- * 与上游引用件一致——模组调用点按 {@code Object} 接收再 checkcast 到具体流类型。</p>
- *
- * @param <FLOW>     flow type produced for a direction
- * @param <PROTOCOL> protocol type returned by the consumer variants
- */
+/** Forge 1.21.1 BaseProtocol（协议阶段 ↔ 方向流的泛型基类形状）。 */
 public interface BaseProtocol<FLOW, PROTOCOL extends BaseProtocol<FLOW, PROTOCOL>> {
 
-    /**
-     * Obtain the flow for the given packet direction.
-     *
-     * @param direction packet flow; {@code null} means bidirectional
-     * @return the flow handle (erased to {@link Object} in the bytecode signature)
-     */
+    /** Obtain the flow for the given packet direction. */
     FLOW flow(PacketFlow direction);
 
     /** Configure the flow for the given direction with the consumer. */

@@ -29,13 +29,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/**
- * Self-test for the kernel client-only class guard: classification of chain-reached and
- * member-referenced absent vanilla client types, side-sensitive presence probe, and malformed-byte
- * tolerance. Runs as a single-file source program:
- *
- * <pre>java -cp build/classes tools/kernel_selftest/ClientOnlyClassGuardSelfTest.java</pre>
- */
+/** Self-test for the kernel client-only class guard: classification of chain-reached and member-referenced absent vanilla client types, side-sensitive presence probe, and malformed-byte tolerance. */
 public final class ClientOnlyClassGuardSelfTest {
 
     private static int checks;

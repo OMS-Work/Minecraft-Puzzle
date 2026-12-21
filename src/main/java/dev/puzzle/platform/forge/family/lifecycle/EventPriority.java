@@ -18,14 +18,7 @@
  */
 package dev.puzzle.platform.forge.family.lifecycle;
 
-/**
- * Forge 系事件优先级（重构方案 §3.5 / §4.1-5）：声明顺序即分发顺序，
- * {@link #HIGHEST} 最先执行、{@link #MONITOR} 最后执行，与 Forge EventBus 的
- * {@code EventPriority} 枚举顺序一致。
- *
- * <p>{@link #weight()} 给出与 {@link EventBus} 整数优先级字段互通的权重：
- * 数值越大越先执行（HIGHEST=200 → MONITOR=-300）。</p>
- */
+/** Forge 系事件优先级（重构方案 §3.5 / §4.1-5）：声明顺序即分发顺序， #HIGHEST 最先执行、#MONITOR 最后执行，与 Forge EventBus 的 EventPriority 枚举顺序一致。 */
 public enum EventPriority {
 
     HIGHEST(200),

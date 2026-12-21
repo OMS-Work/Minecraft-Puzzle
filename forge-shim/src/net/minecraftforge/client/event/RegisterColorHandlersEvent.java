@@ -29,14 +29,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.event.IModBusEvent;
 
-/**
- * Block / item color handler registration events (1.21.1 shape).
- *
- * <p>Registration methods delegate to the vanilla {@link BlockColors} / {@link ItemColors}
- * registries, matching the reference Forge event. The events are posted to each Forge mod bus from
- * the client setup window in {@code ForgeLifecycleDriver.postClientSetup()}; the same vanilla
- * registries are aggregated by the NeoForge client registration driver.</p>
- */
+/** Block / item color handler registration events (1.21.1 shape). */
 public abstract class RegisterColorHandlersEvent extends Event implements IModBusEvent {
 
     protected RegisterColorHandlersEvent() {

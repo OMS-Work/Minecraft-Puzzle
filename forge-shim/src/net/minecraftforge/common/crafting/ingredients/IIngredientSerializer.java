@@ -23,10 +23,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.item.crafting.Ingredient;
 
-/**
- * Forge serializer for custom {@link Ingredient} types. Puzzle fallback mirrors the
- * 1.21.1 / Forge 52.1 surface.
- */
+/** Forge serializer for custom Ingredient types. */
 public interface IIngredientSerializer<T extends Ingredient> {
 
     MapCodec<? extends T> codec();

@@ -27,10 +27,7 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/**
- * Fires Forge's {@code TagsUpdatedEvent} at the tail of
- * {@code ReloadableServerResources.updateRegistryTags()} — the same method Forge patches.
- */
+/** Fires Forge's TagsUpdatedEvent at the tail of ReloadableServerResources.updateRegistryTags() — the same method Forge patches. */
 public final class ForgeTagsUpdatedCompat {
 
     private static final String TARGET = "net.minecraft.server.ReloadableServerResources";

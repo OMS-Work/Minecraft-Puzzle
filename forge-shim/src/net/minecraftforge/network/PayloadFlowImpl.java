@@ -32,15 +32,7 @@ import net.minecraftforge.network.simple.handler.SimplePacket;
 
 import java.util.function.BiConsumer;
 
-/**
- * Concrete {@link PayloadFlow} for one stage/direction combination.
- *
- * <p>Registered payload entries accumulate on the owning {@link PayloadConnectionImpl};
- * {@link #build()} materializes the channel bound to every accumulated entry.</p>
- *
- * @param <BUF>  buffer type carried by the flow
- * @param <BASE> base payload type carried by the flow
- */
+/** Concrete PayloadFlow for one stage/direction combination. */
 final class PayloadFlowImpl<BUF extends FriendlyByteBuf, BASE extends CustomPacketPayload>
         implements PayloadFlow<BUF, BASE> {
 

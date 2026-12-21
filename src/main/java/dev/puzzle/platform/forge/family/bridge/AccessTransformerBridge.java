@@ -24,23 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-/**
- * AccessTransformer 桥接（重构方案 §3.3 / §4.1-2）：解析 Forge AT 语法行并产出不可变的访问变更表
- * （{@link AccessChangeTable}），由 ACCESS 阶段的 {@link AccessChangeTransformer} 应用。
- *
- * <p>Forge AT 行格式：{@code <access[-f|+f]> <owner> [<member>[<descriptor>] | <name>(<descriptor>)]}，
- * 其中 member 与 descriptor 可缺省（整类放宽）；{@code #} 之后为行尾注释；修饰符可带
- * {@code -f}（移除 final，如 {@code public-f}）或 {@code +f}（加 final）后缀。AT 与 AW 各自解析后落到
- * 同一访问变更表（方案 §3.3）。</p>
- *
- * <p>SRG 成员名/描述符经 {@link AtSrgMapper} 解析到 Mojmap：优先外部映射源（显式文件 / 版本 json
- * 缓存 / MCPConfig / Forge srg），其次行内 {@code # mojmap 名} 注释，最后回退保留 SRG 原文并在
- * 诊断中标记 {@code unmapped SRG member}。原始 token 仍由 {@link #owner()}/{@link #name()}/{@link #desc()}
- * 暴露，解析后的 Mojmap 名由 {@link #resolvedOwner()}/{@link #resolvedName()}/{@link #resolvedDesc()} 暴露。</p>
- *
- * <p><b>只放宽、不收窄</b>：与现有兼容层一致，{@code private}/{@code default} 目标仅被解析记录，
- * 不会把成员收窄到更低的访问级别。</p>
- */
+/** AccessTransformer 桥接（重构方案 §3.3 / §4.1-2）：解析 Forge AT 语法行并产出不可变的访问变更表 （AccessChangeTable），由 ACCESS 阶段的 AccessChangeTransformer 应用。 */
 public final class AccessTransformerBridge {
 
     /** Target access level of an AT entry. */
@@ -67,10 +51,7 @@ public final class AccessTransformerBridge {
         }
     }
 
-    /**
-     * One AT entry. Raw SRG-side tokens are kept for attribution; resolved Mojmap-side values are
-     * produced by the {@link AtSrgMapper} (with inline-comment fallback).
-     */
+    /** One AT entry. */
     public static final class AtEntry {
         private final Access access;
         private final String owner;
@@ -164,10 +145,7 @@ public final class AccessTransformerBridge {
             return resolvedDesc;
         }
 
-        /**
-         * Whether an SRG-shaped member fell through every mapping source (external map missed,
-         * inline comment absent) and the original SRG token was kept verbatim.
-         */
+        /** Whether an SRG-shaped member fell through every mapping source (external map missed, inline comment absent) and the original SRG token was kept verbatim. */
         public boolean srgUnmapped() {
             return srgUnmapped;
         }
@@ -227,19 +205,12 @@ public final class AccessTransformerBridge {
         return mapper;
     }
 
-    /**
-     * Parse a batch of Forge AT lines. Blank lines and {@code #}/ {@code //} comments are skipped;
-     * malformed lines are collected as diagnostics rather than aborting the batch. SRG names are
-     * resolved through the lazily discovered default mapping source.
-     */
+    /** Parse a batch of Forge AT lines. */
     public static ParseResult parse(Iterable<String> lines) {
         return parse(lines, defaultMapper());
     }
 
-    /**
-     * Parse a batch of Forge AT lines with an explicit SRG→Mojmap mapper (self-test / seeded
-     * resolver). Malformed lines are collected as diagnostics.
-     */
+    /** Parse a batch of Forge AT lines with an explicit SRG→Mojmap mapper (self-test / seeded resolver). */
     public static ParseResult parse(Iterable<String> lines, AtSrgMapper mapper) {
         List<AtEntry> entries = new ArrayList<>();
         List<String> diagnostics = new ArrayList<>();
@@ -263,21 +234,12 @@ public final class AccessTransformerBridge {
         return new ParseResult(entries, diagnostics);
     }
 
-    /**
-     * Parse one AT line: {@code <access[-f|+f]> <owner> [<member> [<descriptor>]]}.
-     * Method entries accept either the classic {@code name descriptor} form or the compact
-     * {@code name(descriptor)returnType} token used by Forge {@code accesstransformer.cfg} files.
-     * Returns {@code null} when the line cannot be parsed. SRG names resolve through the default
-     * mapping source.
-     */
+    /** Parse one AT line: [ [ ]]. */
     public static AtEntry parseLine(String line) {
         return parseLine(line, defaultMapper());
     }
 
-    /**
-     * Parse one AT line with an explicit SRG→Mojmap mapper. Returns {@code null} when the line
-     * cannot be parsed.
-     */
+    /** Parse one AT line with an explicit SRG→Mojmap mapper. */
     public static AtEntry parseLine(String line, AtSrgMapper mapper) {
         if (line == null) {
             return null;

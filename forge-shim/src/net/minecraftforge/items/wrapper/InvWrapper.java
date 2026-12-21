@@ -23,20 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemHandlerHelper;
 
-/**
- * Forge 1.21.1 {@code net.minecraftforge.items.wrapper.InvWrapper}: a mutable
- * {@link net.minecraftforge.items.IItemHandler} view over a vanilla {@link Container}.
- *
- * <p>Insert/extract follow Forge's slot-filled-first semantics: {@link #insertItem} tops up the
- * existing stack in the slot (only when the two stacks can stack), respects the slot limit and the
- * incoming stack's own max size, and reports the remainder; {@link #extractItem} removes up to
- * {@code amount} (capped at the slot stack's max size) and reports the extracted stack. Both honour
- * {@code simulate}. Mutating calls mark the container changed.</p>
- *
- * <p><b>诚实限制</b>：Forge 的 {@code InvWrapper} 还实现了 {@code INBTSerializable<CompoundTag>}
- * （经 {@code Container.save/load} 的 NBT 往返）；该接口在本 lane 的 shim 中未建，因此 NBT 序列化
- * 不在本类实现范围，需要 NBT 往返的调用方直接使用 {@link Container#save} / {@link Container#load}。</p>
- */
+/** Forge 1.21.1 net.minecraftforge.items.wrapper.InvWrapper: a mutable net.minecraftforge.items.IItemHandler view over a vanilla Container. */
 public class InvWrapper implements IItemHandlerModifiable {
 
     private final Container inv;

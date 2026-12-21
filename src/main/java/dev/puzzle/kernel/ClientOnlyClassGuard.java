@@ -30,25 +30,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/**
- * Classifies a class's bytecode as client-only for the dedicated server, without loading any
- * referenced type.
- *
- * <p>A type is treated as a client-only signal when it belongs to the vanilla
- * {@code net.minecraft.client.**} package and is absent on this side. Two signals are recorded:</p>
- * <ul>
- *   <li><b>Chain</b> — the superclass/interface chain reaches an absent vanilla client type, so the
- *       class cannot link here (e.g. a mod screen subclassing {@code Screen} via a library
- *       superclass).</li>
- *   <li><b>Member reference</b> — a field/method descriptor or throws list names an absent vanilla
- *       client type. This flags entrypoint classes that only touch client types inside a lambda or
- *       handler they would register on the client.</li>
- * </ul>
- *
- * <p>The guard is pure ASM: ancestor bytes are supplied by a {@code bytesOf} lookup and presence
- * by a {@code present} probe, so the kernel never triggers recursive class loading while analysing
- * a transform thread.</p>
- */
+/** Classifies a class's bytecode as client-only for the dedicated server, without loading any referenced type. */
 public final class ClientOnlyClassGuard {
 
     private ClientOnlyClassGuard() {
@@ -58,23 +40,12 @@ public final class ClientOnlyClassGuard {
     public record Analysis(boolean clientOnly, String reason, List<String> absentClientRoots) {
     }
 
-    /**
-     * True when the internal (slash-form) name belongs to a vanilla client-only package. Such types
-     * are not packaged into a dedicated server runtime; the dedicated-server game jar strips them.
-     */
+    /** True when the internal (slash-form) name belongs to a vanilla client-only package. */
     public static boolean isClientOnlyType(String internalName) {
         return internalName != null && internalName.startsWith("net/minecraft/client/");
     }
 
-    /**
-     * Classifies {@code internalName} from its raw bytes.
-     *
-     * @param internalName slash-form binary name of the class being analysed
-     * @param bytes        raw class bytes (already read, never loaded)
-     * @param bytesOf     ancestor bytes lookup by internal name; returns {@code null} when absent
-     * @param present      reports whether a type is loadable on this side; a {@code null} probe is
-     *                     treated as "present" and records no member-reference root
-     */
+    /** Classifies internalName from its raw bytes. */
     public static Analysis analyze(String internalName, byte[] bytes,
                                    Function<String, byte[]> bytesOf,
                                    Predicate<String> present) {
@@ -97,12 +68,7 @@ public final class ClientOnlyClassGuard {
         return new Analysis(!roots.isEmpty(), reason, List.copyOf(roots));
     }
 
-    /**
-     * Walks the cause chain of a construction failure and identifies whether it is a client-only
-     * entrypoint failure on the dedicated server: a linkage/reflective error reaching an absent
-     * vanilla {@code net.minecraft.client.**} type. Returns a short human-readable reason, or
-     * {@code null} when the failure cannot be attributed to a client-only type.
-     */
+    /** Walks the cause chain of a construction failure and identifies whether it is a client-only entrypoint failure on the dedicated server: a linkage/reflective error reaching an absent vanilla net.minecraft.client.** type. */
     public static String clientOnlyFailureReason(Throwable failure) {
         Throwable current = failure;
         while (current != null) {

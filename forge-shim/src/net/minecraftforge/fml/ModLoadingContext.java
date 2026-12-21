@@ -63,11 +63,7 @@ public class ModLoadingContext {
         return container == null ? "minecraft" : container.getModId();
     }
 
-    /**
-     * Registers a Forge config spec for the active mod. The spec is recorded in
-     * {@link ForgeConfigRegistry} and loaded from {@code config/<modid>-<type>.toml} right before
-     * {@code FMLCommonSetupEvent}.
-     */
+    /** Registers a Forge config spec for the active mod. */
     public void registerConfig(ModConfig.Type type, IConfigSpec<?> spec) {
         registerConfig(type, spec, null);
     }
@@ -93,11 +89,7 @@ public class ModLoadingContext {
         }
     }
 
-    /**
-     * Forge 1.21.1 extension point registration ({@code <T extends Record & IExtensionPoint<T>>}).
-     * Delegated to the active container; extension points beyond display tests are not acted on
-     * by the loader yet.
-     */
+    /** Forge 1.21.1 extension point registration ( >). */
     public <T extends Record & IExtensionPoint<T>> void registerExtensionPoint(
             Class<? extends IExtensionPoint<T>> extensionPointClass,
             Supplier<T> extensionSupplier) {

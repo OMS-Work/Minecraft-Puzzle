@@ -34,33 +34,7 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
 
-/**
- * Injects the capability detachment hook at the vanilla removal / unload entry points.
- *
- * <p>Real Forge invalidates attached capabilities when an entity or block entity is removed, and
- * drops level-scoped attachments when the level closes. This compat mirrors the removal / unload
- * paths that exist in 1.21.1 (signatures verified with {@code javap} against the mojmap game
- * jar):</p>
- * <ul>
- *   <li>{@code Entity#remove(RemovalReason)}; {@code Entity#discard()}; {@code
- *       Entity#setRemoved(RemovalReason)} — detach the entity;</li>
- *   <li>{@code BlockEntity#setRemoved()} — detach the block entity;</li>
- *   <li>{@code Level#close()} — detach the level; {@code Level#removeBlockEntity(BlockPos)} —
- *       detach the block entity at the position;</li>
- *   <li>{@code ServerLevel#removePlayerImmediately(ServerPlayer, RemovalReason)} — detach the
- *       removed player; {@code ServerLevel#unload(LevelChunk)} — detach the chunk's block
- *       entities.</li>
- * </ul>
- *
- * <p>Each hooked method ends with a call to {@code CapabilityAttachBridge.detach(...)} (or the
- * block-entity-at / chunk helpers), which runs the detach listeners, invalidates the handed-out
- * optionals and clears the owner's entries from the family {@code AttachmentService}.</p>
- *
- * <p>Idempotent: a method that already carries the bridge detach call is skipped. Frames are
- * computed through {@link FrameSafeWriter} against the game class loader. Methods that do not
- * exist in 1.21.1 are not invented here; the unloaded paths not covered are listed in the forge
- * compatibility report.</p>
- */
+/** Injects the capability detachment hook at the vanilla removal / unload entry points. */
 public final class CapabilityDetachHookCompat {
 
     private static final String BRIDGE = "net/minecraftforge/impl/CapabilityAttachBridge";

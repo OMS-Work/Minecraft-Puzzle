@@ -18,10 +18,7 @@
  */
 package net.minecraftforge.eventbus.api;
 
-/**
- * Handler invoked when a listener throws while an event is dispatched (Forge 6.2.31 shape,
- * verified against {@code eventbus-6.2.31.jar} with {@code javap}).
- */
+/** Handler invoked when a listener throws while an event is dispatched (Forge 6.2.31 shape, verified against eventbus-6.2.31.jar with javap). */
 public interface IEventExceptionHandler {
 
     void handleException(IEventBus bus, Event event, IEventListener[] listeners, int index,

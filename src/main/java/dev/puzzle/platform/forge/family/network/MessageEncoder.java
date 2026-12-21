@@ -18,11 +18,7 @@
  */
 package dev.puzzle.platform.forge.family.network;
 
-/**
- * 消息编码器：把消息写入中性 {@link PacketBuffer}。
- *
- * @param <MSG> 消息类型
- */
+/** 消息编码器：把消息写入中性 PacketBuffer。 */
 @FunctionalInterface
 public interface MessageEncoder<MSG> {
 

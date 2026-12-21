@@ -25,9 +25,7 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.impl.CapabilityAttachBridge;
 import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 
-/**
- * Helpers for working with {@link IItemHandler} instances (Forge 1.21.1 {@code ItemHandlerHelper}).
- */
+/** Helpers for working with IItemHandler instances (Forge 1.21.1 ItemHandlerHelper). */
 public final class ItemHandlerHelper {
 
     private ItemHandlerHelper() {
@@ -57,10 +55,7 @@ public final class ItemHandlerHelper {
         return stack.copyWithCount(size);
     }
 
-    /**
-     * Insert {@code stack}, preferring slots that already hold a compatible stack before empty
-     * slots. Returns the leftover.
-     */
+    /** Insert stack, preferring slots that already hold a compatible stack before empty slots. */
     public static ItemStack insertItemStacked(IItemHandler handler, ItemStack stack, boolean simulate) {
         if (handler == null || stack.isEmpty()) {
             return stack;
@@ -81,26 +76,12 @@ public final class ItemHandlerHelper {
         return stack;
     }
 
-    /**
-     * Give {@code stack} to the player: insert it into the player's item handler (a provider
-     * attached to the player under {@code ForgeCapabilities.ITEM_HANDLER} when present, otherwise
-     * the main-inventory {@link PlayerMainInvWrapper}: compatible stacks are topped up first, then
-     * empty slots are filled). Any leftover that does not fit is dropped into the world through
-     * {@link Player#drop(ItemStack, boolean)}.
-     *
-     * <p>The caller is expected to run this on the server side (vanilla {@code Player#drop} is a
-     * server-side action). An empty stack or a {@code null} player is ignored.</p>
-     */
+    /** Give stack to the player by inserting it into the player's item handler. */
     public static void giveItemToPlayer(Player player, ItemStack stack) {
         giveItemToPlayer(player, stack, -1);
     }
 
-    /**
-     * Overload carrying Forge's leftover-slot hint (the slot the remainder was meant to go to).
-     * The hint does not change the routing in this implementation: remainder handling always falls
-     * through {@link Player#drop(ItemStack, boolean)}, mirroring Forge's behaviour of dropping
-     * whatever the inventory refused.
-     */
+    /** Overload carrying Forge's leftover-slot hint (the slot the remainder was meant to go to). */
     public static void giveItemToPlayer(Player player, ItemStack stack, int leftoverSlot) {
         if (player == null || stack == null || stack.isEmpty()) {
             return;
@@ -120,10 +101,7 @@ public final class ItemHandlerHelper {
         }
     }
 
-    /**
-     * Redstone-level strength of the inventory: 0 when empty, up to 15 scaled by the occupied
-     * stack fraction (real Forge formula).
-     */
+    /** Redstone-level strength of the inventory: 0 when empty, up to 15 scaled by the occupied stack fraction (real Forge formula). */
     public static int calcRedstoneFromInventory(IItemHandler handler) {
         if (handler == null) {
             return 0;

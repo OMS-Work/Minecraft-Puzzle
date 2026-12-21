@@ -30,10 +30,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Fires Forge's {@link RegisterEvent} once per built-in registry on every Forge mod bus, then
- * batch-lands staged entries through the family {@link ForgeRegistryBridge} (STAGED→land→freeze).
- */
+/** Fires Forge's RegisterEvent once per built-in registry on every Forge mod bus, then batch-lands staged entries through the family ForgeRegistryBridge (STAGED→land→freeze). */
 public final class ForgeRegisterEventDriver {
 
     /** Buses that already received a full RegisterEvent pass. */
@@ -67,11 +64,7 @@ public final class ForgeRegisterEventDriver {
         deliver(new ArrayList<>(ForgeLoaderSupport.allEventBuses()), "");
     }
 
-    /**
-     * Delivers RegisterEvent to Forge mod buses created after the main pass — the client constructs
-     * every Forge mod during {@code Minecraft.<init>} (see {@code ModLoaderImpl.initializeClient}),
-     * long after the registry bootstrap.
-     */
+    /** Delivers RegisterEvent to Forge mod buses created after the main pass — the client constructs every Forge mod during Minecraft. (see ModLoaderImpl.initializeClient), long after the registry bootstrap. */
     public static void fireForLateBuses() {
         List<IEventBus> pending = new ArrayList<>();
         for (IEventBus bus : ForgeLoaderSupport.allEventBuses()) {

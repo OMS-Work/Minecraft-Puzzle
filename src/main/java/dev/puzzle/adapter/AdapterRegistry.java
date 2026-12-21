@@ -46,10 +46,7 @@ public final class AdapterRegistry {
             new NeoForgeAdapter(),
             new ForgeAdapter());
 
-    /**
-     * Publish every adapter's kernel-facing {@link dev.puzzle.kernel.spi.PlatformAdapter} view so
-     * the kernel can query registry timing / pipeline stages without importing adapter/platform types.
-     */
+    /** Publish every adapter's kernel-facing dev.puzzle.kernel.spi.PlatformAdapter view so the kernel can query registry timing / pipeline stages without importing adapter/platform types. */
     static {
         for (ModAdapter adapter : List.<ModAdapter>of(
                 new NativeAdapter(), new FabricAdapter(), new NeoForgeAdapter(), new ForgeAdapter())) {

@@ -22,8 +22,6 @@ import com.mojang.serialization.MapCodec;
 
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Puzzle fallback for the Bookshelf {@code ConditionType} codec holder record.
- */
+/** Puzzle fallback for the Bookshelf ConditionType codec holder record. */
 public record ConditionType(ResourceLocation id, MapCodec<? extends ILoadCondition> codec) {
 }

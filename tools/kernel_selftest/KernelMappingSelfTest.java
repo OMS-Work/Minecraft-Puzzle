@@ -46,16 +46,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Kernel mapping self test (forge-block refactor plan §6): namespace lookup, inheritance-aware
- * member resolution (superclass / interface / bridge-synthetic filter), idempotency, ordering
- * stability, concurrent remap and invokedynamic lambda SAM/Handle rewriting.
- *
- * <p>Uses programmatically composed ASM {@link ClassNode}s and a small synthetic mapping set; no
- * game jar is required. Runs as a single-file source program:</p>
- *
- * <pre>java -cp "build/classes;libs/*" tools/kernel_selftest/KernelMappingSelfTest.java</pre>
- */
+/** Self-test for kernel mapping: namespace lookup, inheritance-aware resolution, idempotency, ordering, and concurrent remap. */
 public final class KernelMappingSelfTest {
 
     private static int checks;
@@ -84,8 +75,6 @@ public final class KernelMappingSelfTest {
             System.out.println("[selftest] FAIL: " + label);
         }
     }
-
-    // ---------------------------------------------------------------------------------- setup
 
     private static Path writeTiny(String... rows) throws Exception {
         Path dir = Files.createTempDirectory("puzzle-mapping-selftest");
@@ -126,8 +115,6 @@ public final class KernelMappingSelfTest {
         return node;
     }
 
-    // ------------------------------------------------------------------ 1. lookup
-
     private static void testNamespaceLookup() throws Exception {
         Path tiny = writeTiny(
                 "c\tnet/minecraft/class_123\tnet/minecraft/world/entity/Entity",
@@ -153,8 +140,6 @@ public final class KernelMappingSelfTest {
         MappingSet.MemberMapping member = set.findMember("net/minecraft/class_123", 'm', "method_2", "()V");
         check(member != null && "mapTwo".equals(member.targetName()), "exact member lookup");
     }
-
-    // ------------------------------------------------- 2. inheritance-aware resolution
 
     private static void testInheritanceResolution() {
         // A declares the concrete method_1 and field_1.
@@ -221,8 +206,6 @@ public final class KernelMappingSelfTest {
         }
     }
 
-    // ---------------------------------------------------------------- 3. idempotency
-
     private static ClassNode syntheticTarget(MappingLookup lookup) {
         ClassNode node = classNode("com/example/Target", "java/lang/Object", null);
         node.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, "field_2", "I", null, null));
@@ -262,8 +245,6 @@ public final class KernelMappingSelfTest {
                 "no intermediary names remain after remap");
     }
 
-    // ------------------------------------------------------------- 4. ordering
-
     private static void testOrderingStability() throws Exception {
         Path tiny = writeTiny(
                 "m\t()V\tmethod_5\tmapFive",
@@ -289,8 +270,6 @@ public final class KernelMappingSelfTest {
         byte[] again = KernelRemapper.remap(remapped, lookup);
         check(java.util.Arrays.equals(remapped, again), "repeat remap keeps stable bytes");
     }
-
-    // ------------------------------------------------------------- 5. concurrency
 
     private static void testConcurrentRemap() throws Exception {
         Path tiny = writeTiny(
@@ -327,8 +306,6 @@ public final class KernelMappingSelfTest {
         }
         check(mismatches.get() == 0, "no concurrent remap produced a divergent result");
     }
-
-    // ------------------------------------------- 6. invokedynamic / lambda Handle
 
     private static void testInvokedynamicLambda() throws Exception {
         Path tiny = writeTiny(
