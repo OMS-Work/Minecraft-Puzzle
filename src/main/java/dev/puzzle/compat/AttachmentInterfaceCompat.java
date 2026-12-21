@@ -29,6 +29,7 @@ import org.objectweb.asm.tree.ClassNode;
 public final class AttachmentInterfaceCompat {
 
     private static final String HOLDER = "net/neoforged/neoforge/attachment/IAttachmentHolder";
+    private static final String FABRIC_TARGET = "net/fabricmc/fabric/api/attachment/v1/AttachmentTarget";
 
     private AttachmentInterfaceCompat() {
     }
@@ -38,6 +39,7 @@ public final class AttachmentInterfaceCompat {
         return "net/minecraft/world/entity/Entity".equals(internal)
                 || "net/minecraft/world/level/block/entity/BlockEntity".equals(internal)
                 || "net/minecraft/world/level/Level".equals(internal)
+                || "net/minecraft/world/level/chunk/ChunkAccess".equals(internal)
                 || "net/minecraft/world/level/chunk/LevelChunk".equals(internal);
     }
 
@@ -45,10 +47,18 @@ public final class AttachmentInterfaceCompat {
         ClassNode node = new ClassNode();
         new ClassReader(bytes).accept(node, 0);
         List<String> interfaces = node.interfaces == null ? new ArrayList<>() : new ArrayList<>(node.interfaces);
-        if (interfaces.contains(HOLDER)) {
+        boolean changed = false;
+        if (!interfaces.contains(HOLDER)) {
+            interfaces.add(HOLDER);
+            changed = true;
+        }
+        if (loader.getResource(FABRIC_TARGET + ".class") != null && !interfaces.contains(FABRIC_TARGET)) {
+            interfaces.add(FABRIC_TARGET);
+            changed = true;
+        }
+        if (!changed) {
             return bytes;
         }
-        interfaces.add(HOLDER);
         node.interfaces = interfaces;
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);

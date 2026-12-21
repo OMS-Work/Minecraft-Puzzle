@@ -210,6 +210,15 @@ public final class MixinTransformer implements ClassTransformer {
             }
             return recomputeFrames(out);
         } catch (Throwable t) {
+            String dotted = name.replace('/', '.');
+            String message = t.getMessage();
+            if ("IllegalClassLoadError".equals(t.getClass().getSimpleName())
+                    && message != null && message.startsWith("Illegal classload request for " + dotted)) {
+                // Mod code may reference its own mixin interface/class directly (e.g. Carpet script API).
+                dev.puzzle.mixin.MixinEngine.resetErrorState();
+                dev.puzzle.mixin.MixinEngine.clearReentranceLock();
+                return bytes;
+            }
             dev.puzzle.mixin.MixinEngine.resetErrorState();
             dev.puzzle.mixin.MixinEngine.clearReentranceLock();
             dev.puzzle.mixin.MixinEngine.markMixinFailed(name);

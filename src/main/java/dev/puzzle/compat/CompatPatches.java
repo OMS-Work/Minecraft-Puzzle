@@ -258,6 +258,7 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("PackRepositoryAccessorCompat", PackRepositoryAccessorCompat::appliesTo,
                 (n, b) -> PackRepositoryAccessorCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("GeckoLibClientCompat", GeckoLibClientCompat::appliesTo, GeckoLibClientCompat::patch));
+        stages.add(new PatchTransformer("XaeroCompat", XaeroCompat::appliesTo, XaeroCompat::patch));
         stages.add(new PatchTransformer("SheetsCompat", SheetsCompat::appliesTo, SheetsCompat::patch));
         stages.add(new PatchTransformer("DataComponentCompat", DataComponentCompat::appliesTo,
                 DataComponentCompat::patch));

@@ -285,11 +285,19 @@ public final class Bootstrap {
         }
         try {
             Class<?> packs = Class.forName("net.neoforged.neoforge.client.PuzzleModPacks", true, classLoader);
-            java.util.List<java.nio.file.Path> jars = plan.mods().stream()
+            java.util.List<java.nio.file.Path> jars = new java.util.ArrayList<>(plan.mods().stream()
                     .map(dev.puzzle.adapter.ModDescriptor::jar)
                     .filter(java.util.Objects::nonNull)
                     .distinct()
-                    .toList();
+                    .toList());
+            try {
+                java.nio.file.Path own = java.nio.file.Path.of(dev.puzzle.boot.Bootstrap.class
+                        .getProtectionDomain().getCodeSource().getLocation().toURI());
+                if (java.nio.file.Files.isRegularFile(own) && !jars.contains(own)) {
+                    jars.add(own);
+                }
+            } catch (Throwable ignored) {
+            }
             packs.getMethod("setJars", java.util.List.class).invoke(null, jars);
             System.out.println("[Puzzle] mod jars for resource packs: " + jars.size());
         } catch (Throwable failure) {
