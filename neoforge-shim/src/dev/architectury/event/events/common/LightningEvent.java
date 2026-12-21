@@ -31,9 +31,9 @@ import java.util.List;
  * Architectury API 13.0.8 {@code dev.architectury.event.events.common.LightningEvent} (field and
  * listener shape verified against {@code architectury-13.0.8-neoforge.jar} with {@code javap}).
  *
- * <p><b>诚实限制</b>：{@link #STRIKE} 已按 13.0.8 形状声明；当前 forge-shim 没有
- * {@code net.minecraftforge.event.entity.EntityStruckByLightningEvent}/{@code LightningStrikeEvent}
- * 触发器，自动桥接暂未接上（记录残余）。</p>
+ * <p>{@link #STRIKE} ← Forge {@code EntityStruckByLightningEvent}. The self-test exercises the
+ * forward with a synthetic Forge event. Residual: the real MC runtime source that posts the
+ * lightning strike event on a live server is not yet wired.</p>
  */
 public interface LightningEvent {
 

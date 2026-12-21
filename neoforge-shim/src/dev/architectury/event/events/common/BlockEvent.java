@@ -41,8 +41,9 @@ import net.minecraft.world.level.block.state.BlockState;
  *       event's experience-to-drop).</li>
  *   <li>{@link #PLACE} ← Forge {@code BlockEvent.EntityPlaceEvent} (and its
  *       {@code EntityMultiPlaceEvent} subclass; interrupting-false cancels).</li>
- *   <li>{@link #FALLING_LAND} — declared for API parity; the forge-shim has no
- *       {@code FallingBlockEvent} trigger yet (recorded residual).</li>
+ *   <li>{@link #FALLING_LAND} ← Forge {@code BlockEvent.FallingBlockLandEvent}; the self-test
+ *       exercises the forward with a synthetic Forge event. Residual: the real MC runtime source
+ *       that posts the falling-block land event is not yet wired.</li>
  * </ul>
  */
 public interface BlockEvent {

@@ -47,12 +47,11 @@ import java.util.List;
  *       replaces the new screen).</li>
  * </ul>
  *
- * <p><b>诚实限制</b>：{@link #DEBUG_TEXT_LEFT}/{@link #DEBUG_TEXT_RIGHT} 依赖 Forge
- * {@code CustomizeGuiOverlayEvent.DebugText}，当前 forge-shim 只有
- * {@code CustomizeGuiOverlayEvent.Chat}，没有 DebugText 事件类；
- * {@link #RENDER_CONTAINER_BACKGROUND}/{@link #RENDER_CONTAINER_FOREGROUND} 依赖 Forge
- * {@code ContainerScreenEvent.Render.Background/Foreground}，当前 forge-shim 没有该事件类。这四个
- * 事件已按 13.0.8 形状声明并可通过 {@code invoker()} 主动发布，但暂无自动触发桥（记录残余）。</p>
+ * <p>{@link #DEBUG_TEXT_LEFT}/{@link #DEBUG_TEXT_RIGHT} ← Forge
+ * {@code CustomizeGuiOverlayEvent.DebugText}; {@link #RENDER_CONTAINER_BACKGROUND}/
+ * {@link #RENDER_CONTAINER_FOREGROUND} ← Forge {@code ContainerScreenEvent.Render.Background/
+ * Foreground}. The self-test exercises these forwards with synthetic Forge events. Residual: the
+ * real client JVM path that posts these GUI events on a booted game is not yet verified.</p>
  */
 public interface ClientGuiEvent {
 

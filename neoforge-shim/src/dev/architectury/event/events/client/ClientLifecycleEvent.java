@@ -32,11 +32,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
  * <p>Bridged by {@code dev.architectury.event.ClientEventHandler.init()} (client environment
  * only): {@link #CLIENT_SETUP} ← Forge mod-bus {@code FMLClientSetupEvent}.</p>
  *
- * <p><b>诚实限制</b>：{@link #CLIENT_STARTED} / {@link #CLIENT_STOPPING} 在上游由
- * {@code MixinMinecraft} 的 {@code onStart}/{@code onStopping} 发布，本 shim 无该 mixin，也没有对应
- * Forge 总线事件；{@link #CLIENT_LEVEL_LOAD} 在上游由客户端 level 加载 mixin 发布，本 shim 没有
- * 对应 Forge 总线事件。三者已按 13.0.8 形状声明并可通过 {@code invoker()} 主动发布，但暂未自动
- * 发布（记录残余）。</p>
+ * <p>{@link #CLIENT_STARTED} ← Forge {@code ClientStartedEvent}; {@link #CLIENT_STOPPING} ← Forge
+ * {@code ClientStoppingEvent}; {@link #CLIENT_LEVEL_LOAD} ← Forge {@code LevelEvent.Load} on the
+ * client side. The self-test exercises these forwards with synthetic Forge events. Residual: the
+ * real client JVM path that posts these lifecycle events on a booted game is not yet verified.</p>
  */
 public interface ClientLifecycleEvent {
 
