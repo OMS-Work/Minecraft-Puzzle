@@ -69,17 +69,11 @@ public final class ServerLifecycleEvents {
         return new Event<>() {
             private final List<T> listeners = new CopyOnWriteArrayList<>();
 
-            @Override
-            public void register(T listener) {
-                listeners.add(listener);
-            }
-
-            @Override
-            @SuppressWarnings("unchecked")
-            public T invoker() {
-                return (T) java.lang.reflect.Proxy.newProxyInstance(
+            {
+                @SuppressWarnings("unchecked")
+                T proxy = (T) java.lang.reflect.Proxy.newProxyInstance(
                         type.getClassLoader(), new Class<?>[]{type},
-                        (proxy, method, args) -> {
+                        (p, method, args) -> {
                             for (T listener : listeners) {
                                 method.invoke(listener, args);
                             }
@@ -91,6 +85,12 @@ public final class ServerLifecycleEvents {
                             if (returnType == double.class) return 0d;
                             return null;
                         });
+                invoker = proxy;
+            }
+
+            @Override
+            public void register(T listener) {
+                listeners.add(listener);
             }
         };
     }
@@ -107,18 +107,17 @@ public final class ServerLifecycleEvents {
     public static final Event<ServerStarted> SERVER_STARTED = new Event<>() {
         private final List<ServerStarted> listeners = new CopyOnWriteArrayList<>();
 
-        @Override
-        public void register(ServerStarted listener) {
-            listeners.add(listener);
-        }
-
-        @Override
-        public ServerStarted invoker() {
-            return server -> {
+        {
+            invoker = server -> {
                 for (ServerStarted listener : listeners) {
                     listener.onServerStarted(server);
                 }
             };
+        }
+
+        @Override
+        public void register(ServerStarted listener) {
+            listeners.add(listener);
         }
     };
 

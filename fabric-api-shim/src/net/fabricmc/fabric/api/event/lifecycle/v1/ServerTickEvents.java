@@ -34,18 +34,17 @@ public final class ServerTickEvents {
     public static final Event<StartTick> START_SERVER_TICK = new Event<>() {
         private final List<StartTick> listeners = new CopyOnWriteArrayList<>();
 
-        @Override
-        public void register(StartTick listener) {
-            listeners.add(listener);
-        }
-
-        @Override
-        public StartTick invoker() {
-            return server -> {
+        {
+            invoker = server -> {
                 for (StartTick listener : listeners) {
                     listener.onStartTick(server);
                 }
             };
+        }
+
+        @Override
+        public void register(StartTick listener) {
+            listeners.add(listener);
         }
     };
 
@@ -56,18 +55,17 @@ public final class ServerTickEvents {
     public static final Event<StartWorldTick> START_WORLD_TICK = new Event<>() {
         private final List<StartWorldTick> listeners = new CopyOnWriteArrayList<>();
 
-        @Override
-        public void register(StartWorldTick listener) {
-            listeners.add(listener);
-        }
-
-        @Override
-        public StartWorldTick invoker() {
-            return world -> {
+        {
+            invoker = world -> {
                 for (StartWorldTick listener : listeners) {
                     listener.onStartTick(world);
                 }
             };
+        }
+
+        @Override
+        public void register(StartWorldTick listener) {
+            listeners.add(listener);
         }
     };
 
@@ -78,18 +76,17 @@ public final class ServerTickEvents {
     public static final Event<EndWorldTick> END_WORLD_TICK = new Event<>() {
         private final List<EndWorldTick> listeners = new CopyOnWriteArrayList<>();
 
-        @Override
-        public void register(EndWorldTick listener) {
-            listeners.add(listener);
-        }
-
-        @Override
-        public EndWorldTick invoker() {
-            return world -> {
+        {
+            invoker = world -> {
                 for (EndWorldTick listener : listeners) {
                     listener.onEndTick(world);
                 }
             };
+        }
+
+        @Override
+        public void register(EndWorldTick listener) {
+            listeners.add(listener);
         }
     };
 
@@ -100,18 +97,17 @@ public final class ServerTickEvents {
     public static final Event<EndTick> END_SERVER_TICK = new Event<>() {
         private final List<EndTick> listeners = new CopyOnWriteArrayList<>();
 
-        @Override
-        public void register(EndTick listener) {
-            listeners.add(listener);
-        }
-
-        @Override
-        public EndTick invoker() {
-            return server -> {
+        {
+            invoker = server -> {
                 for (EndTick listener : listeners) {
                     listener.onEndTick(server);
                 }
             };
+        }
+
+        @Override
+        public void register(EndTick listener) {
+            listeners.add(listener);
         }
     };
 

@@ -34,7 +34,7 @@ public final class EventFactory {
     public static <T> Event<T> create(Class<T> type) {
         List<T> listeners = new CopyOnWriteArrayList<>();
         @SuppressWarnings("unchecked")
-        T invoker = (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
+        T proxyInvoker = (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
                 (proxy, method, args) -> {
                     Object result = null;
                     for (T listener : listeners) {
@@ -48,17 +48,14 @@ public final class EventFactory {
                     }
                     return result;
                 });
-        return new Event<>() {
-            @Override
-            public T invoker() {
-                return invoker;
-            }
-
+        Event<T> event = new Event<>() {
             @Override
             public void register(T listener) {
                 listeners.add(listener);
             }
         };
+        event.invoker = proxyInvoker;
+        return event;
     }
 
     @SuppressWarnings("unchecked")
@@ -70,30 +67,21 @@ public final class EventFactory {
     public static <T> Event<T> createArrayBacked(Class<T> type, Function<T[], T> invokerFactory, T... listeners) {
         List<T> registered = new CopyOnWriteArrayList<>(Arrays.asList(listeners));
         return new Event<>() {
-            private volatile T cachedInvoker;
-
-            @Override
             @SuppressWarnings("unchecked")
-            public T invoker() {
-                T invoker = cachedInvoker;
-                if (invoker == null) {
-                    synchronized (this) {
-                        invoker = cachedInvoker;
-                        if (invoker == null) {
-                            T[] array = (T[]) Array.newInstance(type, registered.size());
-                            invoker = invokerFactory.apply(registered.toArray(array));
-                            cachedInvoker = invoker;
-                        }
-                    }
-                }
-                return invoker;
+            private void rebuildInvoker() {
+                T[] array = (T[]) Array.newInstance(type, registered.size());
+                invoker = invokerFactory.apply(registered.toArray(array));
+            }
+
+            {
+                rebuildInvoker();
             }
 
             @Override
             public void register(T listener) {
                 synchronized (this) {
                     registered.add(listener);
-                    cachedInvoker = null;
+                    rebuildInvoker();
                 }
             }
         };

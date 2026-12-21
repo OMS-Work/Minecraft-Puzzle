@@ -37,7 +37,7 @@ public final class ServerMessageDecoratorEvent {
                     current = listener.decorate(player, current);
                 }
                 return current;
-            }, CONTENT_PHASE, STYLING_PHASE);
+            }, CONTENT_PHASE, STYLING_PHASE, Event.DEFAULT_PHASE);
 
     private ServerMessageDecoratorEvent() {
     }

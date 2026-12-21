@@ -32,9 +32,8 @@ public interface CommandRegistrationCallback {
     List<CommandRegistrationCallback> LISTENERS = new CopyOnWriteArrayList<>();
 
     Event<CommandRegistrationCallback> EVENT = new Event<>() {
-        @Override
-        public CommandRegistrationCallback invoker() {
-            return (dispatcher, dedicated) -> {
+        {
+            invoker = (dispatcher, dedicated) -> {
                 for (CommandRegistrationCallback listener : LISTENERS) {
                     listener.register(dispatcher, dedicated);
                 }
