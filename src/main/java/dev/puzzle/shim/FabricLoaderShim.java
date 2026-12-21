@@ -38,6 +38,10 @@ public final class FabricLoaderShim extends net.fabricmc.loader.impl.FabricLoade
 
     public static final FabricLoaderShim INSTANCE = new FabricLoaderShim();
 
+    static {
+        net.fabricmc.loader.impl.FabricLoaderImpl.INSTANCE = INSTANCE;
+    }
+
     private final net.fabricmc.loader.api.ObjectShare objectShare = new net.fabricmc.loader.api.ObjectShare();
     private final net.fabricmc.loader.api.MappingResolver mappingResolver =
             new net.fabricmc.loader.api.MappingResolver() {

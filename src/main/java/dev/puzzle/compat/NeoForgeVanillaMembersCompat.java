@@ -56,6 +56,7 @@ public final class NeoForgeVanillaMembersCompat {
     private static final String ITEM = "net/minecraft/world/item/Item";
     private static final String ITEM_STACK = "net/minecraft/world/item/ItemStack";
     private static final String NON_NULL_LIST = "net/minecraft/core/NonNullList";
+    private static final String BAKED_MODEL = "net/minecraft/client/resources/model/BakedModel";
 
     private NeoForgeVanillaMembersCompat() {
     }
@@ -78,7 +79,8 @@ public final class NeoForgeVanillaMembersCompat {
                 || STAIR_BLOCK.replace('/', '.').equals(dotted)
                 || ITEM.replace('/', '.').equals(dotted)
                 || ITEM_STACK.replace('/', '.').equals(dotted)
-                || NON_NULL_LIST.replace('/', '.').equals(dotted);
+                || NON_NULL_LIST.replace('/', '.').equals(dotted)
+                || BAKED_MODEL.replace('/', '.').equals(dotted);
     }
 
     public static byte[] patch(String name, byte[] bytes) {
@@ -119,8 +121,30 @@ public final class NeoForgeVanillaMembersCompat {
                     itemStackComponentSetter();
                 } else if (NON_NULL_LIST.replace('/', '.').equals(dotted)) {
                     nonNullListHelpers();
+                } else if (BAKED_MODEL.replace('/', '.').equals(dotted)) {
+                    bakedModelRenderTypes();
                 }
                 super.visitEnd();
+            }
+
+            /** NeoForge adds render-type lookup to BakedModel. */
+            private void bakedModelRenderTypes() {
+                MethodVisitor method = super.visitMethod(Opcodes.ACC_PUBLIC, "getRenderTypes",
+                        "(Lnet/minecraft/world/level/block/state/BlockState;"
+                                + "Lnet/minecraft/util/RandomSource;"
+                                + "Lnet/neoforged/neoforge/client/model/data/ModelData;)"
+                                + "Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;", null, null);
+                if (method != null) {
+                    method.visitCode();
+                    method.visitVarInsn(Opcodes.ALOAD, 1);
+                    method.visitMethodInsn(Opcodes.INVOKESTATIC,
+                            "net/neoforged/neoforge/client/PuzzleClientBridges", "getRenderLayers",
+                            "(Lnet/minecraft/world/level/block/state/BlockState;)"
+                                    + "Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;", false);
+                    method.visitInsn(Opcodes.ARETURN);
+                    method.visitMaxs(0, 0);
+                    method.visitEnd();
+                }
             }
 
             /** NeoForge adds NonNullList.copyOf(Collection) and codecOf(Codec). */

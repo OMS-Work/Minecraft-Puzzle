@@ -20,6 +20,7 @@ package net.neoforged.neoforge.network.handling;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
@@ -30,6 +31,11 @@ public final class SimplePayloadContext implements IPayloadContext {
     @Override
     public Player player() {
         return Minecraft.getInstance().player;
+    }
+
+    @Override
+    public PacketFlow flow() {
+        return PacketFlow.CLIENTBOUND;
     }
 
     @Override

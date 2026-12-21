@@ -23,6 +23,15 @@ import net.fabricmc.loader.api.FabricLoader;
 /** Abstract loader base: mods cast {@code FabricLoader.getInstance()} to this type, so Puzzle's shim extends it while keeping the actual implementation in the shim. */
 public abstract class FabricLoaderImpl implements FabricLoader {
 
+    public static volatile FabricLoaderImpl INSTANCE;
+
+    static {
+        try {
+            Class.forName("dev.puzzle.shim.FabricLoaderShim", true, FabricLoaderImpl.class.getClassLoader());
+        } catch (Throwable ignored) {
+        }
+    }
+
     protected FabricLoaderImpl() {
     }
 
