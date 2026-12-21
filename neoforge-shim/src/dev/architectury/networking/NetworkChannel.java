@@ -20,10 +20,12 @@ package dev.architectury.networking;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import java.util.Map;
 import java.util.Objects;
@@ -66,7 +68,68 @@ public final class NetworkChannel {
         Objects.requireNonNull(messageConsumer, "messageConsumer");
         String packetPath = id.getPath() + "/" + Integer.toHexString(type.getName().hashCode());
         ResourceLocation packetId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), packetPath);
-        messages.put(type, new MessageInfo<>(packetId, encoder, decoder, messageConsumer));
+        MessageInfo<T> info = new MessageInfo<>(packetId, encoder, decoder, messageConsumer);
+        messages.put(type, info);
+        bindInbound(info);
+    }
+
+    /** Bind one registered message to the shared Forge payload channel for real inbound dispatch. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private <T> void bindInbound(MessageInfo<T> info) {
+        CustomPacketPayload.Type<MessagePayload> payloadType =
+                new CustomPacketPayload.Type<>(info.packetId());
+        StreamCodec<RegistryFriendlyByteBuf, MessagePayload> codec =
+                new StreamCodec<RegistryFriendlyByteBuf, MessagePayload>() {
+                    @Override
+                    public MessagePayload decode(RegistryFriendlyByteBuf buf) {
+                        return new MessagePayload(payloadType, info.decoder().apply(buf));
+                    }
+
+                    @Override
+                    public void encode(RegistryFriendlyByteBuf buf, MessagePayload payload) {
+                        info.encoder().accept((T) payload.message, buf);
+                    }
+                };
+        NetworkManager.NetworkReceiver<MessagePayload> receiver = (payload, context) -> {
+            T message = (T) payload.message;
+            info.messageConsumer().accept(message, () -> context);
+        };
+        NetworkManager.attachInbound(payloadType, codec, receiver);
+    }
+
+    /**
+     * Probe/bridge hook: wrap a message into the inbound payload object carried by the Forge
+     * payload channel (used by the self-test to feed {@code ForgePayloadBridge.handle}).
+     *
+     * @return the payload, or {@code null} when the message class is not registered
+     */
+    @SuppressWarnings("unchecked")
+    public <T> CustomPacketPayload toPayload(T message) {
+        if (message == null) {
+            return null;
+        }
+        MessageInfo<T> info = (MessageInfo<T>) messages.get(message.getClass());
+        if (info == null) {
+            return null;
+        }
+        return new MessagePayload(new CustomPacketPayload.Type<>(info.packetId()), message);
+    }
+
+    /** Inbound payload wrapper for one {@link NetworkChannel} message. */
+    private static final class MessagePayload implements CustomPacketPayload {
+
+        private final Type<MessagePayload> type;
+        private final Object message;
+
+        private MessagePayload(Type<MessagePayload> type, Object message) {
+            this.type = type;
+            this.message = message;
+        }
+
+        @Override
+        public Type<MessagePayload> type() {
+            return type;
+        }
     }
 
     /** Wrap the message in the vanilla packet for the given side (no send). */

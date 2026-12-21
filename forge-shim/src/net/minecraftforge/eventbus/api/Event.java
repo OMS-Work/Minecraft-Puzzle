@@ -18,6 +18,8 @@
  */
 package net.minecraftforge.eventbus.api;
 
+import net.minecraftforge.eventbus.ListenerList;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -109,6 +111,11 @@ public class Event {
                     "Attempted to set event phase to " + phase + " when already " + this.phase);
         }
         this.phase = phase;
+    }
+
+    /** Internal listener registry for the runtime event class. */
+    public ListenerList getListenerList() {
+        return EventListenerHelper.getListenerListInternal(getClass(), true);
     }
 
     /** Marks an event class as carrying a tri-state Result. */

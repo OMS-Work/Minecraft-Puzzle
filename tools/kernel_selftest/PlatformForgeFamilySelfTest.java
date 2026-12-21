@@ -304,6 +304,8 @@ public final class PlatformForgeFamilySelfTest {
         // --- F. event dispatch semantics (P4 phase C) ---
         verifyEventDispatch();
         verifyForgeBusResultSemantics();
+        verifyModListSpi();
+        verifyModBusLifecycle();
 
         // --- G. AT access-change table + ACCESS-stage transformer (P4 phase B) ---
         verifyAccessTransformer();
@@ -553,6 +555,106 @@ public final class PlatformForgeFamilySelfTest {
                 () -> { throw new IllegalStateException("boom"); });
         check("enqueueWork exceptional completes exceptionally",
                 bad.isDone() && bad.isCompletedExceptionally());
+    }
+
+    private static void verifyModListSpi() {
+        System.out.println("  -- ModList mod-file / scan-data snapshots (FML SPI)");
+        net.minecraftforge.fml.ModList.primeMetadata("r14c-probe", "R14C Probe", "2.3.4",
+                "scan-data probe");
+        net.minecraftforge.fml.ModList.register("r14c-probe");
+        net.minecraftforge.fml.ModList list = net.minecraftforge.fml.ModList.get();
+
+        List<Object> files = list.getModFiles();
+        check("ModList exposes a file per registered mod", files.stream().anyMatch(file ->
+                file instanceof net.minecraftforge.fml.ModList.ModFileInfoSnapshot snap
+                        && "r14c-probe".equals(snap.getMods().get(0).getModId())));
+
+        Object file = list.getModFileById("r14c-probe");
+        check("getModFileById returns the owning file",
+                file instanceof net.minecraftforge.fml.ModList.ModFileInfoSnapshot);
+        if (file instanceof net.minecraftforge.fml.ModList.ModFileInfoSnapshot snap) {
+            check("file snapshot carries display name",
+                    "R14C Probe".equals(snap.getMods().get(0).getDisplayName()));
+            check("file snapshot carries version", "2.3.4".equals(snap.versionString()));
+            check("file snapshot carries description",
+                    "scan-data probe".equals(snap.getMods().get(0).getDescription()));
+        }
+        check("getModFileById misses an unknown mod", list.getModFileById("no-such-mod") == null);
+
+        List<Object> scanData = list.getAllScanData();
+        check("ModList exposes scan data", !scanData.isEmpty());
+        check("scan data references the registered mod file", scanData.stream().anyMatch(entry ->
+                entry instanceof net.minecraftforge.fml.ModList.ModFileScanDataSnapshot snap
+                        && snap.getIModInfoData().stream().anyMatch(owned ->
+                                "r14c-probe".equals(owned.getMods().get(0).getModId()))));
+
+        List<String> mapped = list.applyForEachModFile(
+                owned -> ((net.minecraftforge.fml.ModList.ModFileInfoSnapshot) owned).getMods()
+                        .get(0).getModId()).toList();
+        check("applyForEachModFile maps registered files", mapped.contains("r14c-probe"));
+
+        List<String> iterated = new ArrayList<>();
+        list.forEachModFile(owned -> iterated.add(
+                ((net.minecraftforge.fml.ModList.ModFileInfoSnapshot) owned).getMods().get(0).getModId()));
+        check("forEachModFile visits registered files", iterated.contains("r14c-probe"));
+
+        // Scan-data: reflection-discovered annotated subscriber method and class populate the
+        // annotations/classes sets (reference: ModFileScanData after jar scanning).
+        net.minecraftforge.fml.ModList.scanModClass("r14c-probe", ScanProbeSubscriber.class);
+        List<Object> rescan = list.getAllScanData();
+        check("scan data carries the discovered subscriber annotation", rescan.stream().anyMatch(entry ->
+                entry instanceof net.minecraftforge.fml.ModList.ModFileScanDataSnapshot snap
+                        && snap.getAnnotations().stream().anyMatch(a ->
+                                "onProbe".equals(a.memberName())
+                                        && a.annotationType().equals(
+                                                net.minecraftforge.eventbus.api.SubscribeEvent.class.getName()))));
+        check("scan data carries the discovered subscriber class", rescan.stream().anyMatch(entry ->
+                entry instanceof net.minecraftforge.fml.ModList.ModFileScanDataSnapshot snap
+                        && snap.getClasses().stream().anyMatch(c ->
+                                ScanProbeSubscriber.class.getName().equals(c.clazz()))));
+        check("scan annotation records the method target and values", rescan.stream().anyMatch(entry ->
+                entry instanceof net.minecraftforge.fml.ModList.ModFileScanDataSnapshot snap
+                        && snap.getAnnotations().stream().anyMatch(a ->
+                                a.targetType() == java.lang.annotation.ElementType.METHOD
+                                        && a.annotationData().containsKey("priority"))));
+    }
+
+    static class LifecycleProbeEvent extends net.minecraftforge.eventbus.api.Event {
+    }
+
+    static final class ScanProbeSubscriber {
+        final List<String> calls = new ArrayList<>();
+
+        @net.minecraftforge.eventbus.api.SubscribeEvent
+        public void onProbe(net.minecraftforge.eventbus.api.Event event) {
+            calls.add("scan");
+        }
+    }
+
+    private static void verifyModBusLifecycle() {
+        System.out.println("  -- mod bus shutdown/start wired to the FML load-complete stage");
+        String modId = "r15c-lifecycle-probe";
+        net.minecraftforge.fml.ModContainer container = net.minecraftforge.fml.ModList.register(modId);
+        net.minecraftforge.eventbus.EventBus bus = new net.minecraftforge.eventbus.EventBus();
+        container.setEventBus(bus);
+        List<String> calls = new ArrayList<>();
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
+                LifecycleProbeEvent.class, e -> calls.add("open"));
+
+        check("open mod bus dispatches before the lifecycle stage",
+                bus.post(new LifecycleProbeEvent()) == false && calls.equals(List.of("open")));
+
+        // Load-complete stage hook shuts every mod bus: future posts are dropped (return false,
+        // no listener runs); the shared game bus is not shut here.
+        net.minecraftforge.fml.event.lifecycle.ForgeLifecycleDriver.shutdownModBuses();
+        boolean dropped = !bus.post(new LifecycleProbeEvent());
+        check("shut mod bus drops post after the lifecycle stage", dropped);
+        check("shut mod bus invokes no further listener", calls.size() == 1);
+
+        // Recovery / test re-entry hook re-opens the mod bus and dispatch resumes.
+        net.minecraftforge.fml.event.lifecycle.ForgeLifecycleDriver.resumeModBuses();
+        check("restarted mod bus dispatches again",
+                bus.post(new LifecycleProbeEvent()) == false && calls.size() == 2);
     }
 
     private static void verifyAccessTransformer() {

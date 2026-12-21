@@ -18,8 +18,14 @@
  */
 package dev.architectury.event;
 
+import com.google.common.reflect.AbstractInvocationHandler;
+
+import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -73,82 +79,143 @@ public final class EventFactory {
         return new EventImpl<>(invoker);
     }
 
-    /** Loop event: the invoker fans out to every listener in registration order; the returned value is the last listener's result. examples / the class are accepted for API parity and are not inspected. */
-    @SafeVarargs
-    public static <T> Event<T> createLoop(T... examples) {
-        return new EventImpl<>(listeners -> {
-            T last = null;
-            for (T listener : listeners) {
-                last = listener;
-            }
-            return last;
-        });
+    private static <T, R> R invokeMethod(T listener, Method method, Object[] args) throws Throwable {
+        @SuppressWarnings("unchecked")
+        R result = (R) MethodHandles.lookup().unreflect(method).bindTo(listener).invokeWithArguments(args);
+        return result;
     }
 
-    /** Class-typed overload of {@link #createLoop(Object...)}. */
+    /**
+     * Loop event (varargs parity overload). The array must be empty; its component type is the
+     * listener interface.
+     */
+    @SafeVarargs
+    public static <T> Event<T> createLoop(T... examples) {
+        if (examples.length != 0) {
+            throw new IllegalStateException("array must be empty!");
+        }
+        @SuppressWarnings("unchecked")
+        Class<T> componentType = (Class<T>) examples.getClass().getComponentType();
+        return createLoop(componentType);
+    }
+
+    /**
+     * Loop event: the invoker proxy fans out to every listener in registration order; the proxy
+     * returns the last listener's result (or {@code null} for void listener methods).
+     */
+    @SuppressWarnings("unchecked")
     public static <T> Event<T> createLoop(Class<T> type) {
-        return createLoop((T[]) null);
+        Objects.requireNonNull(type, "type");
+        return of(listeners -> (T) Proxy.newProxyInstance(EventFactory.class.getClassLoader(),
+                new Class<?>[]{type}, new AbstractInvocationHandler() {
+                    @Override
+                    protected Object handleInvocation(Object proxy, Method method, Object[] args)
+                            throws Throwable {
+                        for (T listener : listeners) {
+                            invokeMethod(listener, method, args);
+                        }
+                        return null;
+                    }
+                }));
+    }
+
+    /** Result event (varargs parity overload); the array must be empty. */
+    @SafeVarargs
+    public static <T> Event<T> createEventResult(T... examples) {
+        if (examples.length != 0) {
+            throw new IllegalStateException("array must be empty!");
+        }
+        @SuppressWarnings("unchecked")
+        Class<T> componentType = (Class<T>) examples.getClass().getComponentType();
+        return createEventResult(componentType);
     }
 
     /** Result event: the first interrupting result wins; otherwise {@link EventResult#pass()}. */
-    @SafeVarargs
-    public static <T extends EventResult> Event<T> createEventResult(T... examples) {
-        return new EventImpl<>(listeners -> {
-            for (T result : listeners) {
-                if (result != null && result.interruptsFurtherEvaluation()) {
-                    return result;
-                }
-            }
-            @SuppressWarnings("unchecked")
-            T pass = (T) EventResult.pass();
-            return pass;
-        });
+    @SuppressWarnings("unchecked")
+    public static <T> Event<T> createEventResult(Class<T> type) {
+        Objects.requireNonNull(type, "type");
+        return of(listeners -> (T) Proxy.newProxyInstance(EventFactory.class.getClassLoader(),
+                new Class<?>[]{type}, new AbstractInvocationHandler() {
+                    @Override
+                    protected Object handleInvocation(Object proxy, Method method, Object[] args)
+                            throws Throwable {
+                        for (T listener : listeners) {
+                            EventResult result = Objects.requireNonNull(invokeMethod(listener, method, args));
+                            if (result.interruptsFurtherEvaluation()) {
+                                return result;
+                            }
+                        }
+                        return EventResult.pass();
+                    }
+                }));
     }
 
-    /** Class-typed overload of {@link #createEventResult(Object...)}. */
-    public static <T extends EventResult> Event<T> createEventResult(Class<T> type) {
-        return createEventResult((T[]) null);
+    /** Compound result event (varargs parity overload); the array must be empty. */
+    @SafeVarargs
+    public static <T> Event<T> createCompoundEventResult(T... examples) {
+        if (examples.length != 0) {
+            throw new IllegalStateException("array must be empty!");
+        }
+        @SuppressWarnings("unchecked")
+        Class<T> componentType = (Class<T>) examples.getClass().getComponentType();
+        return createCompoundEventResult(componentType);
     }
 
     /** Compound result event: the first interrupting compound result wins; otherwise a pass. */
-    @SafeVarargs
-    public static <T extends CompoundEventResult<?>> Event<T> createCompoundEventResult(T... examples) {
-        return new EventImpl<>(listeners -> {
-            for (T result : listeners) {
-                if (result != null && result.interruptsFurtherEvaluation()) {
-                    return result;
-                }
-            }
-            @SuppressWarnings("unchecked")
-            T pass = (T) CompoundEventResult.pass();
-            return pass;
-        });
-    }
-
-    /** Class-typed overload of {@link #createCompoundEventResult(Object...)}. */
-    public static <T extends CompoundEventResult<?>> Event<T> createCompoundEventResult(Class<T> type) {
-        return createCompoundEventResult((T[]) null);
+    @SuppressWarnings("unchecked")
+    public static <T> Event<T> createCompoundEventResult(Class<T> type) {
+        Objects.requireNonNull(type, "type");
+        return of(listeners -> (T) Proxy.newProxyInstance(EventFactory.class.getClassLoader(),
+                new Class<?>[]{type}, new AbstractInvocationHandler() {
+                    @Override
+                    protected Object handleInvocation(Object proxy, Method method, Object[] args)
+                            throws Throwable {
+                        for (T listener : listeners) {
+                            CompoundEventResult<?> result =
+                                    Objects.requireNonNull(invokeMethod(listener, method, args));
+                            if (result.interruptsFurtherEvaluation()) {
+                                return result;
+                            }
+                        }
+                        return CompoundEventResult.pass();
+                    }
+                }));
     }
 
     /** Consumer loop event: the invoker forwards each accepted value to every registered consumer. */
     @SafeVarargs
     public static <T> Event<Consumer<T>> createConsumerLoop(T... examples) {
-        return new EventImpl<>(listeners -> value -> {
+        if (examples.length != 0) {
+            throw new IllegalStateException("array must be empty!");
+        }
+        @SuppressWarnings("unchecked")
+        Class<T> componentType = (Class<T>) examples.getClass().getComponentType();
+        return createConsumerLoop(componentType);
+    }
+
+    /** Class-typed overload of {@link #createConsumerLoop(Object...)}. */
+    public static <T> Event<Consumer<T>> createConsumerLoop(Class<T> type) {
+        return of(listeners -> value -> {
             for (Consumer<T> consumer : listeners) {
                 consumer.accept(value);
             }
         });
     }
 
-    /** Class-typed overload of {@link #createConsumerLoop(Object...)}. */
-    public static <T> Event<Consumer<T>> createConsumerLoop(Class<T> type) {
-        return createConsumerLoop((T[]) null);
+    /** Actor loop event (varargs parity overload); the array must be empty. */
+    @SafeVarargs
+    public static <T> Event<EventActor<T>> createEventActorLoop(T... examples) {
+        if (examples.length != 0) {
+            throw new IllegalStateException("array must be empty!");
+        }
+        @SuppressWarnings("unchecked")
+        Class<T> componentType = (Class<T>) examples.getClass().getComponentType();
+        return createEventActorLoop(componentType);
     }
 
     /** Actor loop event: the invoker acts on the target through every actor, first interrupt wins. */
-    @SafeVarargs
-    public static <T> Event<EventActor<T>> createEventActorLoop(T... examples) {
-        return new EventImpl<>(listeners -> target -> {
+    public static <T> Event<EventActor<T>> createEventActorLoop(Class<T> type) {
+        return of(listeners -> target -> {
             for (EventActor<T> actor : listeners) {
                 EventResult result = actor.act(target);
                 if (result != null && result.interruptsFurtherEvaluation()) {
@@ -159,24 +226,33 @@ public final class EventFactory {
         });
     }
 
-    /** Class-typed overload of {@link #createEventActorLoop(Object...)}. */
-    public static <T> Event<EventActor<T>> createEventActorLoop(Class<T> type) {
-        return createEventActorLoop((T[]) null);
-    }
+    // ------------------------------------------------------------------ Forge bridge
 
-    /** Shape stub: real Architectury attaches the consumer event to the Forge event bus. */
+    /**
+     * Attaches the consumer event to the Forge {@code EVENT_BUS}: every received Forge event is
+     * posted to the bus; the event is returned unchanged. Delegates to
+     * {@link dev.architectury.event.forge.EventFactoryImpl}.
+     */
     public static <T> Event<Consumer<T>> attachToForge(Event<Consumer<T>> event) {
-        return event;
+        return dev.architectury.event.forge.EventFactoryImpl.attachToForge(event);
     }
 
-    /** Shape stub: real Architectury attaches the actor event to the Forge event bus. */
+    /**
+     * Attaches the actor event to the Forge {@code EVENT_BUS}: the actor posts the target Forge
+     * event to the bus and returns a pass result. Delegates to
+     * {@link dev.architectury.event.forge.EventFactoryImpl}.
+     */
     public static <T> Event<EventActor<T>> attachToForgeEventActor(Event<EventActor<T>> event) {
-        return event;
+        return dev.architectury.event.forge.EventFactoryImpl.attachToForgeEventActor(event);
     }
 
-    /** Shape stub: real Architectury attaches the cancellable actor event to the Forge event bus. */
+    /**
+     * Attaches the cancellable actor event to the Forge {@code EVENT_BUS}: the actor posts the
+     * target Forge event; a cancelled cancellable bus event reports an interrupt-false result.
+     * Delegates to {@link dev.architectury.event.forge.EventFactoryImpl}.
+     */
     public static <T> Event<EventActor<T>> attachToForgeEventActorCancellable(Event<EventActor<T>> event) {
-        return event;
+        return dev.architectury.event.forge.EventFactoryImpl.attachToForgeEventActorCancellable(event);
     }
 
     /** Convenience list copy for aggregators that snapshot listeners. */
