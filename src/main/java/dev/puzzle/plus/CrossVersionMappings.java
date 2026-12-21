@@ -18,7 +18,6 @@
  */
 package dev.puzzle.plus;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -39,7 +38,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -400,13 +398,6 @@ public final class CrossVersionMappings {
                 + " member(s), " + skipped + " unmapped");
     }
 
-    private static Map<String, String> inverse(Map<String, String> map) {
-        Map<String, String> out = new HashMap<>(map.size());
-        for (Map.Entry<String, String> entry : map.entrySet()) {
-            out.put(entry.getValue(), entry.getKey());
-        }
-        return out;
-    }
 
     private static String ownerKey(String owner, char kind, String name, String desc) {
         return owner + '|' + kind + '|' + name + '|' + desc;

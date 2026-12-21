@@ -18,7 +18,6 @@
  */
 package net.neoforged.neoforge.common.loot;
 
-import com.mojang.serialization.MapCodec;
 
 /** Loot condition matching a loot table id. */
 public class LootTableIdCondition implements net.minecraft.world.level.storage.loot.predicates.LootItemCondition {

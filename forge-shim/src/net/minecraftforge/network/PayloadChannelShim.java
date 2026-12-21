@@ -27,7 +27,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.network.payload.PayloadEntry;
-import net.minecraftforge.network.payload.PayloadFlow;
 
 import java.util.Map;
 import java.util.Set;

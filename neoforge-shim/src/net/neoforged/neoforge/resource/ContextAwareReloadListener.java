@@ -18,7 +18,6 @@
  */
 package net.neoforged.neoforge.resource;
 
-import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;

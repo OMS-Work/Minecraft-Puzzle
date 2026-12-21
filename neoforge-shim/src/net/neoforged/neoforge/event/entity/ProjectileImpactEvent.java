@@ -18,7 +18,6 @@
  */
 package net.neoforged.neoforge.event.entity;
 
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.ICancellableEvent;

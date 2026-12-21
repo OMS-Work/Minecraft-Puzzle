@@ -26,7 +26,6 @@ import net.minecraft.world.item.CreativeModeTabs;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +35,6 @@ public final class CreativeTabsPaging {
     public static final int COLUMNS = 5;
     public static final int PER_PAGE = COLUMNS * 2;
     private static final int OFFSCREEN = -10000;
-    private static final ResourceLocation INVENTORY_TAB = ResourceLocation.withDefaultNamespace("inventory");
 
     private static final Map<CreativeModeInventoryScreen, Integer> PAGE = new IdentityHashMap<>();
     private static Layout layout;

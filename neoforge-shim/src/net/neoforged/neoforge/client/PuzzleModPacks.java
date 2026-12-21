@@ -95,7 +95,6 @@ public final class PuzzleModPacks {
         }
     }
 
-    private static volatile java.lang.reflect.Field resourcesField;
     private static volatile java.lang.reflect.Field typeField;
 
     private static Object managerField(Object manager, java.lang.reflect.Field[] holder, String name) {

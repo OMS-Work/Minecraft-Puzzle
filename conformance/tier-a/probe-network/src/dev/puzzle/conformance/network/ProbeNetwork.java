@@ -25,7 +25,6 @@ import dev.puzzle.platform.forge.family.network.PacketBuffer;
 import dev.puzzle.platform.forge.family.network.SocketTransport;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.SimpleChannel;

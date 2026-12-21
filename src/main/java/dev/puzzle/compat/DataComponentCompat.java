@@ -23,17 +23,14 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnNode;
-import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
-import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /** NeoForge lets mods pass a component type supplier to {@code get}/{@code getOrDefault}/{@code has} (see {@code IDataComponentHolderExtension}). */
 public final class DataComponentCompat {
 
     private static final String TARGET = "net.minecraft.world.item.ItemStack";
-    private static final String INTERNAL = "net/minecraft/world/item/ItemStack";
     private static final String HELPER = "dev/puzzle/compat/DataComponentBridge";
 
     private DataComponentCompat() {

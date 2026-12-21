@@ -23,7 +23,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidStack;
 
-import java.util.Objects;
 import java.util.stream.Stream;
 
 /** Fluid ingredient matching base minus subtracted. */

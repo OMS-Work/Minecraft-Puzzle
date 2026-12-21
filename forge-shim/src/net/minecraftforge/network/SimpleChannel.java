@@ -32,7 +32,6 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
  * Forge {@code SimpleChannel}（1.21.1 形状）。

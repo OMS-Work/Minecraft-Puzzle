@@ -47,19 +47,6 @@ import java.util.zip.ZipOutputStream;
 /** Fixes mixin annotation targets whose method descriptor changed between the source and target Minecraft versions (for example {@code applyEffectTick(...)V} becoming {@code ...Z}). tiny-remapper… */
 final class CrossVersionMixinFix {
 
-    private static final Set<String> METHOD_ANNOTATIONS = Set.of(
-            "Lorg/spongepowered/asm/mixin/injection/Inject;",
-            "Lorg/spongepowered/asm/mixin/injection/Redirect;",
-            "Lorg/spongepowered/asm/mixin/injection/ModifyVariable;",
-            "Lorg/spongepowered/asm/mixin/injection/ModifyArg;",
-            "Lorg/spongepowered/asm/mixin/injection/ModifyArgs;",
-            "Lorg/spongepowered/asm/mixin/injection/ModifyConstant;",
-            "Lorg/spongepowered/asm/mixin/injection/At;",
-            "Lorg/spongepowered/asm/mixin/Shadow;",
-            "Lorg/spongepowered/asm/mixin/Overwrite;",
-            "Lorg/spongepowered/asm/mixin/gen/Accessor;",
-            "Lorg/spongepowered/asm/mixin/gen/Invoker;");
-
     private CrossVersionMixinFix() {
     }
 
@@ -451,57 +438,6 @@ final class CrossVersionMixinFix {
             }
         }
         return null;
-    }
-
-    /** Number of parameters inserted in front of the old handler params (compare descriptor args). */
-    private static int insertedPrefixParams(String oldDesc, String newArgs) {
-        java.util.List<String> oldParams = parseArgs(oldDesc);
-        java.util.List<String> newParams = parseArgs("(" + newArgs + ")V");
-        if (!oldParams.isEmpty() && oldParams.get(oldParams.size() - 1).startsWith(CALLBACK_INFO)) {
-            oldParams = oldParams.subList(0, oldParams.size() - 1);
-        }
-        int extra = newParams.size() - oldParams.size();
-        if (extra <= 0) {
-            return 0;
-        }
-        return newParams.subList(extra, newParams.size()).equals(oldParams) ? extra : 0;
-    }
-
-    private static java.util.List<String> parseArgs(String desc) {
-        java.util.List<String> out = new ArrayList<>();
-        int i = desc.indexOf('(') + 1;
-        while (i < desc.length() && desc.charAt(i) != ')') {
-            int start = i;
-            while (desc.charAt(i) == '[') {
-                i++;
-            }
-            if (desc.charAt(i) == 'L') {
-                i = desc.indexOf(';', i) + 1;
-            } else {
-                i++;
-            }
-            out.add(desc.substring(start, i));
-        }
-        return out;
-    }
-
-    /** Shifts every local variable with index >= 1 by {@code extra} so the handler body keeps referring to its own parameters after extra leading parameters were added to the descriptor. */
-    private static void shiftLocals(MethodNode method, int extra) {
-        for (org.objectweb.asm.tree.AbstractInsnNode insn = method.instructions.getFirst();
-             insn != null; insn = insn.getNext()) {
-            if (insn instanceof org.objectweb.asm.tree.VarInsnNode var && var.var >= 1) {
-                var.var += extra;
-            } else if (insn instanceof org.objectweb.asm.tree.IincInsnNode inc && inc.var >= 1) {
-                inc.var += extra;
-            }
-        }
-        if (method.localVariables != null) {
-            for (org.objectweb.asm.tree.LocalVariableNode local : method.localVariables) {
-                if (local.index >= 1) {
-                    local.index += extra;
-                }
-            }
-        }
     }
 
     private static String injectSelector(MethodNode method) {

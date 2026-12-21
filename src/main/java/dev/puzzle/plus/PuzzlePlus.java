@@ -19,15 +19,11 @@
 package dev.puzzle.plus;
 
 import dev.puzzle.adapter.AdapterContext;
-import net.fabricmc.tinyremapper.OutputConsumerPath;
-import net.fabricmc.tinyremapper.TinyRemapper;
-import net.fabricmc.tinyremapper.TinyUtils;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.Locale;
@@ -42,9 +38,6 @@ public final class PuzzlePlus {
     public static boolean translatedAny() {
         return translatedAny;
     }
-
-    /** Bump when the translation pipeline changes so stale cached jars are not reused. */
-    private static final String PIPELINE = "1";
 
     private PuzzlePlus() {
     }

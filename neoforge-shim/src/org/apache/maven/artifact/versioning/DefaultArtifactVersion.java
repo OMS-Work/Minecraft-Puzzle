@@ -26,7 +26,6 @@ public class DefaultArtifactVersion implements ArtifactVersion {
     private int incremental;
     private int buildNumber;
     private String qualifier = "";
-    private int comparisonVersion = -1;
 
     public DefaultArtifactVersion() {
     }

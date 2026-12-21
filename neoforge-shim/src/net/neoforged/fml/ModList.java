@@ -18,7 +18,6 @@
  */
 package net.neoforged.fml;
 
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.config.IConfigSpec;
 
 import java.util.ArrayList;

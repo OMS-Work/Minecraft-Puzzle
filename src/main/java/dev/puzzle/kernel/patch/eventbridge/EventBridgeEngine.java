@@ -33,7 +33,6 @@ import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-import java.util.List;
 
 /**
  * Bytecode engine behind one {@link EventBridgeRule}. It injects a HEAD static bridge call into the

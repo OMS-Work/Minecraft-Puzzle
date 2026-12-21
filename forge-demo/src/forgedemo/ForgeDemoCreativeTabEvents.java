@@ -20,7 +20,6 @@ package forgedemo;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;

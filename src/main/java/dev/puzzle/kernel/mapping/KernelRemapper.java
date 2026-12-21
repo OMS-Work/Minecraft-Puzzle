@@ -33,7 +33,6 @@ import org.objectweb.asm.tree.MethodNode;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * ASM-based bytecode remapper operating on a single class.

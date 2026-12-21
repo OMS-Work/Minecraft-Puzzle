@@ -29,7 +29,6 @@ public final class BlockStateIdsBridge {
     private static long lastRun;
     private static int added;
     private static ClassLoader loader;
-    private static boolean logged;
     private static boolean errorLogged;
 
     private BlockStateIdsBridge() {
@@ -37,14 +36,6 @@ public final class BlockStateIdsBridge {
 
     public static void updateLoader(ClassLoader classLoader) {
         loader = classLoader;
-    }
-
-    private static void log(int addedNow, int total) {
-        if (logged && addedNow == 0) {
-            return;
-        }
-        logged = true;
-        System.out.println("[Puzzle] block state ids: +" + addedNow + " (total " + total + ")");
     }
 
     public static void ensureAll() {

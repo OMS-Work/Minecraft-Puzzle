@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.google.common.collect.Multimap;
-import com.google.common.collect.MultimapBuilder;
 
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
@@ -71,7 +70,4 @@ public class RegisterVillagerTrades {
         return this.commonTrades;
     }
 
-    private static Multimap<Integer, VillagerTrades.ItemListing> newMultimap() {
-        return MultimapBuilder.hashKeys().arrayListValues().build();
-    }
 }

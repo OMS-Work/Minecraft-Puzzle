@@ -21,7 +21,6 @@ package dev.puzzle.compat;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.tree.ClassNode;
-import org.objectweb.asm.tree.MethodNode;
 
 /** Drops owo's outdated component-map wrapper (target removed in 1.21.1) but keeps the accessor. */
 public final class OwoComponentCompat {

@@ -47,51 +47,6 @@ public final class FabricAdapter implements ModAdapter, dev.puzzle.kernel.spi.Pl
         return Platform.FABRIC;
     }
 
-    /** A translated 1.20.1 mixin config is only auto-enabled when none of its classes injects callbacks: those handlers encode the old method layout and break verification. */
-    private static boolean isSafeTranslatedConfig(Path jar, String config) {
-        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar.toFile())) {
-            String entryName = null;
-            var entries = zip.entries();
-            while (entries.hasMoreElements()) {
-                var entry = entries.nextElement();
-                if (entry.getName().endsWith(config.replace('\\', '/'))) {
-                    entryName = entry.getName();
-                    break;
-                }
-            }
-            if (entryName == null) {
-                return false;
-            }
-            String text = new String(zip.getInputStream(zip.getEntry(entryName)).readAllBytes(),
-                    java.nio.charset.StandardCharsets.UTF_8);
-            com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
-            String pkg = json.has("package") ? json.get("package").getAsString() : "";
-            for (String group : new String[]{"mixins", "client", "server"}) {
-                if (!json.has(group)) {
-                    continue;
-                }
-                for (var element : json.getAsJsonArray(group)) {
-                    String className = pkg.isEmpty() ? element.getAsString()
-                            : pkg + "." + element.getAsString();
-                    String classEntry = className.replace('.', '/') + ".class";
-                    var bytes = zip.getEntry(classEntry);
-                    if (bytes == null) {
-                        continue;
-                    }
-                    byte[] data = zip.getInputStream(bytes).readAllBytes();
-                    String pool = new String(data, java.nio.charset.StandardCharsets.ISO_8859_1);
-                    if (pool.contains("Lorg/spongepowered/asm/mixin/injection/Inject;")
-                            || pool.contains("Lorg/spongepowered/asm/mixin/injection/ModifyVariable;")) {
-                        return false;
-                    }
-                }
-            }
-            return true;
-        } catch (Throwable ignored) {
-            return false;
-        }
-    }
-
     @Override
     public boolean matches(Path jar) {
         try (ZipFile zip = new ZipFile(jar.toFile())) {

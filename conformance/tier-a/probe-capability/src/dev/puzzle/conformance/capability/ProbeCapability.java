@@ -49,7 +49,6 @@ import net.minecraftforge.items.ItemStackHandler;
 
 import java.lang.reflect.Method;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Tier A probe: Forge capability registration, attachment, token resolution, serialization

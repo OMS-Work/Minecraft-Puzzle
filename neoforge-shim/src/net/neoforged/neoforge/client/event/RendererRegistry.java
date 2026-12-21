@@ -25,7 +25,6 @@ import java.util.function.Supplier;
 /** Collected client renderer registrations. */
 public final class RendererRegistry {
 
-    private static final boolean DEBUG = Boolean.getBoolean("puzzle.debug.events");
 
     /** Model layers from {@code RegisterLayerDefinitions}: location -&gt; LayerDefinition supplier. */
     public static final Map<Object, Supplier<?>> LAYERS = new LinkedHashMap<>();

@@ -18,14 +18,12 @@
  */
 package dev.puzzle.compat;
 
-import java.util.List;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.MethodNode;
 
 /** Debug aid: wraps {@code PacketDecoder#decode} in a catch-all that prints the failure cause before rethrowing. */

@@ -19,7 +19,6 @@
 package net.neoforged.neoforge.common.brewing;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 
 /** Brewing recipe contract. */
 public interface IBrewingRecipe {

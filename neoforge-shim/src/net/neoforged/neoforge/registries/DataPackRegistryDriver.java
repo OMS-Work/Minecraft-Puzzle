@@ -21,7 +21,6 @@ package net.neoforged.neoforge.registries;
 import com.mojang.serialization.Codec;
 import java.lang.reflect.Constructor;
 import java.util.List;
-import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.fml.ModList;

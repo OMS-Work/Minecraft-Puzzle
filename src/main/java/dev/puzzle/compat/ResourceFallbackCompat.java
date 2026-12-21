@@ -22,10 +22,7 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
-import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnNode;
-import org.objectweb.asm.tree.JumpInsnNode;
-import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
@@ -34,8 +31,6 @@ import org.objectweb.asm.tree.VarInsnNode;
 public final class ResourceFallbackCompat {
 
     private static final String TARGET = "net/minecraft/server/packs/resources/ReloadableResourceManager";
-    private static final String RESOURCES = "net/minecraft/server/packs/resources/CloseableResourceManager";
-    private static final String PACK_TYPE = "net/minecraft/server/packs/PackType";
     private static final String BRIDGE = "net/neoforged/neoforge/client/PuzzleModPacks";
 
     private ResourceFallbackCompat() {

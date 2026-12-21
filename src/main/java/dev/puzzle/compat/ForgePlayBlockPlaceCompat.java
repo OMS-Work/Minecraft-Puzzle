@@ -50,7 +50,6 @@ import org.objectweb.asm.tree.VarInsnNode;
 public final class ForgePlayBlockPlaceCompat {
 
     private static final String BLOCK_ITEM = "net.minecraft.world.item.BlockItem";
-    private static final String BLOCK_ITEM_INTERNAL = "net/minecraft/world/item/BlockItem";
     private static final String FORGE = "net/minecraftforge/impl/ForgeEvents";
     private static final String RESULT = "net/minecraft/world/InteractionResult";
 

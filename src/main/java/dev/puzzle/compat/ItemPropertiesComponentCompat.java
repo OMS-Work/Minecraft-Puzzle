@@ -23,7 +23,6 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.Type;
 
 /** NeoForge adds {@code Item.Properties#component(Supplier<DataComponentType<T>>, T)} on top of the vanilla reference-type overload. Mods compiled against NeoForge call it directly. */
 public final class ItemPropertiesComponentCompat {
