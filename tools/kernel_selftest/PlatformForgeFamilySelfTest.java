@@ -51,6 +51,8 @@ import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodNode;
 
 import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -59,6 +61,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.jar.JarOutputStream;
+import java.util.zip.ZipEntry;
+import org.objectweb.asm.tree.AnnotationNode;
 
 public final class PlatformForgeFamilySelfTest {
 
@@ -305,6 +310,7 @@ public final class PlatformForgeFamilySelfTest {
         verifyEventDispatch();
         verifyForgeBusResultSemantics();
         verifyModListSpi();
+        verifyBytecodeJarScan();
         verifyModBusLifecycle();
 
         // --- G. AT access-change table + ACCESS-stage transformer (P4 phase B) ---
@@ -617,6 +623,106 @@ public final class PlatformForgeFamilySelfTest {
                         && snap.getAnnotations().stream().anyMatch(a ->
                                 a.targetType() == java.lang.annotation.ElementType.METHOD
                                         && a.annotationData().containsKey("priority"))));
+    }
+
+    /**
+     * Bytecode-path scan: a synthesized mod jar is read straight from {@code .class} bytes with an
+     * ASM {@link ClassReader}, no class loading involved. The subscriber annotation, its
+     * priority / receiveCanceled values and the declaring class are recorded into the scan data.
+     */
+    private static void verifyBytecodeJarScan() {
+        System.out.println("  -- ModFileBytecodeScanner: jar bytecode @SubscribeEvent parse (FORGE_COMPAT 7.8)");
+
+        Path tmpDir = null;
+        Path jar = null;
+        try {
+            byte[] subscriberBytes = subscriberClassBytes();
+            byte[] plainBytes = plainClassBytes();
+
+            tmpDir = Files.createTempDirectory("r16c-scan");
+            jar = tmpDir.resolve("probe.jar");
+            try (JarOutputStream out = new JarOutputStream(Files.newOutputStream(jar))) {
+                out.putNextEntry(new ZipEntry("demo/test/BytecodeSubscriber.class"));
+                out.write(subscriberBytes);
+                out.closeEntry();
+                out.putNextEntry(new ZipEntry("demo/test/PlainClass.class"));
+                out.write(plainBytes);
+                out.closeEntry();
+            }
+
+            net.minecraftforge.fml.ModList.register("r16c-jar-probe");
+            net.minecraftforge.fml.ModList.scanModJar("r16c-jar-probe", jar);
+            List<Object> scanData = net.minecraftforge.fml.ModList.get().getAllScanData();
+
+            boolean annotationRecorded = scanData.stream().anyMatch(entry ->
+                    entry instanceof net.minecraftforge.fml.ModList.ModFileScanDataSnapshot snap
+                            && snap.getAnnotations().stream().anyMatch(a ->
+                                    "onDemo".equals(a.memberName())
+                                            && a.clazz().equals("demo.test.BytecodeSubscriber")
+                                            && a.targetType() == java.lang.annotation.ElementType.METHOD
+                                            && "HIGH".equals(a.annotationData().get("priority"))
+                                            && Boolean.TRUE.equals(a.annotationData().get("receiveCanceled"))));
+            check("bytecode scan records the subscriber method annotation and values", annotationRecorded);
+
+            boolean classRecorded = scanData.stream().anyMatch(entry ->
+                    entry instanceof net.minecraftforge.fml.ModList.ModFileScanDataSnapshot snap
+                            && snap.getClasses().stream().anyMatch(c ->
+                                    "demo.test.BytecodeSubscriber".equals(c.clazz())));
+            check("bytecode scan records the subscriber declaring class", classRecorded);
+
+            boolean plainClassAnnotated = scanData.stream().anyMatch(entry ->
+                    entry instanceof net.minecraftforge.fml.ModList.ModFileScanDataSnapshot snap
+                            && snap.getAnnotations().stream().anyMatch(a ->
+                                    "demo.test.PlainClass".equals(a.clazz())));
+            check("bytecode scan does not annotate the plain class", !plainClassAnnotated);
+        } catch (Exception e) {
+            check("bytecode jar scan completed without exception", false);
+            System.out.println("  FAIL bytecode scan exception: " + e);
+        } finally {
+            try {
+                if (jar != null) {
+                    Files.deleteIfExists(jar);
+                }
+                if (tmpDir != null) {
+                    Files.deleteIfExists(tmpDir);
+                }
+            } catch (Exception ignored) {
+                // temp cleanup is best-effort; the assertion above is what matters.
+            }
+        }
+    }
+
+    private static byte[] subscriberClassBytes() {
+        ClassNode node = new ClassNode();
+        node.version = Opcodes.V17;
+        node.access = Opcodes.ACC_PUBLIC;
+        node.name = "demo/test/BytecodeSubscriber";
+        node.superName = "java/lang/Object";
+
+        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, "onDemo",
+                "(Lnet/minecraftforge/eventbus/api/Event;)V", null, null);
+        AnnotationNode annotation = new AnnotationNode(
+                "Lnet/minecraftforge/eventbus/api/SubscribeEvent;");
+        annotation.values = List.of(
+                "priority", new String[]{"Lnet/minecraftforge/eventbus/api/EventPriority;", "HIGH"},
+                "receiveCanceled", Boolean.TRUE);
+        method.visibleAnnotations = List.of(annotation);
+        node.methods = List.of(method);
+
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        return writer.toByteArray();
+    }
+
+    private static byte[] plainClassBytes() {
+        ClassNode node = new ClassNode();
+        node.version = Opcodes.V17;
+        node.access = Opcodes.ACC_PUBLIC;
+        node.name = "demo/test/PlainClass";
+        node.superName = "java/lang/Object";
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        return writer.toByteArray();
     }
 
     static class LifecycleProbeEvent extends net.minecraftforge.eventbus.api.Event {

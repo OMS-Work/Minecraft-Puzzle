@@ -18,8 +18,10 @@
  */
 package net.minecraftforge.fml;
 
+import java.io.IOException;
 import java.lang.annotation.ElementType;
 import java.lang.reflect.Method;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -104,6 +106,35 @@ public final class ModList {
                         SubscribeEvent.class.getName(), ElementType.METHOD, type.getName(),
                         method.getName(), annotationData));
             }
+        }
+    }
+
+    /**
+     * Scans a mod jar's raw bytecode with {@link ModFileBytecodeScanner} and records the discovered
+     * subscriber annotations / classes into the registered container. This is the bytecode-path
+     * counterpart to {@link #scanModClass(String, Class)}: it works without loading the mod classes
+     * and reads the annotation straight from the {@code .class} bytes.
+     */
+    public static void scanModJar(String modId, Path jarPath) {
+        if (modId == null || jarPath == null) {
+            return;
+        }
+        ModContainer container = MODS.get(modId);
+        if (container == null) {
+            return;
+        }
+        ModFileBytecodeScanner.ScanResult result;
+        try {
+            result = ModFileBytecodeScanner.scanJar(jarPath);
+        } catch (IOException e) {
+            System.out.println("[Puzzle] forge mod jar bytecode scan failed for " + modId + ": " + e);
+            return;
+        }
+        for (AnnotationData annotation : result.annotations()) {
+            container.recordScanAnnotation(annotation);
+        }
+        for (ClassData classData : result.classes()) {
+            container.recordScanClass(classData);
         }
     }
 

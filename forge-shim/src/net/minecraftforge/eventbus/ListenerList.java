@@ -23,6 +23,7 @@ import net.minecraftforge.eventbus.api.IEventListener;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Semaphore;
@@ -38,9 +39,12 @@ import java.util.concurrent.Semaphore;
  * assigned by {@link EventBus} through the static {@link #resize(int)} / {@link #clearBusID(int)}
  * lifecycle hooks the reference bus uses.</p>
  *
- * <p>The shim does not generate ASM dispatchers, but the registration, priority ordering, parent
- * chain and per-bus-id lookup paths are real: {@link #getListeners(int)} returns the listeners a
- * post for this bus id will dispatch, in the same HIGHEST → MONITOR order as the reference bus.</p>
+ * <p>The instance caches its merged listener array (the reference {@code listeners} cache):
+ * {@link #shouldRebuild()} reports a missing cache, {@link #forceRebuild()} invalidates the cache
+ * and recursively invalidates every child instance, and {@link #buildCache()} rebuilds the merged
+ * array from the priority buckets. The tracked phases ({@link ListenerListInst#phasesToTrack()})
+ * mirror the reference {@code ListenerListInst.phasesToTrack} set copied from the owning bus at
+ * registration.</p>
  */
 public class ListenerList {
 
@@ -117,7 +121,9 @@ public class ListenerList {
     }
 
     public void register(int busID, EventBus bus, EventPriority priority, IEventListener listener) {
-        getInstance(busID).register(priority, listener);
+        ListenerListInst inst = getInstance(busID);
+        inst.setPhasesToTrack(bus.phasesToTrack());
+        inst.register(priority, listener);
     }
 
     public void unregister(int busID, IEventListener listener) {
@@ -137,13 +143,15 @@ public class ListenerList {
     /** Per-bus-id listener instance with priority buckets, mirroring the reference inner class. */
     static final class ListenerListInst {
         private static final EventPriority[] ORDER = EventPriority.values();
+        private static final IEventListener[] NO_LISTENERS = new IEventListener[0];
 
         private final ListenerListInst parent;
-        private final List<ListenerListInst> children = new CopyOnWriteArrayList<>();
+        private final List<ListenerListInst> children = Collections.synchronizedList(new ArrayList<>());
         private final Semaphore writeLock = new Semaphore(1);
         @SuppressWarnings("unchecked")
         private final List<IEventListener>[] priorities = new List[ORDER.length];
-        private volatile IEventListener[] cached;
+        private volatile IEventListener[] listeners;
+        private EnumSet<EventPriority> phasesToTrack = EnumSet.allOf(EventPriority.class);
 
         ListenerListInst(ListenerListInst parent) {
             this.parent = parent;
@@ -159,7 +167,7 @@ public class ListenerList {
             writeLock.acquireUninterruptibly();
             try {
                 priorities[priority.ordinal()].add(listener);
-                cached = null;
+                forceRebuild();
             } finally {
                 writeLock.release();
             }
@@ -171,33 +179,53 @@ public class ListenerList {
                 for (List<IEventListener> bucket : priorities) {
                     bucket.remove(listener);
                 }
-                cached = null;
+                forceRebuild();
             } finally {
                 writeLock.release();
             }
         }
 
-        IEventListener[] getListeners() {
-            IEventListener[] snapshot = cached;
-            if (snapshot != null) {
-                return snapshot;
-            }
-            writeLock.acquireUninterruptibly();
-            try {
-                if (cached == null) {
-                    List<IEventListener> merged = new ArrayList<>();
-                    if (parent != null) {
-                        Collections.addAll(merged, parent.getListeners());
-                    }
-                    for (EventPriority priority : ORDER) {
-                        merged.addAll(priorities[priority.ordinal()]);
-                    }
-                    cached = merged.toArray(new IEventListener[0]);
+        /** Whether the merged cache is missing and must be rebuilt (reference {@code shouldRebuild}). */
+        boolean shouldRebuild() {
+            return listeners == null;
+        }
+
+        /** Invalidates the merged cache and recursively invalidates every child instance. */
+        void forceRebuild() {
+            listeners = null;
+            synchronized (children) {
+                for (ListenerListInst child : children) {
+                    child.forceRebuild();
                 }
-                return cached;
-            } finally {
-                writeLock.release();
             }
+        }
+
+        IEventListener[] getListeners() {
+            IEventListener[] cached = listeners;
+            if (cached != null) {
+                return cached;
+            }
+            return buildCache();
+        }
+
+        /** Rebuilds the merged listener array from the parent chain and the priority buckets. */
+        private IEventListener[] buildCache() {
+            if (parent != null && parent.shouldRebuild()) {
+                parent.buildCache();
+            }
+            List<IEventListener> merged = new ArrayList<>();
+            if (parent != null) {
+                Collections.addAll(merged, parent.getListeners());
+            }
+            for (EventPriority priority : ORDER) {
+                List<IEventListener> bucket = priorities[priority.ordinal()];
+                if (bucket.isEmpty()) {
+                    continue;
+                }
+                merged.addAll(bucket);
+            }
+            listeners = merged.isEmpty() ? NO_LISTENERS : merged.toArray(new IEventListener[0]);
+            return listeners;
         }
 
         void dispose() {
@@ -206,10 +234,24 @@ public class ListenerList {
                 for (List<IEventListener> bucket : priorities) {
                     bucket.clear();
                 }
-                cached = new IEventListener[0];
+                listeners = NO_LISTENERS;
             } finally {
                 writeLock.release();
             }
+        }
+
+        void setPhasesToTrack(EnumSet<EventPriority> phases) {
+            this.phasesToTrack = phases == null ? EnumSet.allOf(EventPriority.class) : phases;
+        }
+
+        /** Phases this instance tracks (reference {@code phasesToTrack}). */
+        EnumSet<EventPriority> phasesToTrack() {
+            return phasesToTrack;
+        }
+
+        /** Whether the given phase is tracked on this instance. */
+        boolean tracksPhase(EventPriority phase) {
+            return phasesToTrack.contains(phase);
         }
     }
 }

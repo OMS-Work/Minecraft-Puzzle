@@ -16,8 +16,10 @@
  *
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import net.minecraftforge.eventbus.AsmListenerFactory;
 import net.minecraftforge.eventbus.EventBus;
@@ -28,11 +30,15 @@ import net.minecraftforge.eventbus.ReflectionListenerFactory;
 import net.minecraftforge.eventbus.api.BusBuilder;
 import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventListenerHelper;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.IEventListener;
 import net.minecraftforge.eventbus.api.IEventExceptionHandler;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.internal.Cache;
+import net.minecraftforge.eventbus.internal.CacheConcurrent;
+import net.minecraftforge.eventbus.internal.CacheCopyOnWrite;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.ClassNode;
 
@@ -403,6 +409,132 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
                 engine.processClass(new ClassNode(), subscriberType) == 2);
     }
 
+    private static Object inst(ListenerList list, int id) {
+        try {
+            Method m = ListenerList.class.getDeclaredMethod("getInstance", int.class);
+            m.setAccessible(true);
+            return m.invoke(list, id);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static boolean instShouldRebuild(Object inst) {
+        try {
+            Method m = inst.getClass().getDeclaredMethod("shouldRebuild");
+            m.setAccessible(true);
+            return (boolean) m.invoke(inst);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void instForceRebuild(Object inst) {
+        try {
+            Method m = inst.getClass().getDeclaredMethod("forceRebuild");
+            m.setAccessible(true);
+            m.invoke(inst);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static EnumSet<EventPriority> readPhases(EventBus bus) {
+        try {
+            Field f = EventBus.class.getDeclaredField("phasesToTrack");
+            f.setAccessible(true);
+            return (EnumSet<EventPriority>) f.get(bus);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static EnumSet<EventPriority> readInstPhases(Object inst) {
+        try {
+            Field f = inst.getClass().getDeclaredField("phasesToTrack");
+            f.setAccessible(true);
+            return (EnumSet<EventPriority>) f.get(inst);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void verifyCacheAndPhaseTracking() {
+        System.out.println("  -- ListenerList Cache backend + phase tracking (FORGE_COMPAT 7.8)");
+
+        // Helper cache returns the same list instance for the same event class.
+        ListenerList a = EventListenerHelper.getListenerList(ProbeEvent.class);
+        ListenerList b = EventListenerHelper.getListenerList(ProbeEvent.class);
+        check("helper ListenerList cache hits on repeat lookup", a == b);
+
+        // Default backend mirrors the reference bus (concurrent cache).
+        Cache<Class<?>, ListenerList> defaultCache = Cache.create();
+        check("default cache backend is concurrent", defaultCache instanceof CacheConcurrent);
+
+        // computeIfAbsent computes once and reuses the stored value.
+        java.util.concurrent.atomic.AtomicInteger hits = new java.util.concurrent.atomic.AtomicInteger();
+        ListenerList cached = defaultCache.computeIfAbsent(ProbeEvent.class, k -> {
+            hits.incrementAndGet();
+            return EventListenerHelper.getListenerList(ProbeEvent.class);
+        });
+        ListenerList again = defaultCache.computeIfAbsent(ProbeEvent.class, k -> {
+            hits.incrementAndGet();
+            return EventListenerHelper.getListenerList(ProbeEvent.class);
+        });
+        check("cache stores the computed value once", hits.get() == 1 && cached == again);
+
+        // Copy-on-write backend selection through the eb.cache_type property, matching the reference.
+        String oldType = System.getProperty("eb.cache_type");
+        System.setProperty("eb.cache_type", "copy");
+        try {
+            Cache<Class<?>, ListenerList> copyCache = Cache.create();
+            check("copy-on-write backend selected by eb.cache_type=copy",
+                    copyCache instanceof CacheCopyOnWrite);
+        } finally {
+            if (oldType == null) {
+                System.clearProperty("eb.cache_type");
+            } else {
+                System.setProperty("eb.cache_type", oldType);
+            }
+        }
+
+        // Unknown cache type is rejected the same way as the reference bus.
+        boolean rejected = false;
+        System.setProperty("eb.cache_type", "nope");
+        try {
+            Cache.create();
+        } catch (IllegalArgumentException ex) {
+            rejected = true;
+        } finally {
+            System.clearProperty("eb.cache_type");
+        }
+        check("unknown eb.cache_type throws IllegalArgumentException", rejected);
+
+        // Phase tracking: the builder configures the bus's tracked phase set.
+        EventBus phaseBus = (EventBus) BusBuilder.builder()
+                .setPhasesToTrack(EventPriority.HIGHEST, EventPriority.MONITOR)
+                .build();
+        EnumSet<EventPriority> tracked = readPhases(phaseBus);
+        check("bus tracks builder-selected phases",
+                tracked.contains(EventPriority.HIGHEST) && tracked.contains(EventPriority.MONITOR)
+                        && !tracked.contains(EventPriority.NORMAL));
+
+        // Inst cache rebuild lifecycle mirrors the reference: the cache is missing before the first
+        // read, built after it, and forceRebuild invalidates it again (recursively for children).
+        EventBus bus = new EventBus();
+        bus.addListener(EventPriority.NORMAL, false, ProbeEvent.class, e -> {
+        });
+        int id = busId(bus);
+        ListenerList list = new ProbeEvent().getListenerList();
+        Object inst = inst(list, id);
+        check("inst cache is missing before first read", instShouldRebuild(inst));
+        list.getListeners(id);
+        check("inst cache is built after first read", !instShouldRebuild(inst));
+        instForceRebuild(inst);
+        check("forceRebuild invalidates the inst cache", instShouldRebuild(inst));
+        check("inst inherits the bus tracked phases", readInstPhases(inst).equals(readPhases(bus)));
+    }
+
     public static void main(String[] args) {
         System.out.println("[platform-forge-eventbus-semantics] lifecycle/builder/dispatch self-test");
         verifyLifecycle();
@@ -412,6 +544,7 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
         verifyCancelableInheritance();
         verifyListenerRegistry();
         verifyEngineAndFactory();
+        verifyCacheAndPhaseTracking();
 
         System.out.println("[platform-forge-eventbus-semantics] " + passed + " passed, "
                 + failed + " failed");

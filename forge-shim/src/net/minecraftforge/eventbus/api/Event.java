@@ -32,32 +32,8 @@ public class Event {
     private Result result = Result.DEFAULT;
     private EventPriority phase;
 
-    private static final ClassValue<Boolean> CANCELABLE = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> type) {
-            return hasAnnotation(type, Cancelable.class);
-        }
-    };
-
-    private static final ClassValue<Boolean> HAS_RESULT = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> type) {
-            return hasAnnotation(type, HasResult.class);
-        }
-    };
-
-    private static boolean hasAnnotation(Class<?> type, Class<? extends java.lang.annotation.Annotation> annotation) {
-        for (Class<?> current = type; current != null && current != Object.class;
-             current = current.getSuperclass()) {
-            if (current.isAnnotationPresent(annotation)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public boolean isCancelable() {
-        return CANCELABLE.get(getClass());
+        return EventListenerHelper.isCancelable(getClass());
     }
 
     public boolean isCanceled() {
@@ -88,7 +64,7 @@ public class Event {
 
     /** true only for events annotated with HasResult (Forge 6.x semantics: the annotation, not an implemented interface, decides whether an event carries a Result). */
     public boolean hasResult() {
-        return HAS_RESULT.get(getClass());
+        return EventListenerHelper.hasResult(getClass());
     }
 
     public Result getResult() {
