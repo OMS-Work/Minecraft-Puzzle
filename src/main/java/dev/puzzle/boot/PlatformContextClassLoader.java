@@ -29,6 +29,17 @@ final class PlatformContextClassLoader {
     private PlatformContextClassLoader() {
     }
 
+    static ClassLoader defaultFor(ClassLoader delegate) {
+        String platform = System.getProperty("puzzle.platform", "");
+        if (platform.contains("fabric")) {
+            return of(Platform.FABRIC, delegate);
+        }
+        if (platform.contains("neoforge")) {
+            return of(Platform.NEOFORGE, delegate);
+        }
+        return delegate;
+    }
+
     static ClassLoader of(Platform platform, ClassLoader delegate) {
         if (platform == Platform.NEOFORGE) {
             ClassLoader loader = neoforge;

@@ -242,7 +242,7 @@ public final class Bootstrap {
         } catch (Throwable failure) {
             System.out.println("[Puzzle] mixin accessor scan failed: " + failure);
         }
-        Thread.currentThread().setContextClassLoader(classLoader);
+        Thread.currentThread().setContextClassLoader(PlatformContextClassLoader.defaultFor(classLoader));
         try {
             java.nio.file.Files.createDirectories(plan.context().gameDir().resolve("config"));
         } catch (java.io.IOException ignored) {
