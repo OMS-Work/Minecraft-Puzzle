@@ -15,7 +15,8 @@
  * limitations under the License.
  *
  * WIP / experimental: this project is incomplete; do not use for daily play.
- */package dev.architectury.event.events.common;
+ */
+package dev.architectury.event.events.common;
 
 import dev.architectury.event.Event;
 import dev.architectury.event.EventFactory;

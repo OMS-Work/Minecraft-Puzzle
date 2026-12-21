@@ -15,13 +15,13 @@
  * limitations under the License.
  *
  * WIP / experimental: this project is incomplete; do not use for daily play.
- */package dev.architectury.event.events.common;
+ */
+package dev.architectury.event.events.common;
 
 import dev.architectury.event.Event;
 import dev.architectury.event.EventFactory;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
 
 /**
  * Architectury API 13.0.8 {@code dev.architectury.event.events.common.TickEvent} (field names and

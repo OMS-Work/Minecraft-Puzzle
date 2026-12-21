@@ -15,7 +15,8 @@
  * limitations under the License.
  *
  * WIP / experimental: this project is incomplete; do not use for daily play.
- */package net.minecraftforge.items.wrapper;
+ */
+package net.minecraftforge.items.wrapper;
 
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
