@@ -32,9 +32,10 @@ import java.util.List;
  * nested listener interfaces verified against {@code architectury-13.0.8-neoforge.jar} with
  * {@code javap}).
  *
- * <p><b>诚实限制</b>：{@link #PRE} 与 {@link #DETONATE} 已按 13.0.8 形状声明；当前 forge-shim 没有
- * {@code net.minecraftforge.event.level.ExplosionEvent}（Forge 总线）触发器，自动桥接暂未接上
- * （记录残余）。mod 可通过 {@code invoker()} 主动发布。</p>
+ * <p>{@link #PRE} ← Forge {@code ExplosionEvent.Start} (interrupting-false cancels);
+ * {@link #DETONATE} ← Forge {@code ExplosionEvent.Detonate}. The self-test exercises the forward
+ * with a synthetic Forge event. Residual: the real MC runtime source that posts explosion events
+ * on a live server is not yet wired.</p>
  */
 public interface ExplosionEvent {
 

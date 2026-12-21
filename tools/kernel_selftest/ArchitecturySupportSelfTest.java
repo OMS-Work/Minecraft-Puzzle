@@ -357,6 +357,9 @@ public final class ArchitecturySupportSelfTest {
         verifyRound15EventFactory();
         verifyRound15NetworkBuffer();
         verifyRegistryItemLandingReplay();
+        verifyRound16LevelLifecycle();
+        verifyRound16RegistryAccessSource();
+        verifyRound16LevelLifecycleCompatInjection();
 
         System.out.println("[architectury-support] " + passed + " passed, " + failed + " failed");
         if (failed > 0) {
@@ -1785,6 +1788,135 @@ public final class ArchitecturySupportSelfTest {
         } catch (Throwable failure) {
             check("item landing replay probe aborted: " + failure, false);
         }
+    }
+
+    private static void verifyRound16LevelLifecycle() {
+        System.out.println("  -- round16-A server-level lifecycle chain (real LevelEvent class path)");
+        try {
+            check("forge-shim LevelEvent.Load/Unload/Save classes are present on the classpath",
+                    EventHandler.levelEventsPresent());
+
+            var fakeLevel = allocateInstance(net.minecraft.server.level.ServerLevel.class);
+            AtomicReference<Object> levelLoad = new AtomicReference<>();
+            AtomicReference<Object> levelUnload = new AtomicReference<>();
+            AtomicReference<Object> levelSave = new AtomicReference<>();
+            LifecycleEvent.ServerLevelState loadListener = level -> levelLoad.set(level);
+            LifecycleEvent.ServerLevelState unloadListener = level -> levelUnload.set(level);
+            LifecycleEvent.ServerLevelState saveListener = level -> levelSave.set(level);
+            LifecycleEvent.SERVER_LEVEL_LOAD.register(loadListener);
+            LifecycleEvent.SERVER_LEVEL_UNLOAD.register(unloadListener);
+            LifecycleEvent.SERVER_LEVEL_SAVE.register(saveListener);
+
+            net.minecraftforge.impl.ForgeEvents.levelLoaded(fakeLevel);
+            net.minecraftforge.impl.ForgeEvents.levelUnloaded(fakeLevel);
+            net.minecraftforge.impl.ForgeEvents.levelSaved(fakeLevel);
+            check("ForgeEvents level post methods reach SERVER_LEVEL_LOAD/UNLOAD/SAVE",
+                    levelLoad.get() == fakeLevel && levelUnload.get() == fakeLevel
+                            && levelSave.get() == fakeLevel);
+
+            LifecycleEvent.SERVER_LEVEL_LOAD.unregister(loadListener);
+            LifecycleEvent.SERVER_LEVEL_UNLOAD.unregister(unloadListener);
+            LifecycleEvent.SERVER_LEVEL_SAVE.unregister(saveListener);
+
+            // stopServer entry: levelUnloadServer reflects the server's levels map and posts Unload
+            // per level. The headless probe cannot construct a real MinecraftServer, so the method
+            // is exercised against a null server (must no-op safely); the reflective call site is
+            // covered by the compat injection probe.
+            net.minecraftforge.impl.ForgeEvents.levelUnloadServer(null);
+            check("levelUnloadServer(null) no-ops safely", true);
+        } catch (Throwable failure) {
+            check("round16 level lifecycle probe aborted: " + failure, false);
+        }
+    }
+
+    private static void verifyRound16RegistryAccessSource() {
+        System.out.println("  -- round16-A registry access live/fallback classification");
+        try {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("w2-2", "source_probe");
+            AtomicReference<NetworkManager.RegistryAccessSource> source = new AtomicReference<>();
+            AtomicReference<RegistryAccess> access = new AtomicReference<>();
+            NetworkManager.registerReceiver(NetworkManager.Side.C2S, id, (buf, context) -> {
+                source.set(context.registryAccessSource());
+                access.set(context.registryAccess());
+            });
+            FriendlyByteBuf sourceBuf = new FriendlyByteBuf(Unpooled.buffer());
+            sourceBuf.writeUtf("src");
+            RegistryFriendlyByteBuf wire = NetworkManager.encodeBufferProbe(id, sourceBuf);
+            NetworkManager.dispatchBufferProbe(wire, null);
+            check("null-context arrival classifies as FALLBACK (no live game loop booted)",
+                    source.get() == NetworkManager.RegistryAccessSource.FALLBACK);
+            check("fallback registry access is still non-null", access.get() != null);
+        } catch (Throwable failure) {
+            check("round16 registry access source probe aborted: " + failure, false);
+        }
+    }
+
+    private static void verifyRound16LevelLifecycleCompatInjection() {
+        System.out.println("  -- round16-A ServerLevelLifecycleCompat injection target check");
+        try {
+            byte[] levelBytes = compatClassBytes("net/minecraft/server/level/ServerLevel",
+                    "<init>", "()V", "save", "(Lnet/minecraft/util/ProgressListener;ZZ)V");
+            byte[] levelPatched = dev.puzzle.compat.ServerLevelLifecycleCompat.patch(
+                    "net.minecraft.server.level.ServerLevel", levelBytes,
+                    Thread.currentThread().getContextClassLoader());
+            check("level patch injects levelLoaded hook into the constructor",
+                    hasStaticCall(levelPatched, "levelLoaded"));
+            check("level patch injects levelSaved hook into save(...)",
+                    hasStaticCall(levelPatched, "levelSaved"));
+
+            byte[] serverBytes = compatClassBytes("net/minecraft/server/MinecraftServer",
+                    "stopServer", "()V", null, null);
+            byte[] serverPatched = dev.puzzle.compat.ServerLevelLifecycleCompat.patch(
+                    "net.minecraft.server.MinecraftServer", serverBytes,
+                    Thread.currentThread().getContextClassLoader());
+            check("server patch injects levelUnloadServer hook into stopServer()",
+                    hasStaticCall(serverPatched, "levelUnloadServer"));
+        } catch (Throwable failure) {
+            check("round16 compat injection probe aborted: " + failure, false);
+        }
+    }
+
+    /** Build minimal synthetic class bytes for a compat injection probe. */
+    private static byte[] compatClassBytes(String internalName, String ctorName, String ctorDesc,
+                                           String methodName, String methodDesc) {
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        node.version = org.objectweb.asm.Opcodes.V21;
+        node.access = org.objectweb.asm.Opcodes.ACC_PUBLIC;
+        node.name = internalName;
+        node.superName = "java/lang/Object";
+        if (ctorName != null) {
+            org.objectweb.asm.tree.MethodNode ctor = new org.objectweb.asm.tree.MethodNode(
+                    org.objectweb.asm.Opcodes.ACC_PUBLIC, ctorName, ctorDesc, null, null);
+            ctor.instructions.add(new org.objectweb.asm.tree.InsnNode(
+                    org.objectweb.asm.Opcodes.RETURN));
+            node.methods.add(ctor);
+        }
+        if (methodName != null) {
+            org.objectweb.asm.tree.MethodNode method = new org.objectweb.asm.tree.MethodNode(
+                    org.objectweb.asm.Opcodes.ACC_PUBLIC, methodName, methodDesc, null, null);
+            method.instructions.add(new org.objectweb.asm.tree.InsnNode(
+                    org.objectweb.asm.Opcodes.RETURN));
+            node.methods.add(method);
+        }
+        org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(0);
+        node.accept(cw);
+        return cw.toByteArray();
+    }
+
+    /** Whether the patched class bytes contain a static call to the named ForgeEvents hook. */
+    private static boolean hasStaticCall(byte[] bytes, String hookMethod) {
+        org.objectweb.asm.tree.ClassNode node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(bytes).accept(node, 0);
+        for (org.objectweb.asm.tree.MethodNode method : node.methods) {
+            for (org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions.toArray()) {
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call
+                        && org.objectweb.asm.Opcodes.INVOKESTATIC == call.getOpcode()
+                        && hookMethod.equals(call.name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

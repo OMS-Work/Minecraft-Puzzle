@@ -29,9 +29,10 @@ import net.minecraft.world.level.chunk.ChunkAccess;
  * nested listener interfaces verified against {@code architectury-13.0.8-neoforge.jar} with
  * {@code javap}).
  *
- * <p><b>诚实限制</b>：{@link #SAVE_DATA} / {@link #LOAD_DATA} 已按 13.0.8 形状声明；当前
- * forge-shim 没有 {@code net.minecraftforge.event.level.ChunkDataEvent}（Forge 总线）触发器，
- * 自动桥接暂未接上（记录残余）。</p>
+ * <p>{@link #SAVE_DATA} ← Forge {@code ChunkDataEvent.Save}; {@link #LOAD_DATA} ← Forge
+ * {@code ChunkDataEvent.Load}. The self-test exercises the forward with a synthetic Forge event.
+ * Residual: the real MC runtime source that posts chunk data events on a live server is not yet
+ * wired.</p>
  */
 public interface ChunkEvent {
 

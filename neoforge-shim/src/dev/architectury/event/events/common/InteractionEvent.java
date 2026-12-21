@@ -50,8 +50,9 @@ import net.minecraft.world.level.block.state.BlockState;
  *       the cancellation result).</li>
  *   <li>{@link #CLIENT_LEFT_CLICK_AIR} / {@link #CLIENT_RIGHT_CLICK_AIR} ← Forge
  *       {@code LeftClickEmpty} / {@code RightClickEmpty}.</li>
- *   <li>{@link #FARMLAND_TRAMPLE} — declared for API parity; the forge-shim has no
- *       {@code FarmlandTrampleEvent} trigger yet (recorded residual).</li>
+ *   <li>{@link #FARMLAND_TRAMPLE} ← Forge {@code BlockEvent.FarmlandTrampleEvent} (interrupting
+ *       false cancels); the self-test exercises the forward with a synthetic Forge event.
+ *       Residual: the real MC runtime source that posts the trample event is not yet wired.</li>
  * </ul>
  */
 public interface InteractionEvent {

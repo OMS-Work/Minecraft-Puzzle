@@ -40,12 +40,14 @@ import net.minecraft.world.level.LevelAccessor;
  * <ul>
  *   <li>{@link #LIVING_DEATH} ← Forge {@code LivingDeathEvent} (interrupting-false cancels).</li>
  *   <li>{@link #LIVING_HURT} ← Forge {@code LivingHurtEvent} (interrupting-false cancels).</li>
+ *   <li>{@link #LIVING_CHECK_SPAWN} ← Forge {@code FinalizeSpawnEvent} (interrupting-false cancels).</li>
+ *   <li>{@link #ADD} ← Forge {@code EntityJoinLevelEvent} (interrupting-false cancels).</li>
+ *   <li>{@link #ENTER_SECTION} ← Forge {@code EntityEnterSectionEvent}.</li>
+ *   <li>{@link #ANIMAL_TAME} ← Forge {@code AnimalTameEvent} (interrupting-false cancels).</li>
  * </ul>
  *
- * <p><b>诚实限制</b>：{@link #LIVING_CHECK_SPAWN}、{@link #ADD}、{@link #ENTER_SECTION}、
- * {@link #ANIMAL_TAME} 已按 13.0.8 形状声明，但当前 forge-shim 没有对应的
- * {@code LivingSpawnEvent}/{@code EntityJoinLevelEvent}/{@code EnteringSection}/{@code AnimalTameEvent}
- * Forge 总线事件，自动桥接暂无可订阅的触发器（记录残余）。</p>
+ * <p>Each bridge is exercised by the self-test with a synthetic Forge event. Residual: the real MC
+ * runtime sources that post these entity events on a live server are not yet wired.</p>
  */
 public interface EntityEvent {
 

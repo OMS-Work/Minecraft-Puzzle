@@ -62,6 +62,20 @@ public final class NetworkManager {
         C2S
     }
 
+    /**
+     * Where the registry access handed to a receiver came from. Exposed as a probe/self-test
+     * distinction: {@link #FALLBACK} means no live game loop was booted (the headless self-test
+     * case) and the built-in registries were used instead.
+     */
+    public enum RegistryAccessSource {
+        /** Live server registry access from the running dedicated server. */
+        LIVE_SERVER,
+        /** Live client level registry access. */
+        LIVE_CLIENT,
+        /** Built-in registries fallback; no live game loop booted. */
+        FALLBACK
+    }
+
     /** Receiver for a decoded payload / buffer. */
     public interface NetworkReceiver<T> {
 
@@ -83,6 +97,11 @@ public final class NetworkManager {
 
         /** Registry access captured at arrival. */
         RegistryAccess registryAccess();
+
+        /** Where {@link #registryAccess()} was resolved from (probe/self-test classification). */
+        default RegistryAccessSource registryAccessSource() {
+            return RegistryAccessSource.FALLBACK;
+        }
 
         /** NeoForge distribution side derived from the environment. */
         default Dist getEnv() {
@@ -303,6 +322,31 @@ public final class NetworkManager {
             RegistryAccess live = liveRegistryAccess(context);
             return live != null ? live : builtInRegistryAccess();
         }
+
+        @Override
+        public RegistryAccessSource registryAccessSource() {
+            return NetworkManager.registryAccessSource(context);
+        }
+    }
+
+    /**
+     * Classify where the live registry access would come from for the arrival context: the running
+     * server on the server side, the loaded client level on the client side, otherwise
+     * {@link RegistryAccessSource#FALLBACK} (no live game loop booted, the headless self-test case).
+     */
+    static RegistryAccessSource registryAccessSource(CustomPayloadEvent.Context context) {
+        if (context != null && context.isServerSide()) {
+            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            if (server != null) {
+                return RegistryAccessSource.LIVE_SERVER;
+            }
+        } else if (context != null && context.isClientSide()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft != null && minecraft.level != null) {
+                return RegistryAccessSource.LIVE_CLIENT;
+            }
+        }
+        return RegistryAccessSource.FALLBACK;
     }
 
     /**
@@ -311,18 +355,11 @@ public final class NetworkManager {
      * is booted (the headless self-test case).
      */
     private static RegistryAccess liveRegistryAccess(CustomPayloadEvent.Context context) {
-        if (context != null && context.isServerSide()) {
-            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-            if (server != null) {
-                return server.registryAccess();
-            }
-        } else if (context != null && context.isClientSide()) {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft != null && minecraft.level != null) {
-                return minecraft.level.registryAccess();
-            }
-        }
-        return null;
+        return switch (registryAccessSource(context)) {
+            case LIVE_SERVER -> ServerLifecycleHooks.getCurrentServer().registryAccess();
+            case LIVE_CLIENT -> Minecraft.getInstance().level.registryAccess();
+            case FALLBACK -> null;
+        };
     }
 
     /** Cached fallback registry access over the built-in registries (no live game loop needed). */

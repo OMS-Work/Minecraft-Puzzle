@@ -31,9 +31,11 @@ import net.minecraft.server.level.ServerPlayer;
  *
  * <p>{@link #DECORATE} mirrors the Forge-family chat decoration hook (mutable
  * {@link ChatComponent}); {@link #RECEIVED} mirrors the Forge-family chat receive hook (a
- * false/true {@link EventResult} cancels/allows the message). The current forge-shim has no
- * {@code net.minecraftforge.event.ServerChatEvent}, so the automatic bridge has no trigger yet
- * (recorded residual); mods and tests can fire both events through their {@code invoker()}.</p>
+ * false/true {@link EventResult} cancels/allows the message). {@code EventHandler.init()}
+ * subscribes the forge-shim {@code net.minecraftforge.event.ServerChatEvent} on the Forge bus and
+ * forwards it to both hooks; the self-test exercises that forward with a synthetic Forge event.
+ * Residual: the real MC runtime source that posts {@code ServerChatEvent} on a live server is not
+ * yet wired, and the bridge has only been verified headless.</p>
  */
 public interface ChatEvent {
 

@@ -28,11 +28,12 @@ import net.minecraft.commands.CommandSourceStack;
  * Architectury API 13.0.8 {@code dev.architectury.event.events.common.CommandPerformEvent}
  * (shape verified against {@code architectury-13.0.8-neoforge.jar} with {@code javap}).
  *
- * <p>Bridged by {@code dev.architectury.event.EventHandler.init()} from the Forge-family command
- * event when the runtime exposes one: an interrupting-false actor result cancels the command, and
- * the (possibly rewritten) {@link #getResults()} / {@link #getThrowable()} are written back to the
- * Forge event. The current forge-shim has no {@code net.minecraftforge.event.CommandEvent}, so the
- * bridge for this event has no trigger yet (recorded residual).</p>
+ * <p>Bridged by {@code dev.architectury.event.EventHandler.init()} from the forge-shim
+ * {@code net.minecraftforge.event.CommandEvent}: an interrupting-false actor result cancels the
+ * command, and the (possibly rewritten) {@link #getResults()} / {@link #getThrowable()} are written
+ * back to the Forge event. The self-test exercises the forward with a synthetic Forge command
+ * event. Residual: the real MC runtime source that posts {@code CommandEvent} on a live server is
+ * not yet wired.</p>
  */
 public class CommandPerformEvent {
 
