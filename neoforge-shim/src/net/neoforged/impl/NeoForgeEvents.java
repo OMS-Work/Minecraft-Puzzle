@@ -19,7 +19,9 @@
 package net.neoforged.impl;
 
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
@@ -54,5 +56,19 @@ public final class NeoForgeEvents {
     public static void serverStopped(Object server) {
         ServerLifecycleHooks.handleServerStopped((MinecraftServer) server);
         NeoForge.EVENT_BUS.post(new ServerStoppedEvent((MinecraftServer) server));
+    }
+
+    /** Posts the NeoForge player login event to the NeoForge game bus (mirrors the Forge bridge). */
+    public static void playerLoggedIn(ServerPlayer player) {
+        if (player != null) {
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(player));
+        }
+    }
+
+    /** Posts the NeoForge player logout event to the NeoForge game bus (mirrors the Forge bridge). */
+    public static void playerLoggedOut(ServerPlayer player) {
+        if (player != null) {
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(player));
+        }
     }
 }
