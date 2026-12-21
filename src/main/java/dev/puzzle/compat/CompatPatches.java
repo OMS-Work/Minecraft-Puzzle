@@ -48,6 +48,8 @@ public final class CompatPatches {
                 TooltipContextLevelCompat::appliesTo, TooltipContextLevelCompat::patch));
         stages.add(new PatchTransformer("MinecraftLocaleCompat",
                 MinecraftLocaleCompat::appliesTo, MinecraftLocaleCompat::patch));
+        stages.add(new PatchTransformer("TitleVersionCompat",
+                TitleVersionCompat::appliesTo, TitleVersionCompat::patch));
         stages.add(new PatchTransformer("HolderKeyCompat", HolderKeyCompat::appliesTo, HolderKeyCompat::patch));
         stages.add(new PatchTransformer("BlockEntityLenientCompat",
                 BlockEntityLenientCompat::appliesTo, BlockEntityLenientCompat::patch));

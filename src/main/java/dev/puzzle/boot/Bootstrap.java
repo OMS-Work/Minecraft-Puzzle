@@ -168,6 +168,7 @@ public final class Bootstrap {
         BootstrapContext ctx = new BootstrapContext(gameJar, modsDir, gameDir, mainClass, target,
                 mcVersion, gameArgs);
         LaunchPlan plan = LaunchPlanner.plan(ctx);
+        System.setProperty("puzzle.modCount", String.valueOf(plan.mods().size()));
         if ("client".equals(target)) {
             EarlyLoadingScreen.status("Discovered " + plan.mods().size() + " mods, preparing transforms...", 38);
         }

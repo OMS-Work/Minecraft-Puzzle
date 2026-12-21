@@ -198,6 +198,7 @@ public final class ModLoaderImpl implements Loader {
             }
         }
         int initialized = Math.max(0, total - failed);
+        System.setProperty("puzzle.modCount", String.valueOf(initialized));
         log("mod-summary discovered=" + total + " initialized=" + initialized + " failed=" + failed);
         if (!failures.isEmpty()) {
             log("mod-failures " + String.join(",", failures.keySet()));
