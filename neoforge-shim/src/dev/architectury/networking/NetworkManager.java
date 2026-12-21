@@ -35,6 +35,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.fabricmc.fabric.impl.networking.PayloadChannel;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.minecraftforge.event.network.CustomPayloadEvent;
@@ -94,16 +95,15 @@ public final class NetworkManager {
     private record BufferPayload(ResourceLocation id, FriendlyByteBuf buffer)
             implements CustomPacketPayload {
 
-        /** Shared payload type id for the raw-buffer channel (inbound codec key). */
+        /** Shared payload type id for the raw-buffer channel (single codec key for all ids). */
         static final ResourceLocation CHANNEL_TYPE_ID =
                 ResourceLocation.fromNamespaceAndPath("architectury", "buffer");
 
-        private static final ConcurrentHashMap<ResourceLocation, Type<BufferPayload>> TYPES =
-                new ConcurrentHashMap<>();
+        private static final Type<BufferPayload> TYPE = new Type<>(CHANNEL_TYPE_ID);
 
         @Override
         public Type<BufferPayload> type() {
-            return TYPES.computeIfAbsent(id, Type::new);
+            return TYPE;
         }
     }
 
@@ -193,6 +193,10 @@ public final class NetworkManager {
         if (codec == null || !BOUND_PAYLOAD_TYPES.add(type.id())) {
             return;
         }
+        // Bind the codec to the shared payload registry as well, so the real Netty dynamic
+        // codec can resolve this payload id on both encode and decode (the Forge payload
+        // channel entry alone is not consulted by the vanilla connection codec).
+        PayloadChannel.registerCodec(type, codec);
         synchronized (CHANNEL_LOCK) {
             PayloadConnection<CustomPacketPayload> connection = payloadConnection();
             PayloadFlow<RegistryFriendlyByteBuf, CustomPacketPayload> flow =
@@ -211,6 +215,10 @@ public final class NetworkManager {
         if (!BOUND_BUFFER_TYPES.add(BufferPayload.CHANNEL_TYPE_ID)) {
             return;
         }
+        // Register the shared-channel buffer codec under the channel type id so the real Netty
+        // dynamic codec resolves the Architectury raw-buffer payload on encode/decode.
+        PayloadChannel.registerCodec(
+                new CustomPacketPayload.Type<>(BufferPayload.CHANNEL_TYPE_ID), BUFFER_CODEC);
         synchronized (CHANNEL_LOCK) {
             PayloadConnection<CustomPacketPayload> connection = payloadConnection();
             PayloadFlow<RegistryFriendlyByteBuf, CustomPacketPayload> clientFlow =

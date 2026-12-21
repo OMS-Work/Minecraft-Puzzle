@@ -25,9 +25,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,6 +37,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -218,6 +222,21 @@ public final class DevKitDriver {
                     wait = 10;
                     return true;
                 }
+                case "attack" -> {
+                    attack(minecraft, argument);
+                    wait = 5;
+                    return true;
+                }
+                case "open_container" -> {
+                    openContainer(minecraft, argument);
+                    wait = 5;
+                    return true;
+                }
+                case "key" -> {
+                    keybind(minecraft, argument);
+                    wait = 5;
+                    return true;
+                }
                 case "setblock" -> {
                     setBlock(minecraft, argument);
                     wait = 5;
@@ -298,8 +317,23 @@ public final class DevKitDriver {
         try {
             var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(itemId));
             ItemStack stack = new ItemStack(item, 1);
-            minecraft.gameMode.handleCreativeModeItemAdd(stack, 36);
-            System.out.println("[Puzzle] devkit: pick " + stack);
+            // Place the stack into the first free hotbar slot (0-8); the main hand is bound to the
+            // selected hotbar slot, so an offhand slot (36) would not be picked up by place/use.
+            int slot = 0;
+            for (int hotbar = 0; hotbar < 9; hotbar++) {
+                if (minecraft.player.getInventory().getItem(hotbar).isEmpty()) {
+                    slot = hotbar;
+                    break;
+                }
+            }
+            minecraft.gameMode.handleCreativeModeItemAdd(stack, slot);
+            // On a non-creative / spectator local player the creative add packet is rejected early;
+            // fall back to placing the stack directly in the local inventory so place/use still
+            // exercise the client interaction path in this offscreen loader.
+            if (minecraft.player.getInventory().getItem(slot).isEmpty()) {
+                minecraft.player.getInventory().setItem(slot, stack.copy());
+            }
+            System.out.println("[Puzzle] devkit: pick " + stack + " slot=" + slot);
         } catch (Throwable failure) {
             fail("pick " + itemId + ": " + failure);
         }
@@ -310,11 +344,16 @@ public final class DevKitDriver {
         if (minecraft.player == null) {
             return -1;
         }
-        for (int slot = 0; slot < 9; slot++) {
+        // Scan the full main inventory (hotbar + main) and then the offhand slot (40).
+        for (int slot = 0; slot < 36; slot++) {
             ItemStack stack = minecraft.player.getInventory().getItem(slot);
             if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(id)) {
                 return slot;
             }
+        }
+        ItemStack offhand = minecraft.player.getInventory().getItem(40);
+        if (!offhand.isEmpty() && BuiltInRegistries.ITEM.getKey(offhand.getItem()).equals(id)) {
+            return 40;
         }
         return -1;
     }
@@ -375,6 +414,125 @@ public final class DevKitDriver {
             System.out.println("[Puzzle] devkit: use " + itemId);
         } catch (Throwable failure) {
             fail("use " + itemId + ": " + failure);
+        }
+    }
+
+    /** Attacks the nearest matching living entity in front of the player through the real game mode path. */
+    private static void attack(Minecraft minecraft, String entityName) {
+        try {
+            if (minecraft.player == null || minecraft.level == null || minecraft.gameMode == null) {
+                fail("attack: no player");
+                return;
+            }
+            Entity target = null;
+            double bestSq = 6.0 * 6.0;
+            String needle = entityName == null ? "" : entityName.toLowerCase(java.util.Locale.ROOT);
+            for (Entity entity : minecraft.level.entitiesForRendering()) {
+                if (entity == minecraft.player || !(entity instanceof LivingEntity living)) {
+                    continue;
+                }
+                if (!needle.isEmpty() && !entity.getName().getString().toLowerCase(java.util.Locale.ROOT).contains(needle)) {
+                    continue;
+                }
+                double distSq = entity.distanceToSqr(minecraft.player);
+                if (distSq < bestSq) {
+                    bestSq = distSq;
+                    target = entity;
+                }
+            }
+            if (target == null) {
+                fail("attack: no matching entity within 6 blocks");
+                return;
+            }
+            minecraft.gameMode.attack(minecraft.player, target);
+            minecraft.player.swing(InteractionHand.MAIN_HAND);
+            System.out.println("[Puzzle] devkit: attack " + target.getName().getString()
+                    + " type=" + target.getType().getDescriptionId()
+                    + " health=" + ((LivingEntity) target).getHealth());
+        } catch (Throwable failure) {
+            fail("attack: " + failure);
+        }
+    }
+
+    /** Opens the nearest container block in front of the player and asserts the resulting screen is a container screen. */
+    private static void openContainer(Minecraft minecraft, String blockId) {
+        try {
+            if (minecraft.player == null || minecraft.level == null || minecraft.gameMode == null) {
+                fail("open_container: no player");
+                return;
+            }
+            BlockPos base = minecraft.player.blockPosition();
+            Direction direction = minecraft.player.getDirection();
+            BlockPos target = null;
+            // Check the block at the player's feet first, then the blocks in front.
+            if (!minecraft.level.getBlockState(base).isAir()) {
+                target = base;
+            } else {
+                for (int distance = 1; distance <= 4; distance++) {
+                    BlockPos candidate = base.relative(direction, distance);
+                    if (!minecraft.level.getBlockState(candidate).isAir()) {
+                        target = candidate;
+                        break;
+                    }
+                }
+            }
+            if (target == null) {
+                fail("open_container: no container block in front");
+                return;
+            }
+            if (blockId != null && !blockId.isBlank()) {
+                Block expected = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(blockId));
+                if (minecraft.level.getBlockState(target).getBlock() != expected) {
+                    fail("open_container: block " + target.toShortString()
+                            + " is not " + blockId);
+                    return;
+                }
+            }
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(target), direction, target, false);
+            InteractionResult result = minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, hit);
+            Screen screen = minecraft.screen;
+            String screenName = screen == null ? "null" : screen.getClass().getSimpleName();
+            boolean isContainer = screen instanceof AbstractContainerScreen;
+            System.out.println("[Puzzle] devkit: open_container " + target.toShortString()
+                    + " result=" + result + " screen=" + screenName + " container=" + isContainer);
+            if (!isContainer) {
+                fail("open_container: screen " + screenName + " is not a container screen");
+            }
+        } catch (Throwable failure) {
+            fail("open_container: " + failure);
+        }
+    }
+
+    /** Triggers a registered key mapping (e.g. {@code key.inventory}) through the real options key bindings. */
+    private static void keybind(Minecraft minecraft, String mappingName) {
+        try {
+            if (minecraft.player == null || minecraft.options == null) {
+                fail("key: no player or options");
+                return;
+            }
+            if (mappingName == null || mappingName.isBlank()) {
+                fail("key: missing mapping name");
+                return;
+            }
+            String needle = mappingName.toLowerCase(java.util.Locale.ROOT);
+            KeyMapping mapping = null;
+            for (KeyMapping candidate : minecraft.options.keyMappings) {
+                String name = candidate.getName();
+                if (name.equals(mappingName) || name.toLowerCase(java.util.Locale.ROOT).endsWith(needle)) {
+                    mapping = candidate;
+                    break;
+                }
+            }
+            if (mapping == null) {
+                fail("key: no mapping " + mappingName);
+                return;
+            }
+            mapping.setDown(true);
+            System.out.println("[Puzzle] devkit: key " + mapping.getName()
+                    + " down=true screen=" + (minecraft.screen == null
+                            ? "null" : minecraft.screen.getClass().getSimpleName()));
+        } catch (Throwable failure) {
+            fail("key: " + failure);
         }
     }
 

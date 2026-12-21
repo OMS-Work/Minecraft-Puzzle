@@ -32,6 +32,7 @@ public final class ForgePlayerEventCompat {
 
     private static final String TARGET = "net.minecraft.server.players.PlayerList";
     private static final String FORGE = "net/minecraftforge/impl/ForgeEvents";
+    private static final String NEOFORGE = "net/neoforged/impl/NeoForgeEvents";
     private static final String PLAYER = "net/minecraft/server/level/ServerPlayer";
 
     private ForgePlayerEventCompat() {
@@ -59,6 +60,9 @@ public final class ForgePlayerEventCompat {
                 head.add(new VarInsnNode(Opcodes.ALOAD, 1));
                 head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FORGE, "playerLoggedOut",
                         "(L" + PLAYER + ";)V", false));
+                head.add(new VarInsnNode(Opcodes.ALOAD, 1));
+                head.add(new MethodInsnNode(Opcodes.INVOKESTATIC, NEOFORGE, "playerLoggedOut",
+                        "(L" + PLAYER + ";)V", false));
                 method.instructions.insert(head);
                 changed = true;
             }
@@ -77,6 +81,8 @@ public final class ForgePlayerEventCompat {
         InsnList call = new InsnList();
         call.add(playerLoad);
         call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, FORGE, hook, "(L" + PLAYER + ";)V", false));
+        call.add(new VarInsnNode(Opcodes.ALOAD, playerLoad.var));
+        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, NEOFORGE, hook, "(L" + PLAYER + ";)V", false));
         int returns = 0;
         for (AbstractInsnNode insn : method.instructions.toArray()) {
             if (insn.getOpcode() == Opcodes.RETURN) {
