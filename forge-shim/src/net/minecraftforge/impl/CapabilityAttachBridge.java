@@ -157,17 +157,42 @@ public final class CapabilityAttachBridge {
         }
     }
 
-    /** World-level capability query: resolve the block entity at pos on level and hand the query to #resolve(Object, Capability, Direction) on that block entity. */
+    /**
+     * World-level capability query. Resolution order mirrors Forge: the block entity at {@code pos}
+     * first, then the chunk-level provider (if the level exposes one), then providers attached to
+     * the level itself. Only the block-entity path was previously modeled; the level/chunk
+     * fallbacks are filled in round16-B.
+     */
     public static <T> LazyOptional<T> resolveAt(Object level, Object pos, Capability<T> capability,
             Direction side) {
         if (level == null || pos == null || capability == null) {
             return LazyOptional.empty();
         }
         Object blockEntity = blockEntityAt(level, pos);
-        if (blockEntity == null) {
-            return LazyOptional.empty();
+        if (blockEntity != null) {
+            LazyOptional<T> fromBlockEntity = resolve(blockEntity, capability, side);
+            if (fromBlockEntity.isPresent()) {
+                return fromBlockEntity;
+            }
         }
-        return resolve(blockEntity, capability, side);
+        Object chunk = chunkAt(level, pos);
+        if (chunk != null) {
+            LazyOptional<T> fromChunk = resolve(chunk, capability, side);
+            if (fromChunk.isPresent()) {
+                return fromChunk;
+            }
+        }
+        return resolve(level, capability, side);
+    }
+
+    /** Reflectively invoke {@code level.getChunkAt(pos)}; {@code null} when unavailable. */
+    private static Object chunkAt(Object level, Object pos) {
+        try {
+            java.lang.reflect.Method lookup = level.getClass().getMethod("getChunkAt", pos.getClass());
+            return lookup.invoke(level, pos);
+        } catch (Throwable failure) {
+            return null;
+        }
     }
 
     /** Reflectively invoke {@code level.getBlockEntity(pos)}; {@code null} when unavailable. */

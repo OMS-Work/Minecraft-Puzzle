@@ -76,6 +76,17 @@
       "assertion": "实体构造投递 AttachCapabilitiesEvent，挂载 provider 进入能力调度表，按令牌可取回实例。"
     },
     {
+      "id": "probe-fluid-level",
+      "dir": "probe-fluid-level",
+      "loader": "forge",
+      "status": "partial",
+      "blockedBy": [
+        "内核自测只能在 InMemoryLevel(unsafeAllocate) 上跑 FluidUtil 世界路径；真实 ServerLevel 路径需专用服务端探针在完整环境引导后取证，本会话未启动服务端。",
+        "无头环境无法实例化自定义 Fluid 子类；探针以 Fluids.LAVA 代测 FluidType 注册表解析。"
+      ],
+      "assertion": "服务端启动后探针持有真实 ServerLevel，读取原点流体状态，经 bridge 世界级解析 FLUID_HANDLER，注册并解析 FluidType，并在真实维度判定水汽化。"
+    },
+    {
       "id": "probe-network",
       "dir": "probe-network",
       "loader": "forge",

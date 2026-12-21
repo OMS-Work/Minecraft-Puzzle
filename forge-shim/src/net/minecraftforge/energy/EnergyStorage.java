@@ -19,6 +19,7 @@
 package net.minecraftforge.energy;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.Tag;
@@ -124,5 +125,32 @@ public class EnergyStorage implements IEnergyStorage, INBTSerializable<Tag> {
                     "Can not deserialize to an instance that isn't the default implementation");
         }
         energy = Math.max(0, Math.min(capacity, numeric.getAsInt()));
+    }
+
+    /**
+     * Persist the full storage state (capacity, receive/extract allowances and held energy) into
+     * an archive CompoundTag. This is the on-disk save round-trip: a fresh storage reconstructed
+     * through {@link #restoreArchiveNBT} carries the same limits and energy, unlike the bare
+     * {@link #serializeNBT} which only round-trips the current energy.
+     */
+    public CompoundTag saveArchiveNBT(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("Capacity", capacity);
+        tag.putInt("MaxReceive", maxReceive);
+        tag.putInt("MaxExtract", maxExtract);
+        tag.putInt("Energy", energy);
+        return tag;
+    }
+
+    /** Reconstruct a storage from the archive tag written by {@link #saveArchiveNBT}. */
+    public static EnergyStorage restoreArchiveNBT(HolderLookup.Provider registries, Tag tag) {
+        if (!(tag instanceof CompoundTag compound)) {
+            throw new IllegalArgumentException("energy archive tag must be a CompoundTag");
+        }
+        int capacity = compound.getInt("Capacity");
+        int maxReceive = compound.getInt("MaxReceive");
+        int maxExtract = compound.getInt("MaxExtract");
+        int energy = compound.getInt("Energy");
+        return new EnergyStorage(capacity, maxReceive, maxExtract, energy);
     }
 }
