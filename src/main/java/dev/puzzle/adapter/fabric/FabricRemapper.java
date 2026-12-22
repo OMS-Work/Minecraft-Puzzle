@@ -41,7 +41,7 @@ import java.util.zip.ZipOutputStream;
 public final class FabricRemapper {
 
     /** Bump when the remap pipeline changes so stale cached jars are not reused. */
-    private static final String PIPELINE_VERSION = "46";
+    private static final String PIPELINE_VERSION = "47";
 
     private FabricRemapper() {
     }
@@ -103,7 +103,7 @@ public final class FabricRemapper {
         Path tiny = FabricMappings.ensure(context);
         Path cacheDir = context.cacheDir().resolve("fabric");
         Files.createDirectories(cacheDir);
-        String key = PIPELINE_VERSION + "-" + sha1(modJar) + "-" + Files.size(tiny);
+        String key = PIPELINE_VERSION + "-" + sha1(modJar) + "-" + sha1(tiny);
         Path target = cacheDir.resolve(key + ".jar");
         if (Files.isRegularFile(target)) {
             return target;

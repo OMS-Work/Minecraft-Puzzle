@@ -288,7 +288,7 @@
   - 截图 `run-mixed/screenshots/2026-12-18_11.51.42.png`：真实世界画面（夜晚森林，准星、快捷栏、生命/饥饿值、移动提示均渲染正常）。
   - 说明：`run-mixed/options.txt` 中 `onboardAccessibility:false` 是验证实例配置（生成物，不提交）。
 
-## 14. 2026-12-18 自研 Mixin 引擎与 Fabric refmap 修复
+## 14. 2026-12-18 Mixin 集成与 Fabric refmap 修复
 
 > 相关提交（已推送到 `SodiumMC/Minecraft-Puzzle` `main`）：`8ffb3b7`、`c335842`、`56408e9`、`f38b099`、`f278e7d`。
 

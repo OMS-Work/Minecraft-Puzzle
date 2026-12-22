@@ -23,7 +23,7 @@ Minecraft Puzzle 是一个从零实现的 Minecraft 1.21.1 模组加载器。目
 ## 已知限制
 
 - 只验证了 Minecraft 1.21.1 + JDK 21+，其他版本和环境没有支持。
-- 真实整合包里仍会出现模组初始化失败、事件监听失败和订阅失败；Mixin 引擎基于上游 Mixin 0.8.7 + MixinExtras（自研注入器为备用路线），部分模组的 mixin 仍可能没有命中或只生效一部分。
+- 真实整合包里仍会出现模组初始化失败、事件监听失败和订阅失败；Mixin 集成基于上游 Mixin 0.8.7 + MixinExtras，自研 native 注入器仅作备用路线，部分模组的 mixin 仍可能没有命中或只生效一部分。
 - Forge 兼容层还不完整；多人游戏连接也未全部完成：Fabric / NeoForge payload 真连接收发与版本表达式已接（上游 PR #15），Forge `SimpleChannel` 已有 `ForgePayloadBridge` 入站第三路与配置阶段握手挂点，但真实 MC Netty 完整管线、收件人路由与登录阶段握手仍未完整验证；当前矩阵主要验证专用服务端与 `reference_check.py` 场景。
 - 版本依赖冲突、完整配置系统、长时间稳定性测试等还没做。
 - 模组文件全程只读（SHA-256 校验），仓库不打包、不分发 Minecraft、模组或测试数据。

@@ -21,7 +21,7 @@
 
 ### 1.1 已有可复用基础设施
 
-- 两阶段启动 `Launch → Bootstrap`、`GameClassLoader`（child-first 白名单 + 运行时 ASM 补丁）、自研 Mixin 引擎、AccessWidener/AT。
+- 两阶段启动 `Launch → Bootstrap`、`GameClassLoader`（child-first 白名单 + 运行时 ASM 补丁）、Mixin 集成（上游 Mixin 0.8.7 + MixinExtras，自研 native 注入器仅作备用）、AccessWidener/AT。
 - NeoForge shim（`neoforge-shim/src`，523 个源文件）与 Fabric API shim（`fabric-api-shim/src`）：事件总线、生命周期驱动、注册表驱动、网络/能力/流体的既有实现。
 - 注册与生命周期窗口：`RegistryBootstrapBridge` 挂在 `BuiltInRegistries.bootStrap()` 头尾；`RegisterEventDriver` / `LifecycleEventDriver` 已经稳定服务 95-mod 混合包。
 - 1.21.1 Mojmap 游戏 jar（`run-test/.puzzle/game/minecraft-1.21.1-mojmap.jar`）与可用的 JDK 21 环境。
@@ -263,7 +263,7 @@ mods/*.jar
 4. **`DeferredRegister.register(bus)` 已补 `RegisterEvent` 监听**：第四批起按注册表过滤逐条在 `RegisterEvent` 内注册，统一 `flushAll` 启动窗口仍兜底；动态注册 / 数据包阶段的延迟注册暂不支持，注册表冻结后触发 `Registry.register` 会抛 `IllegalStateException`（既有行为）。
 5. **双 shim 同名类**：`neoforge-shim/src/net/minecraftforge/fml/config/ModConfig.java` 已存在（服务 Fabric 的 ForgeConfigAPIPort 路径）；forge-shim 不能再建同名 `ModConfig`，新增 `net.minecraftforge.*` 类前先确认 neoforge-shim 是否已有。依赖方向只能是 forge-shim → neoforge-shim。
 6. **原版类补丁面**：真实 mod 常直接调用 `stack.getCapability(...)`、`level.getCapability(...)`、`IForgeBlock` 扩展方法、`ForgeHooks.*`。这些要靠 `compat/` 的运行时补丁或桥接，类级 `pdt missing` 扫不出来，需要日志堆栈 + 方法级扫描。
-7. **Mixin**：Forge 1.21.1 的 mixin 配置可来自 `mods.toml [[mixins]]`、`META-INF/MANIFEST.MF` 的 `MixinConfigs` 等（均已支持）；Mouse Tweaks 的 `mousetweaks.mixins.json` 声明 `JAVA_17` 而类版本 65，只产生无害 WARN；接口 mixin 注入 `ContainerEventHandler` 默认方法在 Sponge Mixin 0.8.7 + Puzzle 自研 MixinService 下已实测成功。
+7. **Mixin**：Forge 1.21.1 的 mixin 配置可来自 `mods.toml [[mixins]]`、`META-INF/MANIFEST.MF` 的 `MixinConfigs` 等（均已支持）；Mouse Tweaks 的 `mousetweaks.mixins.json` 声明 `JAVA_17` 而类版本 65，只产生无害 WARN；接口 mixin 注入 `ContainerEventHandler` 默认方法在 Sponge Mixin 0.8.7 + Puzzle 的 MixinService 集成层下已实测成功。
 8. **启动扫描成本**：`ForgeAdapter.findModClasses` 会读取 jar 内全部 class 的注解头，大型 Forge jar（>30MB）会拉长发现阶段；必要时按包名/缓存优化。
 9. **`clientSideOnly` 时序**：只靠 `Minecraft.<init>` 的 `ClientInit` 才构造模组；若模组构造里访问的客户端对象早于该钩子初始化，可能 NPE，需要按真实模组日志再提前钩子。服务端永远跳过 `clientSideOnly` 模组的 mixin 与入口点。
 10. **构建环境**：本机 `.minecraft/libraries` 混有多个 authlib 版本，`./build.sh` 不设 `PUZZLE_VERSION_JSON` 会选到 `authlib-7.0.63` 导致 neoforge-shim 编译失败；这是环境问题，不属于 Forge 兼容改动。

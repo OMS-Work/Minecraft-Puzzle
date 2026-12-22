@@ -63,7 +63,7 @@ RIR 目前 11/11 场景通过（含服务端/客户端矩阵、单机进世界�
 
 - **Forge / NeoForge**：最小闭环与 family shim 已覆盖事件总线、注册表、Capability、网络、配置等，但仍未覆盖完整 Forge/NeoForge API，真实模组仍会遇到缺类、缺方法和事件缺口。
 - **真实整合包**：2026-12-20 本地 27 模组三加载器混合包服务端可启动；但带真实 `fabric-api` jar 会因 `RegistryEntryAddedCallback` 空 stub 报 `NoSuchMethodError`，`c2me` / `lithium` 仍受 `ChunkHolder.currentlyLoading` 字段缺失影响。
-- Mixin 引擎为自研实现：部分 mod 的 mixin 未命中或只部分生效，一些行为靠运行时 compat 兜底。
+- Mixin 集成基于上游 Mixin 0.8.7 + MixinExtras，自研 native 注入器仅作备用路线：部分 mod 的 mixin 未命中或只部分生效，一些行为靠运行时 compat 兜底。
 - 多人游戏连接仍不完整：跨进程 SocketTransport 已验证，真实 MC Netty 连接尚未桥接；单机进世界已验证。
 - 只验证了 Minecraft 1.21.1 + JDK 21+；其它版本/环境未支持。
 - 未做：版本区间与依赖冲突解决、完整配置系统、长时间稳定性测试。
