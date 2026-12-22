@@ -258,19 +258,50 @@ func fromShellPath(v string) string {
 
 // findBash locates bash on PATH or next to git (Git Bash on Windows).
 func findBash() string {
-	if p, err := exec.LookPath("bash"); err == nil {
+	if osKind() != "windows" {
+		if p, err := exec.LookPath("bash"); err == nil {
+			return p
+		}
+		return bashFromGit()
+	}
+	if p := bashFromGit(); p != "" {
 		return p
 	}
-	if gitBin, err := exec.LookPath("git"); err == nil {
-		home := filepath.Dir(filepath.Dir(gitBin))
+	if p, err := exec.LookPath("bash"); err == nil && !isWindowsBashWrapper(p) {
+		return p
+	}
+	return ""
+}
+
+func bashFromGit() string {
+	gitBin, err := exec.LookPath("git")
+	if err != nil {
+		return ""
+	}
+	dir := filepath.Dir(gitBin)
+	for i := 0; i < 5 && dir != ""; i++ {
 		for _, rel := range []string{"bin/bash.exe", "bin/bash", "usr/bin/bash.exe", "usr/bin/bash"} {
-			cand := filepath.Join(home, filepath.FromSlash(rel))
+			cand := filepath.Join(dir, filepath.FromSlash(rel))
 			if fileExists(cand) {
 				return cand
 			}
 		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
+		}
+		dir = parent
 	}
 	return ""
+}
+
+func isWindowsBashWrapper(p string) bool {
+	lower := strings.ToLower(filepath.Clean(p))
+	root := strings.ToLower(os.Getenv("SystemRoot"))
+	if root == "" {
+		root = `c:\windows`
+	}
+	return strings.HasPrefix(lower, root+`\system32\`) || strings.Contains(lower, `\windowsapps\bash`)
 }
 
 func javaMajor(javaBin string) int {
