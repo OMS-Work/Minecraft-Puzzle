@@ -28,7 +28,9 @@ import dev.puzzle.adapter.ModFiles;
 import dev.puzzle.platform.forge.family.bridge.AtSrgMapper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -44,6 +46,7 @@ public final class AccessWidener {
     private static final Map<String, Rules> RULES = new ConcurrentHashMap<>();
     private static final AtSrgMapper SRG_MAPPER = AtSrgMapper.discover();
     private static final List<String> UNMAPPED_SRG = new CopyOnWriteArrayList<>();
+    private static final List<String> ENUM_EXTENSIONS = new CopyOnWriteArrayList<>();
     private static boolean parsed;
 
     private AccessWidener() {
@@ -217,13 +220,20 @@ public final class AccessWidener {
             System.out.println("[Puzzle] aw unmapped SRG members: " + UNMAPPED_SRG.size()
                     + " (kept verbatim; sample=" + UNMAPPED_SRG.stream().limit(5).toList() + ")");
         }
+        if (!ENUM_EXTENSIONS.isEmpty()) {
+            System.out.println("[Puzzle] class tweaker enum extensions declared: " + ENUM_EXTENSIONS);
+        }
     }
 
     private static void parse(String text) {
         String namespace = "intermediary";
         for (String rawLine : text.split("\\R")) {
             String line = rawLine.trim();
-            if (line.isEmpty() || line.startsWith("#")) {
+            int hash = line.indexOf('#');
+            if (hash >= 0) {
+                line = line.substring(0, hash).trim();
+            }
+            if (line.isEmpty()) {
                 continue;
             }
             if (line.startsWith("accessWidener") || line.startsWith("classTweaker")) {
@@ -241,8 +251,31 @@ public final class AccessWidener {
             if (parts.length < 3) {
                 continue;
             }
-            String kind = parts[1];
             boolean intermediary = "intermediary".equals(namespace);
+            if ("inject-interface".equals(action)) {
+                String target = parts[1].replace('.', '/');
+                String injected = stripGenerics(parts[2]).replace('.', '/');
+                if (intermediary) {
+                    target = FabricMappingIndex.mapClass(target);
+                    injected = FabricMappingIndex.mapClass(injected);
+                }
+                if (!injected.equals(target)) {
+                    RULES.computeIfAbsent(target, key -> new Rules()).injectedInterfaces.add(injected);
+                }
+                continue;
+            }
+            if ("extend-enum".equals(action)) {
+                String target = parts[1].replace('.', '/');
+                if (intermediary) {
+                    target = FabricMappingIndex.mapClass(target);
+                }
+                String entry = target + "#" + parts[2];
+                if (!ENUM_EXTENSIONS.contains(entry)) {
+                    ENUM_EXTENSIONS.add(entry);
+                }
+                continue;
+            }
+            String kind = parts[1];
             if ("class".equals(kind)) {
                 String name = parts[2].replace('.', '/');
                 if (intermediary) {
@@ -374,6 +407,14 @@ public final class AccessWidener {
                 @Override
                 public void visit(int version, int access, String name, String signature, String superName,
                                   String[] interfaces) {
+                    if (!rules.injectedInterfaces.isEmpty()) {
+                        LinkedHashSet<String> merged = new LinkedHashSet<>();
+                        if (interfaces != null) {
+                            merged.addAll(Arrays.asList(interfaces));
+                        }
+                        merged.addAll(rules.injectedInterfaces);
+                        interfaces = merged.toArray(new String[0]);
+                    }
                     int updated = access;
                     if (rules.accessibleClass) {
                         updated = widen(updated);
@@ -416,6 +457,11 @@ public final class AccessWidener {
         }
     }
 
+    private static String stripGenerics(String name) {
+        int generic = name.indexOf('<');
+        return generic >= 0 ? name.substring(0, generic) : name;
+    }
+
     private static int widen(int access) {
         return (access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
     }
@@ -424,6 +470,7 @@ public final class AccessWidener {
         boolean accessibleClass;
         boolean extendable;
         boolean mutableClass;
+        final Set<String> injectedInterfaces = new LinkedHashSet<>();
         final Set<String> accessibleMethods = new HashSet<>();
         final Set<String> extendableMethods = new HashSet<>();
         final Set<String> accessibleFields = new HashSet<>();

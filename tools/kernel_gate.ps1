@@ -69,7 +69,8 @@ $tests = @(
     [pscustomobject]@{ Title = 'platform-forge-family registry self-test (phase D)'; File = 'tools/kernel_selftest/PlatformForgeFamilyRegistrySelfTest.java' },
     [pscustomobject]@{ Title = 'platform-forge-family attachment self-test (phase E)'; File = 'tools/kernel_selftest/PlatformForgeFamilyAttachmentSelfTest.java' },
     [pscustomobject]@{ Title = 'platform-forge-family network self-test (phase F)'; File = 'tools/kernel_selftest/PlatformForgeFamilyNetworkSelfTest.java' },
-    [pscustomobject]@{ Title = 'platform-forge-family config self-test (phase G)'; File = 'tools/kernel_selftest/PlatformForgeFamilyConfigSelfTest.java' }
+    [pscustomobject]@{ Title = 'platform-forge-family config self-test (phase G)'; File = 'tools/kernel_selftest/PlatformForgeFamilyConfigSelfTest.java' },
+    [pscustomobject]@{ Title = 'class tweaker interface injection self-test'; File = 'tools/kernel_selftest/ClassTweakerSelfTest.java' }
 )
 $first = $true
 foreach ($test in $tests) {
