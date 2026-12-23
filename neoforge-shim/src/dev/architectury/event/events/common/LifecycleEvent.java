@@ -27,23 +27,23 @@ import net.minecraft.world.level.Level;
 /** Architectury API 13.0.8 dev.architectury.event.events.common.LifecycleEvent (common lifecycle event surface, field names and listener interfaces verified against architectury-13.0.8-neoforge.jar with javap). */
 public interface LifecycleEvent {
 
-    Event<ServerState> SERVER_BEFORE_START = EventFactory.createLoop();
+    Event<ServerState> SERVER_BEFORE_START = EventFactory.createLoop(ServerState.class);
 
-    Event<ServerState> SERVER_STARTING = EventFactory.createLoop();
+    Event<ServerState> SERVER_STARTING = EventFactory.createLoop(ServerState.class);
 
-    Event<ServerState> SERVER_STARTED = EventFactory.createLoop();
+    Event<ServerState> SERVER_STARTED = EventFactory.createLoop(ServerState.class);
 
-    Event<ServerState> SERVER_STOPPING = EventFactory.createLoop();
+    Event<ServerState> SERVER_STOPPING = EventFactory.createLoop(ServerState.class);
 
-    Event<ServerState> SERVER_STOPPED = EventFactory.createLoop();
+    Event<ServerState> SERVER_STOPPED = EventFactory.createLoop(ServerState.class);
 
-    Event<ServerLevelState> SERVER_LEVEL_LOAD = EventFactory.createLoop();
+    Event<ServerLevelState> SERVER_LEVEL_LOAD = EventFactory.createLoop(ServerLevelState.class);
 
-    Event<ServerLevelState> SERVER_LEVEL_UNLOAD = EventFactory.createLoop();
+    Event<ServerLevelState> SERVER_LEVEL_UNLOAD = EventFactory.createLoop(ServerLevelState.class);
 
-    Event<ServerLevelState> SERVER_LEVEL_SAVE = EventFactory.createLoop();
+    Event<ServerLevelState> SERVER_LEVEL_SAVE = EventFactory.createLoop(ServerLevelState.class);
 
-    Event<Runnable> SETUP = EventFactory.createLoop();
+    Event<Runnable> SETUP = EventFactory.createLoop(Runnable.class);
 
     /** A state transition carrying the affected instance. */
     interface InstanceState<T> {

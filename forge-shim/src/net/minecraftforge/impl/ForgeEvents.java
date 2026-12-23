@@ -57,6 +57,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerXpEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
@@ -116,6 +117,68 @@ public final class ForgeEvents {
             MinecraftForge.EVENT_BUS.post(new ServerStoppedEvent((MinecraftServer) server));
         } catch (Throwable failure) {
             report("ServerStoppedEvent", failure);
+        }
+    }
+
+    /** Posts {@link LevelEvent.Load} when a server level is constructed/loaded. */
+    public static void levelLoaded(Level level) {
+        if (level == null) {
+            return;
+        }
+        try {
+            MinecraftForge.EVENT_BUS.post(new LevelEvent.Load(level));
+        } catch (Throwable failure) {
+            report("LevelEvent.Load", failure);
+        }
+    }
+
+    /** Posts {@link LevelEvent.Unload} when one server level is discarded. */
+    public static void levelUnloaded(Level level) {
+        if (level == null) {
+            return;
+        }
+        try {
+            MinecraftForge.EVENT_BUS.post(new LevelEvent.Unload(level));
+        } catch (Throwable failure) {
+            report("LevelEvent.Unload", failure);
+        }
+    }
+
+    /** Posts {@link LevelEvent.Save} before a server level writes to disk. */
+    public static void levelSaved(Level level) {
+        if (level == null) {
+            return;
+        }
+        try {
+            MinecraftForge.EVENT_BUS.post(new LevelEvent.Save(level));
+        } catch (Throwable failure) {
+            report("LevelEvent.Save", failure);
+        }
+    }
+
+    /**
+     * Posts {@link LevelEvent.Unload} for every level still attached to the server (stopServer
+     * entry). Reflects the server's {@code levels} map; falls back to a silent skip when the field
+     * is absent on a patched build.
+     */
+    public static void levelUnloadServer(Object server) {
+        if (server == null) {
+            return;
+        }
+        try {
+            java.lang.reflect.Field field = server.getClass().getDeclaredField("levels");
+            field.setAccessible(true);
+            Object levels = field.get(server);
+            if (!(levels instanceof java.util.Map<?, ?> map)) {
+                return;
+            }
+            for (Object value : map.values()) {
+                if (value instanceof Level level) {
+                    MinecraftForge.EVENT_BUS.post(new LevelEvent.Unload(level));
+                }
+            }
+        } catch (Throwable failure) {
+            report("LevelEvent.Unload(server)", failure);
         }
     }
 

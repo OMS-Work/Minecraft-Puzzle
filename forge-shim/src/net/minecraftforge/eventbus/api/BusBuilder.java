@@ -71,9 +71,41 @@ public interface BusBuilder {
         private Class<?> markerType = Event.class;
         private boolean startShutdown;
         private boolean checkTypesOnDispatch;
+        private boolean trackPhases = true;
+        private final EnumSet<EventPriority> phasesToTrack = EnumSet.allOf(EventPriority.class);
 
         @Override
         public BusBuilder setTrackPhases(boolean trackPhases) {
+            this.trackPhases = trackPhases;
+            return this;
+        }
+
+        @Override
+        public BusBuilder setPhasesToTrack(EnumSet<EventPriority> phases) {
+            this.phasesToTrack.clear();
+            if (phases != null) {
+                this.phasesToTrack.addAll(phases);
+            }
+            return this;
+        }
+
+        @Override
+        public BusBuilder setPhasesToTrack(EventPriority... phases) {
+            this.phasesToTrack.clear();
+            if (phases != null) {
+                for (EventPriority phase : phases) {
+                    this.phasesToTrack.add(phase);
+                }
+            }
+            return this;
+        }
+
+        @Override
+        public BusBuilder setPhasesToTrack(EventPriority phase) {
+            this.phasesToTrack.clear();
+            if (phase != null) {
+                this.phasesToTrack.add(phase);
+            }
             return this;
         }
 
@@ -125,7 +157,8 @@ public interface BusBuilder {
 
         @Override
         public IEventBus build() {
-            return new EventBus(exceptionHandler, startShutdown, checkTypesOnDispatch, markerType);
+            return new EventBus(exceptionHandler, startShutdown, checkTypesOnDispatch, markerType,
+                    trackPhases, phasesToTrack);
         }
     }
 }

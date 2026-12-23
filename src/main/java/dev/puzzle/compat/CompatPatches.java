@@ -344,6 +344,9 @@ public final class CompatPatches {
 stages.add(new PatchTransformer("ForgePlayBlockPlaceCompat",
                 ForgePlayBlockPlaceCompat::appliesTo,
                 (n, b) -> ForgePlayBlockPlaceCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("ServerLevelLifecycleCompat",
+                ServerLevelLifecycleCompat::appliesTo,
+                (n, b) -> ServerLevelLifecycleCompat.patch(n, b, loader)));
         return stages;
     }
 

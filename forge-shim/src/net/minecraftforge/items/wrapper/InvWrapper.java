@@ -18,13 +18,17 @@
  */
 package net.minecraftforge.items.wrapper;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemHandlerHelper;
 
 /** Forge 1.21.1 net.minecraftforge.items.wrapper.InvWrapper: a mutable net.minecraftforge.items.IItemHandler view over a vanilla Container. */
-public class InvWrapper implements IItemHandlerModifiable {
+public class InvWrapper implements IItemHandlerModifiable, INBTSerializable<CompoundTag> {
 
     private final Container inv;
 
@@ -147,5 +151,45 @@ public class InvWrapper implements IItemHandlerModifiable {
             throw new RuntimeException("Slot " + slot + " not in valid range - [0," + getSlots() + ")");
         }
         return slot;
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider registries) {
+        CompoundTag root = new CompoundTag();
+        ListTag items = new ListTag();
+        for (int slot = 0; slot < getSlots(); slot++) {
+            ItemStack stack = getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            CompoundTag entry = new CompoundTag();
+            entry.putInt("Slot", slot);
+            entry.put("Stack", stack.save(registries, new CompoundTag()));
+            items.add(entry);
+        }
+        root.put("Items", items);
+        return root;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider registries, CompoundTag tag) {
+        if (tag == null) {
+            return;
+        }
+        // The saved list is the authoritative snapshot: clear slots first so slots absent from the
+        // tag come back empty (matches the vanilla ContainerHelper load semantics).
+        for (int slot = 0; slot < getSlots(); slot++) {
+            inv.setItem(slot, ItemStack.EMPTY);
+        }
+        ListTag items = tag.getList("Items", CompoundTag.TAG_COMPOUND);
+        for (int i = 0; i < items.size(); i++) {
+            CompoundTag entry = items.getCompound(i);
+            int slot = entry.getInt("Slot");
+            if (slot < 0 || slot >= getSlots()) {
+                continue;
+            }
+            inv.setItem(slot, ItemStack.parseOptional(registries, entry.getCompound("Stack")));
+        }
+        inv.setChanged();
     }
 }

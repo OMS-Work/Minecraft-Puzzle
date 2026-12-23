@@ -16,17 +16,31 @@
  *
  * WIP / experimental: this project is incomplete; do not use for daily play.
  */
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import net.minecraftforge.eventbus.AsmListenerFactory;
 import net.minecraftforge.eventbus.EventBus;
+import net.minecraftforge.eventbus.EventBusEngine;
+import net.minecraftforge.eventbus.ListenerList;
+import net.minecraftforge.eventbus.NamedEventListener;
+import net.minecraftforge.eventbus.ReflectionListenerFactory;
 import net.minecraftforge.eventbus.api.BusBuilder;
 import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventListenerHelper;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.IEventListener;
 import net.minecraftforge.eventbus.api.IEventExceptionHandler;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.internal.Cache;
+import net.minecraftforge.eventbus.internal.CacheConcurrent;
+import net.minecraftforge.eventbus.internal.CacheCopyOnWrite;
+import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.ClassNode;
 
 /** Self-test for the Forge eventbus lifecycle / builder / dispatch semantics that the real eventbus-6.2.33.jar bytecode pins down:. */
 public final class PlatformForgeEventBusSemanticsSelfTest {
@@ -142,7 +156,14 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
         });
         List<String> survivor = new ArrayList<>();
         bus.addListener(EventPriority.NORMAL, false, ProbeEvent.class, e -> survivor.add("survivor"));
-        bus.post(badEvent);
+        // Reference eventbus-6.2.33 catch block: report to the handler, then rethrow and abort
+        // dispatch (later listeners are not invoked).
+        boolean aborted = false;
+        try {
+            bus.post(badEvent);
+        } catch (IllegalStateException ex) {
+            aborted = "boom".equals(ex.getMessage());
+        }
 
         check("consumer listener failure reported to handler once", records.size() == 1);
         if (records.size() == 1) {
@@ -156,8 +177,8 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
                     rec[4] instanceof IllegalStateException
                             && "boom".equals(((Throwable) rec[4]).getMessage()));
         }
-        check("dispatch continues after listener failure (isolation)",
-                survivor.equals(List.of("survivor")));
+        check("dispatch aborts after listener failure (handler reported then rethrown)", aborted);
+        check("later listeners are not invoked after the failure", survivor.isEmpty());
 
         List<Object[]> mhRecords = new ArrayList<>();
         IEventExceptionHandler mhHandler = (mBus, mEvent, mListeners, mIndex, mThrowable) ->
@@ -165,8 +186,14 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
         EventBus mhBus = new EventBus();
         mhBus.setExceptionHandler(mhHandler);
         mhBus.register(new ThrowingSubscriber());
-        mhBus.post(new ProbeEvent());
+        boolean mhAborted = false;
+        try {
+            mhBus.post(new ProbeEvent());
+        } catch (IllegalStateException ex) {
+            mhAborted = "mh-boom".equals(ex.getMessage());
+        }
         check("reflection listener failure reported to handler", mhRecords.size() == 1);
+        check("reflection dispatch aborts after failure", mhAborted);
         if (mhRecords.size() == 1) {
             Object[] rec = mhRecords.get(0);
             check("reflection handler receives event", rec[0] instanceof ProbeEvent);
@@ -240,6 +267,31 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
                 ownerCalls.equals(List.of("first", "second", "first")));
     }
 
+
+    static class SubProbeEvent extends ProbeEvent {
+    }
+
+    static final class RegistrySubscriber {
+        final List<String> calls = new ArrayList<>();
+
+        @SubscribeEvent
+        public void onProbe(ProbeEvent event) {
+            calls.add("anno");
+        }
+    }
+
+    public static final class PublicAsmEvent extends ProbeEvent {
+    }
+
+    public static final class PublicAsmSubscriber {
+        final List<String> calls = new ArrayList<>();
+
+        @SubscribeEvent
+        public void onProbe(PublicAsmEvent event) {
+            calls.add("asm");
+        }
+    }
+
     private static void verifyCancelableInheritance() {
         System.out.println("  -- @Cancelable superclass-chain recognition");
         check("cancelable annotation inherited from superclass",
@@ -250,6 +302,239 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
         check("inherited cancelable event cancels successfully", inherited.isCanceled());
     }
 
+    private static int busId(EventBus bus) {
+        try {
+            java.lang.reflect.Field field = EventBus.class.getDeclaredField("busID");
+            field.setAccessible(true);
+            return field.getInt(bus);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void verifyListenerRegistry() {
+        System.out.println("  -- ListenerList: per-event registry + parent chain");
+        EventBus bus = new EventBus();
+        bus.addListener(EventPriority.NORMAL, false, ProbeEvent.class, e -> {
+        });
+        RegistrySubscriber subscriber = new RegistrySubscriber();
+        bus.register(subscriber);
+
+        ListenerList list = new ProbeEvent().getListenerList();
+        check("event exposes a non-null ListenerList", list != null);
+
+        int id = busId(bus);
+        check("registered listeners appear in the bus ListenerList",
+                list.getListeners(id).length == 2);
+        check("registry entries are IEventListener",
+                list.getListeners(id)[0] instanceof IEventListener
+                        && list.getListeners(id)[1] instanceof IEventListener);
+
+        ListenerList subList = new SubProbeEvent().getListenerList();
+        check("subclass list inherits the parent listener",
+                subList.getListeners(id).length == 2);
+
+        bus.unregister(subscriber);
+        check("unregister removes the listener from the ListenerList",
+                list.getListeners(id).length == 1);
+    }
+
+    private static void verifyEngineAndFactory() {
+        System.out.println("  -- EventBusEngine classification + IEventListenerFactory path");
+        EventBusEngine engine = new EventBusEngine();
+        Type demoType = Type.getType("Lnet/demo/Mod;");
+        Type mcType = Type.getType("Lnet/minecraft/Mod;");
+        Type mojangType = Type.getType("Lcom/mojang/Mod;");
+        check("engine accepts mod classes", engine.handlesClass(demoType));
+        check("engine rejects vanilla classes",
+                !engine.handlesClass(mcType) && !engine.handlesClass(mojangType));
+        check("engine reports no pending ASM dispatcher without a generated wrapper",
+                !engine.findASMEventDispatcher(demoType));
+        check("engine leaves an unwrapped class node untouched",
+                engine.processClass(new ClassNode(), demoType) == 0);
+
+        ReflectionListenerFactory factory = new ReflectionListenerFactory();
+        RegistrySubscriber subscriber = new RegistrySubscriber();
+        Method method;
+        IEventListener listener;
+        try {
+            method = RegistrySubscriber.class.getMethod("onProbe", ProbeEvent.class);
+            listener = factory.create(method, subscriber);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+        check("reflective factory produces an IEventListener", listener != null);
+        listener.invoke(new ProbeEvent());
+        check("reflective factory listener invokes the subscriber method",
+                subscriber.calls.equals(List.of("anno")));
+        String uniqueName = factory.getUniqueName(method);
+        check("factory unique name carries class/method/param",
+                uniqueName.contains("RegistrySubscriber") && uniqueName.contains("onProbe")
+                        && uniqueName.contains("ProbeEvent"));
+
+        NamedEventListener named = new NamedEventListener(listener, "probe-named");
+        check("named wrapper reports the explicit name", "probe-named".equals(named.listenerName()));
+        named.invoke(new ProbeEvent());
+        check("named wrapper delegates to its delegate", subscriber.calls.size() == 2);
+
+        // ASM wrapper generation: the factory emits a real wrapper class from ASM bytecode,
+        // defines it through the dedicated ASM class loader, instantiates it and dispatches.
+        AsmListenerFactory asmFactory = new AsmListenerFactory();
+        PublicAsmSubscriber asmSubscriber = new PublicAsmSubscriber();
+        Method asmMethod;
+        IEventListener asmListener;
+        try {
+            asmMethod = PublicAsmSubscriber.class.getMethod("onProbe", PublicAsmEvent.class);
+            asmListener = asmFactory.create(asmMethod, asmSubscriber);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        check("ASM factory produces an IEventListener", asmListener != null);
+        Class<?> wrapperClass = asmListener == null ? null : asmListener.getClass();
+        check("ASM wrapper class is generated and recorded",
+                wrapperClass != null
+                        && AsmListenerFactory.generatedWrapperClasses().contains(wrapperClass));
+        check("ASM wrapper class implements IEventListener",
+                wrapperClass != null && IEventListener.class.isAssignableFrom(wrapperClass));
+        check("ASM wrapper is the generated bytecode class (not the reflective fallback)",
+                wrapperClass != null && wrapperClass.getName().startsWith("__"));
+        asmListener.invoke(new PublicAsmEvent());
+        check("ASM wrapper dispatches to the subscriber method",
+                asmSubscriber.calls.equals(List.of("asm")));
+
+        Type subscriberType = Type.getType(PublicAsmSubscriber.class);
+        check("engine finds the generated ASM dispatcher for the subscriber class",
+                engine.findASMEventDispatcher(subscriberType));
+        check("engine reports the built-wrapper flag for the subscriber class",
+                engine.processClass(new ClassNode(), subscriberType) == 2);
+    }
+
+    private static Object inst(ListenerList list, int id) {
+        try {
+            Method m = ListenerList.class.getDeclaredMethod("getInstance", int.class);
+            m.setAccessible(true);
+            return m.invoke(list, id);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static boolean instShouldRebuild(Object inst) {
+        try {
+            Method m = inst.getClass().getDeclaredMethod("shouldRebuild");
+            m.setAccessible(true);
+            return (boolean) m.invoke(inst);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void instForceRebuild(Object inst) {
+        try {
+            Method m = inst.getClass().getDeclaredMethod("forceRebuild");
+            m.setAccessible(true);
+            m.invoke(inst);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static EnumSet<EventPriority> readPhases(EventBus bus) {
+        try {
+            Field f = EventBus.class.getDeclaredField("phasesToTrack");
+            f.setAccessible(true);
+            return (EnumSet<EventPriority>) f.get(bus);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static EnumSet<EventPriority> readInstPhases(Object inst) {
+        try {
+            Field f = inst.getClass().getDeclaredField("phasesToTrack");
+            f.setAccessible(true);
+            return (EnumSet<EventPriority>) f.get(inst);
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void verifyCacheAndPhaseTracking() {
+        System.out.println("  -- ListenerList Cache backend + phase tracking (FORGE_COMPAT 7.8)");
+
+        // Helper cache returns the same list instance for the same event class.
+        ListenerList a = EventListenerHelper.getListenerList(ProbeEvent.class);
+        ListenerList b = EventListenerHelper.getListenerList(ProbeEvent.class);
+        check("helper ListenerList cache hits on repeat lookup", a == b);
+
+        // Default backend mirrors the reference bus (concurrent cache).
+        Cache<Class<?>, ListenerList> defaultCache = Cache.create();
+        check("default cache backend is concurrent", defaultCache instanceof CacheConcurrent);
+
+        // computeIfAbsent computes once and reuses the stored value.
+        java.util.concurrent.atomic.AtomicInteger hits = new java.util.concurrent.atomic.AtomicInteger();
+        ListenerList cached = defaultCache.computeIfAbsent(ProbeEvent.class, k -> {
+            hits.incrementAndGet();
+            return EventListenerHelper.getListenerList(ProbeEvent.class);
+        });
+        ListenerList again = defaultCache.computeIfAbsent(ProbeEvent.class, k -> {
+            hits.incrementAndGet();
+            return EventListenerHelper.getListenerList(ProbeEvent.class);
+        });
+        check("cache stores the computed value once", hits.get() == 1 && cached == again);
+
+        // Copy-on-write backend selection through the eb.cache_type property, matching the reference.
+        String oldType = System.getProperty("eb.cache_type");
+        System.setProperty("eb.cache_type", "copy");
+        try {
+            Cache<Class<?>, ListenerList> copyCache = Cache.create();
+            check("copy-on-write backend selected by eb.cache_type=copy",
+                    copyCache instanceof CacheCopyOnWrite);
+        } finally {
+            if (oldType == null) {
+                System.clearProperty("eb.cache_type");
+            } else {
+                System.setProperty("eb.cache_type", oldType);
+            }
+        }
+
+        // Unknown cache type is rejected the same way as the reference bus.
+        boolean rejected = false;
+        System.setProperty("eb.cache_type", "nope");
+        try {
+            Cache.create();
+        } catch (IllegalArgumentException ex) {
+            rejected = true;
+        } finally {
+            System.clearProperty("eb.cache_type");
+        }
+        check("unknown eb.cache_type throws IllegalArgumentException", rejected);
+
+        // Phase tracking: the builder configures the bus's tracked phase set.
+        EventBus phaseBus = (EventBus) BusBuilder.builder()
+                .setPhasesToTrack(EventPriority.HIGHEST, EventPriority.MONITOR)
+                .build();
+        EnumSet<EventPriority> tracked = readPhases(phaseBus);
+        check("bus tracks builder-selected phases",
+                tracked.contains(EventPriority.HIGHEST) && tracked.contains(EventPriority.MONITOR)
+                        && !tracked.contains(EventPriority.NORMAL));
+
+        // Inst cache rebuild lifecycle mirrors the reference: the cache is missing before the first
+        // read, built after it, and forceRebuild invalidates it again (recursively for children).
+        EventBus bus = new EventBus();
+        bus.addListener(EventPriority.NORMAL, false, ProbeEvent.class, e -> {
+        });
+        int id = busId(bus);
+        ListenerList list = new ProbeEvent().getListenerList();
+        Object inst = inst(list, id);
+        check("inst cache is missing before first read", instShouldRebuild(inst));
+        list.getListeners(id);
+        check("inst cache is built after first read", !instShouldRebuild(inst));
+        instForceRebuild(inst);
+        check("forceRebuild invalidates the inst cache", instShouldRebuild(inst));
+        check("inst inherits the bus tracked phases", readInstPhases(inst).equals(readPhases(bus)));
+    }
+
     public static void main(String[] args) {
         System.out.println("[platform-forge-eventbus-semantics] lifecycle/builder/dispatch self-test");
         verifyLifecycle();
@@ -257,6 +542,9 @@ public final class PlatformForgeEventBusSemanticsSelfTest {
         verifyExceptionHandler();
         verifySnapshot();
         verifyCancelableInheritance();
+        verifyListenerRegistry();
+        verifyEngineAndFactory();
+        verifyCacheAndPhaseTracking();
 
         System.out.println("[platform-forge-eventbus-semantics] " + passed + " passed, "
                 + failed + " failed");
