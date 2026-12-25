@@ -527,9 +527,10 @@ public final class DevKitDriver {
                 fail("key: no mapping " + mappingName);
                 return;
             }
-            mapping.setDown(true);
+            KeyMapping.click(mapping.getDefaultKey());
+            mapping.setDown(false);
             System.out.println("[Puzzle] devkit: key " + mapping.getName()
-                    + " down=true screen=" + (minecraft.screen == null
+                    + " clicked screen=" + (minecraft.screen == null
                             ? "null" : minecraft.screen.getClass().getSimpleName()));
         } catch (Throwable failure) {
             fail("key: " + failure);

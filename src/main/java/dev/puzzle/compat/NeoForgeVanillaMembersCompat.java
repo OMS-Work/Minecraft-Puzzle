@@ -145,6 +145,40 @@ public final class NeoForgeVanillaMembersCompat {
                     method.visitMaxs(0, 0);
                     method.visitEnd();
                 }
+                MethodVisitor quads = super.visitMethod(Opcodes.ACC_PUBLIC, "getQuads",
+                        "(Lnet/minecraft/world/level/block/state/BlockState;"
+                                + "Lnet/minecraft/core/Direction;"
+                                + "Lnet/minecraft/util/RandomSource;"
+                                + "Lnet/neoforged/neoforge/client/model/data/ModelData;"
+                                + "Lnet/minecraft/client/renderer/RenderType;)"
+                                + "Ljava/util/List;", null, null);
+                if (quads != null) {
+                    quads.visitCode();
+                    quads.visitVarInsn(Opcodes.ALOAD, 0);
+                    quads.visitVarInsn(Opcodes.ALOAD, 1);
+                    quads.visitVarInsn(Opcodes.ALOAD, 2);
+                    quads.visitVarInsn(Opcodes.ALOAD, 3);
+                    quads.visitMethodInsn(Opcodes.INVOKEINTERFACE, BAKED_MODEL, "getQuads",
+                            "(Lnet/minecraft/world/level/block/state/BlockState;"
+                                    + "Lnet/minecraft/core/Direction;"
+                                    + "Lnet/minecraft/util/RandomSource;)"
+                                    + "Ljava/util/List;", true);
+                    quads.visitInsn(Opcodes.ARETURN);
+                    quads.visitMaxs(0, 0);
+                    quads.visitEnd();
+                }
+                MethodVisitor particleIcon = super.visitMethod(Opcodes.ACC_PUBLIC, "getParticleIcon",
+                        "(Lnet/neoforged/neoforge/client/model/data/ModelData;)"
+                                + "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;", null, null);
+                if (particleIcon != null) {
+                    particleIcon.visitCode();
+                    particleIcon.visitVarInsn(Opcodes.ALOAD, 0);
+                    particleIcon.visitMethodInsn(Opcodes.INVOKEINTERFACE, BAKED_MODEL, "getParticleIcon",
+                            "()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;", true);
+                    particleIcon.visitInsn(Opcodes.ARETURN);
+                    particleIcon.visitMaxs(0, 0);
+                    particleIcon.visitEnd();
+                }
             }
 
             /** NeoForge adds NonNullList.copyOf(Collection) and codecOf(Codec). */
