@@ -56,6 +56,9 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("BlockEntityExtensionCompat",
                 BlockEntityExtensionCompat::appliesTo,
                 (n, b) -> BlockEntityExtensionCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("MenuProviderExtensionCompat",
+                MenuProviderExtensionCompat::appliesTo,
+                (n, b) -> MenuProviderExtensionCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("CapabilityExtensionCompat",
                 CapabilityExtensionCompat::appliesTo, CapabilityExtensionCompat::patch));
         stages.add(new PatchTransformer("LevelMarkAndNotifyCompat",

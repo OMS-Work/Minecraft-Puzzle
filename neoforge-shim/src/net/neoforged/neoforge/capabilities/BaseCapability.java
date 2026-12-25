@@ -48,4 +48,9 @@ public class BaseCapability<T, C> {
     public Class<C> contextType() {
         return contextType;
     }
+
+    /** NeoForge 21.1.x accessor. */
+    public Class<C> contextClass() {
+        return contextType;
+    }
 }

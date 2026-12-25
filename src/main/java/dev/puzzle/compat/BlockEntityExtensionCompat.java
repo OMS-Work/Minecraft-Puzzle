@@ -24,6 +24,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -37,6 +38,11 @@ public final class BlockEntityExtensionCompat {
 
     private static final String TARGET = "net/minecraft/world/level/block/entity/BlockEntity";
     private static final String EXTENSION = "net/neoforged/neoforge/common/extensions/IBlockEntityExtension";
+    private static final String RENDER_BOUNDING_BOX = "getRenderBoundingBox";
+    private static final String RENDER_BOUNDING_BOX_DESC = "()Lnet/minecraft/world/phys/AABB;";
+    private static final String FORGE_BRIDGE = "net/minecraftforge/impl/ForgeBlockEntityBridge";
+    private static final String FORGE_BRIDGE_DESC =
+            "(Lnet/minecraft/world/level/block/entity/BlockEntity;)Lnet/minecraft/world/phys/AABB;";
 
     private BlockEntityExtensionCompat() {
     }
@@ -67,14 +73,33 @@ public final class BlockEntityExtensionCompat {
                 }
             }
         }
+        if (!hasMethod(node, RENDER_BOUNDING_BOX, RENDER_BOUNDING_BOX_DESC)) {
+            MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC, RENDER_BOUNDING_BOX,
+                    RENDER_BOUNDING_BOX_DESC, null, null);
+            method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            method.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
+                    FORGE_BRIDGE, RENDER_BOUNDING_BOX, FORGE_BRIDGE_DESC, false));
+            method.instructions.add(new InsnNode(Opcodes.ARETURN));
+            node.methods.add(method);
+            changed = true;
+        }
 
         if (!changed) {
             return bytes;
         }
         ClassWriter writer = new FrameSafeWriter(bytes, loader);
         node.accept(writer);
-        System.out.println("[Puzzle] compat: BlockEntity extension interface + lifecycle hooks added");
+        System.out.println("[Puzzle] compat: BlockEntity extension interface + lifecycle hooks + render bounding box added");
         return writer.toByteArray();
+    }
+
+    private static boolean hasMethod(ClassNode node, String name, String desc) {
+        for (MethodNode method : node.methods) {
+            if (name.equals(method.name) && desc.equals(method.desc)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Insert {@code if (this.level != null) this.onLoad();} just before the method return. */
