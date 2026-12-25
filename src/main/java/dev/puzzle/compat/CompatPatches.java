@@ -69,6 +69,8 @@ public final class CompatPatches {
                 (n, b) -> LivingEntityFallSoundCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("TickEventsCompat", TickEventsCompat::appliesTo,
                 (n, b) -> TickEventsCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("RenderFrameCompat", RenderFrameCompat::appliesTo,
+                (n, b) -> RenderFrameCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("ItemStackCapabilityCompat",
                 ItemStackCapabilityCompat::appliesTo, ItemStackCapabilityCompat::patch));
         stages.add(new PatchTransformer("AttachCreationHookCompat",

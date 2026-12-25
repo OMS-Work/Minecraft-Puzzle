@@ -19,12 +19,14 @@
 package net.neoforged.neoforge.event.tick;
 
 import java.lang.reflect.Field;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Static posting bridges injected into the vanilla game loop by TickEventsCompat. */
@@ -131,5 +133,19 @@ public final class TickEventBridge {
             return;
         }
         NeoForge.EVENT_BUS.post(new ClientTickEvent.Post());
+    }
+
+    public static void preRenderFrame(DeltaTracker deltaTracker) {
+        if (!needsPost(RenderFrameEvent.Pre.class)) {
+            return;
+        }
+        NeoForge.EVENT_BUS.post(new RenderFrameEvent.Pre(deltaTracker));
+    }
+
+    public static void postRenderFrame(DeltaTracker deltaTracker) {
+        if (!needsPost(RenderFrameEvent.Post.class)) {
+            return;
+        }
+        NeoForge.EVENT_BUS.post(new RenderFrameEvent.Post(deltaTracker));
     }
 }

@@ -23,8 +23,10 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 /** Mixin-free custom payload dispatch for the client: {@code ClientPacketListenerMixin} is dropped together with the rest of the config on client startup, so the call is injected directly. */
@@ -60,6 +62,36 @@ public final class ClientPayloadCompat {
             call.add(next);
             method.instructions.insert(call);
             method.maxStack = Math.max(1, method.maxStack + 1);
+            changed = true;
+        }
+        String payloadSendDesc = "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V";
+        if (node.methods.stream().noneMatch(m -> "send".equals(m.name) && payloadSendDesc.equals(m.desc))) {
+            MethodNode send = new MethodNode(Opcodes.ACC_PUBLIC, "send", payloadSendDesc, null, null);
+            send.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            send.instructions.add(new TypeInsnNode(Opcodes.NEW,
+                    "net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket"));
+            send.instructions.add(new InsnNode(Opcodes.DUP));
+            send.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+            send.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
+                    "net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket", "<init>",
+                    "(Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V", false));
+            send.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
+                    "net/minecraft/client/multiplayer/ClientPacketListener", "send",
+                    "(Lnet/minecraft/network/protocol/Packet;)V", false));
+            send.instructions.add(new InsnNode(Opcodes.RETURN));
+            send.maxStack = 4;
+            send.maxLocals = 2;
+            node.methods.add(send);
+            changed = true;
+        }
+        String channelDesc = "(Lnet/minecraft/resources/ResourceLocation;)Z";
+        if (node.methods.stream().noneMatch(m -> "hasChannel".equals(m.name) && channelDesc.equals(m.desc))) {
+            MethodNode hasChannel = new MethodNode(Opcodes.ACC_PUBLIC, "hasChannel", channelDesc, null, null);
+            hasChannel.instructions.add(new InsnNode(Opcodes.ICONST_1));
+            hasChannel.instructions.add(new InsnNode(Opcodes.IRETURN));
+            hasChannel.maxStack = 1;
+            hasChannel.maxLocals = 2;
+            node.methods.add(hasChannel);
             changed = true;
         }
         if (!changed) {
