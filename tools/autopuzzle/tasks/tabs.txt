@@ -1,5 +1,0 @@
-wait_player
-creative
-wait 10
-screenshot tabs
-quit

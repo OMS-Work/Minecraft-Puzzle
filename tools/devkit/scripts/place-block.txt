@@ -1,9 +1,0 @@
-# Place Dragon Survival / Changed blocks and confirm block_update encoding works.
-wait_player 900
-setblock dragonsurvival:bamboo_dragon_altar
-wait 20
-screenshot devkit-place-altar
-setblock changed:latex_block
-wait 20
-screenshot devkit-place-changed
-quit

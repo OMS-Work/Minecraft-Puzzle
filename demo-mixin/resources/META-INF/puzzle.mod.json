@@ -1,8 +1,0 @@
-{
-  "id": "mixindemo",
-  "version": "1.0.0",
-  "name": "Puzzle Mixin Demo",
-  "entrypoints": { "main": ["dev.puzzle.mixindemo.MixinDemoMod"] },
-  "mixins": ["puzzlemix.mixins.json"],
-  "depends": { "puzzle": ">=0.1.0" }
-}
