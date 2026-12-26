@@ -1,4 +1,0 @@
-nearest_village
-wait 3
-screenshot village
-quit
