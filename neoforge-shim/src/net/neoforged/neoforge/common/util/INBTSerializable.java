@@ -18,11 +18,19 @@
  */
 package net.neoforged.neoforge.common.util;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.Tag;
 
 /** Object serialisable to NBT. */
 public interface INBTSerializable<T extends Tag> {
 
+    /** NeoForge 1.21.1 serialization entry point used by payload handlers and data attachments. */
+    T serializeNBT(HolderLookup.Provider registries);
+
+    /** NeoForge 1.21.1 deserialization entry point used by payload handlers and data attachments. */
+    void deserializeNBT(HolderLookup.Provider registries, T nbt);
+
+    /** Legacy 1.20-era helpers retained for mods that still implement the old surface. */
     T serializeNBT();
 
     void deserializeNBT(T nbt);

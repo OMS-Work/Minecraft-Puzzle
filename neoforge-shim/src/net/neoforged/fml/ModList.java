@@ -148,15 +148,13 @@ public final class ModList {
     }
 
     public Optional<ModContainer> getModContainerById(String modId) {
-        ModContainer container = MODS.get(modId);
-        if (container == null) {
-            container = new ModContainer(modId);
-            MODS.put(modId, container);
-        }
-        return Optional.of(container);
+        return Optional.ofNullable(MODS.get(modId));
     }
 
     public net.neoforged.neoforgespi.language.IModFileInfo getModFileById(String modId) {
+        if (!MODS.containsKey(modId)) {
+            return null;
+        }
         return new net.neoforged.neoforgespi.language.IModFileInfo() {
         };
     }

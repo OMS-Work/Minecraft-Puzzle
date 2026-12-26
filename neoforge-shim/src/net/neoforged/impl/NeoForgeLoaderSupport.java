@@ -137,9 +137,10 @@ public final class NeoForgeLoaderSupport {
     }
 
     public static Object instantiate(String className, ClassLoader loader, String modId) throws Exception {
-        Class<?> type = Class.forName(className, true, loader);
-        if (Boolean.getBoolean("puzzle.debug.events")) { System.out.println("[Puzzle] neo instantiate " + className); }
-        // One bus per mod: the main entrypoint and a client-only entrypoint must share it, otherwise listeners registered by the client entrypoint never receive the lifecycle events we post.
+        // Install this mod's container and bus before initialising the entrypoint class. Mods such as
+        // Titanium create their NetworkHandler in static initialisers and register listeners on
+        // ModList.get().getModContainerById(modId).getEventBus(); loading the class first would put
+        // those listeners on the throwaway placeholder container that is replaced below.
         ModContainer existing = ModList.get().getModContainerById(modId).orElse(null);
         EventBus bus;
         ModContainer container;
@@ -154,6 +155,8 @@ public final class NeoForgeLoaderSupport {
             ModList.replace(modId, container);
         }
         container.setEventBus(bus);
+        Class<?> type = Class.forName(className, true, loader);
+        if (Boolean.getBoolean("puzzle.debug.events")) { System.out.println("[Puzzle] neo instantiate " + className); }
         net.neoforged.fml.ModLoadingContext.setActiveContainer(container);
         for (Constructor<?> constructor : type.getConstructors()) {
             Class<?>[] parameters = constructor.getParameterTypes();

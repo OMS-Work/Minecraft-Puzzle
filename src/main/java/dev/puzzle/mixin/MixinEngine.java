@@ -711,7 +711,7 @@ public final class MixinEngine {
     /** Extracts the offending config and mixin class from a Mixin apply/prepare exception chain. */
     public static String[] findFailingMixin(Throwable failure) {
         java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(
-                "([A-Za-z0-9_.$/-]+\\.(?:mixins|mixin)\\.json):([A-Za-z0-9_.$/-]+)\\s+from mod");
+                "([A-Za-z0-9_.$/-]+\\.json):([A-Za-z0-9_.$/-]+)\\s+from mod");
         Throwable cause = failure;
         while (cause != null) {
             String message = String.valueOf(cause.getMessage());

@@ -18,29 +18,23 @@
  */
 package net.fabricmc.fabric.impl.mixin;
 
-import net.fabricmc.fabric.impl.networking.WrappedPayloadCodec;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.fabricmc.fabric.impl.networking.PayloadChannel;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
-import org.spongepowered.asm.mixin.Final;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Mutable;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Replaces vanilla's gameplay payload codec with one that understands mod payload types. */
-@Mixin(ClientboundCustomPayloadPacket.class)
+/** Teaches vanilla's payload StreamCodec (CustomPacketPayload$1) to resolve Fabric payload ids dynamically. */
+@Mixin(targets = "net.minecraft.network.protocol.common.custom.CustomPacketPayload$1")
 public abstract class PayloadCodecMixin {
 
-    @Shadow
-    @Final
-    @Mutable
-    private static StreamCodec<RegistryFriendlyByteBuf, ClientboundCustomPayloadPacket> GAMEPLAY_STREAM_CODEC;
-
-    @Inject(method = "<clinit>", at = @At("TAIL"))
-    private static void puzzle$wrapCodec(CallbackInfo ci) {
-        GAMEPLAY_STREAM_CODEC = new WrappedPayloadCodec(GAMEPLAY_STREAM_CODEC);
+    @Inject(method = "findCodec", at = @At("HEAD"), cancellable = true)
+    private void puzzle$lookupDynamic(ResourceLocation id, CallbackInfoReturnable<StreamCodec<?, ?>> cir) {
+        StreamCodec<?, ?> codec = PayloadChannel.codec(id);
+        if (codec != null) {
+            cir.setReturnValue(codec);
+        }
     }
 }

@@ -41,6 +41,7 @@ public final class NeoForgeVanillaMembersCompat {
     private static final String ITEM_PROPERTIES = "net/minecraft/client/renderer/item/ItemProperties";
     private static final String REGISTRY = "net/minecraft/core/Registry";
     private static final String FLUID = "net/minecraft/world/level/material/Fluid";
+    private static final String FLUID_STATE = "net/minecraft/world/level/material/FluidState";
     private static final String MODEL_RESOURCE_LOCATION =
             "net/minecraft/client/resources/model/ModelResourceLocation";
     private static final String LANGUAGE_MANAGER =
@@ -57,6 +58,24 @@ public final class NeoForgeVanillaMembersCompat {
     private static final String ITEM_STACK = "net/minecraft/world/item/ItemStack";
     private static final String NON_NULL_LIST = "net/minecraft/core/NonNullList";
     private static final String BAKED_MODEL = "net/minecraft/client/resources/model/BakedModel";
+    private static final String FRIENDLY_BYTE_BUF = "net/minecraft/network/FriendlyByteBuf";
+    private static final String CONNECTION = "net/minecraft/network/Connection";
+    private static final String LEVEL = "net/minecraft/world/level/Level";
+    private static final String BLOCK_ENTITY = "net/minecraft/world/level/block/entity/BlockEntity";
+    private static final String LEVEL_CHUNK = "net/minecraft/world/level/chunk/LevelChunk";
+    private static final String BAKED_QUAD = "net/minecraft/client/renderer/block/model/BakedQuad";
+    private static final String BLOCK_STATE = "net/minecraft/world/level/block/state/BlockState";
+    private static final String BLOCK_AND_TINT_GETTER = "net/minecraft/world/level/BlockAndTintGetter";
+    private static final String BLOCK_STATE_EXTENSION = "net/neoforged/neoforge/common/extensions/IBlockStateExtension";
+    private static final String BLOCK_AND_TINT_GETTER_EXTENSION = "net/neoforged/neoforge/common/extensions/IBlockAndTintGetterExtension";
+    private static final String MODEL_BAKER_IMPL = "net/minecraft/client/resources/model/ModelBakery$ModelBakerImpl";
+    private static final String BLOCK_MODEL = "net/minecraft/client/renderer/block/model/BlockModel";
+    private static final String ABSTRACT_WIDGET = "net/minecraft/client/gui/components/AbstractWidget";
+    private static final String BLOCK_GEOMETRY_CONTEXT = "net/neoforged/neoforge/client/model/geometry/BlockGeometryBakingContext";
+    private static final String BAKED_QUAD_CTOR5 = "([IILnet/minecraft/core/Direction;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;Z)V";
+    private static final String BAKED_QUAD_CTOR6 = "([IILnet/minecraft/core/Direction;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;ZZ)V";
+    private static final String FRIENDLY_BYTE_BUF_EXTENSION =
+            "net/neoforged/neoforge/common/extensions/IFriendlyByteBufExtension";
 
     private NeoForgeVanillaMembersCompat() {
     }
@@ -68,6 +87,7 @@ public final class NeoForgeVanillaMembersCompat {
                 || ITEM_PROPERTIES.replace('/', '.').equals(dotted)
                 || REGISTRY.replace('/', '.').equals(dotted)
                 || FLUID.replace('/', '.').equals(dotted)
+                || FLUID_STATE.replace('/', '.').equals(dotted)
                 || MODEL_RESOURCE_LOCATION.replace('/', '.').equals(dotted)
                 || LANGUAGE_MANAGER.replace('/', '.').equals(dotted)
                 || BLOCK_PROPERTIES.replace('/', '.').equals(dotted)
@@ -80,7 +100,18 @@ public final class NeoForgeVanillaMembersCompat {
                 || ITEM.replace('/', '.').equals(dotted)
                 || ITEM_STACK.replace('/', '.').equals(dotted)
                 || NON_NULL_LIST.replace('/', '.').equals(dotted)
-                || BAKED_MODEL.replace('/', '.').equals(dotted);
+                || BAKED_MODEL.replace('/', '.').equals(dotted)
+                || FRIENDLY_BYTE_BUF.replace('/', '.').equals(dotted)
+                || CONNECTION.replace('/', '.').equals(dotted)
+                || LEVEL.replace('/', '.').equals(dotted)
+                || BLOCK_ENTITY.replace('/', '.').equals(dotted)
+                || LEVEL_CHUNK.replace('/', '.').equals(dotted)
+                || BAKED_QUAD.replace('/', '.').equals(dotted)
+                || BLOCK_STATE.replace('/', '.').equals(dotted)
+                || BLOCK_AND_TINT_GETTER.replace('/', '.').equals(dotted)
+                || MODEL_BAKER_IMPL.replace('/', '.').equals(dotted)
+                || BLOCK_MODEL.replace('/', '.').equals(dotted)
+                || ABSTRACT_WIDGET.replace('/', '.').equals(dotted);
     }
 
     public static byte[] patch(String name, byte[] bytes) {
@@ -88,6 +119,101 @@ public final class NeoForgeVanillaMembersCompat {
         ClassReader reader = new ClassReader(bytes);
         ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
         ClassVisitor visitor = new ClassVisitor(Opcodes.ASM9, writer) {
+            @Override
+            public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+                if (FRIENDLY_BYTE_BUF.equals(name)) {
+                    java.util.List<String> list = new java.util.ArrayList<>(java.util.Arrays.asList(interfaces));
+                    if (!list.contains(FRIENDLY_BYTE_BUF_EXTENSION)) {
+                        list.add(FRIENDLY_BYTE_BUF_EXTENSION);
+                    }
+                    interfaces = list.toArray(new String[0]);
+                }
+                if (BLOCK_STATE.equals(name)) {
+                    java.util.List<String> list = new java.util.ArrayList<>(java.util.Arrays.asList(interfaces));
+                    if (!list.contains(BLOCK_STATE_EXTENSION)) {
+                        list.add(BLOCK_STATE_EXTENSION);
+                    }
+                    interfaces = list.toArray(new String[0]);
+                }
+                if (BLOCK_AND_TINT_GETTER.equals(name)) {
+                    java.util.List<String> list = new java.util.ArrayList<>(java.util.Arrays.asList(interfaces));
+                    if (!list.contains(BLOCK_AND_TINT_GETTER_EXTENSION)) {
+                        list.add(BLOCK_AND_TINT_GETTER_EXTENSION);
+                    }
+                    interfaces = list.toArray(new String[0]);
+                }
+                super.visit(version, access, name, signature, superName, interfaces);
+            }
+
+            @Override
+            public org.objectweb.asm.MethodVisitor visitMethod(int access, String methodName, String descriptor,
+                    String signature, String[] exceptions) {
+                org.objectweb.asm.MethodVisitor target = super.visitMethod(access, methodName, descriptor, signature, exceptions);
+                if (ABSTRACT_WIDGET.replace('/', '.').equals(name.replace('/', '.')) && "<init>".equals(methodName)) {
+                    return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9, target) {
+                        @Override
+                        public void visitInsn(int opcode) {
+                            if (opcode == Opcodes.RETURN) {
+                                super.visitVarInsn(Opcodes.ALOAD, 0);
+                                super.visitInsn(Opcodes.ICONST_M1);
+                                super.visitFieldInsn(Opcodes.PUTFIELD, ABSTRACT_WIDGET, "packedFGColor", "I");
+                            }
+                            super.visitInsn(opcode);
+                        }
+                    };
+                }
+                if (BLOCK_MODEL.replace('/', '.').equals(name.replace('/', '.')) && "<init>".equals(methodName)) {
+                    return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9, target) {
+                        @Override
+                        public void visitInsn(int opcode) {
+                            if (opcode == Opcodes.RETURN) {
+                                super.visitVarInsn(Opcodes.ALOAD, 0);
+                                super.visitTypeInsn(Opcodes.NEW, BLOCK_GEOMETRY_CONTEXT);
+                                super.visitInsn(Opcodes.DUP);
+                                super.visitVarInsn(Opcodes.ALOAD, 0);
+                                super.visitMethodInsn(Opcodes.INVOKESPECIAL, BLOCK_GEOMETRY_CONTEXT, "<init>",
+                                        "(Lnet/minecraft/client/renderer/block/model/BlockModel;)V", false);
+                                super.visitFieldInsn(Opcodes.PUTFIELD, BLOCK_MODEL, "customData",
+                                        "Lnet/neoforged/neoforge/client/model/geometry/BlockGeometryBakingContext;");
+                            }
+                            super.visitInsn(opcode);
+                        }
+                    };
+                }
+                if (MODEL_BAKER_IMPL.replace('/', '.').equals(name.replace('/', '.')) && "bake".equals(methodName)
+                        && "(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/resources/model/ModelState;)Lnet/minecraft/client/resources/model/BakedModel;".equals(descriptor)) {
+                    return new ReplaceBodyMethodVisitor(target, MODEL_BAKER_IMPL, "modelTextureGetter") {
+                        @Override
+                        protected void emitBody(MethodVisitor mv) {
+                            mv.visitVarInsn(Opcodes.ALOAD, 0);
+                            mv.visitVarInsn(Opcodes.ALOAD, 1);
+                            mv.visitVarInsn(Opcodes.ALOAD, 2);
+                            mv.visitVarInsn(Opcodes.ALOAD, 0);
+                            mv.visitFieldInsn(Opcodes.GETFIELD, MODEL_BAKER_IMPL, "modelTextureGetter",
+                                    "Ljava/util/function/Function;");
+                            mv.visitMethodInsn(Opcodes.INVOKEVIRTUAL, MODEL_BAKER_IMPL, "bake",
+                                    "(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/resources/model/ModelState;Ljava/util/function/Function;)Lnet/minecraft/client/resources/model/BakedModel;", false);
+                            mv.visitInsn(Opcodes.ARETURN);
+                        }
+                    };
+                }
+                if (BAKED_QUAD.replace('/', '.').equals(name.replace('/', '.'))
+                        && "<init>".equals(methodName) && BAKED_QUAD_CTOR5.equals(descriptor)) {
+                    return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9, target) {
+                        @Override
+                        public void visitInsn(int opcode) {
+                            if (opcode == Opcodes.RETURN) {
+                                super.visitVarInsn(Opcodes.ALOAD, 0);
+                                super.visitInsn(Opcodes.ICONST_1);
+                                super.visitFieldInsn(Opcodes.PUTFIELD, BAKED_QUAD, "hasAmbientOcclusion", "Z");
+                            }
+                            super.visitInsn(opcode);
+                        }
+                    };
+                }
+                return target;
+            }
+
             @Override
             public void visitEnd() {
                 String dotted = name.replace('/', '.');
@@ -101,6 +227,8 @@ public final class NeoForgeVanillaMembersCompat {
                     registryAlias();
                 } else if (FLUID.replace('/', '.').equals(dotted)) {
                     fluidType();
+                } else if (FLUID_STATE.replace('/', '.').equals(dotted)) {
+                    fluidStateType();
                 } else if (MODEL_RESOURCE_LOCATION.replace('/', '.').equals(dotted)) {
                     modelResourceLocationStandalone();
                 } else if (LANGUAGE_MANAGER.replace('/', '.').equals(dotted)) {
@@ -123,8 +251,305 @@ public final class NeoForgeVanillaMembersCompat {
                     nonNullListHelpers();
                 } else if (BAKED_MODEL.replace('/', '.').equals(dotted)) {
                     bakedModelRenderTypes();
+                    bakedModelAmbientOcclusion();
+                } else if (CONNECTION.replace('/', '.').equals(dotted)) {
+                    connectionDirection();
+                } else if (LEVEL.replace('/', '.').equals(dotted)) {
+                    levelModelDataManager();
+                } else if (BLOCK_ENTITY.replace('/', '.').equals(dotted)) {
+                    blockEntityModelData();
+                } else if (LEVEL_CHUNK.replace('/', '.').equals(dotted)) {
+                    levelChunkAuxLight();
+                } else if (BAKED_QUAD.replace('/', '.').equals(dotted)) {
+                    bakedQuad();
+                } else if (MODEL_BAKER_IMPL.replace('/', '.').equals(dotted)) {
+                    modelBakerImpl();
+                } else if (BLOCK_MODEL.replace('/', '.').equals(dotted)) {
+                    org.objectweb.asm.FieldVisitor fv = super.visitField(
+                            Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "customData",
+                            "Lnet/neoforged/neoforge/client/model/geometry/BlockGeometryBakingContext;", null, null);
+                    if (fv != null) {
+                        fv.visitEnd();
+                    }
+                } else if (ABSTRACT_WIDGET.replace('/', '.').equals(dotted)) {
+                    abstractWidget();
                 }
                 super.visitEnd();
+            }
+
+            /** NeoForge adds a settable foreground color to AbstractWidget. */
+            private void abstractWidget() {
+                org.objectweb.asm.FieldVisitor fv = super.visitField(
+                        Opcodes.ACC_PROTECTED, "packedFGColor", "I", null, null);
+                if (fv != null) {
+                    fv.visitEnd();
+                }
+                MethodVisitor get = super.visitMethod(Opcodes.ACC_PUBLIC, "getFGColor", "()I", null, null);
+                if (get != null) {
+                    get.visitCode();
+                    org.objectweb.asm.Label fallback = new org.objectweb.asm.Label();
+                    org.objectweb.asm.Label inactive = new org.objectweb.asm.Label();
+                    org.objectweb.asm.Label done = new org.objectweb.asm.Label();
+                    get.visitVarInsn(Opcodes.ALOAD, 0);
+                    get.visitFieldInsn(Opcodes.GETFIELD, ABSTRACT_WIDGET, "packedFGColor", "I");
+                    get.visitInsn(Opcodes.DUP);
+                    get.visitInsn(Opcodes.ICONST_M1);
+                    get.visitJumpInsn(Opcodes.IF_ICMPEQ, fallback);
+                    get.visitInsn(Opcodes.IRETURN);
+                    get.visitLabel(fallback);
+                    get.visitInsn(Opcodes.POP);
+                    get.visitVarInsn(Opcodes.ALOAD, 0);
+                    get.visitFieldInsn(Opcodes.GETFIELD, ABSTRACT_WIDGET, "active", "Z");
+                    get.visitJumpInsn(Opcodes.IFEQ, inactive);
+                    get.visitLdcInsn(16777215);
+                    get.visitJumpInsn(Opcodes.GOTO, done);
+                    get.visitLabel(inactive);
+                    get.visitLdcInsn(10526880);
+                    get.visitLabel(done);
+                    get.visitInsn(Opcodes.IRETURN);
+                    get.visitMaxs(3, 1);
+                    get.visitEnd();
+                }
+                MethodVisitor set = super.visitMethod(Opcodes.ACC_PUBLIC, "setFGColor", "(I)V", null, null);
+                if (set != null) {
+                    set.visitCode();
+                    set.visitVarInsn(Opcodes.ALOAD, 0);
+                    set.visitVarInsn(Opcodes.ILOAD, 1);
+                    set.visitFieldInsn(Opcodes.PUTFIELD, ABSTRACT_WIDGET, "packedFGColor", "I");
+                    set.visitInsn(Opcodes.RETURN);
+                    set.visitMaxs(2, 2);
+                    set.visitEnd();
+                }
+                MethodVisitor clear = super.visitMethod(Opcodes.ACC_PUBLIC, "clearFGColor", "()V", null, null);
+                if (clear != null) {
+                    clear.visitCode();
+                    clear.visitVarInsn(Opcodes.ALOAD, 0);
+                    clear.visitInsn(Opcodes.ICONST_M1);
+                    clear.visitFieldInsn(Opcodes.PUTFIELD, ABSTRACT_WIDGET, "packedFGColor", "I");
+                    clear.visitInsn(Opcodes.RETURN);
+                    clear.visitMaxs(2, 1);
+                    clear.visitEnd();
+                }
+            }
+
+            /** NeoForge adds a PacketFlow direction accessor to Connection (Moonlight uses it for payload contexts). */
+            private void connectionDirection() {
+                MethodVisitor direction = super.visitMethod(Opcodes.ACC_PUBLIC, "getDirection",
+                        "()Lnet/minecraft/network/protocol/PacketFlow;", null, null);
+                if (direction != null) {
+                    direction.visitCode();
+                    direction.visitVarInsn(Opcodes.ALOAD, 0);
+                    direction.visitMethodInsn(Opcodes.INVOKEVIRTUAL, CONNECTION, "getReceiving",
+                            "()Lnet/minecraft/network/protocol/PacketFlow;", false);
+                    direction.visitInsn(Opcodes.ARETURN);
+                    direction.visitMaxs(0, 0);
+                    direction.visitEnd();
+                }
+            }
+
+            /** NeoForge adds a per-level cache for block entity model data (used by Sodium). */
+            private void levelModelDataManager() {
+                MethodVisitor manager = super.visitMethod(Opcodes.ACC_PUBLIC, "getModelDataManager",
+                        "()Lnet/neoforged/neoforge/client/model/data/ModelDataManager;", null, null);
+                if (manager != null) {
+                    manager.visitCode();
+                    manager.visitVarInsn(Opcodes.ALOAD, 0);
+                    manager.visitMethodInsn(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/client/model/data/ModelDataManager", "get",
+                            "(Lnet/minecraft/world/level/Level;)Lnet/neoforged/neoforge/client/model/data/ModelDataManager;", false);
+                    manager.visitInsn(Opcodes.ARETURN);
+                    manager.visitMaxs(0, 0);
+                    manager.visitEnd();
+                }
+            }
+
+            /** NeoForge adds sprites-aware bake/getTopLevelModel/getModelTextureGetter methods used by Fabric's model loading API. */
+            private void modelBakerImpl() {
+                MethodVisitor bake = super.visitMethod(Opcodes.ACC_PUBLIC, "bake",
+                        "(Lnet/minecraft/resources/ResourceLocation;"
+                                + "Lnet/minecraft/client/resources/model/ModelState;"
+                                + "Ljava/util/function/Function;)"
+                                + "Lnet/minecraft/client/resources/model/BakedModel;", null, null);
+                if (bake != null) {
+                    bake.visitCode();
+                    bake.visitVarInsn(Opcodes.ALOAD, 0);
+                    bake.visitVarInsn(Opcodes.ALOAD, 0);
+                    bake.visitVarInsn(Opcodes.ALOAD, 1);
+                    bake.visitMethodInsn(Opcodes.INVOKEVIRTUAL, MODEL_BAKER_IMPL, "getModel",
+                            "(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/client/resources/model/UnbakedModel;", false);
+                    bake.visitVarInsn(Opcodes.ALOAD, 2);
+                    bake.visitVarInsn(Opcodes.ALOAD, 3);
+                    bake.visitMethodInsn(Opcodes.INVOKEVIRTUAL, MODEL_BAKER_IMPL, "bakeUncached",
+                            "(Lnet/minecraft/client/resources/model/UnbakedModel;"
+                                    + "Lnet/minecraft/client/resources/model/ModelState;"
+                                    + "Ljava/util/function/Function;)"
+                                    + "Lnet/minecraft/client/resources/model/BakedModel;", false);
+                    bake.visitInsn(Opcodes.ARETURN);
+                    bake.visitMaxs(0, 0);
+                    bake.visitEnd();
+                }
+                MethodVisitor bakeUncached = super.visitMethod(Opcodes.ACC_PUBLIC, "bakeUncached",
+                        "(Lnet/minecraft/client/resources/model/UnbakedModel;"
+                                + "Lnet/minecraft/client/resources/model/ModelState;"
+                                + "Ljava/util/function/Function;)"
+                                + "Lnet/minecraft/client/resources/model/BakedModel;", null, null);
+                if (bakeUncached != null) {
+                    bakeUncached.visitCode();
+                    bakeUncached.visitVarInsn(Opcodes.ALOAD, 0);
+                    bakeUncached.visitVarInsn(Opcodes.ALOAD, 1);
+                    bakeUncached.visitVarInsn(Opcodes.ALOAD, 2);
+                    bakeUncached.visitVarInsn(Opcodes.ALOAD, 3);
+                    bakeUncached.visitMethodInsn(Opcodes.INVOKESTATIC, "dev/puzzle/bridge/ModelBakerBridge",
+                            "bakeUncached",
+                            "(Lnet/minecraft/client/resources/model/ModelBaker;"
+                                    + "Lnet/minecraft/client/resources/model/UnbakedModel;"
+                                    + "Lnet/minecraft/client/resources/model/ModelState;"
+                                    + "Ljava/util/function/Function;)"
+                                    + "Lnet/minecraft/client/resources/model/BakedModel;", false);
+                    bakeUncached.visitInsn(Opcodes.ARETURN);
+                    bakeUncached.visitMaxs(0, 0);
+                    bakeUncached.visitEnd();
+                }
+                MethodVisitor textureGetter = super.visitMethod(Opcodes.ACC_PUBLIC, "getModelTextureGetter",
+                        "()Ljava/util/function/Function;", null, null);
+                if (textureGetter != null) {
+                    textureGetter.visitCode();
+                    textureGetter.visitVarInsn(Opcodes.ALOAD, 0);
+                    textureGetter.visitFieldInsn(Opcodes.GETFIELD, MODEL_BAKER_IMPL, "modelTextureGetter",
+                            "Ljava/util/function/Function;");
+                    textureGetter.visitInsn(Opcodes.ARETURN);
+                    textureGetter.visitMaxs(0, 0);
+                    textureGetter.visitEnd();
+                }
+            }
+
+            /** NeoForge adds model/render-type aware AO control to BakedModel. */
+            private void bakedModelAmbientOcclusion() {
+                MethodVisitor method = super.visitMethod(Opcodes.ACC_PUBLIC, "useAmbientOcclusion",
+                        "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/neoforged/neoforge/client/model/data/ModelData;Lnet/minecraft/client/renderer/RenderType;)Lnet/neoforged/neoforge/common/util/TriState;",
+                        null, null);
+                if (method != null) {
+                    method.visitCode();
+                    method.visitVarInsn(Opcodes.ALOAD, 0);
+                    method.visitMethodInsn(Opcodes.INVOKEINTERFACE, BAKED_MODEL, "useAmbientOcclusion", "()Z", true);
+                    org.objectweb.asm.Label noAo = new org.objectweb.asm.Label();
+                    method.visitJumpInsn(Opcodes.IFEQ, noAo);
+                    method.visitFieldInsn(Opcodes.GETSTATIC, "net/neoforged/neoforge/common/util/TriState", "DEFAULT",
+                            "Lnet/neoforged/neoforge/common/util/TriState;");
+                    org.objectweb.asm.Label done = new org.objectweb.asm.Label();
+                    method.visitJumpInsn(Opcodes.GOTO, done);
+                    method.visitLabel(noAo);
+                    method.visitFieldInsn(Opcodes.GETSTATIC, "net/neoforged/neoforge/common/util/TriState", "FALSE",
+                            "Lnet/neoforged/neoforge/common/util/TriState;");
+                    method.visitLabel(done);
+                    method.visitInsn(Opcodes.ARETURN);
+                    method.visitMaxs(0, 0);
+                    method.visitEnd();
+                }
+            }
+
+            /** NeoForge 1.21.1 adds an ambient occlusion flag and a 6-arg constructor to BakedQuad. */
+            private void bakedQuad() {
+                org.objectweb.asm.FieldVisitor ao = super.visitField(
+                        Opcodes.ACC_PRIVATE | Opcodes.ACC_FINAL, "hasAmbientOcclusion", "Z", null, null);
+                ao.visitEnd();
+                org.objectweb.asm.MethodVisitor getter = super.visitMethod(Opcodes.ACC_PUBLIC,
+                        "hasAmbientOcclusion", "()Z", null, null);
+                getter.visitCode();
+                getter.visitVarInsn(Opcodes.ALOAD, 0);
+                getter.visitFieldInsn(Opcodes.GETFIELD, BAKED_QUAD, "hasAmbientOcclusion", "Z");
+                getter.visitInsn(Opcodes.IRETURN);
+                getter.visitMaxs(0, 0);
+                getter.visitEnd();
+                org.objectweb.asm.MethodVisitor ctor = super.visitMethod(Opcodes.ACC_PUBLIC, "<init>",
+                        BAKED_QUAD_CTOR6, null, null);
+                ctor.visitCode();
+                ctor.visitVarInsn(Opcodes.ALOAD, 0);
+                ctor.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+                ctor.visitVarInsn(Opcodes.ALOAD, 0);
+                ctor.visitVarInsn(Opcodes.ALOAD, 1);
+                ctor.visitFieldInsn(Opcodes.PUTFIELD, BAKED_QUAD, "vertices", "[I");
+                ctor.visitVarInsn(Opcodes.ALOAD, 0);
+                ctor.visitVarInsn(Opcodes.ILOAD, 2);
+                ctor.visitFieldInsn(Opcodes.PUTFIELD, BAKED_QUAD, "tintIndex", "I");
+                ctor.visitVarInsn(Opcodes.ALOAD, 0);
+                ctor.visitVarInsn(Opcodes.ALOAD, 3);
+                ctor.visitFieldInsn(Opcodes.PUTFIELD, BAKED_QUAD, "direction", "Lnet/minecraft/core/Direction;");
+                ctor.visitVarInsn(Opcodes.ALOAD, 0);
+                ctor.visitVarInsn(Opcodes.ALOAD, 4);
+                ctor.visitFieldInsn(Opcodes.PUTFIELD, BAKED_QUAD, "sprite",
+                        "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;");
+                ctor.visitVarInsn(Opcodes.ALOAD, 0);
+                ctor.visitVarInsn(Opcodes.ILOAD, 5);
+                ctor.visitFieldInsn(Opcodes.PUTFIELD, BAKED_QUAD, "shade", "Z");
+                ctor.visitVarInsn(Opcodes.ALOAD, 0);
+                ctor.visitVarInsn(Opcodes.ILOAD, 6);
+                ctor.visitFieldInsn(Opcodes.PUTFIELD, BAKED_QUAD, "hasAmbientOcclusion", "Z");
+                ctor.visitInsn(Opcodes.RETURN);
+                ctor.visitMaxs(0, 0);
+                ctor.visitEnd();
+            }
+
+            /** NeoForge adds per-chunk auxiliary light managers (Sodium casts them to SodiumAuxiliaryLightManager). */
+            private void levelChunkAuxLight() {
+                MethodVisitor byPos = super.visitMethod(Opcodes.ACC_PUBLIC, "getAuxLightManager",
+                        "(Lnet/minecraft/core/BlockPos;)Lnet/neoforged/neoforge/common/world/AuxiliaryLightManager;",
+                        null, null);
+                if (byPos != null) {
+                    byPos.visitCode();
+                    byPos.visitVarInsn(Opcodes.ALOAD, 0);
+                    byPos.visitMethodInsn(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/common/world/LevelChunkAuxiliaryLightManager",
+                            "get", "(Lnet/minecraft/world/level/chunk/LevelChunk;)Lnet/neoforged/neoforge/common/world/LevelChunkAuxiliaryLightManager;", false);
+                    byPos.visitInsn(Opcodes.ARETURN);
+                    byPos.visitMaxs(0, 0);
+                    byPos.visitEnd();
+                }
+                MethodVisitor byChunk = super.visitMethod(Opcodes.ACC_PUBLIC, "getAuxLightManager",
+                        "(Lnet/minecraft/world/level/ChunkPos;)Lnet/neoforged/neoforge/common/world/LevelChunkAuxiliaryLightManager;",
+                        null, null);
+                if (byChunk != null) {
+                    byChunk.visitCode();
+                    byChunk.visitVarInsn(Opcodes.ALOAD, 0);
+                    byChunk.visitMethodInsn(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/common/world/LevelChunkAuxiliaryLightManager",
+                            "get", "(Lnet/minecraft/world/level/chunk/LevelChunk;)Lnet/neoforged/neoforge/common/world/LevelChunkAuxiliaryLightManager;", false);
+                    byChunk.visitInsn(Opcodes.ARETURN);
+                    byChunk.visitMaxs(0, 0);
+                    byChunk.visitEnd();
+                }
+            }
+
+            /** NeoForge adds model data hooks to BlockEntity. */
+            private void blockEntityModelData() {
+                MethodVisitor get = super.visitMethod(Opcodes.ACC_PUBLIC, "getModelData",
+                        "()Lnet/neoforged/neoforge/client/model/data/ModelData;", null, null);
+                if (get != null) {
+                    get.visitCode();
+                    get.visitFieldInsn(Opcodes.GETSTATIC, "net/neoforged/neoforge/client/model/data/ModelData",
+                            "EMPTY", "Lnet/neoforged/neoforge/client/model/data/ModelData;");
+                    get.visitInsn(Opcodes.ARETURN);
+                    get.visitMaxs(0, 0);
+                    get.visitEnd();
+                }
+                MethodVisitor refresh = super.visitMethod(Opcodes.ACC_PUBLIC, "requestModelDataUpdate", "()V",
+                        null, null);
+                if (refresh != null) {
+                    refresh.visitCode();
+                    refresh.visitVarInsn(Opcodes.ALOAD, 0);
+                    refresh.visitMethodInsn(Opcodes.INVOKESTATIC, "net/neoforged/neoforge/client/model/data/ModelDataManager",
+                            "requestRefreshFor",
+                            "(Lnet/minecraft/world/level/block/entity/BlockEntity;)V", false);
+                    refresh.visitInsn(Opcodes.RETURN);
+                    refresh.visitMaxs(0, 0);
+                    refresh.visitEnd();
+                }
+                MethodVisitor outline = super.visitMethod(Opcodes.ACC_PUBLIC, "hasCustomOutlineRendering",
+                        "(Lnet/minecraft/world/entity/player/Player;)Z", null, null);
+                if (outline != null) {
+                    outline.visitCode();
+                    outline.visitInsn(Opcodes.ICONST_0);
+                    outline.visitInsn(Opcodes.IRETURN);
+                    outline.visitMaxs(0, 0);
+                    outline.visitEnd();
+                }
             }
 
             /** NeoForge adds render-type lookup to BakedModel. */
@@ -178,6 +603,19 @@ public final class NeoForgeVanillaMembersCompat {
                     particleIcon.visitInsn(Opcodes.ARETURN);
                     particleIcon.visitMaxs(0, 0);
                     particleIcon.visitEnd();
+                }
+                MethodVisitor modelData = super.visitMethod(Opcodes.ACC_PUBLIC, "getModelData",
+                        "(Lnet/minecraft/world/level/BlockAndTintGetter;"
+                                + "Lnet/minecraft/core/BlockPos;"
+                                + "Lnet/minecraft/world/level/block/state/BlockState;"
+                                + "Lnet/neoforged/neoforge/client/model/data/ModelData;)"
+                                + "Lnet/neoforged/neoforge/client/model/data/ModelData;", null, null);
+                if (modelData != null) {
+                    modelData.visitCode();
+                    modelData.visitVarInsn(Opcodes.ALOAD, 4);
+                    modelData.visitInsn(Opcodes.ARETURN);
+                    modelData.visitMaxs(0, 0);
+                    modelData.visitEnd();
                 }
             }
 
@@ -546,6 +984,22 @@ public final class NeoForgeVanillaMembersCompat {
                 method.visitEnd();
             }
 
+            private void fluidStateType() {
+                MethodVisitor method = super.visitMethod(Opcodes.ACC_PUBLIC,
+                        "getFluidType", "()Lnet/neoforged/neoforge/fluids/FluidType;", null, null);
+                method.visitCode();
+                method.visitVarInsn(Opcodes.ALOAD, 0);
+                method.visitMethodInsn(Opcodes.INVOKEVIRTUAL,
+                        "net/minecraft/world/level/material/FluidState", "getType",
+                        "()Lnet/minecraft/world/level/material/Fluid;", false);
+                method.visitMethodInsn(Opcodes.INVOKEVIRTUAL,
+                        "net/minecraft/world/level/material/Fluid", "getFluidType",
+                        "()Lnet/neoforged/neoforge/fluids/FluidType;", false);
+                method.visitInsn(Opcodes.ARETURN);
+                method.visitMaxs(0, 0);
+                method.visitEnd();
+            }
+
             private void itemProperties() {
                 MethodVisitor method = super.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC,
                         "register",
@@ -694,5 +1148,51 @@ public final class NeoForgeVanillaMembersCompat {
         ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(writer);
         return writer.toByteArray();
+    }
+
+    /** Replaces a method body with simple straight-line bytecode. */
+    private abstract static class ReplaceBodyMethodVisitor extends MethodVisitor {
+        private final MethodVisitor delegate;
+        private boolean emitted;
+
+        ReplaceBodyMethodVisitor(MethodVisitor delegate, String owner, String unused) {
+            super(Opcodes.ASM9);
+            this.delegate = delegate;
+        }
+
+        protected abstract void emitBody(MethodVisitor mv);
+
+        @Override
+        public void visitCode() {
+            if (!emitted) {
+                emitted = true;
+                emitBody(delegate);
+            }
+        }
+
+        @Override public void visitInsn(int opcode) { }
+        @Override public void visitIntInsn(int opcode, int operand) { }
+        @Override public void visitVarInsn(int opcode, int var) { }
+        @Override public void visitTypeInsn(int opcode, String type) { }
+        @Override public void visitFieldInsn(int opcode, String owner, String name, String descriptor) { }
+        @Override public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) { }
+        @Override public void visitInvokeDynamicInsn(String name, String descriptor, org.objectweb.asm.Handle bootstrapMethodHandle, Object... bootstrapMethodArguments) { }
+        @Override public void visitJumpInsn(int opcode, org.objectweb.asm.Label label) { }
+        @Override public void visitLabel(org.objectweb.asm.Label label) { }
+        @Override public void visitLdcInsn(Object value) { }
+        @Override public void visitIincInsn(int var, int increment) { }
+        @Override public void visitTableSwitchInsn(int min, int max, org.objectweb.asm.Label dflt, org.objectweb.asm.Label... labels) { }
+        @Override public void visitLookupSwitchInsn(org.objectweb.asm.Label dflt, int[] keys, org.objectweb.asm.Label[] labels) { }
+        @Override public void visitMultiANewArrayInsn(String descriptor, int numDimensions) { }
+        @Override public void visitTryCatchBlock(org.objectweb.asm.Label start, org.objectweb.asm.Label end, org.objectweb.asm.Label handler, String type) { }
+        @Override public void visitLocalVariable(String name, String descriptor, String signature, org.objectweb.asm.Label start, org.objectweb.asm.Label end, int index) { }
+        @Override public void visitLineNumber(int line, org.objectweb.asm.Label start) { }
+        @Override public void visitMaxs(int maxStack, int maxLocals) { }
+
+        @Override
+        public void visitEnd() {
+            delegate.visitMaxs(0, 0);
+            delegate.visitEnd();
+        }
     }
 }

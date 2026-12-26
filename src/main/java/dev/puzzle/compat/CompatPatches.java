@@ -48,6 +48,15 @@ public final class CompatPatches {
                 TooltipContextLevelCompat::appliesTo, TooltipContextLevelCompat::patch));
         stages.add(new PatchTransformer("MinecraftLocaleCompat",
                 MinecraftLocaleCompat::appliesTo, MinecraftLocaleCompat::patch));
+        stages.add(new PatchTransformer("EntityFluidCompat",
+                EntityFluidCompat::appliesTo,
+                (n, b) -> EntityFluidCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("PlayerDigSpeedCompat",
+                PlayerDigSpeedCompat::appliesTo,
+                (n, b) -> PlayerDigSpeedCompat.patch(n, b, loader)));
+        stages.add(new PatchTransformer("FabricResourcePackProfileCompat",
+                FabricResourcePackProfileCompat::appliesTo,
+                (n, b) -> FabricResourcePackProfileCompat.patch(n, b, loader)));
         stages.add(new PatchTransformer("TitleVersionCompat",
                 TitleVersionCompat::appliesTo, TitleVersionCompat::patch));
         stages.add(new PatchTransformer("HolderKeyCompat", HolderKeyCompat::appliesTo, HolderKeyCompat::patch));
@@ -254,7 +263,6 @@ public final class CompatPatches {
         stages.add(new PatchTransformer("EntityRenderersCompat", EntityRenderersCompat::appliesTo, EntityRenderersCompat::patch));
         stages.add(new PatchTransformer("MinecraftTickCompat", MinecraftTickCompat::appliesTo, MinecraftTickCompat::patch));
         stages.add(new PatchTransformer("ServerLifecycleBridge", ServerLifecycleBridge::appliesTo, ServerLifecycleBridge::patch));
-        stages.add(new PatchTransformer("PayloadCodecCompat", PayloadCodecCompat::appliesTo, PayloadCodecCompat::patch));
         stages.add(new PatchTransformer("CreativeTabsPagingCompat", CreativeTabsPagingCompat::appliesTo, CreativeTabsPagingCompat::patch));
         stages.add(new PatchTransformer("ConditionalOpsCompat", ConditionalOpsCompat::appliesTo, ConditionalOpsCompat::patch));
         stages.add(new PatchTransformer("RecipeTypeCompat", RecipeTypeCompat::appliesTo, RecipeTypeCompat::patch));

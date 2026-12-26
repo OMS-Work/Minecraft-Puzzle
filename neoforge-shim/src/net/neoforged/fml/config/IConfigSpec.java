@@ -32,4 +32,20 @@ public interface IConfigSpec {
     default boolean isCorrect(com.electronwill.nightconfig.core.UnmodifiableCommentedConfig config) {
         return true;
     }
+
+    default boolean isEmpty() {
+        return false;
+    }
+
+    default void validateSpec(ModConfig config) {
+    }
+
+    default void acceptConfig(ILoadedConfig loadedConfig) {
+    }
+
+    interface ILoadedConfig {
+        com.electronwill.nightconfig.core.CommentedConfig config();
+
+        void save();
+    }
 }

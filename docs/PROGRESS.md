@@ -2,6 +2,13 @@
 
 > ⚠️ **未完成（WIP）/ 实验性**：Minecraft Puzzle 仍处于早期开发阶段，功能不完整、存在大量已知问题，**请勿用于日常游玩**。本文档描述开发中状态，可能随时变化。
 
+## 2026-12-26 · 全量包进世界与客户端兼容修复
+
+- 在 `dev/latest-sync`（基线 `56b275a`）上打通全量 123 模组客户端包启动 → 标题界面 → 进入存档 → 正常渲染的链路，并移除临时 `QuickPlayDebugCompat`。
+- 主要修复：mixin 目标字节应用 AccessWidener（`Entity.collide` LVT）；mixin 隔离重试上限 64 与 `*.json` 失败归因；`ModelBakerImpl`/`BlockModel.customData` 模型烘焙补丁；`ClientHooks` 几何/渲染钩子；`ModelDataManager`/`AuxiliaryLightManager`；流体、AbstractWidget 前景色、`IQuadTransformer`、`NetworkRegistry`、配置与 payload shim；`ShaderInstance` 构造器顺序与 UI 初始化时序。
+- 验证：`./build.sh` EXIT 0；`PUZZLE_META=... PUZZLE_VERSION_JSON=... bash tools/kernel_gate.sh` EXIT 0；`./pdt audit` EXIT 0（problems 0，92 tools / 1387 Java / 228 compat）；全量包 devkit `full42` 进世界 120 秒 PASS、`full43` 30 秒复测 PASS（77,811 行日志，Xaero `IQuadTransformer` 错误归零），截图正常显示草地与快捷栏物品。
+- 已知限制：仍有 96 个唯一 skipped mixin、Sodium/Curios 2 处局部 mixin 失败和约 2,328 条资源/告警日志；Dragon Survival 首进存档会打开其自有 `DragonAltarScreen`；未跑逐模组交互矩阵。详见 `docs/HANDOVER.md` 顶部 2026-12-26 批次记录。
+
 ## 2026-12-20 晚 · 主线稳定性修复
 
 - **PowerShell 参数**：`puzzle.ps1` 自动把首个非启动器参数归入游戏参数，裸 `--` 可用；重名时仍建议 `'--'`（`c43c789`）。

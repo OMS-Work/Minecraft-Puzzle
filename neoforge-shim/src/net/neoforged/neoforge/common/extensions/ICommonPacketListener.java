@@ -34,6 +34,10 @@ public interface ICommonPacketListener extends PacketListener {
     default void send(Packet<?> packet) {
     }
 
+    /** Sends a custom payload to the other side. Implemented by the real listener where available. */
+    default void send(CustomPacketPayload payload) {
+    }
+
     /** Sends a bundle delimiter / raw buffer payload. No-op in the shim. */
     default void send(ByteBuf buf, Consumer<ByteBuf> listener) {
     }

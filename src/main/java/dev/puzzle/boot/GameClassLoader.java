@@ -40,6 +40,7 @@ public final class GameClassLoader extends URLClassLoader {
     private final Set<String> localClasses;
     private final Set<String> loadedClasses = ConcurrentHashMap.newKeySet();
     private final java.util.Map<String, byte[]> compatOutput = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, byte[]> mixinOutput = new java.util.concurrent.ConcurrentHashMap<>();
     private final TransformPipeline compatTransformer;
     private volatile TransformPipeline postGenerate;
     private final java.util.List<dev.puzzle.kernel.ClassTransformer> basePostStages;
@@ -277,7 +278,16 @@ public final class GameClassLoader extends URLClassLoader {
                 java.nio.file.Files.write(java.nio.file.Path.of("/tmp/dr_patched.class"), patched == null ? raw : patched);
             } catch (Throwable ignored) { }
         }
-        return patched != null ? patched : raw;
+        byte[] view = mixinOutput.get(name);
+        if (view == null) {
+            // Mixin must see the same access-widened target the loader passes to the transformer;
+            // otherwise ClassInfo keeps private modifiers while the target method is public/protected
+            // (e.g. Moonlight widens Entity.collide), and LVT generation fails with a method metadata error.
+            byte[] widened = dev.puzzle.aw.AccessWidener.apply(name, patched != null ? patched : raw);
+            mixinOutput.put(name, widened);
+            view = widened;
+        }
+        return view;
     }
 
     private static boolean corpusSearch(byte[] bytes, String text) {

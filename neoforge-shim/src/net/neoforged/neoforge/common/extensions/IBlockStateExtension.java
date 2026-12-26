@@ -1,23 +1,31 @@
-/*
- * Minecraft Puzzle
- * Copyright (C) 2026 OMS Work!
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- * WIP / experimental: this project is incomplete; do not use for daily play.
- */
 package net.neoforged.neoforge.common.extensions;
 
-/** Marker counterpart of NeoForge's {@code IBlockStateExtension}. */
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+
+/** Commonly used NeoForge BlockState extension surface; mods call these on BlockState directly. */
 public interface IBlockStateExtension {
+    default int getLightEmission(BlockGetter level, BlockPos pos) {
+        return ((BlockState) this).getLightEmission();
+    }
+
+    default boolean hidesNeighborFace(BlockGetter level, BlockPos pos, BlockState neighborState, Direction direction) {
+        return false;
+    }
+
+    default boolean supportsExternalFaceHiding() {
+        return false;
+    }
+
+    default boolean shouldDisplayFluidOverlay(BlockAndTintGetter level, BlockPos pos, FluidState fluidState) {
+        return false;
+    }
+
+    default boolean shouldHideAdjacentFluidFace(Direction direction, FluidState fluidState) {
+        return false;
+    }
 }

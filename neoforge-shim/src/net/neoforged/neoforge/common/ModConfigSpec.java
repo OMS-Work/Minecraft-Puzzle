@@ -46,6 +46,15 @@ public class ModConfigSpec implements IConfigSpec {
         return true;
     }
 
+    @Override
+    public boolean isEmpty() {
+        return values.isEmpty();
+    }
+
+    @Override
+    public void acceptConfig(IConfigSpec.ILoadedConfig loadedConfig) {
+    }
+
     /** NeoForge semantics: the config tree whose leaves are the {@link ConfigValue} handles (Aether's {@code ConfigSerializationUtil.deserialize} casts {@code getValues().get(path)} to {@code ConfigValue};… */
     public UnmodifiableConfig getValues() {
         Config out = Config.inMemory();

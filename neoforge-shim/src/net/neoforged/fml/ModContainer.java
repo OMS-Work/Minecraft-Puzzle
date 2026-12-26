@@ -18,6 +18,7 @@
  */
 package net.neoforged.fml;
 
+import net.neoforged.fml.config.ConfigTracker;
 import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.fml.config.ModConfig;
 
@@ -123,12 +124,13 @@ public class ModContainer implements net.neoforged.neoforgespi.language.IModInfo
     }
 
     public void registerConfig(ModConfig.Type type, IConfigSpec spec) {
-        configs.add(spec);
-        System.out.println("[Puzzle] config registered for " + modId + " (" + type + ")");
+        registerConfig(type, spec, null);
     }
 
     public void registerConfig(ModConfig.Type type, IConfigSpec spec, String fileName) {
-        registerConfig(type, spec);
+        configs.add(spec);
+        ConfigTracker.INSTANCE.registerConfig(type, spec, this, fileName);
+        System.out.println("[Puzzle] config registered for " + modId + " (" + type + ")");
     }
 
     public List<IConfigSpec> getConfigs() {

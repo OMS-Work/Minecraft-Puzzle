@@ -20,10 +20,12 @@ package net.neoforged.neoforge.client.extensions.common;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidType;
 
 /** Stores client extensions registered through {@link RegisterClientExtensionsEvent}. */
@@ -31,6 +33,7 @@ public final class ClientExtensionsRegistry {
     private static final Map<Item, IClientItemExtensions> ITEMS = new IdentityHashMap<>();
     private static final Map<Block, IClientBlockExtensions> BLOCKS = new IdentityHashMap<>();
     private static final Map<FluidType, IClientFluidTypeExtensions> FLUIDS = new IdentityHashMap<>();
+    private static final Map<Class<?>, java.lang.reflect.Method> FLUID_TYPE_METHODS = new ConcurrentHashMap<>();
 
     private ClientExtensionsRegistry() {
     }
@@ -102,7 +105,30 @@ public final class ClientExtensionsRegistry {
 
     public static IClientFluidTypeExtensions fluid(FluidType type) {
         IClientFluidTypeExtensions extensions = type == null ? null : FLUIDS.get(type);
-        return extensions == null ? IClientFluidTypeExtensions.of(type) : extensions;
+        return extensions == null ? IClientFluidTypeExtensions.DEFAULT : extensions;
+    }
+
+    public static FluidType fluidType(Fluid fluid) {
+        if (fluid == null) {
+            return FluidType.defaultType();
+        }
+        try {
+            java.lang.reflect.Method method = FLUID_TYPE_METHODS.computeIfAbsent(fluid.getClass(), type -> {
+                try {
+                    return type.getMethod("getFluidType");
+                } catch (NoSuchMethodException failure) {
+                    return null;
+                }
+            });
+            if (method != null) {
+                Object value = method.invoke(fluid);
+                if (value instanceof FluidType type) {
+                    return type;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return FluidType.defaultType();
     }
 
     public static int itemCount() {

@@ -21,6 +21,7 @@ package net.neoforged.neoforge.common.extensions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 /** NeoForge adds these hooks to {@link BlockEntity} itself (via mixin + AT). */
 public interface IBlockEntityExtension {
@@ -41,6 +42,16 @@ public interface IBlockEntityExtension {
 
     /** Called when the block entity is removed so capability caches can be cleared. */
     default void invalidateCaps() {
+    }
+
+    /** Requests a refresh of the cached model data for this block entity on the client. */
+    default void requestModelDataUpdate() {
+        net.neoforged.neoforge.client.model.data.ModelDataManager.requestRefreshFor(getSelf());
+    }
+
+    /** Returns the model data used while baking the block entity's model on the client. */
+    default ModelData getModelData() {
+        return ModelData.EMPTY;
     }
 
     /** Resolved lazily by mods; delegates to the block capability providers registered for this pos. */

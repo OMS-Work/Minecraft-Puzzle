@@ -18,6 +18,9 @@
  */
 package dev.puzzle.compat;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -47,6 +50,11 @@ public final class StaticAccessorBridge {
                     ? new Class<?>[0]
                     : resolve(owner, argumentTypes);
             if (name.equals("<init>")) {
+                if (owner.isEnum()) {
+                    MethodHandle constructor = MethodHandles.privateLookupIn(owner, MethodHandles.lookup())
+                            .findConstructor(owner, MethodType.methodType(void.class, parameterTypes));
+                    return constructor.invokeWithArguments(args);
+                }
                 Constructor<?> constructor = owner.getDeclaredConstructor(parameterTypes);
                 constructor.setAccessible(true);
                 return constructor.newInstance(args);

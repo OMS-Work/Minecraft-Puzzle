@@ -156,7 +156,7 @@ public final class NeoForgeAdapter implements ModAdapter, dev.puzzle.kernel.spi.
                 .compile("(?s)\\[\\[mixins\\]\\](.*?)(?=\\[\\[|$)")
                 .matcher(toml);
         while (matcher.find()) {
-            var config = java.util.regex.Pattern.compile("config\\s*=\\s*\"([^\"]+)\"")
+            var config = java.util.regex.Pattern.compile("config\\s*=\\s*[\"']([^\"']+)[\"']")
                     .matcher(matcher.group(1));
             while (config.find()) {
                 configs.add(config.group(1));

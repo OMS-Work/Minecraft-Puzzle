@@ -24,8 +24,14 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.RenderType;
+import net.neoforged.neoforge.client.model.lighting.QuadLighter;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /** Lets mods add extra geometry to a chunk section during rendering. */
 public class AddSectionGeometryEvent extends Event implements IModBusEvent {
@@ -34,9 +40,13 @@ public class AddSectionGeometryEvent extends Event implements IModBusEvent {
     private final BlockPos sectionOrigin;
     private final List<AdditionalSectionRenderer> renderers = new ArrayList<>();
 
-    public AddSectionGeometryEvent(Level level, BlockPos sectionOrigin) {
+    public AddSectionGeometryEvent(BlockPos sectionOrigin, Level level) {
         this.level = level;
         this.sectionOrigin = sectionOrigin;
+    }
+
+    public AddSectionGeometryEvent(Level level, BlockPos sectionOrigin) {
+        this(sectionOrigin, level);
     }
 
     public Level getLevel() {
@@ -57,6 +67,10 @@ public class AddSectionGeometryEvent extends Event implements IModBusEvent {
         return renderers;
     }
 
+    public List<AdditionalSectionRenderer> getAdditionalRenderers() {
+        return renderers;
+    }
+
     @FunctionalInterface
     public interface AdditionalSectionRenderer {
         void render(SectionRenderingContext context);
@@ -65,10 +79,32 @@ public class AddSectionGeometryEvent extends Event implements IModBusEvent {
     /** Rendering context handed to {@link AdditionalSectionRenderer}. */
     public static final class SectionRenderingContext {
 
+        private final Function<RenderType, VertexConsumer> getOrCreateLayer;
         private final BlockAndTintGetter region;
+        private final PoseStack poseStack;
+
+        public SectionRenderingContext(Function<RenderType, VertexConsumer> getOrCreateLayer,
+                                       BlockAndTintGetter region, PoseStack poseStack) {
+            this.getOrCreateLayer = getOrCreateLayer;
+            this.region = region;
+            this.poseStack = poseStack;
+        }
 
         public SectionRenderingContext(BlockAndTintGetter region) {
-            this.region = region;
+            this(type -> null, region, new PoseStack());
+        }
+
+        public VertexConsumer getOrCreateChunkBuffer(RenderType type) {
+            return getOrCreateLayer == null ? null : getOrCreateLayer.apply(type);
+        }
+
+        public QuadLighter getQuadLighter(boolean smooth) {
+            return new QuadLighter() {
+            };
+        }
+
+        public PoseStack getPoseStack() {
+            return poseStack;
         }
 
         public BlockAndTintGetter getRegion() {

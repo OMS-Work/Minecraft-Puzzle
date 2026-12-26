@@ -24,9 +24,15 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 
 /** Payload context used for client-side dispatch. */
 public final class SimplePayloadContext implements IPayloadContext {
+
+    @Override
+    public ICommonPacketListener listener() {
+        return (ICommonPacketListener) Minecraft.getInstance().getConnection();
+    }
 
     @Override
     public Player player() {

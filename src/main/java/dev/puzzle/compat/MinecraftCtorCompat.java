@@ -85,42 +85,63 @@ public final class MinecraftCtorCompat {
                 method.instructions.insert(earlyFallback, earlyHook);
                 patched++;
             }
-            for (int i = 0; i < method.instructions.size(); i++) {
-                AbstractInsnNode insn = method.instructions.get(i);
-                if (insn instanceof org.objectweb.asm.tree.FieldInsnNode field
-                        && field.getOpcode() == Opcodes.GETSTATIC
-                        && "net/minecraft/client/ResourceLoadStateTracker$ReloadReason".equals(field.owner)
-                        && "INITIAL".equals(field.name)) {
-                    // Walk back to the start of "this.reloadStateTracker.startReload(...)" and run client entrypoints/setup before the initial pack reload; mods register atlas sprite sources, resource reload listeners…
-                    AbstractInsnNode start = insn;
-                    for (int j = i - 1; j >= 0; j--) {
-                        AbstractInsnNode prev = method.instructions.get(j);
-                        if (prev.getOpcode() < 0) {
-                            continue;
-                        }
-                        if (prev.getOpcode() == Opcodes.GETFIELD
-                                && "reloadStateTracker".equals(((org.objectweb.asm.tree.FieldInsnNode) prev).name)) {
-                            start = prev;
-                            for (int k = j - 1; k >= 0; k--) {
-                                AbstractInsnNode before = method.instructions.get(k);
-                                if (before.getOpcode() < 0) {
-                                    continue;
-                                }
-                                start = before;
-                                break;
+            AbstractInsnNode preload = null;
+            AbstractInsnNode preloadStart = null;
+            for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof MethodInsnNode call
+                        && call.getOpcode() == Opcodes.INVOKEVIRTUAL
+                        && "net/minecraft/client/renderer/GameRenderer".equals(call.owner)
+                        && "preloadUiShader".equals(call.name)) {
+                    preload = call;
+                    break;
+                }
+            }
+            if (preload != null) {
+                for (int j = method.instructions.indexOf(preload) - 1; j >= 0; j--) {
+                    AbstractInsnNode prev = method.instructions.get(j);
+                    if (prev.getOpcode() < 0) {
+                        continue;
+                    }
+                    if (prev instanceof org.objectweb.asm.tree.FieldInsnNode field
+                            && field.getOpcode() == Opcodes.GETFIELD
+                            && "net/minecraft/client/Minecraft".equals(field.owner)
+                            && "gameRenderer".equals(field.name)) {
+                        preloadStart = field;
+                        for (int k = j - 1; k >= 0; k--) {
+                            AbstractInsnNode before = method.instructions.get(k);
+                            if (before.getOpcode() < 0) {
+                                continue;
+                            }
+                            if (before.getOpcode() == Opcodes.ALOAD) {
+                                preloadStart = before;
                             }
                             break;
                         }
-                        if (prev.getOpcode() != Opcodes.ALOAD) {
-                            break;
-                        }
+                        break;
                     }
-                    InsnList hook = new InsnList();
-                    hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/puzzle/compat/ClientInit",
-                            "run", "()V", false));
-                    method.instructions.insertBefore(start, hook);
-                    patched++;
-                    break;
+                }
+            }
+            if (preloadStart != null) {
+                InsnList hook = new InsnList();
+                hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/puzzle/compat/ClientInit",
+                        "run", "()V", false));
+                method.instructions.insertBefore(preloadStart, hook);
+                patched++;
+            } else {
+                System.out.println("[Puzzle] client init hook: preloadUiShader point not found; falling back to reload point");
+                for (int i = 0; i < method.instructions.size(); i++) {
+                    AbstractInsnNode insn = method.instructions.get(i);
+                    if (insn instanceof org.objectweb.asm.tree.FieldInsnNode field
+                            && field.getOpcode() == Opcodes.GETSTATIC
+                            && "net/minecraft/client/ResourceLoadStateTracker$ReloadReason".equals(field.owner)
+                            && "INITIAL".equals(field.name)) {
+                        InsnList hook = new InsnList();
+                        hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/puzzle/compat/ClientInit",
+                                "run", "()V", false));
+                        method.instructions.insertBefore(insn, hook);
+                        patched++;
+                        break;
+                    }
                 }
             }
         }

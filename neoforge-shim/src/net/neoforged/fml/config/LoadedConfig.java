@@ -19,7 +19,7 @@
 package net.neoforged.fml.config;
 
 /** Minimal NeoForge LoadedConfig surface. */
-public class LoadedConfig {
+public class LoadedConfig implements IConfigSpec.ILoadedConfig {
 
     private final Object data;
     private final java.nio.file.Path path;
@@ -41,5 +41,17 @@ public class LoadedConfig {
 
     public Object getConfigData() {
         return data;
+    }
+
+    @Override
+    public com.electronwill.nightconfig.core.CommentedConfig config() {
+        if (data instanceof com.electronwill.nightconfig.core.CommentedConfig config) {
+            return config;
+        }
+        return com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+    }
+
+    @Override
+    public void save() {
     }
 }

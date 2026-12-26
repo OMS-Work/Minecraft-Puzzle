@@ -6,6 +6,13 @@
 
 ## 未发布（Unreleased）
 
+### 2026-12-26 · 全量包进世界与客户端兼容修复
+
+- 修复全量 123 模组客户端包启动/进世界链路：mixin 目标类应用 AccessWidener、mixin 失败归因与隔离重试、资源重载/标题界面超时、QuickPlay 进存档、模型烘焙与贴图缺失等。
+- 新增/补齐大量运行期 shim：`BlockGeometryBakingContext`、`BlockModel.customData`、`ClientHooks` 几何/渲染钩子、`ModelDataManager`、`AuxiliaryLightManager`、`IClientFluidTypeExtensions`、`AbstractWidget` 前景色 API、`IQuadTransformer`、`EntityFluidCompat`、`PlayerDigSpeedCompat`、`FabricResourcePackProfileCompat`、`NetworkRegistry`、配置与 payload API。
+- 移除进世界调试用临时 `QuickPlayDebugCompat`；全量测试改用 `/tmp/qp-long.txt` 长时间挂机脚本。
+- 验证：`build.sh` EXIT 0；`kernel_gate.sh` EXIT 0（需设置 `PUZZLE_META` / `PUZZLE_VERSION_JSON`）；`pdt audit` 0 problems；全量包 devkit `full42` 进世界稳定运行 120 秒 + `full43` 30 秒复测 PASS，正常草地/物品贴图（详见 `docs/HANDOVER.md` 顶部批次记录与 `docs/PROGRESS.md`）。
+
 ### 2026-12-20 晚 · 主线稳定性修复
 
 - **PowerShell 入口**：`puzzle.ps1` 自动把首个非启动器参数归入游戏参数，修复 PowerShell 丢弃裸 `--` 后游戏参数被忽略的问题（`c43c789`）。

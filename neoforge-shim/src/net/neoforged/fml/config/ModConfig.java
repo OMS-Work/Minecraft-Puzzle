@@ -39,6 +39,15 @@ public final class ModConfig {
         this.fileName = fileName;
     }
 
+    public ModConfig(Type type, IConfigSpec spec, net.neoforged.fml.ModContainer container, String fileName,
+                     java.util.concurrent.locks.ReentrantLock lock) {
+        this(type, spec, container != null ? container.getModId() : "minecraft", fileName, lock);
+    }
+
+    public IConfigSpec.ILoadedConfig getLoadedConfig() {
+        return loadedConfig;
+    }
+
     /** Reflection target used by mods (for example moonlight) that wrap the loaded config. */
     public void setConfig(LoadedConfig config, java.util.function.Function<ModConfig, LoadedConfig> loader) {
         this.loadedConfig = loader != null ? loader.apply(this) : config;

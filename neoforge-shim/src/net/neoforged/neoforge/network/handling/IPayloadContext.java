@@ -18,13 +18,30 @@
  */
 package net.neoforged.neoforge.network.handling;
 
+import io.netty.channel.ChannelHandlerContext;
+import net.minecraft.network.Connection;
+import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 
 /** Payload handling context for NeoForge networking mods. */
 public interface IPayloadContext {
+
+    ICommonPacketListener listener();
+
+    default Connection connection() {
+        ICommonPacketListener listener = listener();
+        return listener == null ? null : listener.getConnection();
+    }
+
+    default ConnectionProtocol protocol() {
+        ICommonPacketListener listener = listener();
+        return listener == null ? null : listener.protocol();
+    }
 
     Player player();
 
@@ -32,7 +49,30 @@ public interface IPayloadContext {
 
     java.util.concurrent.CompletableFuture<Void> enqueueWork(Runnable task);
 
+    default <T> java.util.concurrent.CompletableFuture<T> enqueueWork(java.util.function.Supplier<T> task) {
+        java.util.concurrent.CompletableFuture<T> future = new java.util.concurrent.CompletableFuture<>();
+        enqueueWork(() -> {
+            try {
+                future.complete(task.get());
+            } catch (Throwable failure) {
+                future.completeExceptionally(failure);
+            }
+        });
+        return future;
+    }
+
     void reply(CustomPacketPayload payload);
 
+    default void handle(CustomPacketPayload payload) {
+        reply(payload);
+    }
+
     void disconnect(Component reason);
+
+    default void finishCurrentTask(ConfigurationTask.Type type) {
+    }
+
+    default ChannelHandlerContext channelHandlerContext() {
+        return null;
+    }
 }

@@ -24,6 +24,7 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
 
 /** Payload handling context for the server side of a NeoForge payload handler. */
 public final class ServerPayloadContext implements IPayloadContext {
@@ -32,6 +33,11 @@ public final class ServerPayloadContext implements IPayloadContext {
 
     public ServerPayloadContext(ServerPlayer player) {
         this.player = player;
+    }
+
+    @Override
+    public ICommonPacketListener listener() {
+        return (ICommonPacketListener) player.connection;
     }
 
     @Override

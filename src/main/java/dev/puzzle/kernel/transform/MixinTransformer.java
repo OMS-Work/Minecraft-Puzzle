@@ -99,7 +99,7 @@ public final class MixinTransformer implements ClassTransformer {
             byte[] attemptBytes = bytes;
             boolean localsEnriched = false;
             try {
-                for (int attempt = 0; attempt < 12; attempt++) {
+                for (int attempt = 0; attempt < 64; attempt++) {
                     try {
                         out = engine.transformClassBytes(name, attemptBytes);
                         lastFailure = null;
@@ -150,6 +150,11 @@ public final class MixinTransformer implements ClassTransformer {
                                 failure.printStackTrace(System.out);
                             }
                             continue;
+                        }
+                        if (Boolean.getBoolean("puzzle.debug.mixin.stack")) {
+                            System.out.println("[Puzzle] mixin failure not quarantinable for " + name
+                                    + " (culprit=" + (culprit == null ? "null" : culprit[0] + ":" + culprit[1]) + ")");
+                            failure.printStackTrace(System.out);
                         }
                         throw failure;
                     }

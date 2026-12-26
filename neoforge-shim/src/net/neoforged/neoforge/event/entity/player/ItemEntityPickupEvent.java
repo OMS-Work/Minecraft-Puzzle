@@ -20,6 +20,8 @@ package net.neoforged.neoforge.event.entity.player;
 
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.util.TriState;
 
 /** Fired when a player is about to pick up an item entity. */
 public class ItemEntityPickupEvent extends PlayerEvent {
@@ -30,6 +32,7 @@ public class ItemEntityPickupEvent extends PlayerEvent {
 
     public static class Pre extends ItemEntityPickupEvent {
         private final ItemEntity itemEntity;
+        private TriState canPickup = TriState.DEFAULT;
 
         public Pre(Player player, ItemEntity itemEntity) {
             super(player);
@@ -38,5 +41,23 @@ public class ItemEntityPickupEvent extends PlayerEvent {
 
         public Player getPlayer() { return getEntity(); }
         public ItemEntity getItemEntity() { return itemEntity; }
+        public void setCanPickup(TriState canPickup) { this.canPickup = canPickup; }
+        public TriState canPickup() { return canPickup; }
+    }
+
+    public static class Post extends ItemEntityPickupEvent {
+        private final ItemEntity itemEntity;
+        private final ItemStack originalStack;
+
+        public Post(Player player, ItemEntity itemEntity, ItemStack originalStack) {
+            super(player);
+            this.itemEntity = itemEntity;
+            this.originalStack = originalStack;
+        }
+
+        public Player getPlayer() { return getEntity(); }
+        public ItemEntity getItemEntity() { return itemEntity; }
+        public ItemStack getOriginalStack() { return originalStack; }
+        public ItemStack getCurrentStack() { return itemEntity.getItem(); }
     }
 }
